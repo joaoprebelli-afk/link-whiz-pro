@@ -14,6 +14,39 @@ export type Database = {
   }
   public: {
     Tables: {
+      links: {
+        Row: {
+          created_at: string
+          expires_at: string | null
+          id: string
+          is_primary: boolean
+          message: string | null
+          phone_number: string
+          slug: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          is_primary?: boolean
+          message?: string | null
+          phone_number: string
+          slug: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          is_primary?: boolean
+          message?: string | null
+          phone_number?: string
+          slug?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
