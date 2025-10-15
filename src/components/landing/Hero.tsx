@@ -12,11 +12,11 @@ export const Hero = () => {
         </div>
         
         <h1 className="text-5xl md:text-6xl lg:text-7xl mb-6 bg-gradient-hero bg-clip-text">
-          Transforme Visitas em <span className="text-primary">Conversas no WhatsApp</span>
+          Do Anúncio ao WhatsApp, <span className="text-primary">Sem Escalas.</span>
         </h1>
         
         <p className="text-xl text-muted-foreground mb-10 max-w-2xl mx-auto">
-          Crie links personalizados que levam seus clientes direto para o WhatsApp. 
+          Crie um link profissional que leva seus clientes direto para o seu WhatsApp. 
           Aumente suas vendas com a ferramenta mais simples para corretores.
         </p>
 

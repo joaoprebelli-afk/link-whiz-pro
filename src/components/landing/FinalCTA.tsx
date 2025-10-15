@@ -11,7 +11,7 @@ export const FinalCTA = () => {
             Pronto para receber mais leads?
           </h2>
           <p className="text-xl text-muted-foreground mb-8 max-w-2xl mx-auto">
-            Junte-se a centenas de corretores que já estão convertendo mais com o Imobizap
+            Junte-se aos corretores que usam a tecnologia para transformar curiosos em clientes. Comece em menos de 1 minuto.
           </p>
           
           <Button asChild variant="hero" size="lg">

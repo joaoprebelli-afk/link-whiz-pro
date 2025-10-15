@@ -9,8 +9,8 @@ export const Features = () => {
     },
     {
       icon: BarChart3,
-      title: "Links de Campanha",
-      description: "Crie múltiplos links para rastrear diferentes campanhas e fontes de tráfego"
+      title: "Link Profissional e Ilimitado",
+      description: "Seu link principal (/seu-nome) é seu para sempre, sem limite de cliques ou conversas."
     },
     {
       icon: Zap,
@@ -28,7 +28,7 @@ export const Features = () => {
     <section className="py-20 px-4 bg-card">
       <div className="container mx-auto max-w-6xl">
         <div className="text-center mb-16">
-          <h2 className="text-3xl md:text-4xl mb-4">Recursos poderosos</h2>
+          <h2 className="text-3xl md:text-4xl mb-4">Tudo que você precisa para começar</h2>
           <p className="text-xl text-muted-foreground">
             Tudo que você precisa para converter mais
           </p>

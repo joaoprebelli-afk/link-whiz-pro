@@ -5,7 +5,7 @@ export const Solution = () => {
     "Link curto e profissional que transmite confiança",
     "Cliente entra direto no WhatsApp com apenas 1 clique",
     "Mensagem pré-configurada para iniciar a conversa",
-    "Rastreie suas campanhas com links diferentes"
+    "Funciona em Todo Lugar: Perfeito para placas de 'Vende-se', cartões de visita, anúncios online e posts em redes sociais."
   ];
 
   return (

@@ -4,6 +4,7 @@ import { Problem } from "@/components/landing/Problem";
 import { Solution } from "@/components/landing/Solution";
 import { HowItWorks } from "@/components/landing/HowItWorks";
 import { Features } from "@/components/landing/Features";
+import { ComingSoon } from "@/components/landing/ComingSoon";
 import { FinalCTA } from "@/components/landing/FinalCTA";
 import { Footer } from "@/components/landing/Footer";
 
@@ -16,6 +17,7 @@ const Index = () => {
       <Solution />
       <HowItWorks />
       <Features />
+      <ComingSoon />
       <FinalCTA />
       <Footer />
     </div>
