@@ -4,23 +4,64 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
-import { QrCode, Copy, Download, Plus } from "lucide-react";
+import { QrCode, Copy, Download, Plus, Loader2 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import type { User } from "@supabase/supabase-js";
+
+interface Link {
+  id: string;
+  slug: string;
+  phone_number: string;
+  message: string | null;
+  is_primary: boolean;
+}
 
 const AppPage = () => {
   const navigate = useNavigate();
-  // TODO: Implementar verificação de autenticação com Lovable Cloud
-  const isLoggedIn = true; // Temporário para desenvolvimento - mude para false quando implementar OAuth
-  const hasPrimaryLink = false; // Estado simulado - virá do banco de dados
+  const [user, setUser] = useState<User | null>(null);
+  const [primaryLink, setPrimaryLink] = useState<Link | null>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Redireciona para login se não estiver autenticado
-    if (!isLoggedIn) {
-      navigate("/login");
-    }
-  }, [isLoggedIn, navigate]);
+    // Verifica autenticação
+    const checkAuth = async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      
+      if (!session) {
+        navigate("/login");
+        return;
+      }
+
+      setUser(session.user);
+
+      // Busca link primário
+      const { data: links } = await supabase
+        .from('links')
+        .select('*')
+        .eq('user_id', session.user.id)
+        .eq('is_primary', true)
+        .maybeSingle();
+
+      setPrimaryLink(links);
+      setLoading(false);
+    };
+
+    checkAuth();
+
+    // Listener para mudanças de autenticação
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!session) {
+        navigate("/login");
+      } else {
+        setUser(session.user);
+      }
+    });
+
+    return () => subscription.unsubscribe();
+  }, [navigate]);
 
   const [formData, setFormData] = useState({
     slug: "",
@@ -28,24 +69,56 @@ const AppPage = () => {
     message: ""
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    // TODO: Salvar no banco de dados via Lovable Cloud
-    toast.success("Link criado com sucesso!");
+    
+    if (!user) return;
+
+    try {
+      const { data, error } = await supabase
+        .from('links')
+        .insert({
+          user_id: user.id,
+          slug: formData.slug,
+          phone_number: formData.whatsapp,
+          message: formData.message || null,
+          is_primary: true
+        })
+        .select()
+        .single();
+
+      if (error) throw error;
+
+      setPrimaryLink(data);
+      toast.success("Link criado com sucesso!");
+    } catch (error: any) {
+      toast.error(error.message || "Erro ao criar link");
+    }
   };
 
   const handleCopyLink = () => {
-    toast.success("Link copiado!");
+    if (primaryLink) {
+      navigator.clipboard.writeText(`https://imobizap.com/${primaryLink.slug}`);
+      toast.success("Link copiado!");
+    }
   };
 
   const handleDownloadQR = () => {
     toast.success("QR Code baixado!");
   };
 
-  if (!hasPrimaryLink) {
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (!primaryLink) {
     return (
       <div className="min-h-screen bg-background">
-        <Header isLoggedIn={isLoggedIn} userName="Usuário" />
+        <Header isLoggedIn={true} userName={user?.email || "Usuário"} />
         
         <div className="container mx-auto px-4 pt-24 pb-12">
           <div className="max-w-2xl mx-auto">
@@ -131,7 +204,7 @@ const AppPage = () => {
   // Estado quando já possui link primário
   return (
     <div className="min-h-screen bg-background">
-      <Header isLoggedIn={isLoggedIn} userName="Usuário" />
+      <Header isLoggedIn={true} userName={user?.email || "Usuário"} />
       
       <div className="container mx-auto px-4 pt-24 pb-12">
         <h1 className="text-4xl font-bold mb-8">Meus Links</h1>
@@ -145,7 +218,7 @@ const AppPage = () => {
           <CardContent className="space-y-6">
             <div className="flex items-center gap-4">
               <div className="flex-1 bg-background p-4 rounded-lg border border-border font-mono text-primary">
-                imobizap.com/joao-silva
+                imobizap.com/{primaryLink.slug}
               </div>
               <Button variant="outline" size="icon" onClick={handleCopyLink}>
                 <Copy className="w-4 h-4" />
