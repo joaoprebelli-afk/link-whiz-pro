@@ -5,13 +5,22 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { QrCode, Copy, Download, Plus } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 
 const AppPage = () => {
+  const navigate = useNavigate();
   // TODO: Implementar verificação de autenticação com Lovable Cloud
-  const isLoggedIn = true; // Temporário para desenvolvimento
+  const isLoggedIn = false; // Temporário - será true após OAuth
   const hasPrimaryLink = false; // Estado simulado - virá do banco de dados
+
+  useEffect(() => {
+    // Redireciona para login se não estiver autenticado
+    if (!isLoggedIn) {
+      navigate("/login");
+    }
+  }, [isLoggedIn, navigate]);
 
   const [formData, setFormData] = useState({
     slug: "",

@@ -15,7 +15,7 @@ export const FinalCTA = () => {
           </p>
           
           <Button asChild variant="hero" size="lg" className="w-full sm:w-auto text-sm sm:text-base px-6 sm:px-8">
-            <Link to="/app" className="flex items-center justify-center">
+            <Link to="/login" className="flex items-center justify-center">
               Começar Agora - É Grátis
               <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 ml-2" />
             </Link>

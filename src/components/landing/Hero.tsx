@@ -22,7 +22,7 @@ export const Hero = () => {
 
         <div className="flex flex-col sm:flex-row gap-4 justify-center">
           <Button asChild variant="hero" size="lg">
-            <Link to="/app">
+            <Link to="/login">
               Criar meu Link Grátis
               <ArrowRight className="w-5 h-5" />
             </Link>
