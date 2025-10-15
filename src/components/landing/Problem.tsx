@@ -2,10 +2,22 @@ import { X } from "lucide-react";
 
 export const Problem = () => {
   const problems = [
-    "Clientes interessados não sabem como entrar em contato",
-    "Links longos e complicados afastam potenciais compradores",
-    "Perda de leads por falta de um canal direto de comunicação",
-    "Dificuldade em rastrear de onde vêm seus contatos"
+    {
+      title: "A Barreira do 'Salvar Contato'",
+      subtitle: "Seu cliente precisa abrir a agenda, digitar 11 números, salvar... nesse caminho, você já perdeu o lead."
+    },
+    {
+      title: "O Esforço que Ninguém Quer Fazer",
+      subtitle: "Para o cliente, é um trabalho extra. Para você, é uma venda que esfria antes mesmo de começar."
+    },
+    {
+      title: "Ninguém Salva Mais Números",
+      subtitle: "Se não for um clique direto para o WhatsApp, o cliente simplesmente desiste."
+    },
+    {
+      title: "Conversa sem Contexto",
+      subtitle: "O lead finalmente te chama com um 'Oi', e você não tem ideia de qual anúncio ou imóvel ele veio."
+    }
   ];
 
   return (
@@ -25,7 +37,10 @@ export const Problem = () => {
               className="flex items-start gap-3 p-6 bg-card rounded-xl border border-destructive/30"
             >
               <X className="w-5 h-5 text-destructive flex-shrink-0 mt-1" />
-              <p className="text-muted-foreground">{problem}</p>
+              <div>
+                <h3 className="font-semibold mb-2">{problem.title}</h3>
+                <p className="text-sm text-muted-foreground">{problem.subtitle}</p>
+              </div>
             </div>
           ))}
         </div>
