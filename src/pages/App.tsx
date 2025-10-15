@@ -12,7 +12,7 @@ import { toast } from "sonner";
 const AppPage = () => {
   const navigate = useNavigate();
   // TODO: Implementar verificação de autenticação com Lovable Cloud
-  const isLoggedIn = false; // Temporário - será true após OAuth
+  const isLoggedIn = true; // Temporário para desenvolvimento - mude para false quando implementar OAuth
   const hasPrimaryLink = false; // Estado simulado - virá do banco de dados
 
   useEffect(() => {
