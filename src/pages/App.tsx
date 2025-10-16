@@ -20,7 +20,7 @@ const linkSchema = z.object({
     .regex(/^[a-z0-9-]+$/, "Use apenas letras minúsculas, números e hífens"),
   whatsapp: z.string()
     .min(1, "O telefone não pode estar vazio")
-    .regex(/^\+?[1-9]\d{10,14}$/, "Formato inválido. Use o formato: +5511999999999"),
+    .regex(/^\+\d{10,15}$/, "Formato inválido. Deve começar com + seguido de 10 a 15 dígitos"),
   message: z.string().optional()
 });
 
@@ -217,7 +217,7 @@ const AppPage = () => {
                     <Input
                       id="whatsapp"
                       type="tel"
-                      placeholder="+5511999999999"
+                      placeholder="+55 (11) 99999-9999"
                       value={formData.whatsapp}
                       onChange={(e) => setFormData({...formData, whatsapp: e.target.value})}
                       className="mt-2"
@@ -226,7 +226,7 @@ const AppPage = () => {
                       <p className="text-xs text-destructive mt-2">{errors.whatsapp}</p>
                     ) : (
                       <p className="text-xs text-muted-foreground mt-2">
-                        Digite com DDD, sem espaços ou caracteres especiais
+                        Importante: Inclua o código do país (ex: +55 para Brasil, +1 para EUA).
                       </p>
                     )}
                   </div>
