@@ -37,7 +37,7 @@ export const Hero = () => {
         <div className="mt-16 p-8 bg-card rounded-2xl border border-border shadow-glow">
           <p className="text-sm text-muted-foreground mb-4">Exemplo de link:</p>
           <div className="bg-background rounded-lg p-4 font-mono text-primary text-sm md:text-base">
-            imobizap.com/seu-nome
+            imobizap.app/seu-nome
           </div>
         </div>
       </div>

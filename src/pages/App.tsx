@@ -134,7 +134,7 @@ const AppPage = () => {
 
   const handleCopyLink = () => {
     if (primaryLink) {
-      navigator.clipboard.writeText(`https://imobizap.com/${primaryLink.slug}`);
+      navigator.clipboard.writeText(`https://imobizap.app/${primaryLink.slug}`);
       toast.success("Link copiado!");
     }
   };
@@ -193,7 +193,7 @@ const AppPage = () => {
                     <Label htmlFor="slug">Seu Link Personalizado</Label>
                     <div className="flex mt-2">
                       <span className="inline-flex items-center px-4 bg-muted border border-r-0 border-input rounded-l-lg text-muted-foreground">
-                        imobizap.com/
+                        imobizap.app/
                       </span>
                       <Input
                         id="slug"
@@ -280,7 +280,7 @@ const AppPage = () => {
           <CardContent className="space-y-6">
             <div className="flex items-center gap-4">
               <div className="flex-1 bg-background p-4 rounded-lg border border-border font-mono text-primary">
-                imobizap.com/{primaryLink.slug}
+                imobizap.app/{primaryLink.slug}
               </div>
               <Button variant="outline" size="icon" onClick={handleCopyLink}>
                 <Copy className="w-4 h-4" />
