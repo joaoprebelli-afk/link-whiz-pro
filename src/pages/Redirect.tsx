@@ -1,16 +1,15 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Loader2 } from "lucide-react";
 
 const Redirect = () => {
   const { slug } = useParams();
-  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     const redirectToWhatsApp = async () => {
       if (!slug) {
-        setError("Link inválido");
+        window.location.href = '/';
         return;
       }
 
@@ -20,14 +19,9 @@ const Redirect = () => {
           slug_text: slug
         });
 
-        if (error) {
-          console.error('Erro ao buscar link:', error);
-          setError("Link não encontrado");
-          return;
-        }
-
-        if (!data || data.length === 0) {
-          setError("Link não encontrado ou expirado");
+        if (error || !data || data.length === 0) {
+          // Silently redirect to home page if link not found
+          window.location.href = '/';
           return;
         }
 
@@ -45,24 +39,13 @@ const Redirect = () => {
         // Redirect to WhatsApp
         window.location.href = whatsappUrl;
       } catch (err) {
-        console.error('Erro inesperado:', err);
-        setError("Erro ao processar o link");
+        // Silently redirect to home page on any error
+        window.location.href = '/';
       }
     };
 
     redirectToWhatsApp();
   }, [slug]);
-
-  if (error) {
-    return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="text-center">
-          <h1 className="text-2xl font-bold mb-2">Oops!</h1>
-          <p className="text-muted-foreground">{error}</p>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div className="min-h-screen bg-background flex items-center justify-center">
