@@ -85,7 +85,13 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      get_link_by_slug: {
+        Args: { slug_text: string }
+        Returns: {
+          message: string
+          phone_number: string
+        }[]
+      }
     }
     Enums: {
       [_ in never]: never
