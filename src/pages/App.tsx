@@ -10,6 +10,19 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import type { User } from "@supabase/supabase-js";
+import { z } from "zod";
+
+const linkSchema = z.object({
+  slug: z.string()
+    .min(1, "O slug não pode estar vazio")
+    .min(3, "Mínimo 3 caracteres")
+    .max(50, "Máximo 50 caracteres")
+    .regex(/^[a-z0-9-]+$/, "Use apenas letras minúsculas, números e hífens"),
+  whatsapp: z.string()
+    .min(1, "O telefone não pode estar vazio")
+    .regex(/^\+?[1-9]\d{10,14}$/, "Formato inválido. Use o formato: +5511999999999"),
+  message: z.string().optional()
+});
 
 interface Link {
   id: string;
@@ -69,10 +82,33 @@ const AppPage = () => {
     message: ""
   });
 
+  const [errors, setErrors] = useState<{
+    slug?: string;
+    whatsapp?: string;
+    message?: string;
+  }>({});
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
     if (!user) return;
+
+    // Validação client-side
+    try {
+      linkSchema.parse(formData);
+      setErrors({});
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        const fieldErrors: any = {};
+        error.errors.forEach((err) => {
+          if (err.path[0]) {
+            fieldErrors[err.path[0]] = err.message;
+          }
+        });
+        setErrors(fieldErrors);
+        return;
+      }
+    }
 
     try {
       const { data, error } = await supabase
@@ -165,12 +201,15 @@ const AppPage = () => {
                         value={formData.slug}
                         onChange={(e) => setFormData({...formData, slug: e.target.value})}
                         className="rounded-l-none"
-                        required
                       />
                     </div>
-                    <p className="text-xs text-muted-foreground mt-2">
-                      Use apenas letras minúsculas, números e hífens
-                    </p>
+                    {errors.slug ? (
+                      <p className="text-xs text-destructive mt-2">{errors.slug}</p>
+                    ) : (
+                      <p className="text-xs text-muted-foreground mt-2">
+                        Use apenas letras minúsculas, números e hífens
+                      </p>
+                    )}
                   </div>
 
                   <div>
@@ -178,15 +217,18 @@ const AppPage = () => {
                     <Input
                       id="whatsapp"
                       type="tel"
-                      placeholder="(11) 99999-9999"
+                      placeholder="+5511999999999"
                       value={formData.whatsapp}
                       onChange={(e) => setFormData({...formData, whatsapp: e.target.value})}
                       className="mt-2"
-                      required
                     />
-                    <p className="text-xs text-muted-foreground mt-2">
-                      Digite com DDD, sem espaços ou caracteres especiais
-                    </p>
+                    {errors.whatsapp ? (
+                      <p className="text-xs text-destructive mt-2">{errors.whatsapp}</p>
+                    ) : (
+                      <p className="text-xs text-muted-foreground mt-2">
+                        Digite com DDD, sem espaços ou caracteres especiais
+                      </p>
+                    )}
                   </div>
 
                   <div>

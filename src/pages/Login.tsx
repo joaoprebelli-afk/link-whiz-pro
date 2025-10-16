@@ -46,11 +46,9 @@ const Login = () => {
       });
 
       if (error) {
-        console.error('Erro ao fazer login:', error);
         toast.error("Erro ao conectar com Google. Tente novamente.");
       }
     } catch (error) {
-      console.error('Erro inesperado:', error);
       toast.error("Erro inesperado. Tente novamente.");
     } finally {
       setIsLoading(false);
