@@ -4,13 +4,14 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
-import { QrCode, Copy, Download, Plus, Loader2 } from "lucide-react";
-import { useState, useEffect } from "react";
+import { Copy, Download, Plus, Loader2 } from "lucide-react";
+import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import type { User } from "@supabase/supabase-js";
 import { z } from "zod";
+import { QRCodeCanvas } from "qrcode.react";
 
 const linkSchema = z.object({
   slug: z.string()
@@ -139,7 +140,20 @@ const AppPage = () => {
     }
   };
 
+  const qrRef = useRef<HTMLDivElement>(null);
+
   const handleDownloadQR = () => {
+    if (!primaryLink || !qrRef.current) return;
+    
+    const canvas = qrRef.current.querySelector('canvas');
+    if (!canvas) return;
+
+    const url = canvas.toDataURL('image/png');
+    const link = document.createElement('a');
+    link.download = `qrcode-${primaryLink.slug}.png`;
+    link.href = url;
+    link.click();
+    
     toast.success("QR Code baixado!");
   };
 
@@ -288,8 +302,13 @@ const AppPage = () => {
             </div>
 
             <div className="flex items-center gap-6">
-              <div className="bg-background p-4 rounded-lg border border-border">
-                <QrCode className="w-32 h-32 text-primary" />
+              <div ref={qrRef} className="bg-background p-4 rounded-lg border border-border">
+                <QRCodeCanvas 
+                  value={`https://imobizap.app/${primaryLink.slug}`}
+                  size={128}
+                  level="H"
+                  includeMargin={true}
+                />
               </div>
               <div className="flex-1">
                 <h3 className="font-semibold mb-2">QR Code</h3>
