@@ -107,6 +107,16 @@ const AppPage = () => {
     toast.success("QR Code baixado!");
   };
 
+  const handleLogout = async () => {
+    try {
+      await supabase.auth.signOut();
+      navigate("/login");
+      toast.success("Logout realizado com sucesso!");
+    } catch (error) {
+      toast.error("Erro ao fazer logout");
+    }
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
@@ -118,7 +128,12 @@ const AppPage = () => {
   if (!primaryLink) {
     return (
       <div className="min-h-screen bg-background">
-        <Header isLoggedIn={true} userName={user?.email || "Usuário"} />
+        <Header 
+          isLoggedIn={true} 
+          userName={user?.user_metadata?.full_name || user?.email || "Usuário"}
+          userPhoto={user?.user_metadata?.avatar_url}
+          onLogout={handleLogout}
+        />
         
         <div className="container mx-auto px-4 pt-24 pb-12">
           <div className="max-w-2xl mx-auto">
@@ -204,7 +219,12 @@ const AppPage = () => {
   // Estado quando já possui link primário
   return (
     <div className="min-h-screen bg-background">
-      <Header isLoggedIn={true} userName={user?.email || "Usuário"} />
+      <Header 
+        isLoggedIn={true} 
+        userName={user?.user_metadata?.full_name || user?.email || "Usuário"}
+        userPhoto={user?.user_metadata?.avatar_url}
+        onLogout={handleLogout}
+      />
       
       <div className="container mx-auto px-4 pt-24 pb-12">
         <h1 className="text-4xl font-bold mb-8">Meus Links</h1>
