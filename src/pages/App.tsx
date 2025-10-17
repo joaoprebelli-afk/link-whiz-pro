@@ -6,7 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Label } from "@/components/ui/label";
 import { Copy, Download, Plus, Loader2, Pencil, Check, X } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import type { User } from "@supabase/supabase-js";
@@ -36,49 +36,93 @@ interface Link {
 
 const AppPage = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const [user, setUser] = useState<User | null>(null);
   const [primaryLink, setPrimaryLink] = useState<Link | null>(null);
   const [loading, setLoading] = useState(true);
   const [isEditingMessage, setIsEditingMessage] = useState(false);
   const [editedMessage, setEditedMessage] = useState("");
 
+  // Preview mode detection
+  const isPreviewMode = window.location.hostname.includes('lovable.app') || import.meta.env.DEV;
+  const viewMode = searchParams.get('view'); // 'new_user' or 'dashboard'
+
   useEffect(() => {
     // Verifica autenticação
     const checkAuth = async () => {
       const { data: { session } } = await supabase.auth.getSession();
       
-      if (!session) {
+      // Em preview mode, não redireciona para login
+      if (!session && !isPreviewMode) {
         navigate("/login");
         return;
       }
 
-      setUser(session.user);
+      // Em preview mode com view parameter, cria dados mock
+      if (isPreviewMode && viewMode) {
+        const mockUser = {
+          id: 'preview-user-id',
+          email: 'preview@imobizap.app',
+          user_metadata: {
+            full_name: 'Usuário Preview'
+          }
+        } as any;
 
-      // Busca link primário
-      const { data: links } = await supabase
-        .from('links')
-        .select('*')
-        .eq('user_id', session.user.id)
-        .eq('is_primary', true)
-        .maybeSingle();
+        setUser(mockUser);
 
-      setPrimaryLink(links);
+        if (viewMode === 'dashboard') {
+          // Mock de link primário para preview do dashboard
+          const mockLink: Link = {
+            id: 'preview-link-id',
+            slug: 'meu-link-exemplo',
+            phone_number: '+5511999999999',
+            message: 'Olá! Vi seu anúncio e gostaria de saber mais informações.',
+            is_primary: true,
+            click_count: 42
+          };
+          setPrimaryLink(mockLink);
+        } else {
+          // view=new_user ou default: não tem link primário
+          setPrimaryLink(null);
+        }
+        
+        setLoading(false);
+        return;
+      }
+
+      // Fluxo normal de autenticação
+      if (session) {
+        setUser(session.user);
+
+        // Busca link primário
+        const { data: links } = await supabase
+          .from('links')
+          .select('*')
+          .eq('user_id', session.user.id)
+          .eq('is_primary', true)
+          .maybeSingle();
+
+        setPrimaryLink(links);
+      }
+      
       setLoading(false);
     };
 
     checkAuth();
 
-    // Listener para mudanças de autenticação
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (!session) {
-        navigate("/login");
-      } else {
-        setUser(session.user);
-      }
-    });
+    // Listener para mudanças de autenticação (desabilitado em preview mode)
+    if (!isPreviewMode) {
+      const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+        if (!session) {
+          navigate("/login");
+        } else {
+          setUser(session.user);
+        }
+      });
 
-    return () => subscription.unsubscribe();
-  }, [navigate]);
+      return () => subscription.unsubscribe();
+    }
+  }, [navigate, isPreviewMode, viewMode]);
 
   // Realtime subscription for click updates
   useEffect(() => {
