@@ -184,21 +184,24 @@ const AppPage = () => {
     }
 
     try {
-      const { data, error } = await supabase
-        .from('links')
-        .insert({
-          user_id: user.id,
+      // Call Edge Function instead of direct insert
+      const { data, error } = await supabase.functions.invoke('create-primary-link', {
+        body: {
           slug: formData.slug,
           phone_number: formData.whatsapp,
-          message: formData.message || null,
-          is_primary: true
-        })
-        .select()
-        .single();
+          message: formData.message || null
+        }
+      });
 
-      if (error) throw error;
+      if (error) {
+        throw new Error(error.message || "Erro ao criar link");
+      }
 
-      setPrimaryLink(data);
+      if (data.error) {
+        throw new Error(data.error);
+      }
+
+      setPrimaryLink(data.data);
       toast.success("Link criado com sucesso!");
     } catch (error: any) {
       toast.error(error.message || "Erro ao criar link");
