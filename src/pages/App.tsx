@@ -289,8 +289,8 @@ const AppPage = () => {
         <div className="container mx-auto px-4 pt-24 pb-12">
           <div className="max-w-2xl mx-auto">
             <div className="text-center mb-8">
-              <h1 className="text-4xl font-bold mb-3">Crie seu Link Grátis</h1>
-              <p className="text-muted-foreground">
+              <h1 className="text-3xl md:text-4xl font-bold mb-3">Crie seu Link Grátis</h1>
+              <p className="text-sm md:text-base text-muted-foreground">
                 Configure seu primeiro link em menos de 1 minuto
               </p>
             </div>
@@ -325,6 +325,11 @@ const AppPage = () => {
                         Use apenas letras minúsculas, números e hífens
                       </p>
                     )}
+                    <div className="mt-3 p-3 bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800 rounded-lg">
+                      <p className="text-xs text-amber-800 dark:text-amber-200">
+                        ⚠️ <strong>Atenção:</strong> O slug não pode ser alterado depois de criado. A opção de editar será disponibilizada em breve nos nossos planos pagos.
+                      </p>
+                    </div>
                   </div>
 
                   <div>
@@ -384,7 +389,7 @@ const AppPage = () => {
       />
       
       <div className="container mx-auto px-4 pt-24 pb-12">
-        <h1 className="text-4xl font-bold mb-8">Meus Links</h1>
+        <h1 className="text-3xl md:text-4xl font-bold mb-6 md:mb-8">Meus Links</h1>
 
         {/* Link Principal */}
         <Card className="mb-8">
@@ -394,10 +399,10 @@ const AppPage = () => {
           </CardHeader>
           <CardContent className="space-y-6">
             {/* Contador de Cliques */}
-            <div className="bg-gradient-to-br from-primary/10 to-primary/5 p-6 rounded-lg border-2 border-primary/20">
+            <div className="bg-gradient-to-br from-primary/10 to-primary/5 p-4 md:p-6 rounded-lg border-2 border-primary/20">
               <div className="text-center">
-                <p className="text-sm text-muted-foreground mb-2">Total de Cliques</p>
-                <p className="text-5xl font-bold text-primary mb-1">
+                <p className="text-xs md:text-sm text-muted-foreground mb-2">Total de Cliques</p>
+                <p className="text-4xl md:text-5xl font-bold text-primary mb-1">
                   {primaryLink.click_count || 0}
                 </p>
                 <p className="text-xs text-muted-foreground">
@@ -405,11 +410,11 @@ const AppPage = () => {
                 </p>
               </div>
             </div>
-            <div className="flex items-center gap-4">
-              <div className="flex-1 bg-background p-4 rounded-lg border border-border font-mono text-primary">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-4">
+              <div className="flex-1 bg-background p-3 md:p-4 rounded-lg border border-border font-mono text-primary text-sm md:text-base break-all">
                 imobizap.app/{primaryLink.slug}
               </div>
-              <Button variant="outline" size="icon" onClick={handleCopyLink}>
+              <Button variant="outline" size="icon" onClick={handleCopyLink} className="sm:shrink-0">
                 <Copy className="w-4 h-4" />
               </Button>
             </div>
@@ -450,8 +455,8 @@ const AppPage = () => {
               )}
             </div>
 
-            <div className="flex items-center gap-6">
-              <div ref={qrRef} className="bg-background p-4 rounded-lg border border-border">
+            <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
+              <div ref={qrRef} className="bg-background p-3 md:p-4 rounded-lg border border-border">
                 <QRCodeCanvas 
                   value={`https://imobizap.app/${primaryLink.slug}`}
                   size={128}
@@ -459,12 +464,12 @@ const AppPage = () => {
                   includeMargin={true}
                 />
               </div>
-              <div className="flex-1">
-                <h3 className="font-semibold mb-2">QR Code</h3>
-                <p className="text-sm text-muted-foreground mb-4">
+              <div className="flex-1 text-center sm:text-left">
+                <h3 className="font-semibold mb-2 text-sm md:text-base">QR Code</h3>
+                <p className="text-xs md:text-sm text-muted-foreground mb-4">
                   Use em placas, panfletos e materiais impressos
                 </p>
-                <Button variant="outline" onClick={handleDownloadQR}>
+                <Button variant="outline" onClick={handleDownloadQR} className="w-full sm:w-auto">
                   <Download className="w-4 h-4 mr-2" />
                   Baixar QR Code
                 </Button>
