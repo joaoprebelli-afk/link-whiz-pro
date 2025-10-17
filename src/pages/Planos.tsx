@@ -4,7 +4,7 @@ import { Header } from "@/components/Header";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Check, X, Sparkles } from "lucide-react";
+import { Sparkles } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useEffect } from "react";
 
@@ -80,9 +80,9 @@ const Planos = () => {
   const renderFeatureValue = (value: string | boolean) => {
     if (typeof value === "boolean") {
       return value ? (
-        <Check className="w-5 h-5 text-primary mx-auto" />
+        <span className="text-lg">✅</span>
       ) : (
-        <X className="w-5 h-5 text-muted-foreground mx-auto" />
+        <span className="text-lg">❌</span>
       );
     }
     return <span className="text-sm text-center">{value}</span>;
