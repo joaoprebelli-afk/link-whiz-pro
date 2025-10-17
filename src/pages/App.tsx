@@ -327,7 +327,7 @@ const AppPage = () => {
                     )}
                     <div className="mt-3 p-3 bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800 rounded-lg">
                       <p className="text-xs text-amber-800 dark:text-amber-200">
-                        ⚠️ <strong>Atenção:</strong> O slug não pode ser alterado depois de criado. A opção de editar será disponibilizada em breve nos nossos planos pagos.
+                        ⚠️ <strong>Atenção:</strong> O nome do seu link principal (/seu-nome) é permanente. Escolha com cuidado! A opção de criar novos links para campanhas estará disponível em breve nos nossos planos pagos.
                       </p>
                     </div>
                   </div>
