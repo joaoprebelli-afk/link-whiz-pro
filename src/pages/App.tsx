@@ -481,19 +481,20 @@ const AppPage = () => {
         {/* Links de Campanha */}
         <Card>
           <CardHeader>
-            <CardTitle>Links de Campanha</CardTitle>
-            <CardDescription>
+            <CardTitle className="text-lg md:text-xl">Links de Campanha</CardTitle>
+            <CardDescription className="text-xs md:text-sm">
               Crie links específicos para diferentes campanhas e rastreie resultados
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="text-center py-12">
-              <p className="text-muted-foreground mb-6">
+            <div className="text-center py-8 md:py-12 px-4">
+              <p className="text-sm md:text-base text-muted-foreground mb-4 md:mb-6">
                 Você ainda não possui links de campanha
               </p>
-              <Button variant="hero" size="lg">
-                <Plus className="w-5 h-5 mr-2" />
-                Comprar Novo Link de Campanha
+              <Button variant="hero" size="lg" className="w-full sm:w-auto text-sm md:text-base">
+                <Plus className="w-4 h-4 md:w-5 md:h-5 mr-2" />
+                <span className="hidden sm:inline">Comprar Novo Link de Campanha</span>
+                <span className="sm:hidden">Comprar Link de Campanha</span>
               </Button>
             </div>
           </CardContent>
