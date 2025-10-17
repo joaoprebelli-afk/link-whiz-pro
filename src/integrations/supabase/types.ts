@@ -16,6 +16,7 @@ export type Database = {
     Tables: {
       links: {
         Row: {
+          click_count: number
           created_at: string
           expires_at: string | null
           id: string
@@ -26,6 +27,7 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          click_count?: number
           created_at?: string
           expires_at?: string | null
           id?: string
@@ -36,6 +38,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          click_count?: number
           created_at?: string
           expires_at?: string | null
           id?: string
@@ -91,6 +94,10 @@ export type Database = {
           message: string
           phone_number: string
         }[]
+      }
+      increment_link_clicks: {
+        Args: { link_slug: string }
+        Returns: undefined
       }
     }
     Enums: {

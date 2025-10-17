@@ -31,6 +31,7 @@ interface Link {
   phone_number: string;
   message: string | null;
   is_primary: boolean;
+  click_count: number;
 }
 
 const AppPage = () => {
@@ -78,6 +79,31 @@ const AppPage = () => {
 
     return () => subscription.unsubscribe();
   }, [navigate]);
+
+  // Realtime subscription for click updates
+  useEffect(() => {
+    if (!primaryLink) return;
+
+    const channel = supabase
+      .channel('link-updates')
+      .on(
+        'postgres_changes',
+        {
+          event: 'UPDATE',
+          schema: 'public',
+          table: 'links',
+          filter: `id=eq.${primaryLink.id}`
+        },
+        (payload) => {
+          setPrimaryLink(payload.new as Link);
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [primaryLink?.id]);
 
   const [formData, setFormData] = useState({
     slug: "",
@@ -323,6 +349,18 @@ const AppPage = () => {
             <CardDescription>Link gratuito e permanente</CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
+            {/* Contador de Cliques */}
+            <div className="bg-gradient-to-br from-primary/10 to-primary/5 p-6 rounded-lg border-2 border-primary/20">
+              <div className="text-center">
+                <p className="text-sm text-muted-foreground mb-2">Total de Cliques</p>
+                <p className="text-5xl font-bold text-primary mb-1">
+                  {primaryLink.click_count || 0}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  Pessoas redirecionadas para seu WhatsApp
+                </p>
+              </div>
+            </div>
             <div className="flex items-center gap-4">
               <div className="flex-1 bg-background p-4 rounded-lg border border-border font-mono text-primary">
                 imobizap.app/{primaryLink.slug}

@@ -28,6 +28,11 @@ const Redirect = () => {
         const linkData = data[0];
         const { phone_number, message } = linkData;
 
+        // Increment click count
+        await supabase.rpc('increment_link_clicks', {
+          link_slug: slug
+        });
+
         // Build WhatsApp URL
         const cleanPhone = phone_number.replace(/\D/g, '');
         let whatsappUrl = `https://wa.me/${cleanPhone}`;
