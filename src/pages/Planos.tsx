@@ -51,9 +51,9 @@ const Planos = () => {
   };
 
   const basePrices = {
-    autonomo: 29.90,
-    pro: 49.90,
-    master: 99.90,
+    autonomo: 49,
+    pro: 99,
+    master: 199,
   };
 
   const getPrice = (plan: keyof typeof basePrices) => {
