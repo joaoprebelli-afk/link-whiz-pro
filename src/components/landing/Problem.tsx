@@ -11,7 +11,7 @@ export const Problem = () => {
       subtitle: "Para o cliente, é um trabalho extra. Para você, é uma venda que esfria antes mesmo de começar."
     },
     {
-      title: "Ninguém Salva Mais Números",
+      title: "Ninguém Salva Números",
       subtitle: "Se não for um clique direto para o WhatsApp, o cliente simplesmente desiste."
     },
     {
