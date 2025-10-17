@@ -4,7 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
-import { Copy, Download, Plus, Loader2 } from "lucide-react";
+import { Copy, Download, Plus, Loader2, Pencil, Check, X } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
@@ -38,6 +38,8 @@ const AppPage = () => {
   const [user, setUser] = useState<User | null>(null);
   const [primaryLink, setPrimaryLink] = useState<Link | null>(null);
   const [loading, setLoading] = useState(true);
+  const [isEditingMessage, setIsEditingMessage] = useState(false);
+  const [editedMessage, setEditedMessage] = useState("");
 
   useEffect(() => {
     // Verifica autenticação
@@ -164,6 +166,35 @@ const AppPage = () => {
       toast.success("Logout realizado com sucesso!");
     } catch (error) {
       toast.error("Erro ao fazer logout");
+    }
+  };
+
+  const handleEditMessage = () => {
+    setEditedMessage(primaryLink?.message || "");
+    setIsEditingMessage(true);
+  };
+
+  const handleCancelEdit = () => {
+    setIsEditingMessage(false);
+    setEditedMessage("");
+  };
+
+  const handleSaveMessage = async () => {
+    if (!primaryLink) return;
+
+    try {
+      const { error } = await supabase
+        .from('links')
+        .update({ message: editedMessage || null })
+        .eq('id', primaryLink.id);
+
+      if (error) throw error;
+
+      setPrimaryLink({ ...primaryLink, message: editedMessage || null });
+      setIsEditingMessage(false);
+      toast.success("Mensagem atualizada com sucesso!");
+    } catch (error: any) {
+      toast.error(error.message || "Erro ao atualizar mensagem");
     }
   };
 
@@ -299,6 +330,42 @@ const AppPage = () => {
               <Button variant="outline" size="icon" onClick={handleCopyLink}>
                 <Copy className="w-4 h-4" />
               </Button>
+            </div>
+
+            <div>
+              <Label className="mb-2 block">Mensagem Inicial</Label>
+              {isEditingMessage ? (
+                <div className="space-y-3">
+                  <Textarea
+                    value={editedMessage}
+                    onChange={(e) => setEditedMessage(e.target.value)}
+                    placeholder="Olá! Vi seu anúncio e gostaria de saber mais..."
+                    rows={4}
+                  />
+                  <div className="flex gap-2">
+                    <Button variant="hero" size="sm" onClick={handleSaveMessage}>
+                      <Check className="w-4 h-4 mr-2" />
+                      Salvar
+                    </Button>
+                    <Button variant="outline" size="sm" onClick={handleCancelEdit}>
+                      <X className="w-4 h-4 mr-2" />
+                      Cancelar
+                    </Button>
+                  </div>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  <div className="bg-background p-4 rounded-lg border border-border min-h-[100px]">
+                    <p className="text-sm text-muted-foreground">
+                      {primaryLink.message || "Nenhuma mensagem configurada"}
+                    </p>
+                  </div>
+                  <Button variant="outline" size="sm" onClick={handleEditMessage}>
+                    <Pencil className="w-4 h-4 mr-2" />
+                    Editar
+                  </Button>
+                </div>
+              )}
             </div>
 
             <div className="flex items-center gap-6">
