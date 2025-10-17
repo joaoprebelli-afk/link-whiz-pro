@@ -7,6 +7,7 @@ import Index from "./pages/Index";
 import Login from "./pages/Login";
 import AuthCallback from "./pages/AuthCallback";
 import AppPage from "./pages/App";
+import Planos from "./pages/Planos";
 import Redirect from "./pages/Redirect";
 import NotFound from "./pages/NotFound";
 
@@ -23,6 +24,7 @@ const App = () => (
           <Route path="/login" element={<Login />} />
           <Route path="/auth/callback" element={<AuthCallback />} />
           <Route path="/app" element={<AppPage />} />
+          <Route path="/planos" element={<Planos />} />
           {/* Dynamic route for link slugs - must be above catch-all */}
           <Route path="/:slug" element={<Redirect />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}

@@ -21,6 +21,9 @@ export const Header = ({ isLoggedIn = false, userPhoto, userName, onLogout }: He
         <nav>
           {isLoggedIn ? (
             <div className="flex items-center gap-4">
+              <Button asChild variant="outline" size="sm">
+                <Link to="/planos">Fazer Upgrade</Link>
+              </Button>
               <div className="flex items-center gap-2">
                 {userPhoto && (
                   <img 

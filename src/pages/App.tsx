@@ -494,10 +494,12 @@ const AppPage = () => {
               <p className="text-sm md:text-base text-muted-foreground mb-4 md:mb-6">
                 Você ainda não possui links de campanha
               </p>
-              <Button variant="hero" size="lg" className="w-full sm:w-auto text-sm md:text-base">
-                <Plus className="w-4 h-4 md:w-5 md:h-5 mr-2" />
-                <span className="hidden sm:inline">Comprar Novo Link de Campanha</span>
-                <span className="sm:hidden">Comprar Link de Campanha</span>
+              <Button asChild variant="hero" size="lg" className="w-full sm:w-auto text-sm md:text-base">
+                <a href="/planos">
+                  <Plus className="w-4 h-4 md:w-5 md:h-5 mr-2" />
+                  <span className="hidden sm:inline">Comprar Novo Link de Campanha</span>
+                  <span className="sm:hidden">Comprar Link de Campanha</span>
+                </a>
               </Button>
             </div>
           </CardContent>
