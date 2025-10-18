@@ -13,11 +13,12 @@ const RedirectFast = () => {
       }
 
       try {
-        // Get link data
+        // Get link data (retrocompatível com registros sem type)
         const { data: linkData, error: linkError } = await supabase
           .from('links')
           .select('type, phone_number, message, target_path, slug')
           .eq('slug', slug)
+          .or('type.in.(primary,vanity),type.is.null')
           .maybeSingle();
 
         if (linkError || !linkData) {
@@ -31,8 +32,8 @@ const RedirectFast = () => {
           return;
         }
 
-        // For primary links, redirect to WhatsApp
-        if (linkData.type === 'primary' && linkData.phone_number) {
+        // For primary links or legacy links without type, redirect to WhatsApp
+        if (linkData.phone_number && (!linkData.type || linkData.type === 'primary')) {
           const { phone_number, message } = linkData;
 
           // Increment click count and WhatsApp clicks in parallel

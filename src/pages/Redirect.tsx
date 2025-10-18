@@ -42,12 +42,12 @@ const Redirect = () => {
           link = data;
           linkError = error;
         } else {
-          // Fetch primary or vanity
+          // Fetch primary or vanity (retrocompatível com registros sem type)
           const { data, error } = await supabase
             .from('links')
             .select('*')
             .eq('slug', currentSlug)
-            .in('type', ['primary', 'vanity'])
+            .or('type.in.(primary,vanity),type.is.null')
             .maybeSingle();
           link = data;
           linkError = error;
