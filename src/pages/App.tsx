@@ -4,7 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
-import { Copy, Download, Plus, Loader2, Pencil, Check, X, BarChart3 } from "lucide-react";
+import { Copy, Download, Plus, Loader2, Pencil, Check, X, BarChart3, Upload, User as UserIcon } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
@@ -14,6 +14,7 @@ import { z } from "zod";
 import { QRCodeCanvas } from "qrcode.react";
 import { AliasManager } from "@/components/app/AliasManager";
 import { VanityManager } from "@/components/app/VanityManager";
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 
 const linkSchema = z.object({
   slug: z.string()
@@ -52,6 +53,9 @@ const AppPage = () => {
   const [userPlan, setUserPlan] = useState<string | null>(null);
   const [aliases, setAliases] = useState<string[]>([]);
   const [whatsappClicks, setWhatsappClicks] = useState<number>(0);
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Preview mode detection
   const isPreviewMode = window.location.hostname.includes('lovable.app') || import.meta.env.DEV;
@@ -104,14 +108,15 @@ const AppPage = () => {
       if (session) {
         setUser(session.user);
 
-        // Busca o plano do usuário
+        // Busca o plano do usuário e avatar
         const { data: profile } = await supabase
           .from('profiles')
-          .select('plan')
+          .select('plan, avatar_url')
           .eq('id', session.user.id)
           .maybeSingle();
         
         setUserPlan(profile?.plan || null);
+        setAvatarUrl(profile?.avatar_url || null);
 
         // Busca link primário
         const { data: links } = await supabase
@@ -299,6 +304,58 @@ const AppPage = () => {
     setEditedMessage("");
   };
 
+  const handleAvatarUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file || !user) return;
+
+    // Validar tipo de arquivo
+    if (!file.type.startsWith('image/')) {
+      toast.error('Por favor, selecione uma imagem válida');
+      return;
+    }
+
+    // Validar tamanho (max 5MB)
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error('A imagem deve ter no máximo 5MB');
+      return;
+    }
+
+    setUploadingAvatar(true);
+
+    try {
+      // Upload para storage/avatars/{user_id}/{filename}
+      const fileExt = file.name.split('.').pop();
+      const fileName = `${user.id}/${Date.now()}.${fileExt}`;
+      
+      const { error: uploadError } = await supabase.storage
+        .from('avatars')
+        .upload(fileName, file, { upsert: true });
+
+      if (uploadError) throw uploadError;
+
+      // Obter URL pública
+      const { data: { publicUrl } } = supabase.storage
+        .from('avatars')
+        .getPublicUrl(fileName);
+
+      // Atualizar profiles.avatar_url
+      const { error: updateError } = await supabase
+        .from('profiles')
+        .update({ avatar_url: publicUrl })
+        .eq('id', user.id);
+
+      if (updateError) throw updateError;
+
+      setAvatarUrl(publicUrl);
+      toast.success('Foto profissional atualizada com sucesso!');
+    } catch (error: any) {
+      console.error('Erro ao fazer upload:', error);
+      toast.error('Erro ao enviar a foto. Tente novamente.');
+    } finally {
+      setUploadingAvatar(false);
+    }
+  };
+
   const handleSaveMessage = async () => {
     if (!primaryLink) return;
 
@@ -451,6 +508,56 @@ const AppPage = () => {
                     )}
                   </div>
 
+                  {/* Campo de Upload de Foto */}
+                  <div>
+                    <Label htmlFor="avatar">
+                      Foto profissional (opcional)
+                    </Label>
+                    <div className="flex items-center gap-4 mt-2">
+                      <Avatar className="h-20 w-20">
+                        {avatarUrl ? (
+                          <AvatarImage src={avatarUrl} alt="Foto profissional" />
+                        ) : (
+                          <AvatarFallback className="bg-muted">
+                            <UserIcon className="h-10 w-10 text-muted-foreground" />
+                          </AvatarFallback>
+                        )}
+                      </Avatar>
+                      <div className="flex-1">
+                        <input
+                          ref={fileInputRef}
+                          type="file"
+                          accept="image/*"
+                          onChange={handleAvatarUpload}
+                          className="hidden"
+                          id="avatar-upload"
+                        />
+                        <Button
+                          type="button"
+                          variant="outline"
+                          onClick={() => fileInputRef.current?.click()}
+                          disabled={uploadingAvatar}
+                          className="w-full sm:w-auto"
+                        >
+                          {uploadingAvatar ? (
+                            <>
+                              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                              Enviando...
+                            </>
+                          ) : (
+                            <>
+                              <Upload className="mr-2 h-4 w-4" />
+                              Escolher foto
+                            </>
+                          )}
+                        </Button>
+                        <p className="text-xs text-muted-foreground mt-2">
+                          Sua foto aparecerá no seu cartão de contato e nas métricas.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
                   <Button type="submit" variant="hero" size="lg" className="w-full">
                     Criar Meu Link Grátis
                   </Button>
@@ -582,6 +689,67 @@ const AppPage = () => {
                   <Download className="w-4 h-4 mr-2" />
                   Baixar QR Code
                 </Button>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Configuração de Perfil */}
+        <Card className="mb-8">
+          <CardHeader>
+            <CardTitle>Configuração de Perfil</CardTitle>
+            <CardDescription>Personalize suas informações profissionais</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div>
+              <Label htmlFor="avatar-config">
+                Foto profissional (opcional)
+              </Label>
+              <div className="flex items-center gap-4 mt-3">
+                <Avatar className="h-24 w-24 border-2 border-border">
+                  {avatarUrl ? (
+                    <AvatarImage src={avatarUrl} alt="Foto profissional" />
+                  ) : (
+                    <AvatarFallback className="bg-muted">
+                      <UserIcon className="h-12 w-12 text-muted-foreground" />
+                    </AvatarFallback>
+                  )}
+                </Avatar>
+                <div className="flex-1">
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/*"
+                    onChange={handleAvatarUpload}
+                    className="hidden"
+                    id="avatar-config"
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => fileInputRef.current?.click()}
+                    disabled={uploadingAvatar}
+                    className="w-full sm:w-auto mb-2"
+                  >
+                    {uploadingAvatar ? (
+                      <>
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        Enviando...
+                      </>
+                    ) : (
+                      <>
+                        <Upload className="mr-2 h-4 w-4" />
+                        {avatarUrl ? 'Alterar foto' : 'Adicionar foto'}
+                      </>
+                    )}
+                  </Button>
+                  <p className="text-xs text-muted-foreground">
+                    Sua foto aparecerá no seu cartão de contato e nas métricas.
+                  </p>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    ✨ Disponível em todos os planos, inclusive Free.
+                  </p>
+                </div>
               </div>
             </div>
           </CardContent>
