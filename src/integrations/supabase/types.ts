@@ -14,6 +14,47 @@ export type Database = {
   }
   public: {
     Tables: {
+      analytics: {
+        Row: {
+          created_at: string
+          id: string
+          last_view_at: string | null
+          link_id: string
+          page_views: number
+          updated_at: string
+          vcard_downloads: number
+          whatsapp_clicks: number
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          last_view_at?: string | null
+          link_id: string
+          page_views?: number
+          updated_at?: string
+          vcard_downloads?: number
+          whatsapp_clicks?: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          last_view_at?: string | null
+          link_id?: string
+          page_views?: number
+          updated_at?: string
+          vcard_downloads?: number
+          whatsapp_clicks?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "analytics_link_id_fkey"
+            columns: ["link_id"]
+            isOneToOne: true
+            referencedRelation: "links"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       campaigns: {
         Row: {
           amount_invested: number
@@ -152,6 +193,18 @@ export type Database = {
         }[]
       }
       increment_link_clicks: {
+        Args: { link_slug: string }
+        Returns: undefined
+      }
+      increment_page_views: {
+        Args: { link_slug: string }
+        Returns: undefined
+      }
+      increment_vcard_downloads: {
+        Args: { link_slug: string }
+        Returns: undefined
+      }
+      increment_whatsapp_clicks: {
         Args: { link_slug: string }
         Returns: undefined
       }
