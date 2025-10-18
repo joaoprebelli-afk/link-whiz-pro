@@ -1,10 +1,13 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
-import { Loader2 } from "lucide-react";
+import { Loader2, Download } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 const Redirect = () => {
   const { slug } = useParams();
+  const [vcardUrl, setVcardUrl] = useState<string | null>(null);
+  const [showButton, setShowButton] = useState(false);
 
   useEffect(() => {
     const redirectToWhatsApp = async () => {
@@ -14,19 +17,29 @@ const Redirect = () => {
       }
 
       try {
-        // Call the secure function to get link data
-        const { data, error } = await supabase.rpc('get_link_by_slug', {
-          slug_text: slug
-        });
+        // Get link data including vcard_url
+        const { data: linkData, error: linkError } = await supabase
+          .from('links')
+          .select('phone_number, message, vcard_url')
+          .eq('slug', slug)
+          .eq('is_primary', true)
+          .maybeSingle();
 
-        if (error || !data || data.length === 0) {
+        if (linkError || !linkData) {
           // Silently redirect to home page if link not found
           window.location.href = '/';
           return;
         }
 
-        const linkData = data[0];
-        const { phone_number, message } = linkData;
+        const { phone_number, message, vcard_url } = linkData;
+
+        // Set vcard URL if available
+        if (vcard_url) {
+          setVcardUrl(vcard_url);
+        }
+
+        // Show button briefly before redirect
+        setShowButton(true);
 
         // Increment click count
         await supabase.rpc('increment_link_clicks', {
@@ -41,8 +54,10 @@ const Redirect = () => {
           whatsappUrl += `?text=${encodeURIComponent(message)}`;
         }
 
-        // Redirect to WhatsApp
-        window.location.href = whatsappUrl;
+        // Wait 2 seconds to allow user to download vCard, then redirect
+        setTimeout(() => {
+          window.location.href = whatsappUrl;
+        }, 2000);
       } catch (err) {
         // Silently redirect to home page on any error
         window.location.href = '/';
@@ -52,11 +67,30 @@ const Redirect = () => {
     redirectToWhatsApp();
   }, [slug]);
 
+  const handleDownloadVCard = () => {
+    if (vcardUrl) {
+      window.open(vcardUrl, '_blank');
+    }
+  };
+
   return (
     <div className="min-h-screen bg-background flex items-center justify-center">
-      <div className="text-center">
-        <Loader2 className="w-8 h-8 animate-spin text-primary mx-auto mb-4" />
+      <div className="text-center space-y-6">
+        <Loader2 className="w-8 h-8 animate-spin text-primary mx-auto" />
         <p className="text-muted-foreground">Redirecionando para o WhatsApp...</p>
+        
+        {showButton && vcardUrl && (
+          <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
+            <Button 
+              onClick={handleDownloadVCard}
+              size="lg"
+              className="gap-2"
+            >
+              <Download className="w-5 h-5" />
+              💾 Salvar Contato
+            </Button>
+          </div>
+        )}
       </div>
     </div>
   );

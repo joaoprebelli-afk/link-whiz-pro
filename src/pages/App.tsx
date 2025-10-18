@@ -22,7 +22,8 @@ const linkSchema = z.object({
   whatsapp: z.string()
     .min(1, "O telefone não pode estar vazio")
     .regex(/^\+\d{10,15}$/, "Formato inválido. Deve começar com + seguido de 10 a 15 dígitos"),
-  message: z.string().optional()
+  message: z.string().optional(),
+  email_profissional: z.string().email("E-mail inválido").optional().or(z.literal(""))
 });
 
 interface Link {
@@ -162,13 +163,15 @@ const AppPage = () => {
   const [formData, setFormData] = useState({
     slug: "",
     whatsapp: "",
-    message: ""
+    message: "",
+    email_profissional: ""
   });
 
   const [errors, setErrors] = useState<{
     slug?: string;
     whatsapp?: string;
     message?: string;
+    email_profissional?: string;
   }>({});
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -199,7 +202,8 @@ const AppPage = () => {
         body: {
           slug: formData.slug,
           phone_number: formData.whatsapp,
-          message: formData.message || null
+          message: formData.message || null,
+          email_profissional: formData.email_profissional || null
         }
       });
 
@@ -392,6 +396,26 @@ const AppPage = () => {
                     <p className="text-xs text-muted-foreground mt-2">
                       Essa mensagem aparecerá pré-digitada no WhatsApp do cliente
                     </p>
+                  </div>
+
+                  <div>
+                    <Label htmlFor="email_profissional">
+                      E-mail profissional (opcional)
+                      <span className="text-xs text-muted-foreground ml-2">
+                        💡 Se deixar em branco, usaremos o e-mail do Google automaticamente
+                      </span>
+                    </Label>
+                    <Input
+                      id="email_profissional"
+                      type="email"
+                      placeholder="ex: atendimento@seuimovel.com.br"
+                      value={formData.email_profissional}
+                      onChange={(e) => setFormData({...formData, email_profissional: e.target.value})}
+                      className="mt-2"
+                    />
+                    {errors.email_profissional && (
+                      <p className="text-xs text-destructive mt-2">{errors.email_profissional}</p>
+                    )}
                   </div>
 
                   <Button type="submit" variant="hero" size="lg" className="w-full">

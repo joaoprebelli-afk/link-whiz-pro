@@ -9,6 +9,7 @@ interface CreateLinkRequest {
   slug: string;
   phone_number: string;
   message?: string;
+  email_profissional?: string;
 }
 
 Deno.serve(async (req) => {
@@ -39,7 +40,7 @@ Deno.serve(async (req) => {
     console.log('User authenticated:', user.id);
 
     // Parse request body
-    const { slug, phone_number, message }: CreateLinkRequest = await req.json();
+    const { slug, phone_number, message, email_profissional }: CreateLinkRequest = await req.json();
 
     if (!slug || !phone_number) {
       return new Response(
@@ -81,6 +82,39 @@ Deno.serve(async (req) => {
       );
     }
 
+    // Generate vCard content
+    const fullName = user.user_metadata?.full_name || user.email?.split('@')[0] || 'Corretor';
+    const emailToUse = email_profissional || user.email || '';
+    const vcardContent = `BEGIN:VCARD
+VERSION:3.0
+FN:${fullName}
+EMAIL:${emailToUse}
+TEL;TYPE=CELL:${phone_number}
+URL:https://imobizap.app/${slug}
+ORG:ImobiZap
+TITLE:Corretor(a) de Imóveis
+NOTE:Contato gerado via ImobiZap
+END:VCARD`;
+
+    // Upload vCard to storage
+    const vcardFileName = `${user.id}/${slug}.vcf`;
+    const { error: uploadError } = await supabase.storage
+      .from('vcards')
+      .upload(vcardFileName, new Blob([vcardContent], { type: 'text/vcard' }), {
+        contentType: 'text/vcard',
+        upsert: true,
+      });
+
+    if (uploadError) {
+      console.error('Error uploading vCard:', uploadError);
+      // Continue without vCard - not critical
+    }
+
+    // Get public URL for vCard
+    const { data: { publicUrl } } = supabase.storage
+      .from('vcards')
+      .getPublicUrl(vcardFileName);
+
     // Create the new primary link
     const { data: newLink, error: insertError } = await supabase
       .from('links')
@@ -89,7 +123,9 @@ Deno.serve(async (req) => {
         slug,
         phone_number,
         message: message || null,
-        is_primary: true
+        email_profissional: email_profissional || null,
+        is_primary: true,
+        vcard_url: publicUrl,
       })
       .select()
       .single();

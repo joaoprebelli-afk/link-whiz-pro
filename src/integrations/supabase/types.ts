@@ -65,6 +65,7 @@ export type Database = {
         Row: {
           click_count: number
           created_at: string
+          email_profissional: string | null
           expires_at: string | null
           id: string
           is_primary: boolean
@@ -72,10 +73,12 @@ export type Database = {
           phone_number: string
           slug: string
           user_id: string
+          vcard_url: string | null
         }
         Insert: {
           click_count?: number
           created_at?: string
+          email_profissional?: string | null
           expires_at?: string | null
           id?: string
           is_primary?: boolean
@@ -83,10 +86,12 @@ export type Database = {
           phone_number: string
           slug: string
           user_id: string
+          vcard_url?: string | null
         }
         Update: {
           click_count?: number
           created_at?: string
+          email_profissional?: string | null
           expires_at?: string | null
           id?: string
           is_primary?: boolean
@@ -94,6 +99,7 @@ export type Database = {
           phone_number?: string
           slug?: string
           user_id?: string
+          vcard_url?: string | null
         }
         Relationships: []
       }
