@@ -42,6 +42,7 @@ const AppPage = () => {
   const [loading, setLoading] = useState(true);
   const [isEditingMessage, setIsEditingMessage] = useState(false);
   const [editedMessage, setEditedMessage] = useState("");
+  const [userPlan, setUserPlan] = useState<string | null>(null);
 
   // Preview mode detection
   const isPreviewMode = window.location.hostname.includes('lovable.app') || import.meta.env.DEV;
@@ -93,6 +94,15 @@ const AppPage = () => {
       // Fluxo normal de autenticação
       if (session) {
         setUser(session.user);
+
+        // Busca o plano do usuário
+        const { data: profile } = await supabase
+          .from('profiles')
+          .select('plan')
+          .eq('id', session.user.id)
+          .maybeSingle();
+        
+        setUserPlan(profile?.plan || null);
 
         // Busca link primário
         const { data: links } = await supabase
@@ -290,6 +300,21 @@ const AppPage = () => {
         />
         
         <div className="container mx-auto px-4 pt-24 pb-12">
+          {/* Seção do Plano */}
+          <Card className="mb-6 bg-gradient-to-r from-primary/5 to-primary/10 border-primary/20">
+            <CardContent className="flex flex-col sm:flex-row items-center justify-between gap-4 py-4">
+              <div>
+                <p className="text-sm text-muted-foreground">Plano atual</p>
+                <p className="text-xl font-bold capitalize">
+                  {userPlan || "Gratuito"}
+                </p>
+              </div>
+              <Button asChild variant="default">
+                <a href="/planos">Atualizar plano</a>
+              </Button>
+            </CardContent>
+          </Card>
+          
           <div className="max-w-2xl mx-auto">
             <div className="text-center mb-8">
               <h1 className="text-3xl md:text-4xl font-bold mb-3">Crie seu Link Grátis</h1>
@@ -392,6 +417,21 @@ const AppPage = () => {
       />
       
       <div className="container mx-auto px-4 pt-24 pb-12">
+        {/* Seção do Plano */}
+        <Card className="mb-6 bg-gradient-to-r from-primary/5 to-primary/10 border-primary/20">
+          <CardContent className="flex flex-col sm:flex-row items-center justify-between gap-4 py-4">
+            <div>
+              <p className="text-sm text-muted-foreground">Plano atual</p>
+              <p className="text-xl font-bold capitalize">
+                {userPlan || "Gratuito"}
+              </p>
+            </div>
+            <Button asChild variant="default">
+              <a href="/planos">Atualizar plano</a>
+            </Button>
+          </CardContent>
+        </Card>
+
         <h1 className="text-3xl md:text-4xl font-bold mb-6 md:mb-8">Meus Links</h1>
 
         {/* Link Principal */}

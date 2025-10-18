@@ -104,6 +104,7 @@ export type Database = {
           email: string
           full_name: string | null
           id: string
+          plan: string | null
           subscription_expires_at: string | null
           subscription_status: string
           updated_at: string
@@ -114,6 +115,7 @@ export type Database = {
           email: string
           full_name?: string | null
           id: string
+          plan?: string | null
           subscription_expires_at?: string | null
           subscription_status?: string
           updated_at?: string
@@ -124,6 +126,7 @@ export type Database = {
           email?: string
           full_name?: string | null
           id?: string
+          plan?: string | null
           subscription_expires_at?: string | null
           subscription_status?: string
           updated_at?: string
