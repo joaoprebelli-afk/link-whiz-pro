@@ -14,6 +14,53 @@ export type Database = {
   }
   public: {
     Tables: {
+      campaigns: {
+        Row: {
+          amount_invested: number
+          clicks: number
+          created_at: string
+          fee: number
+          id: string
+          impressions: number
+          leads: number
+          plan: string
+          roi_estimated: number
+          user_id: string
+        }
+        Insert: {
+          amount_invested?: number
+          clicks?: number
+          created_at?: string
+          fee?: number
+          id?: string
+          impressions?: number
+          leads?: number
+          plan: string
+          roi_estimated?: number
+          user_id: string
+        }
+        Update: {
+          amount_invested?: number
+          clicks?: number
+          created_at?: string
+          fee?: number
+          id?: string
+          impressions?: number
+          leads?: number
+          plan?: string
+          roi_estimated?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "campaigns_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       links: {
         Row: {
           click_count: number
