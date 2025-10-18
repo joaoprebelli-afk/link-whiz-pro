@@ -6,7 +6,7 @@ const RedirectFast = () => {
   const { slug } = useParams();
 
   useEffect(() => {
-    const redirectToWhatsApp = async () => {
+    const handleRedirect = async () => {
       if (!slug) {
         window.location.href = '/';
         return;
@@ -16,9 +16,8 @@ const RedirectFast = () => {
         // Get link data
         const { data: linkData, error: linkError } = await supabase
           .from('links')
-          .select('phone_number, message')
+          .select('type, phone_number, message, target_path, slug')
           .eq('slug', slug)
-          .eq('is_primary', true)
           .maybeSingle();
 
         if (linkError || !linkData) {
@@ -26,30 +25,41 @@ const RedirectFast = () => {
           return;
         }
 
-        const { phone_number, message } = linkData;
-
-        // Increment click count and WhatsApp clicks in parallel
-        await Promise.all([
-          supabase.rpc('increment_link_clicks', { link_slug: slug }),
-          supabase.rpc('increment_whatsapp_clicks', { link_slug: slug })
-        ]);
-
-        // Build WhatsApp URL
-        const cleanPhone = phone_number.replace(/\D/g, '');
-        let whatsappUrl = `https://wa.me/${cleanPhone}`;
-        
-        if (message) {
-          whatsappUrl += `?text=${encodeURIComponent(message)}`;
+        // If vanity, redirect to target_path (301)
+        if (linkData.type === 'vanity' && linkData.target_path) {
+          window.location.href = linkData.target_path;
+          return;
         }
 
-        // Immediate redirect
-        window.location.href = whatsappUrl;
+        // For primary links, redirect to WhatsApp
+        if (linkData.type === 'primary' && linkData.phone_number) {
+          const { phone_number, message } = linkData;
+
+          // Increment click count and WhatsApp clicks in parallel
+          await Promise.all([
+            supabase.rpc('increment_link_clicks', { link_slug: slug }),
+            supabase.rpc('increment_whatsapp_clicks', { link_slug: slug })
+          ]);
+
+          // Build WhatsApp URL
+          const cleanPhone = phone_number.replace(/\D/g, '');
+          let whatsappUrl = `https://wa.me/${cleanPhone}`;
+          
+          if (message) {
+            whatsappUrl += `?text=${encodeURIComponent(message)}`;
+          }
+
+          // Immediate redirect
+          window.location.href = whatsappUrl;
+        } else {
+          window.location.href = '/';
+        }
       } catch (err) {
         window.location.href = '/';
       }
     };
 
-    redirectToWhatsApp();
+    handleRedirect();
   }, [slug]);
 
   return null;

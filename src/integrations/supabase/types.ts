@@ -16,6 +16,7 @@ export type Database = {
     Tables: {
       analytics: {
         Row: {
+          alias: string | null
           created_at: string
           id: string
           last_view_at: string | null
@@ -26,6 +27,7 @@ export type Database = {
           whatsapp_clicks: number
         }
         Insert: {
+          alias?: string | null
           created_at?: string
           id?: string
           last_view_at?: string | null
@@ -36,6 +38,7 @@ export type Database = {
           whatsapp_clicks?: number
         }
         Update: {
+          alias?: string | null
           created_at?: string
           id?: string
           last_view_at?: string | null
@@ -104,6 +107,7 @@ export type Database = {
       }
       links: {
         Row: {
+          alias: string | null
           click_count: number
           created_at: string
           email_profissional: string | null
@@ -113,10 +117,13 @@ export type Database = {
           message: string | null
           phone_number: string
           slug: string
+          target_path: string | null
+          type: Database["public"]["Enums"]["link_type"]
           user_id: string
           vcard_url: string | null
         }
         Insert: {
+          alias?: string | null
           click_count?: number
           created_at?: string
           email_profissional?: string | null
@@ -126,10 +133,13 @@ export type Database = {
           message?: string | null
           phone_number: string
           slug: string
+          target_path?: string | null
+          type?: Database["public"]["Enums"]["link_type"]
           user_id: string
           vcard_url?: string | null
         }
         Update: {
+          alias?: string | null
           click_count?: number
           created_at?: string
           email_profissional?: string | null
@@ -139,6 +149,8 @@ export type Database = {
           message?: string | null
           phone_number?: string
           slug?: string
+          target_path?: string | null
+          type?: Database["public"]["Enums"]["link_type"]
           user_id?: string
           vcard_url?: string | null
         }
@@ -185,6 +197,13 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      can_create_link: {
+        Args: {
+          p_type: Database["public"]["Enums"]["link_type"]
+          p_user_id: string
+        }
+        Returns: boolean
+      }
       get_link_by_slug: {
         Args: { slug_text: string }
         Returns: {
@@ -192,25 +211,33 @@ export type Database = {
           phone_number: string
         }[]
       }
+      get_plan_limits: {
+        Args: { user_plan: string }
+        Returns: Json
+      }
       increment_link_clicks: {
         Args: { link_slug: string }
         Returns: undefined
       }
       increment_page_views: {
-        Args: { link_slug: string }
+        Args: { link_alias?: string; link_slug: string } | { link_slug: string }
         Returns: undefined
       }
       increment_vcard_downloads: {
-        Args: { link_slug: string }
+        Args: { link_alias?: string; link_slug: string } | { link_slug: string }
         Returns: undefined
       }
       increment_whatsapp_clicks: {
-        Args: { link_slug: string }
+        Args: { link_alias?: string; link_slug: string } | { link_slug: string }
         Returns: undefined
+      }
+      suggest_unique_slug: {
+        Args: { p_base_slug: string; p_first_name: string }
+        Returns: string
       }
     }
     Enums: {
-      [_ in never]: never
+      link_type: "primary" | "alias" | "vanity"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -337,6 +364,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      link_type: ["primary", "alias", "vanity"],
+    },
   },
 } as const

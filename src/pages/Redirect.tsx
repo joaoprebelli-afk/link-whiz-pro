@@ -1,96 +1,132 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
-import { MessageCircle, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-
-interface ProfileData {
-  full_name: string | null;
-  avatar_url: string | null;
-}
+import { Card, CardContent } from "@/components/ui/card";
+import { MessageSquare, Download, ExternalLink } from "lucide-react";
+import { QRCodeSVG } from "qrcode.react";
 
 const Redirect = () => {
   const { slug } = useParams();
-  const [vcardUrl, setVcardUrl] = useState<string | null>(null);
-  const [profile, setProfile] = useState<ProfileData | null>(null);
-  const [phoneNumber, setPhoneNumber] = useState("");
-  const [message, setMessage] = useState("");
+  const navigate = useNavigate();
+  const [linkData, setLinkData] = useState<any>(null);
+  const [profile, setProfile] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
+  // Parse slug and alias from URL
+  const pathParts = window.location.pathname.split('/').filter(Boolean);
+  const currentSlug = pathParts[0];
+  const currentAlias = pathParts[1] || null;
+
   useEffect(() => {
-    const loadData = async () => {
-      if (!slug) {
-        window.location.href = '/';
+    const fetchLinkData = async () => {
+      if (!currentSlug) {
+        setLoading(false);
         return;
       }
 
       try {
-        // Get link data
-        const { data: linkData, error: linkError } = await supabase
-          .from('links')
-          .select('phone_number, message, vcard_url, user_id')
-          .eq('slug', slug)
-          .eq('is_primary', true)
-          .maybeSingle();
+        // Get link data based on type
+        let link;
+        let linkError;
 
-        if (linkError || !linkData) {
-          window.location.href = '/';
+        if (currentAlias) {
+          // Fetch alias link
+          const { data, error } = await supabase
+            .from('links')
+            .select('*')
+            .eq('slug', currentSlug)
+            .eq('alias', currentAlias)
+            .eq('type', 'alias')
+            .maybeSingle();
+          link = data;
+          linkError = error;
+        } else {
+          // Fetch primary or vanity
+          const { data, error } = await supabase
+            .from('links')
+            .select('*')
+            .eq('slug', currentSlug)
+            .in('type', ['primary', 'vanity'])
+            .maybeSingle();
+          link = data;
+          linkError = error;
+        }
+
+        if (linkError) {
+          console.error('Error fetching link:', linkError);
+          setLoading(false);
           return;
         }
 
+        if (!link) {
+          setLoading(false);
+          return;
+        }
+
+        // If vanity, redirect (301)
+        if (link.type === 'vanity' && link.target_path) {
+          window.location.href = link.target_path;
+          return;
+        }
+
+        setLinkData(link);
+
         // Get profile data
-        const { data: profileData } = await supabase
+        const { data: profileData, error: profileError } = await supabase
           .from('profiles')
           .select('full_name, avatar_url')
-          .eq('id', linkData.user_id)
-          .maybeSingle();
+          .eq('id', link.user_id)
+          .single();
 
-        setPhoneNumber(linkData.phone_number);
-        setMessage(linkData.message || "");
-        setVcardUrl(linkData.vcard_url);
-        setProfile(profileData);
+        if (!profileError && profileData) {
+          setProfile(profileData);
+        }
 
         // Increment page views
-        await supabase.rpc('increment_page_views', { link_slug: slug });
+        await supabase.rpc('increment_page_views', { 
+          link_slug: currentSlug,
+          link_alias: currentAlias 
+        });
       } catch (err) {
-        console.error('Error loading data:', err);
-        window.location.href = '/';
+        console.error('Error:', err);
       } finally {
         setLoading(false);
       }
     };
 
-    loadData();
-  }, [slug]);
+    fetchLinkData();
+  }, [currentSlug, currentAlias]);
 
   const handleWhatsAppClick = async () => {
-    if (!slug) return;
+    if (!linkData?.phone_number) return;
 
     // Increment WhatsApp clicks
-    await supabase.rpc('increment_whatsapp_clicks', { link_slug: slug });
+    await supabase.rpc('increment_whatsapp_clicks', { 
+      link_slug: currentSlug || '',
+      link_alias: currentAlias 
+    });
 
-    // Increment link clicks (legacy counter)
-    await supabase.rpc('increment_link_clicks', { link_slug: slug });
-
-    // Build WhatsApp URL
-    const cleanPhone = phoneNumber.replace(/\D/g, '');
+    const cleanPhone = linkData.phone_number.replace(/\D/g, '');
     let whatsappUrl = `https://wa.me/${cleanPhone}`;
     
-    if (message) {
-      whatsappUrl += `?text=${encodeURIComponent(message)}`;
+    if (linkData.message) {
+      whatsappUrl += `?text=${encodeURIComponent(linkData.message)}`;
     }
 
-    window.location.href = whatsappUrl;
+    window.open(whatsappUrl, '_blank');
   };
 
   const handleDownloadVCard = async () => {
-    if (!vcardUrl || !slug) return;
+    if (!linkData?.vcard_url) return;
 
     // Increment vCard downloads
-    await supabase.rpc('increment_vcard_downloads', { link_slug: slug });
+    await supabase.rpc('increment_vcard_downloads', { 
+      link_slug: currentSlug || '',
+      link_alias: currentAlias 
+    });
 
-    window.open(vcardUrl, '_blank');
+    window.open(linkData.vcard_url, '_blank');
   };
 
   if (loading) {
@@ -101,8 +137,22 @@ const Redirect = () => {
     );
   }
 
+  if (!linkData) {
+    return (
+      <div className="min-h-screen bg-white flex items-center justify-center p-4">
+        <div className="text-center space-y-4">
+          <h1 className="text-2xl font-bold text-gray-900">Link não encontrado</h1>
+          <p className="text-gray-600">Este link não existe ou foi removido.</p>
+          <Button onClick={() => navigate('/')} variant="outline">
+            Voltar à página inicial
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
   const initials = profile?.full_name
-    ? profile.full_name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2)
+    ? profile.full_name.split(' ').map((n: string) => n[0]).join('').toUpperCase().slice(0, 2)
     : '?';
 
   return (
@@ -110,12 +160,19 @@ const Redirect = () => {
       <div className="w-full max-w-md space-y-6">
         {/* Avatar */}
         <div className="flex justify-center">
-          <Avatar className="w-32 h-32 border-4 border-gray-200">
-            <AvatarImage src={profile?.avatar_url || undefined} alt={profile?.full_name || 'Perfil'} />
-            <AvatarFallback className="text-3xl bg-gray-100 text-gray-700">
-              {initials}
-            </AvatarFallback>
-          </Avatar>
+          <div className="w-32 h-32 rounded-full overflow-hidden border-4 border-gray-200 bg-gray-100 flex items-center justify-center">
+            {profile?.avatar_url ? (
+              <img 
+                src={profile.avatar_url} 
+                alt={profile.full_name || 'Perfil'} 
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <span className="text-3xl text-gray-700 font-semibold">
+                {initials}
+              </span>
+            )}
+          </div>
         </div>
 
         {/* Name and Title */}
@@ -124,20 +181,27 @@ const Redirect = () => {
             {profile?.full_name || 'Corretor(a)'}
           </h1>
           <p className="text-gray-600">Corretor(a) de Imóveis</p>
+          {currentAlias && (
+            <p className="text-sm text-primary font-medium">
+              {currentAlias}
+            </p>
+          )}
         </div>
 
         {/* Buttons */}
         <div className="space-y-3 pt-4">
-          <Button
-            onClick={handleWhatsAppClick}
-            size="lg"
-            className="w-full h-14 text-lg bg-[#25D366] hover:bg-[#20BA5A] text-white"
-          >
-            <MessageCircle className="w-6 h-6 mr-2" />
-            Falar no WhatsApp
-          </Button>
+          {linkData.phone_number && (
+            <Button
+              onClick={handleWhatsAppClick}
+              size="lg"
+              className="w-full h-14 text-lg bg-[#25D366] hover:bg-[#20BA5A] text-white"
+            >
+              <MessageSquare className="w-6 h-6 mr-2" />
+              Falar no WhatsApp
+            </Button>
+          )}
 
-          {vcardUrl && (
+          {linkData.vcard_url && (
             <Button
               onClick={handleDownloadVCard}
               size="lg"

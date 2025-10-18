@@ -12,6 +12,8 @@ import { supabase } from "@/integrations/supabase/client";
 import type { User } from "@supabase/supabase-js";
 import { z } from "zod";
 import { QRCodeCanvas } from "qrcode.react";
+import { AliasManager } from "@/components/app/AliasManager";
+import { VanityManager } from "@/components/app/VanityManager";
 
 const linkSchema = z.object({
   slug: z.string()
@@ -44,6 +46,7 @@ const AppPage = () => {
   const [isEditingMessage, setIsEditingMessage] = useState(false);
   const [editedMessage, setEditedMessage] = useState("");
   const [userPlan, setUserPlan] = useState<string | null>(null);
+  const [aliases, setAliases] = useState<string[]>([]);
 
   // Preview mode detection
   const isPreviewMode = window.location.hostname.includes('lovable.app') || import.meta.env.DEV;
@@ -244,6 +247,20 @@ const AppPage = () => {
     link.click();
     
     toast.success("QR Code baixado!");
+  };
+
+  const fetchAliasesFromDB = async () => {
+    if (!user || !primaryLink) return;
+    
+    const { data: aliasData } = await supabase
+      .from('links')
+      .select('alias')
+      .eq('user_id', user.id)
+      .eq('type', 'alias');
+    
+    if (aliasData) {
+      setAliases(aliasData.map(a => a.alias).filter(Boolean));
+    }
   };
 
   const handleLogout = async () => {
@@ -553,6 +570,30 @@ const AppPage = () => {
             </div>
           </CardContent>
         </Card>
+
+        {/* Gerenciador de Aliases */}
+        {user && primaryLink && (
+          <div className="mb-8">
+            <AliasManager 
+              userId={user.id}
+              userPlan={userPlan || 'free'}
+              primarySlug={primaryLink.slug}
+              onAliasesChange={fetchAliasesFromDB}
+            />
+          </div>
+        )}
+
+        {/* Gerenciador de Vanity Links */}
+        {user && primaryLink && (
+          <div className="mb-8">
+            <VanityManager 
+              userId={user.id}
+              userPlan={userPlan || 'free'}
+              primarySlug={primaryLink.slug}
+              aliases={aliases}
+            />
+          </div>
+        )}
 
         {/* Links de Campanha */}
         <Card>
