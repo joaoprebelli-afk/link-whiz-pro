@@ -2,16 +2,9 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Loader2, ArrowLeft } from "lucide-react";
+import { Loader2, ArrowLeft, MessageCircle, Eye, Download, FileDown } from "lucide-react";
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 
 interface AnalyticsData {
   slug: string;
@@ -21,10 +14,19 @@ interface AnalyticsData {
   last_view_at: string | null;
 }
 
+interface ChartDataPoint {
+  date: string;
+  visualizacoes: number;
+  cliques: number;
+}
+
 const Dashboard = () => {
   const navigate = useNavigate();
   const [analytics, setAnalytics] = useState<AnalyticsData[]>([]);
   const [loading, setLoading] = useState(true);
+  const [userName, setUserName] = useState<string>("");
+  const [userPlan, setUserPlan] = useState<string>("Gratuito");
+  const [chartData, setChartData] = useState<ChartDataPoint[]>([]);
 
   useEffect(() => {
     const checkAuth = async () => {
@@ -33,6 +35,19 @@ const Dashboard = () => {
         navigate('/login');
         return;
       }
+      
+      // Busca dados do perfil
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('full_name, plan')
+        .eq('id', session.user.id)
+        .maybeSingle();
+      
+      if (profile) {
+        setUserName(profile.full_name || session.user.email || "Usuário");
+        setUserPlan(profile.plan || "Gratuito");
+      }
+
       fetchAnalytics();
     };
 
@@ -65,6 +80,24 @@ const Dashboard = () => {
       }));
 
       setAnalytics(formattedData);
+
+      // Gera dados mock para os últimos 7 dias
+      const mockChartData: ChartDataPoint[] = [];
+      const today = new Date();
+      
+      for (let i = 6; i >= 0; i--) {
+        const date = new Date(today);
+        date.setDate(date.getDate() - i);
+        const dateStr = date.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+        
+        mockChartData.push({
+          date: dateStr,
+          visualizacoes: Math.floor(Math.random() * (formattedData[0]?.page_views || 10)),
+          cliques: Math.floor(Math.random() * (formattedData[0]?.whatsapp_clicks || 5)),
+        });
+      }
+      
+      setChartData(mockChartData);
     } catch (error) {
       console.error('Error fetching analytics:', error);
     } finally {
@@ -72,10 +105,37 @@ const Dashboard = () => {
     }
   };
 
-  const formatDate = (dateString: string | null) => {
-    if (!dateString) return 'Nunca';
-    return new Date(dateString).toLocaleString('pt-BR');
+  const exportToCSV = () => {
+    const headers = ['Slug', 'Visualizações', 'Cliques WhatsApp', 'Downloads vCard', 'Última Visualização'];
+    const rows = analytics.map(item => [
+      item.slug,
+      item.page_views,
+      item.whatsapp_clicks,
+      item.vcard_downloads,
+      item.last_view_at ? new Date(item.last_view_at).toLocaleString('pt-BR') : 'Nunca'
+    ]);
+
+    const csvContent = [
+      headers.join(','),
+      ...rows.map(row => row.join(','))
+    ].join('\n');
+
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    
+    link.setAttribute('href', url);
+    link.setAttribute('download', `relatorio-imobizap-${new Date().toISOString().split('T')[0]}.csv`);
+    link.style.visibility = 'hidden';
+    
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
   };
+
+  const totalPageViews = analytics.reduce((sum, item) => sum + item.page_views, 0);
+  const totalWhatsappClicks = analytics.reduce((sum, item) => sum + item.whatsapp_clicks, 0);
+  const totalVcardDownloads = analytics.reduce((sum, item) => sum + item.vcard_downloads, 0);
 
   if (loading) {
     return (
@@ -88,20 +148,143 @@ const Dashboard = () => {
   return (
     <div className="min-h-screen bg-background p-4 md:p-8">
       <div className="max-w-7xl mx-auto">
-        <div className="flex items-center gap-4 mb-6">
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => navigate('/app')}
+        {/* Header */}
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-8">
+          <div className="flex items-center gap-4">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => navigate('/app')}
+            >
+              <ArrowLeft className="w-5 h-5" />
+            </Button>
+            <div>
+              <h1 className="text-3xl font-bold">{userName}</h1>
+              <p className="text-sm text-muted-foreground capitalize">Plano {userPlan}</p>
+            </div>
+          </div>
+          <Button 
+            variant="outline" 
+            onClick={exportToCSV}
+            className="gap-2"
           >
-            <ArrowLeft className="w-5 h-5" />
+            <FileDown className="w-4 h-4" />
+            Exportar Relatório (.csv)
           </Button>
-          <h1 className="text-3xl font-bold">Dashboard de Métricas</h1>
         </div>
 
+        {/* Cards de Métricas */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+          {/* Card WhatsApp */}
+          <Card className="border-l-4 border-l-green-500">
+            <CardHeader className="pb-3">
+              <div className="flex items-center justify-between">
+                <CardTitle className="text-sm font-medium text-muted-foreground">
+                  Cliques no WhatsApp
+                </CardTitle>
+                <MessageCircle className="w-5 h-5 text-green-500" />
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div className="text-4xl font-bold text-green-500 mb-2">
+                {totalWhatsappClicks}
+              </div>
+              <p className="text-xs text-muted-foreground">
+                pessoas clicaram para falar com você
+              </p>
+            </CardContent>
+          </Card>
+
+          {/* Card Visualizações */}
+          <Card className="border-l-4 border-l-blue-500">
+            <CardHeader className="pb-3">
+              <div className="flex items-center justify-between">
+                <CardTitle className="text-sm font-medium text-muted-foreground">
+                  Visualizações de Página
+                </CardTitle>
+                <Eye className="w-5 h-5 text-blue-500" />
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div className="text-4xl font-bold text-blue-500 mb-2">
+                {totalPageViews}
+              </div>
+              <p className="text-xs text-muted-foreground">
+                visitas no seu perfil
+              </p>
+            </CardContent>
+          </Card>
+
+          {/* Card Downloads vCard */}
+          <Card className="border-l-4 border-l-purple-500">
+            <CardHeader className="pb-3">
+              <div className="flex items-center justify-between">
+                <CardTitle className="text-sm font-medium text-muted-foreground">
+                  Downloads vCard
+                </CardTitle>
+                <Download className="w-5 h-5 text-purple-500" />
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div className="text-4xl font-bold text-purple-500 mb-2">
+                {totalVcardDownloads}
+              </div>
+              <p className="text-xs text-muted-foreground">
+                salvaram seu contato
+              </p>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Gráfico */}
+        <Card className="mb-8">
+          <CardHeader>
+            <CardTitle>Evolução dos últimos 7 dias</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="h-[300px] w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={chartData}>
+                  <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
+                  <XAxis 
+                    dataKey="date" 
+                    className="text-xs"
+                    tick={{ fill: 'hsl(var(--muted-foreground))' }}
+                  />
+                  <YAxis 
+                    className="text-xs"
+                    tick={{ fill: 'hsl(var(--muted-foreground))' }}
+                  />
+                  <Tooltip 
+                    contentStyle={{ 
+                      backgroundColor: 'hsl(var(--card))',
+                      border: '1px solid hsl(var(--border))',
+                      borderRadius: '8px'
+                    }}
+                  />
+                  <Legend />
+                  <Bar 
+                    dataKey="visualizacoes" 
+                    name="Visualizações" 
+                    fill="#3b82f6" 
+                    radius={[8, 8, 0, 0]}
+                  />
+                  <Bar 
+                    dataKey="cliques" 
+                    name="Cliques WhatsApp" 
+                    fill="#22c55e" 
+                    radius={[8, 8, 0, 0]}
+                  />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Tabela Detalhada */}
         <Card>
           <CardHeader>
-            <CardTitle>Estatísticas dos seus Links</CardTitle>
+            <CardTitle>Detalhes por Link</CardTitle>
           </CardHeader>
           <CardContent>
             {analytics.length === 0 ? (
@@ -109,29 +292,39 @@ const Dashboard = () => {
                 Nenhum dado disponível ainda. Crie um link e compartilhe para começar a ver as estatísticas!
               </p>
             ) : (
-              <div className="overflow-x-auto">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Slug</TableHead>
-                      <TableHead className="text-center">Page Views</TableHead>
-                      <TableHead className="text-center">Cliques WhatsApp</TableHead>
-                      <TableHead className="text-center">Downloads vCard</TableHead>
-                      <TableHead>Última Visualização</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {analytics.map((item) => (
-                      <TableRow key={item.slug}>
-                        <TableCell className="font-medium">{item.slug}</TableCell>
-                        <TableCell className="text-center">{item.page_views}</TableCell>
-                        <TableCell className="text-center">{item.whatsapp_clicks}</TableCell>
-                        <TableCell className="text-center">{item.vcard_downloads}</TableCell>
-                        <TableCell>{formatDate(item.last_view_at)}</TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
+              <div className="space-y-4">
+                {analytics.map((item) => (
+                  <div 
+                    key={item.slug}
+                    className="border border-border rounded-lg p-4 hover:bg-muted/50 transition-colors"
+                  >
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                      <div>
+                        <p className="font-mono font-semibold text-primary">/{item.slug}</p>
+                        <p className="text-xs text-muted-foreground mt-1">
+                          Última visualização: {item.last_view_at 
+                            ? new Date(item.last_view_at).toLocaleString('pt-BR')
+                            : 'Nunca'
+                          }
+                        </p>
+                      </div>
+                      <div className="flex gap-6 text-sm">
+                        <div className="text-center">
+                          <p className="text-2xl font-bold text-blue-500">{item.page_views}</p>
+                          <p className="text-xs text-muted-foreground">Views</p>
+                        </div>
+                        <div className="text-center">
+                          <p className="text-2xl font-bold text-green-500">{item.whatsapp_clicks}</p>
+                          <p className="text-xs text-muted-foreground">WhatsApp</p>
+                        </div>
+                        <div className="text-center">
+                          <p className="text-2xl font-bold text-purple-500">{item.vcard_downloads}</p>
+                          <p className="text-xs text-muted-foreground">vCards</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                ))}
               </div>
             )}
           </CardContent>

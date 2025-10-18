@@ -37,6 +37,10 @@ interface Link {
   click_count: number;
 }
 
+interface Analytics {
+  whatsapp_clicks: number;
+}
+
 const AppPage = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -47,6 +51,7 @@ const AppPage = () => {
   const [editedMessage, setEditedMessage] = useState("");
   const [userPlan, setUserPlan] = useState<string | null>(null);
   const [aliases, setAliases] = useState<string[]>([]);
+  const [whatsappClicks, setWhatsappClicks] = useState<number>(0);
 
   // Preview mode detection
   const isPreviewMode = window.location.hostname.includes('lovable.app') || import.meta.env.DEV;
@@ -117,6 +122,17 @@ const AppPage = () => {
           .maybeSingle();
 
         setPrimaryLink(links);
+
+        // Busca métricas de WhatsApp da tabela analytics
+        if (links) {
+          const { data: analyticsData } = await supabase
+            .from('analytics')
+            .select('whatsapp_clicks')
+            .eq('link_id', links.id)
+            .maybeSingle();
+          
+          setWhatsappClicks(analyticsData?.whatsapp_clicks || 0);
+        }
       }
       
       setLoading(false);
@@ -487,10 +503,10 @@ const AppPage = () => {
               <div className="text-center">
                 <p className="text-xs md:text-sm text-muted-foreground mb-2">Total de Cliques</p>
                 <p className="text-4xl md:text-5xl font-bold text-primary mb-1">
-                  {primaryLink.click_count || 0}
+                  {whatsappClicks}
                 </p>
                 <p className="text-xs text-muted-foreground mb-4">
-                  Pessoas redirecionadas para seu WhatsApp
+                  {whatsappClicks === 1 ? 'Pessoa redirecionada' : 'Pessoas redirecionadas'} para seu WhatsApp
                 </p>
                 <Button 
                   variant="outline" 
