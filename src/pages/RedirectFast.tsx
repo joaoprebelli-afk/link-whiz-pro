@@ -13,38 +13,36 @@ const RedirectFast = () => {
       }
 
       try {
-        // Get link data (retrocompatível com registros sem type)
-        const { data: linkData, error: linkError } = await supabase
-          .from('links')
-          .select('type, phone_number, message, target_path, slug')
-          .eq('slug', slug)
-          .or('type.in.(primary,vanity),type.is.null')
-          .maybeSingle();
+        // Call public RPC to get link info
+        const { data, error } = await supabase.rpc('get_public_link_and_profile', {
+          slug_text: slug,
+          alias_text: null
+        });
 
-        if (linkError || !linkData) {
+        if (error || !data || data.length === 0) {
           window.location.href = '/';
           return;
         }
 
+        const linkInfo = data[0];
+
         // If vanity, redirect to target_path (301)
-        if (linkData.type === 'vanity' && linkData.target_path) {
-          window.location.href = linkData.target_path;
+        if (linkInfo.type === 'vanity' && linkInfo.target_path) {
+          window.location.href = linkInfo.target_path;
           return;
         }
 
-        // For primary links or legacy links without type, redirect to WhatsApp
-        if (linkData.phone_number && (!linkData.type || linkData.type === 'primary')) {
-          const { phone_number, message } = linkData;
-
+        // For primary links, redirect to WhatsApp
+        if (linkInfo.phone_number && (linkInfo.type === 'primary' || !linkInfo.type)) {
           // Increment WhatsApp clicks
           await supabase.rpc('increment_whatsapp_clicks', { link_slug: slug });
 
           // Build WhatsApp URL
-          const cleanPhone = phone_number.replace(/\D/g, '');
+          const cleanPhone = linkInfo.phone_number.replace(/\D/g, '');
           let whatsappUrl = `https://wa.me/${cleanPhone}`;
           
-          if (message) {
-            whatsappUrl += `?text=${encodeURIComponent(message)}`;
+          if (linkInfo.message) {
+            whatsappUrl += `?text=${encodeURIComponent(linkInfo.message)}`;
           }
 
           // Immediate redirect

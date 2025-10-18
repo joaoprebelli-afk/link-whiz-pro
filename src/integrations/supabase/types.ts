@@ -215,6 +215,19 @@ export type Database = {
         Args: { user_plan: string }
         Returns: Json
       }
+      get_public_link_and_profile: {
+        Args: { alias_text?: string; slug_text: string }
+        Returns: {
+          avatar_url: string
+          full_name: string
+          message: string
+          phone_number: string
+          slug: string
+          target_path: string
+          type: Database["public"]["Enums"]["link_type"]
+          vcard_url: string
+        }[]
+      }
       increment_link_clicks: {
         Args: { link_slug: string }
         Returns: undefined

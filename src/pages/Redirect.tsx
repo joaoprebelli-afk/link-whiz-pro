@@ -26,62 +26,45 @@ const Redirect = () => {
       }
 
       try {
-        // Get link data based on type
-        let link;
-        let linkError;
+        // Call public RPC to get link + profile in one call
+        const { data, error } = await supabase.rpc('get_public_link_and_profile', {
+          slug_text: currentSlug,
+          alias_text: currentAlias
+        });
 
-        if (currentAlias) {
-          // Fetch alias link
-          const { data, error } = await supabase
-            .from('links')
-            .select('*')
-            .eq('slug', currentSlug)
-            .eq('alias', currentAlias)
-            .eq('type', 'alias')
-            .maybeSingle();
-          link = data;
-          linkError = error;
-        } else {
-          // Fetch primary or vanity (retrocompatível com registros sem type)
-          const { data, error } = await supabase
-            .from('links')
-            .select('*')
-            .eq('slug', currentSlug)
-            .or('type.in.(primary,vanity),type.is.null')
-            .maybeSingle();
-          link = data;
-          linkError = error;
-        }
-
-        if (linkError) {
-          console.error('Error fetching link:', linkError);
+        if (error) {
+          console.error('Error fetching link:', error);
           setLoading(false);
           return;
         }
 
-        if (!link) {
+        if (!data || data.length === 0) {
           setLoading(false);
           return;
         }
+
+        const linkInfo = data[0];
 
         // If vanity, redirect (301)
-        if (link.type === 'vanity' && link.target_path) {
-          window.location.href = link.target_path;
+        if (linkInfo.type === 'vanity' && linkInfo.target_path) {
+          window.location.href = linkInfo.target_path;
           return;
         }
 
-        setLinkData(link);
+        // Set link data
+        setLinkData({
+          phone_number: linkInfo.phone_number,
+          message: linkInfo.message,
+          vcard_url: linkInfo.vcard_url,
+          type: linkInfo.type,
+          slug: linkInfo.slug
+        });
 
-        // Get profile data
-        const { data: profileData, error: profileError } = await supabase
-          .from('profiles')
-          .select('full_name, avatar_url')
-          .eq('id', link.user_id)
-          .single();
-
-        if (!profileError && profileData) {
-          setProfile(profileData);
-        }
+        // Set profile data
+        setProfile({
+          full_name: linkInfo.full_name,
+          avatar_url: linkInfo.avatar_url
+        });
 
         // Increment page views
         await supabase.rpc('increment_page_views', { 
