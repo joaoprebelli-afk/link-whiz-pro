@@ -174,7 +174,7 @@ const Dashboard = () => {
         </div>
 
         {/* Cards de Métricas */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-4">
           {/* Card WhatsApp */}
           <Card className="border-l-4 border-l-green-500">
             <CardHeader className="pb-3">
@@ -234,6 +234,17 @@ const Dashboard = () => {
               </p>
             </CardContent>
           </Card>
+        </div>
+
+        {/* Observação de Transparência */}
+        <div className="mb-8 px-4 py-3 bg-muted/30 rounded-lg border border-border">
+          <p className="text-xs text-muted-foreground flex items-start gap-2">
+            <span className="text-yellow-600 dark:text-yellow-500">⚠️</span>
+            <span>
+              <strong>Observação:</strong> pessoas direcionadas ao WhatsApp ≠ conversas iniciadas.
+              O cliente pode abrir o WhatsApp sem necessariamente enviar a mensagem automática.
+            </span>
+          </p>
         </div>
 
         {/* Gráfico */}
