@@ -4,7 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
-import { Copy, Download, Plus, Loader2, Pencil, Check, X } from "lucide-react";
+import { Copy, Download, Plus, Loader2, Pencil, Check, X, BarChart3 } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
@@ -472,9 +472,18 @@ const AppPage = () => {
                 <p className="text-4xl md:text-5xl font-bold text-primary mb-1">
                   {primaryLink.click_count || 0}
                 </p>
-                <p className="text-xs text-muted-foreground">
+                <p className="text-xs text-muted-foreground mb-4">
                   Pessoas redirecionadas para seu WhatsApp
                 </p>
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  onClick={() => navigate('/dashboard')}
+                  className="gap-2"
+                >
+                  <BarChart3 className="w-4 h-4" />
+                  Ver Métricas Detalhadas
+                </Button>
               </div>
             </div>
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-4">
