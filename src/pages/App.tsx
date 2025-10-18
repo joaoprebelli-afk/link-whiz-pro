@@ -615,15 +615,26 @@ const AppPage = () => {
                 <p className="text-xs text-muted-foreground mb-4">
                   {whatsappClicks === 1 ? 'Pessoa redirecionada' : 'Pessoas redirecionadas'} para seu WhatsApp
                 </p>
-                <Button 
-                  variant="outline" 
-                  size="sm" 
-                  onClick={() => navigate('/dashboard')}
-                  className="gap-2"
-                >
-                  <BarChart3 className="w-4 h-4" />
-                  Ver Métricas Detalhadas
-                </Button>
+                <div className="flex flex-col sm:flex-row gap-2 justify-center">
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    onClick={() => navigate('/dashboard')}
+                    className="gap-2"
+                  >
+                    <BarChart3 className="w-4 h-4" />
+                    Ver Métricas
+                  </Button>
+                  <Button 
+                    variant="default" 
+                    size="sm" 
+                    onClick={() => navigate('/dashboard-pro')}
+                    className="gap-2"
+                  >
+                    <BarChart3 className="w-4 h-4" />
+                    Dashboard Pro
+                  </Button>
+                </div>
               </div>
             </div>
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-4">

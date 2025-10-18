@@ -11,6 +11,7 @@ import Planos from "./pages/Planos";
 import Redirect from "./pages/Redirect";
 import RedirectFast from "./pages/RedirectFast";
 import Dashboard from "./pages/Dashboard";
+import DashboardPro from "./pages/DashboardPro";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -28,6 +29,7 @@ const App = () => (
           <Route path="/app" element={<AppPage />} />
           <Route path="/planos" element={<Planos />} />
           <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/dashboard-pro" element={<DashboardPro />} />
           {/* Fast redirect route for QR codes */}
           <Route path="/r/:slug" element={<RedirectFast />} />
           {/* Full page with profile and buttons */}

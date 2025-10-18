@@ -163,14 +163,23 @@ const Dashboard = () => {
               <p className="text-sm text-muted-foreground capitalize">Plano {userPlan}</p>
             </div>
           </div>
-          <Button 
-            variant="outline" 
-            onClick={exportToCSV}
-            className="gap-2"
-          >
-            <FileDown className="w-4 h-4" />
-            Exportar Relatório (.csv)
-          </Button>
+          <div className="flex gap-2">
+            <Button 
+              variant="ghost" 
+              onClick={() => navigate('/dashboard-pro')}
+              className="gap-2"
+            >
+              📊 Dashboard Pro
+            </Button>
+            <Button 
+              variant="outline" 
+              onClick={exportToCSV}
+              className="gap-2"
+            >
+              <FileDown className="w-4 h-4" />
+              Exportar Relatório (.csv)
+            </Button>
+          </div>
         </div>
 
         {/* Cards de Métricas */}
