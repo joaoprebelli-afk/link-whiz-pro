@@ -1,3 +1,7 @@
+// ⚠️ DEPRECATED — Esta função está obsoleta
+// Use create-link-v2 para criar novos links
+// Mantida apenas para retrocompatibilidade temporária
+
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.75.0';
 
 const corsHeaders = {
