@@ -36,11 +36,8 @@ const RedirectFast = () => {
         if (linkData.phone_number && (!linkData.type || linkData.type === 'primary')) {
           const { phone_number, message } = linkData;
 
-          // Increment click count and WhatsApp clicks in parallel
-          await Promise.all([
-            supabase.rpc('increment_link_clicks', { link_slug: slug }),
-            supabase.rpc('increment_whatsapp_clicks', { link_slug: slug })
-          ]);
+          // Increment WhatsApp clicks
+          await supabase.rpc('increment_whatsapp_clicks', { link_slug: slug });
 
           // Build WhatsApp URL
           const cleanPhone = phone_number.replace(/\D/g, '');
