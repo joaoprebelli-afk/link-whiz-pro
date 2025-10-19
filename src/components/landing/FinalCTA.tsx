@@ -4,26 +4,31 @@ import { ArrowRight } from "lucide-react";
 
 export const FinalCTA = () => {
   return (
-    <section className="py-20 px-4">
-      <div className="container mx-auto max-w-4xl">
-        <div className="bg-gradient-hero p-6 sm:p-12 rounded-2xl border border-primary/20 text-center">
-          <h2 className="text-2xl sm:text-3xl md:text-4xl mb-4">
-            Pronto para receber mais leads?
-          </h2>
-          <p className="text-base sm:text-xl text-muted-foreground mb-8 max-w-2xl mx-auto">
-            Junte-se aos corretores que usam a tecnologia para transformar curiosos em clientes. Comece em menos de 1 minuto.
-          </p>
+    <section className="py-20 px-4 bg-gradient-to-b from-background to-card">
+      <div className="container mx-auto max-w-5xl">
+        <div className="relative bg-gradient-to-br from-primary/10 to-accent/5 p-8 sm:p-12 md:p-16 rounded-3xl border border-primary/30 shadow-glow text-center overflow-hidden">
+          <div className="absolute top-0 right-0 w-64 h-64 bg-primary/10 rounded-full blur-3xl -z-10" />
+          <div className="absolute bottom-0 left-0 w-64 h-64 bg-accent/10 rounded-full blur-3xl -z-10" />
           
-          <Button asChild variant="hero" size="lg" className="w-full sm:w-auto text-sm sm:text-base px-6 sm:px-8">
-            <Link to="/login" className="flex items-center justify-center">
-              Começar Agora - É Grátis
-              <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 ml-2" />
-            </Link>
-          </Button>
+          <div className="relative">
+            <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl mb-6 font-bold leading-tight">
+              Pronto para receber mais leads?
+            </h2>
+            <p className="text-lg sm:text-xl md:text-2xl text-muted-foreground mb-10 max-w-3xl mx-auto leading-relaxed">
+              Crie seu link gratuito e transforme curiosos em clientes. Comece em menos de 1 minuto.
+            </p>
+            
+            <Button asChild variant="hero" size="lg" className="h-14 text-lg px-10 mb-4">
+              <Link to="/login" className="flex items-center justify-center gap-2">
+                Começar Agora — É Grátis
+                <ArrowRight className="w-5 h-5" />
+              </Link>
+            </Button>
 
-          <p className="text-sm text-muted-foreground mt-6">
-            Sem cartão de crédito. Sem truques. Comece em menos de 1 minuto.
-          </p>
+            <p className="text-sm text-muted-foreground">
+              Sem truques. Sem cartão. Em menos de 1 minuto.
+            </p>
+          </div>
         </div>
       </div>
     </section>

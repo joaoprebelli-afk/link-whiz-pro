@@ -3,43 +3,47 @@ import { X } from "lucide-react";
 export const Problem = () => {
   const problems = [
     {
-      title: "A Barreira do 'Salvar Contato'",
-      subtitle: "Seu cliente precisa abrir a agenda, digitar 11 números, salvar... nesse caminho, você já perdeu o lead."
+      title: "Quantos clientes você perde porque eles não salvam seu número?",
+      subtitle: "A barreira do 'Salvar Contato' mata leads antes mesmo de começar."
     },
     {
-      title: "O Esforço que Ninguém Quer Fazer",
-      subtitle: "Para o cliente, é um trabalho extra. Para você, é uma venda que esfria antes mesmo de começar."
+      title: "O cliente precisa digitar, salvar e te procurar…",
+      subtitle: "E você perde o lead antes mesmo de começar. É muito esforço para quem só quer informação rápida."
     },
     {
-      title: "Ninguém Salva Números",
+      title: "Sabe qual anúncio está trazendo mais contatos?",
       subtitle: "Se não for um clique direto para o WhatsApp, o cliente simplesmente desiste."
     },
     {
-      title: "Conversa sem Contexto",
-      subtitle: "O lead finalmente te chama com um 'Oi', e você não tem ideia de qual anúncio ou imóvel ele veio."
+      title: "Sem contexto, sem conversão",
+      subtitle: "O cliente te chama com um 'Oi' e some. Você não sabe de onde ele veio nem o que procura."
     }
   ];
 
   return (
-    <section className="py-20 px-4">
-      <div className="container mx-auto max-w-4xl">
+    <section className="py-20 px-4 bg-card/30">
+      <div className="container mx-auto max-w-5xl">
         <div className="text-center mb-12">
-          <h2 className="text-3xl md:text-4xl mb-4">Você está perdendo clientes</h2>
-          <p className="text-xl text-muted-foreground">
+          <h2 className="text-3xl md:text-4xl lg:text-5xl mb-4 font-bold">
+            Você está perdendo clientes
+          </h2>
+          <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto">
             E nem percebe. Veja os problemas que todo corretor enfrenta:
           </p>
         </div>
 
-        <div className="grid md:grid-cols-2 gap-4">
+        <div className="grid sm:grid-cols-2 gap-4">
           {problems.map((problem, index) => (
             <div 
               key={index}
-              className="flex items-start gap-3 p-6 bg-card rounded-xl border border-destructive/30"
+              className="flex items-start gap-4 p-6 bg-card rounded-xl border border-destructive/30 hover:border-destructive/50 transition-colors"
             >
-              <X className="w-5 h-5 text-destructive flex-shrink-0 mt-1" />
+              <div className="flex-shrink-0 w-10 h-10 rounded-full bg-destructive/10 flex items-center justify-center">
+                <X className="w-5 h-5 text-destructive" />
+              </div>
               <div>
-                <h3 className="font-semibold mb-2">{problem.title}</h3>
-                <p className="text-sm text-muted-foreground">{problem.subtitle}</p>
+                <h3 className="font-semibold mb-2 text-foreground leading-snug">{problem.title}</h3>
+                <p className="text-sm text-muted-foreground leading-relaxed">{problem.subtitle}</p>
               </div>
             </div>
           ))}

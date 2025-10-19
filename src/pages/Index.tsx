@@ -5,6 +5,9 @@ import { Solution } from "@/components/landing/Solution";
 import { HowItWorks } from "@/components/landing/HowItWorks";
 import { Features } from "@/components/landing/Features";
 import { ComingSoon } from "@/components/landing/ComingSoon";
+import { PremiumCampaigns } from "@/components/landing/PremiumCampaigns";
+import { SocialProof } from "@/components/landing/SocialProof";
+import { PricingComparison } from "@/components/landing/PricingComparison";
 import { FinalCTA } from "@/components/landing/FinalCTA";
 import { Footer } from "@/components/landing/Footer";
 
@@ -18,6 +21,9 @@ const Index = () => {
       <HowItWorks />
       <Features />
       <ComingSoon />
+      <PremiumCampaigns />
+      <SocialProof />
+      <PricingComparison />
       <FinalCTA />
       <Footer />
     </div>
