@@ -29,7 +29,7 @@ export const PremiumCampaigns = () => {
   return (
     <section className="py-20 px-4 bg-gradient-to-b from-background to-card/30">
       <div className="container mx-auto max-w-6xl">
-        <div className="bg-gradient-to-br from-primary/5 to-accent/5 rounded-3xl border border-primary/20 p-8 md:p-12 relative overflow-hidden">
+        <div className="bg-gradient-to-br from-primary/5 to-accent/5 rounded-3xl border border-primary/20 p-6 sm:p-8 md:p-12 relative overflow-hidden">
           <div className="absolute top-0 right-0 w-64 h-64 bg-primary/10 rounded-full blur-3xl -z-10" />
           <div className="absolute bottom-0 left-0 w-64 h-64 bg-accent/10 rounded-full blur-3xl -z-10" />
           
@@ -38,10 +38,11 @@ export const PremiumCampaigns = () => {
               <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-primary-foreground mb-6 font-semibold text-sm">
                 ⚡ Premium
               </div>
-              <h2 className="text-3xl md:text-4xl lg:text-5xl mb-4 font-bold">
-                Quer leads prontos?<br />A gente faz suas campanhas
+              <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl mb-4 font-bold">
+                Quer leads prontos?<br className="hidden sm:block" />
+                <span className="sm:hidden"> </span>A gente faz suas campanhas
               </h2>
-              <p className="text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
+              <p className="text-base sm:text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
                 Escolha o imóvel e nós rodamos anúncios no Facebook e Instagram com o seu link ImobiZap. 
                 Os leads chegam direto no seu WhatsApp — sem depender do seu perfil pessoal.
               </p>

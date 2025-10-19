@@ -26,10 +26,10 @@ export const Solution = () => {
       
       <div className="container mx-auto max-w-5xl relative">
         <div className="text-center mb-12">
-          <h2 className="text-3xl md:text-4xl lg:text-5xl mb-4 font-bold">
+          <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl mb-4 font-bold">
             A solução é simples
           </h2>
-          <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto">
+          <p className="text-base sm:text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto">
             Um link. Infinitas conversas. Mais vendas.
           </p>
         </div>

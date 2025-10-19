@@ -26,10 +26,10 @@ export const SocialProof = () => {
     <section className="py-20 px-4 bg-card/30">
       <div className="container mx-auto max-w-6xl">
         <div className="text-center mb-16">
-          <h2 className="text-3xl md:text-4xl lg:text-5xl mb-4 font-bold">
+          <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl mb-4 font-bold">
             Mais de 150 corretores já confiam na ImobiZap
           </h2>
-          <p className="text-lg md:text-xl text-muted-foreground">
+          <p className="text-base sm:text-lg md:text-xl text-muted-foreground">
             Veja o que nossos usuários estão dizendo
           </p>
         </div>
@@ -61,20 +61,20 @@ export const SocialProof = () => {
         </div>
 
         <div className="mt-12 text-center">
-          <div className="inline-flex items-center gap-8 px-8 py-4 bg-gradient-hero rounded-2xl border border-primary/20">
+          <div className="inline-flex flex-col sm:flex-row items-center gap-4 sm:gap-8 px-6 sm:px-8 py-4 bg-gradient-hero rounded-2xl border border-primary/20">
             <div>
-              <div className="text-3xl font-bold text-primary">150+</div>
-              <div className="text-sm text-muted-foreground">Corretores ativos</div>
+              <div className="text-2xl sm:text-3xl font-bold text-primary">150+</div>
+              <div className="text-xs sm:text-sm text-muted-foreground">Corretores ativos</div>
             </div>
-            <div className="w-px h-12 bg-border" />
+            <div className="w-full sm:w-px h-px sm:h-12 bg-border" />
             <div>
-              <div className="text-3xl font-bold text-primary">10k+</div>
-              <div className="text-sm text-muted-foreground">Leads gerados</div>
+              <div className="text-2xl sm:text-3xl font-bold text-primary">10k+</div>
+              <div className="text-xs sm:text-sm text-muted-foreground">Leads gerados</div>
             </div>
-            <div className="w-px h-12 bg-border" />
+            <div className="w-full sm:w-px h-px sm:h-12 bg-border" />
             <div>
-              <div className="text-3xl font-bold text-primary">98%</div>
-              <div className="text-sm text-muted-foreground">Satisfação</div>
+              <div className="text-2xl sm:text-3xl font-bold text-primary">98%</div>
+              <div className="text-xs sm:text-sm text-muted-foreground">Satisfação</div>
             </div>
           </div>
         </div>

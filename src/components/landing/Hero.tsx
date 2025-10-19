@@ -13,12 +13,12 @@ export const Hero = () => {
           <span className="text-sm font-medium text-primary">100% Grátis para começar</span>
         </div>
         
-        <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl mb-6 font-bold leading-tight">
+        <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl mb-6 font-bold leading-tight">
           Do Anúncio ao WhatsApp,{" "}
           <span className="text-primary">Sem Escalas.</span>
         </h1>
         
-        <p className="text-lg sm:text-xl text-muted-foreground mb-10 max-w-2xl mx-auto leading-relaxed">
+        <p className="text-base sm:text-lg md:text-xl text-muted-foreground mb-10 max-w-2xl mx-auto leading-relaxed">
           Crie seu link profissional gratuito e transforme cliques em conversas reais no WhatsApp.
         </p>
 
@@ -40,9 +40,9 @@ export const Hero = () => {
           Sem cartão de crédito. Leva menos de 1 minuto.
         </p>
 
-        <div className="mt-16 p-8 bg-card rounded-2xl border border-primary/20 shadow-glow backdrop-blur-sm">
-          <p className="text-sm text-muted-foreground mb-4">Exemplo de link:</p>
-          <div className="bg-background/80 rounded-lg p-4 font-mono text-primary text-base md:text-lg font-semibold">
+        <div className="mt-16 p-4 sm:p-8 bg-card rounded-2xl border border-primary/20 shadow-glow backdrop-blur-sm">
+          <p className="text-xs sm:text-sm text-muted-foreground mb-4">Exemplo de link:</p>
+          <div className="bg-background/80 rounded-lg p-3 sm:p-4 font-mono text-primary text-sm md:text-base font-semibold break-all">
             imobizap.app/seu-nome
           </div>
         </div>

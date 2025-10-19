@@ -66,21 +66,21 @@ export const PricingComparison = () => {
     <section className="py-20 px-4">
       <div className="container mx-auto max-w-7xl">
         <div className="text-center mb-16">
-          <h2 className="text-3xl md:text-4xl lg:text-5xl mb-4 font-bold">
+          <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl mb-4 font-bold">
             Escolha o plano ideal para o seu crescimento
           </h2>
-          <p className="text-lg md:text-xl text-muted-foreground">
+          <p className="text-base sm:text-lg md:text-xl text-muted-foreground">
             Comece grátis e evolua conforme suas necessidades
           </p>
         </div>
 
-        <div className="grid lg:grid-cols-3 gap-8 max-w-6xl mx-auto">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 max-w-6xl mx-auto">
           {plans.map((plan, index) => (
             <div 
               key={index}
-              className={`relative p-8 rounded-2xl border transition-all ${
+              className={`relative p-6 sm:p-8 rounded-2xl border transition-all ${
                 plan.highlight
-                  ? 'bg-gradient-hero border-primary shadow-glow scale-105'
+                  ? 'bg-gradient-hero border-primary shadow-glow sm:scale-105'
                   : 'bg-card border-border hover:border-primary/30'
               }`}
             >
@@ -91,11 +91,11 @@ export const PricingComparison = () => {
               )}
 
               <div className="text-center mb-8">
-                <h3 className="text-2xl font-bold mb-2">{plan.name}</h3>
-                <p className="text-sm text-muted-foreground mb-4">{plan.description}</p>
+                <h3 className="text-xl sm:text-2xl font-bold mb-2">{plan.name}</h3>
+                <p className="text-xs sm:text-sm text-muted-foreground mb-4">{plan.description}</p>
                 <div className="mb-2">
-                  <span className="text-4xl font-bold">{plan.price}</span>
-                  {plan.period && <span className="text-muted-foreground ml-1">{plan.period}</span>}
+                  <span className="text-3xl sm:text-4xl font-bold">{plan.price}</span>
+                  {plan.period && <span className="text-sm sm:text-base text-muted-foreground ml-1">{plan.period}</span>}
                 </div>
               </div>
 
@@ -103,11 +103,11 @@ export const PricingComparison = () => {
                 {plan.features.map((feature, idx) => (
                   <li key={idx} className="flex items-start gap-3">
                     {feature.included ? (
-                      <Check className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
+                      <Check className="w-4 sm:w-5 h-4 sm:h-5 text-primary flex-shrink-0 mt-0.5" />
                     ) : (
-                      <X className="w-5 h-5 text-muted-foreground/30 flex-shrink-0 mt-0.5" />
+                      <X className="w-4 sm:w-5 h-4 sm:h-5 text-muted-foreground/30 flex-shrink-0 mt-0.5" />
                     )}
-                    <span className={feature.included ? "text-foreground" : "text-muted-foreground/50"}>
+                    <span className={`text-sm sm:text-base ${feature.included ? "text-foreground" : "text-muted-foreground/50"}`}>
                       {feature.text}
                     </span>
                   </li>

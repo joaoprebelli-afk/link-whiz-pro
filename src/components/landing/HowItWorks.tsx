@@ -26,8 +26,8 @@ export const HowItWorks = () => {
     <section id="como-funciona" className="py-20 px-4">
       <div className="container mx-auto max-w-6xl">
         <div className="text-center mb-16">
-          <h2 className="text-3xl md:text-4xl lg:text-5xl mb-4 font-bold">Como funciona</h2>
-          <p className="text-lg md:text-xl text-muted-foreground">
+          <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl mb-4 font-bold">Como funciona</h2>
+          <p className="text-base sm:text-lg md:text-xl text-muted-foreground">
             Simples. Rápido. Eficiente.
           </p>
         </div>

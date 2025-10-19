@@ -32,10 +32,10 @@ export const Features = () => {
             <CheckCircle2 className="w-4 h-4 text-primary" />
             <span className="text-sm font-medium text-primary">Plano Gratuito</span>
           </div>
-          <h2 className="text-3xl md:text-4xl lg:text-5xl mb-4 font-bold">
+          <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl mb-4 font-bold">
             Tudo isso, incluso no seu plano gratuito
           </h2>
-          <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto">
+          <p className="text-base sm:text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto">
             Comece agora sem pagar nada. Sem truques, sem taxas escondidas.
           </p>
         </div>
