@@ -25,7 +25,7 @@ export const Solution = () => {
       <div className="absolute inset-0 bg-primary/5 pointer-events-none" />
       
       <div className="container mx-auto max-w-5xl relative">
-        <div className="text-center mb-12">
+        <div className="text-center mb-12 px-2">
           <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl mb-4 font-bold">
             A solução é simples
           </h2>

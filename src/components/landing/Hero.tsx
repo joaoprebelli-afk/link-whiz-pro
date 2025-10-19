@@ -13,24 +13,24 @@ export const Hero = () => {
           <span className="text-sm font-medium text-primary">100% Grátis para começar</span>
         </div>
         
-        <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl mb-6 font-bold leading-tight">
+        <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl mb-6 font-bold leading-tight px-2">
           Do Anúncio ao WhatsApp,{" "}
           <span className="text-primary">Sem Escalas.</span>
         </h1>
         
-        <p className="text-base sm:text-lg md:text-xl text-muted-foreground mb-10 max-w-2xl mx-auto leading-relaxed">
+        <p className="text-base sm:text-lg md:text-xl text-muted-foreground mb-10 max-w-2xl mx-auto leading-relaxed px-2">
           Crie seu link profissional gratuito e transforme cliques em conversas reais no WhatsApp.
         </p>
 
         <div className="flex flex-col sm:flex-row gap-4 justify-center mb-4">
-          <Button asChild variant="hero" size="lg" className="text-base sm:text-lg h-12 sm:h-14 px-8">
-            <Link to="/login">
-              Criar meu Link Grátis
-              <ArrowRight className="w-5 h-5" />
+          <Button asChild variant="hero" size="lg" className="text-sm sm:text-base md:text-lg h-12 sm:h-14 px-6 sm:px-8 w-full sm:w-auto">
+            <Link to="/login" className="flex items-center justify-center gap-2">
+              <span className="whitespace-nowrap">Criar meu Link Grátis</span>
+              <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0" />
             </Link>
           </Button>
-          <Button asChild variant="outline" size="lg" className="text-base sm:text-lg h-12 sm:h-14 px-8">
-            <a href="#como-funciona">
+          <Button asChild variant="outline" size="lg" className="text-sm sm:text-base md:text-lg h-12 sm:h-14 px-6 sm:px-8 w-full sm:w-auto">
+            <a href="#como-funciona" className="whitespace-nowrap">
               Ver como funciona
             </a>
           </Button>

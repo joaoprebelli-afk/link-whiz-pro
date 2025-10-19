@@ -60,21 +60,21 @@ export const SocialProof = () => {
           ))}
         </div>
 
-        <div className="mt-12 text-center">
-          <div className="inline-flex flex-col sm:flex-row items-center gap-4 sm:gap-8 px-6 sm:px-8 py-4 bg-gradient-hero rounded-2xl border border-primary/20">
-            <div>
+        <div className="mt-12 text-center px-4">
+          <div className="inline-flex flex-col sm:flex-row items-center gap-4 sm:gap-6 md:gap-8 px-4 sm:px-6 md:px-8 py-4 bg-gradient-hero rounded-2xl border border-primary/20 max-w-full">
+            <div className="flex-shrink-0">
               <div className="text-2xl sm:text-3xl font-bold text-primary">150+</div>
-              <div className="text-xs sm:text-sm text-muted-foreground">Corretores ativos</div>
+              <div className="text-xs sm:text-sm text-muted-foreground whitespace-nowrap">Corretores ativos</div>
             </div>
             <div className="w-full sm:w-px h-px sm:h-12 bg-border" />
-            <div>
+            <div className="flex-shrink-0">
               <div className="text-2xl sm:text-3xl font-bold text-primary">10k+</div>
-              <div className="text-xs sm:text-sm text-muted-foreground">Leads gerados</div>
+              <div className="text-xs sm:text-sm text-muted-foreground whitespace-nowrap">Leads gerados</div>
             </div>
             <div className="w-full sm:w-px h-px sm:h-12 bg-border" />
-            <div>
+            <div className="flex-shrink-0">
               <div className="text-2xl sm:text-3xl font-bold text-primary">98%</div>
-              <div className="text-xs sm:text-sm text-muted-foreground">Satisfação</div>
+              <div className="text-xs sm:text-sm text-muted-foreground whitespace-nowrap">Satisfação</div>
             </div>
           </div>
         </div>

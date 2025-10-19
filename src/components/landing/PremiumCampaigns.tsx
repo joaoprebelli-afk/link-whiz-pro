@@ -38,11 +38,11 @@ export const PremiumCampaigns = () => {
               <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-primary-foreground mb-6 font-semibold text-sm">
                 ⚡ Premium
               </div>
-              <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl mb-4 font-bold">
+              <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl mb-4 font-bold px-2">
                 Quer leads prontos?<br className="hidden sm:block" />
                 <span className="sm:hidden"> </span>A gente faz suas campanhas
               </h2>
-              <p className="text-base sm:text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
+              <p className="text-base sm:text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed px-2">
                 Escolha o imóvel e nós rodamos anúncios no Facebook e Instagram com o seu link ImobiZap. 
                 Os leads chegam direto no seu WhatsApp — sem depender do seu perfil pessoal.
               </p>
@@ -71,11 +71,11 @@ export const PremiumCampaigns = () => {
             </div>
 
             <div className="text-center">
-              <p className="text-sm text-muted-foreground mb-6">
+              <p className="text-xs sm:text-sm text-muted-foreground mb-6">
                 Disponível apenas para assinantes dos planos <span className="text-primary font-semibold">Pro</span> e <span className="text-primary font-semibold">Master</span>
               </p>
-              <Button asChild size="lg" className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold">
-                <Link to="/planos">
+              <Button asChild size="lg" className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-sm sm:text-base px-4 sm:px-6 h-12 sm:h-14 w-full sm:w-auto">
+                <Link to="/planos" className="whitespace-normal leading-tight">
                   Quero minha campanha personalizada
                 </Link>
               </Button>

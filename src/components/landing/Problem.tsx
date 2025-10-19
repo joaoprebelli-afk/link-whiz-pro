@@ -23,7 +23,7 @@ export const Problem = () => {
   return (
     <section className="py-20 px-4 bg-card/30">
       <div className="container mx-auto max-w-5xl">
-        <div className="text-center mb-12">
+        <div className="text-center mb-12 px-2">
           <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl mb-4 font-bold">
             Você está perdendo clientes
           </h2>
