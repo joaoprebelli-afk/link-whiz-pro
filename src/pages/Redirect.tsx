@@ -81,14 +81,8 @@ const Redirect = () => {
     fetchLinkData();
   }, [currentSlug, currentAlias]);
 
-  const handleWhatsAppClick = async () => {
+  const handleWhatsAppClick = () => {
     if (!linkData?.phone_number) return;
-
-    // Increment WhatsApp clicks
-    await supabase.rpc('increment_whatsapp_clicks', { 
-      link_slug: currentSlug || '',
-      link_alias: currentAlias 
-    });
 
     const cleanPhone = linkData.phone_number.replace(/\D/g, '');
     let whatsappUrl = `https://wa.me/${cleanPhone}`;
@@ -97,19 +91,44 @@ const Redirect = () => {
       whatsappUrl += `?text=${encodeURIComponent(linkData.message)}`;
     }
 
-    window.open(whatsappUrl, '_blank');
-  };
+    // Detect iOS for better compatibility
+    const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+    
+    // Open immediately (synchronously) to avoid iOS blocking
+    if (isIOS) {
+      try {
+        window.location.href = whatsappUrl;
+      } catch {
+        window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+      }
+    } else {
+      window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+    }
 
-  const handleDownloadVCard = async () => {
-    if (!linkData?.vcard_url) return;
-
-    // Increment vCard downloads
-    await supabase.rpc('increment_vcard_downloads', { 
+    // Track analytics after redirect (non-blocking)
+    supabase.rpc('increment_whatsapp_clicks', { 
       link_slug: currentSlug || '',
       link_alias: currentAlias 
     });
+  };
 
-    window.open(linkData.vcard_url, '_blank');
+  const handleDownloadVCard = () => {
+    if (!linkData?.vcard_url) return;
+
+    const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+    
+    // Open immediately (synchronously) to avoid iOS blocking
+    if (isIOS) {
+      window.open(linkData.vcard_url, '_blank', 'noopener,noreferrer');
+    } else {
+      window.open(linkData.vcard_url, '_blank', 'noopener,noreferrer');
+    }
+
+    // Track analytics after redirect (non-blocking)
+    supabase.rpc('increment_vcard_downloads', { 
+      link_slug: currentSlug || '',
+      link_alias: currentAlias 
+    });
   };
 
   if (loading) {

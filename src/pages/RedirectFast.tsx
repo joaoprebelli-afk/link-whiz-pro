@@ -34,9 +34,6 @@ const RedirectFast = () => {
 
         // For primary links, redirect to WhatsApp
         if (linkInfo.phone_number && (linkInfo.type === 'primary' || !linkInfo.type)) {
-          // Increment WhatsApp clicks
-          await supabase.rpc('increment_whatsapp_clicks', { link_slug: slug });
-
           // Build WhatsApp URL
           const cleanPhone = linkInfo.phone_number.replace(/\D/g, '');
           let whatsappUrl = `https://wa.me/${cleanPhone}`;
@@ -45,8 +42,11 @@ const RedirectFast = () => {
             whatsappUrl += `?text=${encodeURIComponent(linkInfo.message)}`;
           }
 
-          // Immediate redirect
+          // Immediate redirect (synchronous to avoid iOS blocking)
           window.location.href = whatsappUrl;
+          
+          // Track analytics after redirect (non-blocking)
+          supabase.rpc('increment_whatsapp_clicks', { link_slug: slug });
         } else {
           window.location.href = '/';
         }
