@@ -86,8 +86,8 @@ export const ImoveisManager = ({ userId }: ImoveisManagerProps) => {
   const handlePhotoUpload = async (files: FileList) => {
     if (files.length === 0) return;
     
-    if (previewUrls.length + files.length > 10) {
-      toast.error("Máximo de 10 fotos por imóvel");
+    if (previewUrls.length + files.length > 5) {
+      toast.error("Máximo de 5 fotos por imóvel");
       return;
     }
 
@@ -387,7 +387,7 @@ export const ImoveisManager = ({ userId }: ImoveisManagerProps) => {
                 </div>
 
                 <div>
-                  <Label>Fotos (até 10)</Label>
+                  <Label>Fotos (até 5)</Label>
                   <div className="mt-2 space-y-4">
                     <div className="flex items-center gap-2">
                       <Input
@@ -395,7 +395,7 @@ export const ImoveisManager = ({ userId }: ImoveisManagerProps) => {
                         accept="image/*"
                         multiple
                         onChange={(e) => e.target.files && handlePhotoUpload(e.target.files)}
-                        disabled={uploadingPhotos || previewUrls.length >= 10}
+                        disabled={uploadingPhotos || previewUrls.length >= 5}
                         className="cursor-pointer"
                       />
                       {uploadingPhotos && <Loader2 className="w-5 h-5 animate-spin" />}

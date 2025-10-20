@@ -9,6 +9,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2, Plus, X } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { normalizeSocialLinks } from "@/lib/socialUtils";
 
 interface BioEditorProps {
   userId: string;
@@ -97,6 +98,9 @@ export const BioEditor = ({ userId, userPlan }: BioEditorProps) => {
 
     setSaving(true);
     try {
+      // Normalizar URLs de redes sociais antes de salvar
+      const normalizedRedes = normalizeSocialLinks(formData.redes);
+      
       const { error } = await supabase
         .from('profiles')
         .update({
@@ -105,11 +109,14 @@ export const BioEditor = ({ userId, userPlan }: BioEditorProps) => {
           bio_text: formData.bio_text,
           areas_atuacao: formData.areas_atuacao,
           segmentos: formData.segmentos,
-          redes: formData.redes
+          redes: normalizedRedes
         })
         .eq('id', userId);
 
       if (error) throw error;
+
+      // Atualizar formData com URLs normalizadas
+      setFormData(prev => ({ ...prev, redes: normalizedRedes }));
 
       toast({
         title: "Bio atualizada!",

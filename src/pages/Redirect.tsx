@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { BioSection } from "@/components/app/BioSection";
 import { ImoveisPublicos } from "@/components/app/ImoveisPublicos";
+import { ImovelPatrocinado } from "@/components/app/ImovelPatrocinado";
 import { MessageSquare, Download } from "lucide-react";
 
 const Redirect = () => {
@@ -12,6 +13,7 @@ const Redirect = () => {
   const [linkData, setLinkData] = useState<any>(null);
   const [profile, setProfile] = useState<any>(null);
   const [imoveis, setImoveis] = useState<any[]>([]);
+  const [imovelPatrocinado, setImovelPatrocinado] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
   // Parse slug and alias from URL
@@ -85,18 +87,33 @@ const Redirect = () => {
           utm_source_param: utmSource
         });
 
-        // Fetch imoveis if Pro or Master plan
-        if (linkInfo.plan && ['pro', 'master'].includes(linkInfo.plan.toLowerCase())) {
-          const { data: { session } } = await supabase.auth.getSession();
-          
-          // Get user_id from link to fetch their properties
-          const { data: linkUserData } = await supabase
-            .from('links')
-            .select('user_id')
-            .eq('slug', currentSlug)
-            .maybeSingle();
+        // Get user_id from link for properties
+        const { data: linkUserData } = await supabase
+          .from('links')
+          .select('user_id')
+          .eq('slug', currentSlug)
+          .maybeSingle();
 
-          if (linkUserData) {
+        if (linkUserData) {
+          // Fetch imóvel patrocinado (1 imóvel) for Starter plan (temporarily Free during beta)
+          const planLower = linkInfo.plan?.toLowerCase() || '';
+          const canShowPatrocinado = ['starter', 'pro', 'master', 'free', 'gratuito'].includes(planLower);
+          
+          if (canShowPatrocinado) {
+            const { data: patrocinado } = await supabase
+              .from('imoveis')
+              .select('id, titulo, tipo, preco, bairro, cidade, descricao, fotos')
+              .eq('corretor_id', linkUserData.user_id)
+              .eq('ativo', true)
+              .order('created_at', { ascending: false })
+              .limit(1)
+              .maybeSingle();
+
+            setImovelPatrocinado(patrocinado);
+          }
+
+          // Fetch additional imoveis if Pro or Master plan
+          if (['pro', 'master'].includes(planLower)) {
             const { data: imoveisData } = await supabase
               .from('imoveis')
               .select('id, titulo, tipo, preco, bairro, cidade, fotos')
@@ -279,8 +296,21 @@ const Redirect = () => {
           </div>
         )}
 
-        {/* Seção "Imóveis em Destaque" */}
-        {profile?.plan && ['pro', 'master'].includes(profile.plan.toLowerCase()) && (
+        {/* Seção "Imóvel Patrocinado" - Starter plan (temporariamente Free) */}
+        {profile?.plan && ['starter', 'pro', 'master', 'free', 'gratuito'].includes(profile.plan.toLowerCase()) && (
+          <div className="bg-white rounded-2xl shadow-lg p-8">
+            <ImovelPatrocinado
+              imovel={imovelPatrocinado}
+              corretorPhone={linkData.phone_number}
+              slug={currentSlug}
+              alias={currentAlias}
+              utmSource={utmSource}
+            />
+          </div>
+        )}
+
+        {/* Seção "Imóveis em Destaque" - Pro e Master */}
+        {profile?.plan && ['pro', 'master'].includes(profile.plan.toLowerCase()) && imoveis.length > 0 && (
           <div className="bg-white rounded-2xl shadow-lg p-8">
             <ImoveisPublicos
               imoveis={imoveis}
