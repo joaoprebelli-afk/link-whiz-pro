@@ -16,6 +16,7 @@ import { AliasManager } from "@/components/app/AliasManager";
 import { VanityManager } from "@/components/app/VanityManager";
 import { BioEditor } from "@/components/app/BioEditor";
 import { LeadsManager } from "@/components/app/LeadsManager";
+import { WebhookTester } from "@/components/app/WebhookTester";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 
 const linkSchema = z.object({
@@ -806,6 +807,11 @@ const AppPage = () => {
             <LeadsManager userId={user.id} />
           </div>
         )}
+
+        {/* Webhook Tester */}
+        <div className="mb-8">
+          <WebhookTester />
+        </div>
 
         {/* Gerenciador de Aliases */}
         {user && primaryLink && (
