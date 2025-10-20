@@ -3,8 +3,8 @@ import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Loader2, ArrowLeft, MessageCircle, Eye, Download, FileDown } from "lucide-react";
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
+import { Loader2, ArrowLeft, MessageCircle, Eye, Download, FileDown, Users, UserCheck, UserX } from "lucide-react";
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 
 interface AnalyticsData {
   slug: string;
@@ -27,6 +27,10 @@ const Dashboard = () => {
   const [userName, setUserName] = useState<string>("");
   const [userPlan, setUserPlan] = useState<string>("Gratuito");
   const [chartData, setChartData] = useState<ChartDataPoint[]>([]);
+  const [totalLeads, setTotalLeads] = useState<number>(0);
+  const [activeLeads, setActiveLeads] = useState<number>(0);
+  const [closedLeads, setClosedLeads] = useState<number>(0);
+  const [leadsStatusData, setLeadsStatusData] = useState<any[]>([]);
 
   useEffect(() => {
     const checkAuth = async () => {
@@ -98,6 +102,35 @@ const Dashboard = () => {
       }
       
       setChartData(mockChartData);
+
+      // Busca estatísticas de leads
+      const { data: { session } } = await supabase.auth.getSession();
+      if (session) {
+        const { data: leadsData } = await supabase
+          .from('leads')
+          .select('status')
+          .eq('corretor_id', session.user.id);
+
+        if (leadsData) {
+          const total = leadsData.length;
+          const active = leadsData.filter(l => l.status === 'Em andamento').length;
+          const closed = leadsData.filter(l => l.status === 'Fechado').length;
+          const novo = leadsData.filter(l => l.status === 'Novo').length;
+          const perdido = leadsData.filter(l => l.status === 'Perdido').length;
+
+          setTotalLeads(total);
+          setActiveLeads(active);
+          setClosedLeads(closed);
+
+          // Dados para o gráfico de pizza
+          setLeadsStatusData([
+            { name: 'Novo', value: novo, color: '#22c55e' },
+            { name: 'Em andamento', value: active, color: '#eab308' },
+            { name: 'Fechado', value: closed, color: '#3b82f6' },
+            { name: 'Perdido', value: perdido, color: '#ef4444' }
+          ].filter(item => item.value > 0));
+        }
+      }
     } catch (error) {
       console.error('Error fetching analytics:', error);
     } finally {
@@ -182,8 +215,10 @@ const Dashboard = () => {
           </div>
         </div>
 
-        {/* Cards de Métricas */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-4">
+        {/* Cards de Métricas de Links */}
+        <div className="mb-6">
+          <h2 className="text-xl font-semibold mb-4">📊 Métricas de Links</h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {/* Card WhatsApp */}
           <Card className="border-l-4 border-l-green-500">
             <CardHeader className="pb-3">
@@ -243,7 +278,106 @@ const Dashboard = () => {
               </p>
             </CardContent>
           </Card>
+          </div>
         </div>
+
+        {/* Cards de Métricas de Leads */}
+        <div className="mb-6">
+          <h2 className="text-xl font-semibold mb-4">👥 Métricas de Leads</h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {/* Card Total de Leads */}
+            <Card className="border-l-4 border-l-cyan-500">
+              <CardHeader className="pb-3">
+                <div className="flex items-center justify-between">
+                  <CardTitle className="text-sm font-medium text-muted-foreground">
+                    Leads Cadastrados
+                  </CardTitle>
+                  <Users className="w-5 h-5 text-cyan-500" />
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className="text-4xl font-bold text-cyan-500 mb-2">
+                  {totalLeads}
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  total de clientes no CRM
+                </p>
+              </CardContent>
+            </Card>
+
+            {/* Card Leads Ativos */}
+            <Card className="border-l-4 border-l-yellow-500">
+              <CardHeader className="pb-3">
+                <div className="flex items-center justify-between">
+                  <CardTitle className="text-sm font-medium text-muted-foreground">
+                    Ativos
+                  </CardTitle>
+                  <UserCheck className="w-5 h-5 text-yellow-500" />
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className="text-4xl font-bold text-yellow-500 mb-2">
+                  {activeLeads}
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  leads em andamento
+                </p>
+              </CardContent>
+            </Card>
+
+            {/* Card Leads Fechados */}
+            <Card className="border-l-4 border-l-blue-600">
+              <CardHeader className="pb-3">
+                <div className="flex items-center justify-between">
+                  <CardTitle className="text-sm font-medium text-muted-foreground">
+                    Fechados
+                  </CardTitle>
+                  <UserX className="w-5 h-5 text-blue-600" />
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className="text-4xl font-bold text-blue-600 mb-2">
+                  {closedLeads}
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  negócios concluídos
+                </p>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+
+        {/* Gráfico de Pizza - Status dos Leads */}
+        {totalLeads > 0 && (
+          <Card className="mb-8">
+            <CardHeader>
+              <CardTitle>Distribuição de Leads por Status</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="h-[300px] w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie
+                      data={leadsStatusData}
+                      cx="50%"
+                      cy="50%"
+                      labelLine={false}
+                      label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
+                      outerRadius={100}
+                      fill="#8884d8"
+                      dataKey="value"
+                    >
+                      {leadsStatusData.map((entry, index) => (
+                        <Cell key={`cell-${index}`} fill={entry.color} />
+                      ))}
+                    </Pie>
+                    <Tooltip />
+                  </PieChart>
+                </ResponsiveContainer>
+              </div>
+            </CardContent>
+          </Card>
+        )}
 
         {/* Observação de Transparência */}
         <div className="mb-8 px-4 py-3 bg-muted/30 rounded-lg border border-border">
