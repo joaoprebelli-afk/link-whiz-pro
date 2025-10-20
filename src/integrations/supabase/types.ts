@@ -105,6 +105,53 @@ export type Database = {
           },
         ]
       }
+      leads: {
+        Row: {
+          corretor_id: string
+          created_at: string
+          id: string
+          mensagem_inicial: string | null
+          nome: string
+          observacoes: string | null
+          origem: string | null
+          status: string
+          telefone: string
+          updated_at: string
+        }
+        Insert: {
+          corretor_id: string
+          created_at?: string
+          id?: string
+          mensagem_inicial?: string | null
+          nome: string
+          observacoes?: string | null
+          origem?: string | null
+          status?: string
+          telefone: string
+          updated_at?: string
+        }
+        Update: {
+          corretor_id?: string
+          created_at?: string
+          id?: string
+          mensagem_inicial?: string | null
+          nome?: string
+          observacoes?: string | null
+          origem?: string | null
+          status?: string
+          telefone?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "leads_corretor_id_fkey"
+            columns: ["corretor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       links: {
         Row: {
           alias: string | null
@@ -272,6 +319,10 @@ export type Database = {
       suggest_unique_slug: {
         Args: { p_base_slug: string; p_first_name: string }
         Returns: string
+      }
+      update_lead_status: {
+        Args: { lead_id: string; new_status: string }
+        Returns: undefined
       }
     }
     Enums: {

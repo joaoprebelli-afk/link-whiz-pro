@@ -1,0 +1,376 @@
+import { useState, useEffect } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Plus, Loader2, Pencil, Trash2 } from "lucide-react";
+import { toast } from "sonner";
+import { Badge } from "@/components/ui/badge";
+import { format } from "date-fns";
+import { ptBR } from "date-fns/locale";
+
+interface Lead {
+  id: string;
+  nome: string;
+  telefone: string;
+  mensagem_inicial: string | null;
+  origem: string | null;
+  status: string;
+  observacoes: string | null;
+  created_at: string;
+}
+
+interface LeadsManagerProps {
+  userId: string;
+}
+
+const statusColors = {
+  'Novo': 'bg-green-500/10 text-green-700 dark:text-green-400 border-green-500/20',
+  'Em andamento': 'bg-yellow-500/10 text-yellow-700 dark:text-yellow-400 border-yellow-500/20',
+  'Fechado': 'bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-500/20',
+  'Perdido': 'bg-red-500/10 text-red-700 dark:text-red-400 border-red-500/20'
+};
+
+export const LeadsManager = ({ userId }: LeadsManagerProps) => {
+  const [leads, setLeads] = useState<Lead[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [editingLead, setEditingLead] = useState<Lead | null>(null);
+  const [formData, setFormData] = useState({
+    nome: "",
+    telefone: "",
+    mensagem_inicial: "",
+    origem: "",
+    status: "Novo",
+    observacoes: ""
+  });
+
+  useEffect(() => {
+    fetchLeads();
+  }, [userId]);
+
+  const fetchLeads = async () => {
+    try {
+      const { data, error } = await supabase
+        .from('leads')
+        .select('*')
+        .eq('corretor_id', userId)
+        .order('created_at', { ascending: false });
+
+      if (error) throw error;
+      setLeads(data || []);
+    } catch (error: any) {
+      toast.error("Erro ao carregar leads");
+      console.error(error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (!formData.nome.trim() || !formData.telefone.trim()) {
+      toast.error("Nome e telefone são obrigatórios");
+      return;
+    }
+
+    try {
+      if (editingLead) {
+        // Update existing lead
+        const { error } = await supabase
+          .from('leads')
+          .update({
+            nome: formData.nome,
+            telefone: formData.telefone,
+            mensagem_inicial: formData.mensagem_inicial || null,
+            origem: formData.origem || null,
+            status: formData.status,
+            observacoes: formData.observacoes || null
+          })
+          .eq('id', editingLead.id);
+
+        if (error) throw error;
+        toast.success("Lead atualizado com sucesso!");
+      } else {
+        // Create new lead
+        const { error } = await supabase
+          .from('leads')
+          .insert({
+            corretor_id: userId,
+            nome: formData.nome,
+            telefone: formData.telefone,
+            mensagem_inicial: formData.mensagem_inicial || null,
+            origem: formData.origem || null,
+            status: formData.status,
+            observacoes: formData.observacoes || null
+          });
+
+        if (error) throw error;
+        toast.success("Lead criado com sucesso!");
+      }
+
+      setIsDialogOpen(false);
+      resetForm();
+      fetchLeads();
+    } catch (error: any) {
+      toast.error(editingLead ? "Erro ao atualizar lead" : "Erro ao criar lead");
+      console.error(error);
+    }
+  };
+
+  const handleEdit = (lead: Lead) => {
+    setEditingLead(lead);
+    setFormData({
+      nome: lead.nome,
+      telefone: lead.telefone,
+      mensagem_inicial: lead.mensagem_inicial || "",
+      origem: lead.origem || "",
+      status: lead.status,
+      observacoes: lead.observacoes || ""
+    });
+    setIsDialogOpen(true);
+  };
+
+  const handleDelete = async (leadId: string) => {
+    if (!confirm("Tem certeza que deseja excluir este lead?")) return;
+
+    try {
+      const { error } = await supabase
+        .from('leads')
+        .delete()
+        .eq('id', leadId);
+
+      if (error) throw error;
+      toast.success("Lead excluído com sucesso!");
+      fetchLeads();
+    } catch (error: any) {
+      toast.error("Erro ao excluir lead");
+      console.error(error);
+    }
+  };
+
+  const resetForm = () => {
+    setFormData({
+      nome: "",
+      telefone: "",
+      mensagem_inicial: "",
+      origem: "",
+      status: "Novo",
+      observacoes: ""
+    });
+    setEditingLead(null);
+  };
+
+  const handleDialogOpenChange = (open: boolean) => {
+    setIsDialogOpen(open);
+    if (!open) {
+      resetForm();
+    }
+  };
+
+  if (loading) {
+    return (
+      <Card>
+        <CardContent className="py-12 flex justify-center">
+          <Loader2 className="w-8 h-8 animate-spin text-primary" />
+        </CardContent>
+      </Card>
+    );
+  }
+
+  return (
+    <Card>
+      <CardHeader>
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <CardTitle className="flex items-center gap-2">
+              📇 Meus Leads
+            </CardTitle>
+            <CardDescription>
+              Gerencie seus clientes e acompanhe o status de cada lead
+            </CardDescription>
+          </div>
+          <Dialog open={isDialogOpen} onOpenChange={handleDialogOpenChange}>
+            <DialogTrigger asChild>
+              <Button className="w-full sm:w-auto">
+                <Plus className="w-4 h-4 mr-2" />
+                Novo Lead
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+              <DialogHeader>
+                <DialogTitle>{editingLead ? "Editar Lead" : "Novo Lead"}</DialogTitle>
+                <DialogDescription>
+                  Preencha as informações do lead
+                </DialogDescription>
+              </DialogHeader>
+              <form onSubmit={handleSubmit} className="space-y-4">
+                <div>
+                  <Label htmlFor="nome">Nome *</Label>
+                  <Input
+                    id="nome"
+                    value={formData.nome}
+                    onChange={(e) => setFormData({ ...formData, nome: e.target.value })}
+                    placeholder="Nome completo do cliente"
+                    required
+                  />
+                </div>
+
+                <div>
+                  <Label htmlFor="telefone">Telefone *</Label>
+                  <Input
+                    id="telefone"
+                    value={formData.telefone}
+                    onChange={(e) => setFormData({ ...formData, telefone: e.target.value })}
+                    placeholder="+55 11 99999-9999"
+                    required
+                  />
+                </div>
+
+                <div>
+                  <Label htmlFor="origem">Origem</Label>
+                  <Input
+                    id="origem"
+                    value={formData.origem}
+                    onChange={(e) => setFormData({ ...formData, origem: e.target.value })}
+                    placeholder="Ex: Instagram, QR Code, Anúncio"
+                  />
+                </div>
+
+                <div>
+                  <Label htmlFor="status">Status</Label>
+                  <Select
+                    value={formData.status}
+                    onValueChange={(value) => setFormData({ ...formData, status: value })}
+                  >
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="Novo">🟩 Novo</SelectItem>
+                      <SelectItem value="Em andamento">🟨 Em andamento</SelectItem>
+                      <SelectItem value="Fechado">🟦 Fechado</SelectItem>
+                      <SelectItem value="Perdido">🟥 Perdido</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div>
+                  <Label htmlFor="mensagem_inicial">Mensagem Inicial</Label>
+                  <Textarea
+                    id="mensagem_inicial"
+                    value={formData.mensagem_inicial}
+                    onChange={(e) => setFormData({ ...formData, mensagem_inicial: e.target.value })}
+                    placeholder="Primeira mensagem do cliente"
+                    rows={3}
+                  />
+                </div>
+
+                <div>
+                  <Label htmlFor="observacoes">Observações</Label>
+                  <Textarea
+                    id="observacoes"
+                    value={formData.observacoes}
+                    onChange={(e) => setFormData({ ...formData, observacoes: e.target.value })}
+                    placeholder="Notas sobre o cliente"
+                    rows={3}
+                  />
+                </div>
+
+                <div className="flex gap-2">
+                  <Button type="submit" className="flex-1">
+                    {editingLead ? "Salvar" : "Criar Lead"}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => handleDialogOpenChange(false)}
+                  >
+                    Cancelar
+                  </Button>
+                </div>
+              </form>
+            </DialogContent>
+          </Dialog>
+        </div>
+      </CardHeader>
+      <CardContent>
+        {leads.length === 0 ? (
+          <div className="text-center py-12">
+            <p className="text-muted-foreground mb-4">
+              Você ainda não tem nenhum lead cadastrado
+            </p>
+            <p className="text-sm text-muted-foreground">
+              Clique em "Novo Lead" para adicionar seu primeiro cliente
+            </p>
+          </div>
+        ) : (
+          <div className="overflow-x-auto -mx-6 sm:mx-0">
+            <div className="inline-block min-w-full align-middle">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead className="min-w-[150px]">Nome</TableHead>
+                    <TableHead className="min-w-[130px]">Telefone</TableHead>
+                    <TableHead className="min-w-[120px]">Status</TableHead>
+                    <TableHead className="min-w-[120px]">Origem</TableHead>
+                    <TableHead className="min-w-[120px]">Criado em</TableHead>
+                    <TableHead className="w-[100px] text-right">Ações</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {leads.map((lead) => (
+                    <TableRow key={lead.id}>
+                      <TableCell className="font-medium">{lead.nome}</TableCell>
+                      <TableCell className="text-sm">{lead.telefone}</TableCell>
+                      <TableCell>
+                        <Badge 
+                          variant="outline" 
+                          className={statusColors[lead.status as keyof typeof statusColors] || ''}
+                        >
+                          {lead.status}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="text-sm text-muted-foreground">
+                        {lead.origem || "-"}
+                      </TableCell>
+                      <TableCell className="text-sm text-muted-foreground">
+                        {format(new Date(lead.created_at), "dd/MM/yyyy", { locale: ptBR })}
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <div className="flex gap-1 justify-end">
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => handleEdit(lead)}
+                            className="h-8 w-8"
+                          >
+                            <Pencil className="w-4 h-4" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => handleDelete(lead.id)}
+                            className="h-8 w-8 text-destructive hover:text-destructive"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </Button>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+};
