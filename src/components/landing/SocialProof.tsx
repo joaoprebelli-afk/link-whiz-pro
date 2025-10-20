@@ -5,21 +5,21 @@ import { Button } from "@/components/ui/button";
 export const SocialProof = () => {
   const testimonials = [
     {
-      name: "Lucas Pereira",
-      location: "São Paulo, SP",
-      text: "Em 3 dias usando o ImobiZap, comecei a receber mensagens de interessados direto no WhatsApp. É muito bom ver uma ferramenta feita por corretores, para corretores.",
+      name: "João Almeida",
+      location: "Beta Tester",
+      text: "Em poucos minutos consegui criar meu link e já ver os cliques no painel. Simples e direto, do jeito que a gente precisa.",
       rating: 5
     },
     {
-      name: "Patrícia Gomes",
-      location: "Rio de Janeiro, RJ",
-      text: "Minha bio agora parece um mini site profissional. O QR Code nos panfletos me trouxe leads reais — e estou acompanhando tudo pelo painel Beta.",
+      name: "Ana Souza",
+      location: "Beta Tester",
+      text: "Gostei da bio e do visual. Tá ficando cada vez mais profissional. Tô animada pra testar as próximas funções!",
       rating: 5
     },
     {
-      name: "Roberto Silva",
-      location: "Belo Horizonte, MG",
-      text: "Ver minhas métricas e saber de onde vêm meus contatos mudou meu trabalho. Ansioso pra testar as novas funções de chatbot!",
+      name: "Carlos Ribeiro",
+      location: "Beta Tester",
+      text: "O projeto ainda está em Beta, mas já dá pra sentir que foi feito por quem entende o trabalho do corretor.",
       rating: 5
     }
   ];
@@ -29,12 +29,16 @@ export const SocialProof = () => {
       <div className="container mx-auto max-w-6xl">
         <div className="text-center mb-16">
           <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl mb-4 font-bold">
-            🚀 Lançamento Beta: O ImobiZap está evoluindo junto com os corretores.
+            🚀 Lançamento Beta: o ImobiZap está evoluindo com você, corretor.
           </h2>
           <p className="text-base sm:text-lg md:text-xl text-muted-foreground max-w-4xl mx-auto leading-relaxed">
-            Mais de 150 corretores já estão testando o ImobiZap Beta — e ajudando a moldar a próxima geração de automação imobiliária.
+            Estamos dando o primeiro grande passo com o plano Starter — e queremos que você faça parte dessa história desde o começo.
             <br className="hidden sm:block" />
-            Tudo o que lançamos é inspirado no feedback real de quem vive o mercado todos os dias.
+            <br className="hidden sm:block" />
+            O ImobiZap nasceu pra resolver o dia a dia real do corretor: gerar leads, mostrar imóveis com credibilidade e simplificar o contato pelo WhatsApp.
+            <br className="hidden sm:block" />
+            <br className="hidden sm:block" />
+            Agora, cada teste, ideia e sugestão sua ajuda a moldar o que vem pela frente.
           </p>
         </div>
 
@@ -65,20 +69,20 @@ export const SocialProof = () => {
         </div>
 
         <div className="mt-12 text-center px-4">
-          <div className="inline-flex flex-col sm:flex-row items-center gap-4 sm:gap-6 md:gap-8 px-4 sm:px-6 md:px-8 py-4 bg-gradient-hero rounded-2xl border border-primary/20 max-w-full">
-            <div className="flex-shrink-0">
-              <div className="text-2xl sm:text-3xl font-bold text-primary">150+</div>
-              <div className="text-xs sm:text-sm text-muted-foreground whitespace-nowrap">Corretores ativos no Beta</div>
+          <div className="inline-flex flex-col sm:flex-row items-center gap-3 sm:gap-4 px-4 sm:px-6 md:px-8 py-4 bg-gradient-hero rounded-2xl border border-primary/20 max-w-full">
+            <div className="flex items-center gap-2">
+              <span className="text-base sm:text-lg">🧪</span>
+              <span className="text-xs sm:text-sm text-muted-foreground whitespace-nowrap">Versão Beta ativa</span>
             </div>
-            <div className="w-full sm:w-px h-px sm:h-12 bg-border" />
-            <div className="flex-shrink-0">
-              <div className="text-2xl sm:text-3xl font-bold text-primary">10k+</div>
-              <div className="text-xs sm:text-sm text-muted-foreground whitespace-nowrap">Leads gerados</div>
+            <div className="hidden sm:block w-px h-8 bg-border" />
+            <div className="flex items-center gap-2">
+              <span className="text-base sm:text-lg">💬</span>
+              <span className="text-xs sm:text-sm text-muted-foreground whitespace-nowrap">Feedbacks em tempo real</span>
             </div>
-            <div className="w-full sm:w-px h-px sm:h-12 bg-border" />
-            <div className="flex-shrink-0">
-              <div className="text-2xl sm:text-3xl font-bold text-primary">98%</div>
-              <div className="text-xs sm:text-sm text-muted-foreground whitespace-nowrap">Satisfação</div>
+            <div className="hidden sm:block w-px h-8 bg-border" />
+            <div className="flex items-center gap-2">
+              <span className="text-base sm:text-lg">⚙️</span>
+              <span className="text-xs sm:text-sm text-muted-foreground whitespace-nowrap">Evoluindo junto com os corretores</span>
             </div>
           </div>
         </div>
@@ -90,15 +94,17 @@ export const SocialProof = () => {
             
             <div className="text-center space-y-4">
               <h3 className="text-2xl sm:text-3xl font-bold">
-                🧠 Sua opinião ajuda a construir o futuro do ImobiZap 🧩
+                🧩 A sua opinião ajuda a construir o futuro do ImobiZap
               </h3>
               
               <p className="text-base sm:text-lg text-muted-foreground leading-relaxed">
-                O ImobiZap está em constante evolução. Cada feedback enviado pelos nossos usuários Beta ajuda a aprimorar o produto e definir as próximas funcionalidades.
+                Estamos ouvindo cada corretor que participa do Beta.
+                Suas ideias e sugestões definem o que vem nas próximas versões — desde novas métricas até ferramentas automáticas de geração de leads.
               </p>
               
               <p className="text-base sm:text-lg text-muted-foreground leading-relaxed">
-                💬 Compartilhe o que achou, o que podemos melhorar e o que está faltando — juntos, estamos criando a ferramenta que todo corretor vai usar.
+                💬 Conte pra gente o que achou, o que pode melhorar e o que ainda está faltando.
+                Estamos construindo de corretor pra corretor.
               </p>
 
               <div className="pt-4">
