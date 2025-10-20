@@ -22,6 +22,9 @@ interface Lead {
   origem: string | null;
   status: string;
   observacoes: string | null;
+  budget: number | null;
+  valor_entrada: number | null;
+  financiamento_aprovado: boolean;
   created_at: string;
 }
 
@@ -47,7 +50,10 @@ export const LeadsManager = ({ userId }: LeadsManagerProps) => {
     mensagem_inicial: "",
     origem: "",
     status: "Novo",
-    observacoes: ""
+    observacoes: "",
+    budget: "",
+    valor_entrada: "",
+    financiamento_aprovado: false
   });
 
   useEffect(() => {
@@ -91,7 +97,10 @@ export const LeadsManager = ({ userId }: LeadsManagerProps) => {
             mensagem_inicial: formData.mensagem_inicial || null,
             origem: formData.origem || null,
             status: formData.status,
-            observacoes: formData.observacoes || null
+            observacoes: formData.observacoes || null,
+            budget: formData.budget ? parseFloat(formData.budget) : null,
+            valor_entrada: formData.valor_entrada ? parseFloat(formData.valor_entrada) : null,
+            financiamento_aprovado: formData.financiamento_aprovado
           })
           .eq('id', editingLead.id);
 
@@ -108,7 +117,10 @@ export const LeadsManager = ({ userId }: LeadsManagerProps) => {
             mensagem_inicial: formData.mensagem_inicial || null,
             origem: formData.origem || null,
             status: formData.status,
-            observacoes: formData.observacoes || null
+            observacoes: formData.observacoes || null,
+            budget: formData.budget ? parseFloat(formData.budget) : null,
+            valor_entrada: formData.valor_entrada ? parseFloat(formData.valor_entrada) : null,
+            financiamento_aprovado: formData.financiamento_aprovado
           });
 
         if (error) throw error;
@@ -132,7 +144,10 @@ export const LeadsManager = ({ userId }: LeadsManagerProps) => {
       mensagem_inicial: lead.mensagem_inicial || "",
       origem: lead.origem || "",
       status: lead.status,
-      observacoes: lead.observacoes || ""
+      observacoes: lead.observacoes || "",
+      budget: lead.budget?.toString() || "",
+      valor_entrada: lead.valor_entrada?.toString() || "",
+      financiamento_aprovado: lead.financiamento_aprovado
     });
     setIsDialogOpen(true);
   };
@@ -162,7 +177,10 @@ export const LeadsManager = ({ userId }: LeadsManagerProps) => {
       mensagem_inicial: "",
       origem: "",
       status: "Novo",
-      observacoes: ""
+      observacoes: "",
+      budget: "",
+      valor_entrada: "",
+      financiamento_aprovado: false
     });
     setEditingLead(null);
   };
@@ -282,6 +300,45 @@ export const LeadsManager = ({ userId }: LeadsManagerProps) => {
                     placeholder="Primeira mensagem do cliente"
                     rows={3}
                   />
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label htmlFor="budget">💰 Orçamento (R$)</Label>
+                    <Input
+                      id="budget"
+                      type="number"
+                      step="0.01"
+                      value={formData.budget}
+                      onChange={(e) => setFormData({ ...formData, budget: e.target.value })}
+                      placeholder="Ex: 500000"
+                    />
+                  </div>
+
+                  <div>
+                    <Label htmlFor="valor_entrada">💸 Valor de Entrada (R$)</Label>
+                    <Input
+                      id="valor_entrada"
+                      type="number"
+                      step="0.01"
+                      value={formData.valor_entrada}
+                      onChange={(e) => setFormData({ ...formData, valor_entrada: e.target.value })}
+                      placeholder="Ex: 100000"
+                    />
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    id="financiamento_aprovado"
+                    checked={formData.financiamento_aprovado}
+                    onChange={(e) => setFormData({ ...formData, financiamento_aprovado: e.target.checked })}
+                    className="w-4 h-4 rounded border-input"
+                  />
+                  <Label htmlFor="financiamento_aprovado" className="cursor-pointer">
+                    ✅ Financiamento Aprovado
+                  </Label>
                 </div>
 
                 <div>

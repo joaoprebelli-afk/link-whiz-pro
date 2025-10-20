@@ -397,11 +397,11 @@ const AppPage = () => {
           onLogout={handleLogout}
         />
 
-        {/* Banner de desenvolvimento */}
-        <div className="bg-primary/10 border-b border-primary/20 py-3 mt-16">
+        {/* Banner Beta - Starter temporariamente liberado */}
+        <div className="bg-green-50 dark:bg-green-950/20 border-b border-green-200 dark:border-green-800 py-3 mt-16">
           <div className="container mx-auto px-4">
-            <p className="text-xs sm:text-sm text-center text-primary">
-              🚧 Algumas funções premium estão em desenvolvimento. Aproveite o painel gratuito para criar seu link, QR Code e acompanhar suas métricas básicas.
+            <p className="text-xs sm:text-sm text-center text-green-800 dark:text-green-200">
+              💡 Você está testando o ImobiZap Starter gratuitamente por tempo limitado.
             </p>
           </div>
         </div>
@@ -592,11 +592,11 @@ const AppPage = () => {
         userPhoto={user?.user_metadata?.avatar_url}
         onLogout={handleLogout}
       />
-        {/* Banner de desenvolvimento */}
-        <div className="bg-primary/10 border-b border-primary/20 py-3">
+        {/* Banner Beta - Starter temporariamente liberado */}
+        <div className="bg-green-50 dark:bg-green-950/20 border-b border-green-200 dark:border-green-800 py-3">
           <div className="container mx-auto px-4">
-            <p className="text-xs sm:text-sm text-center text-primary">
-              🚧 Algumas funções premium estão em desenvolvimento. Aproveite o painel gratuito para criar seu link, QR Code e acompanhar suas métricas básicas.
+            <p className="text-xs sm:text-sm text-center text-green-800 dark:text-green-200">
+              💡 Você está testando o ImobiZap Starter gratuitamente por tempo limitado.
             </p>
           </div>
         </div>
@@ -802,26 +802,26 @@ const AppPage = () => {
           </Card>
         )}
 
-        {/* Gerenciador de Leads */}
+        {/* 🧩 Automação de Leads (Webhook Tester) */}
+        <div className="mb-8">
+          <WebhookTester />
+        </div>
+
+        {/* 💬 Gerenciador de Leads */}
         {user && (
           <div className="mb-8">
             <LeadsManager userId={user.id} />
           </div>
         )}
 
-        {/* Webhook Tester */}
-        <div className="mb-8">
-          <WebhookTester />
-        </div>
-
-        {/* Gerenciador de Imóveis */}
+        {/* 🏠 Gerenciador de Imóveis */}
         {user && (
           <div className="mb-8">
             <ImoveisManager userId={user.id} />
           </div>
         )}
 
-        {/* Gerenciador de Aliases */}
+        {/* 📊 Gerenciador de Aliases */}
         {user && primaryLink && (
           <div className="mb-8">
             <AliasManager 

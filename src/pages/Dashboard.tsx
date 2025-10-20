@@ -108,7 +108,7 @@ const Dashboard = () => {
       if (session) {
         const { data: leadsData } = await supabase
           .from('leads')
-          .select('status')
+          .select('status, budget, financiamento_aprovado')
           .eq('corretor_id', session.user.id);
 
         if (leadsData) {
@@ -117,17 +117,27 @@ const Dashboard = () => {
           const closed = leadsData.filter(l => l.status === 'Fechado').length;
           const novo = leadsData.filter(l => l.status === 'Novo').length;
           const perdido = leadsData.filter(l => l.status === 'Perdido').length;
+          
+          // Calcula média de orçamento
+          const leadsWithBudget = leadsData.filter(l => l.budget && l.budget > 0);
+          const avgBudget = leadsWithBudget.length > 0
+            ? leadsWithBudget.reduce((sum, l) => sum + (l.budget || 0), 0) / leadsWithBudget.length
+            : 0;
+
+          // Conta leads com financiamento aprovado
+          const financiamentoAprovado = leadsData.filter(l => l.financiamento_aprovado).length;
 
           setTotalLeads(total);
           setActiveLeads(active);
           setClosedLeads(closed);
 
-          // Dados para o gráfico de pizza
+          // Dados para o gráfico de pizza - incluindo financiamento aprovado
           setLeadsStatusData([
             { name: 'Novo', value: novo, color: '#22c55e' },
             { name: 'Em andamento', value: active, color: '#eab308' },
             { name: 'Fechado', value: closed, color: '#3b82f6' },
-            { name: 'Perdido', value: perdido, color: '#ef4444' }
+            { name: 'Perdido', value: perdido, color: '#ef4444' },
+            { name: 'Financiamento Aprovado', value: financiamentoAprovado, color: '#10b981' }
           ].filter(item => item.value > 0));
         }
       }

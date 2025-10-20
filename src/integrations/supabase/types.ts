@@ -163,8 +163,10 @@ export type Database = {
       }
       leads: {
         Row: {
+          budget: number | null
           corretor_id: string
           created_at: string
+          financiamento_aprovado: boolean | null
           id: string
           mensagem_inicial: string | null
           nome: string
@@ -173,10 +175,13 @@ export type Database = {
           status: string
           telefone: string
           updated_at: string
+          valor_entrada: number | null
         }
         Insert: {
+          budget?: number | null
           corretor_id: string
           created_at?: string
+          financiamento_aprovado?: boolean | null
           id?: string
           mensagem_inicial?: string | null
           nome: string
@@ -185,10 +190,13 @@ export type Database = {
           status?: string
           telefone: string
           updated_at?: string
+          valor_entrada?: number | null
         }
         Update: {
+          budget?: number | null
           corretor_id?: string
           created_at?: string
+          financiamento_aprovado?: boolean | null
           id?: string
           mensagem_inicial?: string | null
           nome?: string
@@ -197,6 +205,7 @@ export type Database = {
           status?: string
           telefone?: string
           updated_at?: string
+          valor_entrada?: number | null
         }
         Relationships: [
           {

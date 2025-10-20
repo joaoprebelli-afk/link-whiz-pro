@@ -77,11 +77,10 @@ export const WebhookTester = () => {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          💬 Automação de Leads do WhatsApp
+          🧩 Automação de Leads
         </CardTitle>
         <CardDescription>
-          Ative o recebimento automático de contatos pelo WhatsApp.
-          Sempre que alguém enviar mensagem pro seu número, o ImobiZap cria um lead automaticamente no seu painel.
+          Configure o webhook para capturar leads automaticamente via WhatsApp
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
