@@ -566,18 +566,27 @@ const AppPage = () => {
                   </div>
 
                   <div>
-                    <Label htmlFor="message">Mensagem Inicial (Opcional)</Label>
+                    <Label htmlFor="message">
+                      Mensagem que o cliente verá no WhatsApp (opcional) 💬
+                    </Label>
                     <Textarea
                       id="message"
-                      placeholder="Olá! Vi seu anúncio e gostaria de saber mais..."
+                      placeholder="Exemplo: Olá! Tenho interesse neste imóvel. Pode me enviar mais informações?"
                       value={formData.message}
                       onChange={(e) => setFormData({...formData, message: e.target.value})}
                       className="mt-2"
                       rows={4}
                     />
                     <p className="text-xs text-muted-foreground mt-2">
-                      Essa mensagem aparecerá pré-digitada no WhatsApp do cliente
+                      💡 Essa mensagem aparece automaticamente no WhatsApp do cliente, pronta para ele enviar pra você.
+                      Não é uma mensagem que você envia — é o texto que o cliente vê quando abre o chat.
                     </p>
+                    {formData.message && (
+                      <div className="mt-2 p-3 bg-muted/50 rounded-lg border border-border">
+                        <p className="text-xs font-medium text-muted-foreground mb-1">🟢 Preview:</p>
+                        <p className="text-sm italic">Cliente: "{formData.message}"</p>
+                      </div>
+                    )}
                   </div>
 
                   <div>
