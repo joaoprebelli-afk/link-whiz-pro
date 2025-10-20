@@ -11,21 +11,21 @@ export const FinalCTA = () => {
           <div className="absolute bottom-0 left-0 w-64 h-64 bg-accent/10 rounded-full blur-3xl -z-10" />
           
           <div className="relative">
-            <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl mb-6 font-bold leading-tight px-2">
-              Pronto para receber mais leads?
+            <h2 className="text-2xl sm:text-3xl md:text-4xl mb-4 sm:mb-6 font-bold leading-tight px-2">
+              Pronto para se posicionar como corretor profissional?
             </h2>
-            <p className="text-base sm:text-lg md:text-xl text-muted-foreground mb-10 max-w-3xl mx-auto leading-relaxed px-2">
-              Crie seu link gratuito e transforme curiosos em clientes. Comece em menos de 1 minuto.
+            <p className="text-sm sm:text-base md:text-lg text-muted-foreground mb-6 sm:mb-10 max-w-3xl mx-auto leading-relaxed px-2">
+              Crie sua bio gratuita ou monte seu site completo agora mesmo.
             </p>
             
-            <Button asChild variant="hero" size="lg" className="h-12 sm:h-14 text-sm sm:text-base md:text-lg px-6 sm:px-10 mb-4 w-full sm:w-auto">
+            <Button asChild variant="hero" size="lg" className="h-10 sm:h-12 text-sm sm:text-base px-4 sm:px-8 mb-3 sm:mb-4 w-full sm:w-auto">
               <Link to="/login" className="flex items-center justify-center gap-2">
-                <span className="whitespace-nowrap">Começar Agora — É Grátis</span>
-                <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0" />
+                <span>Criar meu site — É grátis para testar</span>
+                <ArrowRight className="w-4 h-4 flex-shrink-0" />
               </Link>
             </Button>
 
-            <p className="text-sm text-muted-foreground">
+            <p className="text-xs sm:text-sm text-muted-foreground px-2">
               Sem truques. Sem cartão. Em menos de 1 minuto.
             </p>
           </div>

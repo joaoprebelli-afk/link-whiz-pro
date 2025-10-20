@@ -67,14 +67,22 @@ const Planos = () => {
   };
 
   const features: PlanFeature[] = [
-    { name: "Link Principal Gratuito", autonomo: true, pro: true, master: true },
-    { name: "Links de Campanha", autonomo: "3", pro: "6", master: "Ilimitados" },
-    { name: "QR Code Customizável (com logo)", autonomo: false, pro: true, master: true },
-    { name: "Relatórios de Cliques", autonomo: "Básico (Total)", pro: "Intermediário (Gráfico)", master: "Avançado (Origem, Local)" },
-    { name: "Pastas de Organização", autonomo: false, pro: true, master: true },
-    { name: "Chatbot Qualificador de Leads", autonomo: false, pro: false, master: true },
-    { name: "Página de Verificação (Branding)", autonomo: false, pro: false, master: true },
-    { name: "Mensagens de Marketing (IA)", autonomo: "4 por mês", pro: "10 por mês", master: "Ilimitadas" },
+    { name: "Bio profissional (foto, CRECI, área)", autonomo: true, pro: true, master: true },
+    { name: "Tipos de imóveis que atende", autonomo: true, pro: true, master: true },
+    { name: "Link principal + QR Code", autonomo: true, pro: true, master: true },
+    { name: "Página de contato com WhatsApp", autonomo: true, pro: true, master: true },
+    { name: "Métricas básicas (views/cliques)", autonomo: true, pro: true, master: true },
+    { name: "Painel de leads recebidos", autonomo: true, pro: true, master: true },
+    { name: "Site com portfólio de imóveis", autonomo: false, pro: "Até 5 imóveis", master: "Ilimitados" },
+    { name: "Dashboard CRM completo", autonomo: false, pro: true, master: true },
+    { name: "Métricas detalhadas por imóvel", autonomo: false, pro: true, master: true },
+    { name: "Domínio próprio personalizado", autonomo: false, pro: false, master: true },
+    { name: "Equipe (múltiplos usuários)", autonomo: false, pro: false, master: "Até 3" },
+    { name: "Campanhas Premium no imobizap.app", autonomo: false, pro: true, master: true },
+    { name: "Agendamentos automáticos (em breve)", autonomo: false, pro: false, master: true },
+    { name: "Chatbot qualificador (em breve)", autonomo: false, pro: false, master: true },
+    { name: "Integração com portais (em breve)", autonomo: false, pro: false, master: true },
+    { name: "Suporte", autonomo: "Email", pro: "Prioritário", master: "Dedicado" },
   ];
 
   const renderFeatureValue = (value: string | boolean) => {
@@ -106,11 +114,11 @@ const Planos = () => {
       
       <main className="container mx-auto px-4 pt-24 pb-16">
         <div className="text-center mb-12">
-          <h1 className="text-4xl md:text-5xl font-bold mb-4">
-            Planos flexíveis para corretores de sucesso
+          <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-4 px-2">
+            Planos feitos para cada fase da sua jornada como corretor
           </h1>
-          <p className="text-muted-foreground text-lg">
-            Escolha o plano ideal para turbinar suas vendas
+          <p className="text-muted-foreground text-base sm:text-lg px-2">
+            Comece com sua bio profissional e evolua para seu site completo e gestão total de leads.
           </p>
         </div>
 
@@ -130,9 +138,12 @@ const Planos = () => {
 
         {/* Plans Grid */}
         <div className="grid md:grid-cols-3 gap-6 max-w-6xl mx-auto mb-16">
-          {/* Corretor Autônomo */}
+          {/* Starter */}
           <Card className="p-6 flex flex-col">
-            <h3 className="text-2xl font-bold mb-2">Corretor Autônomo</h3>
+            <div className="inline-flex items-center gap-2 px-3 py-1 bg-primary/10 text-primary rounded-full text-xs font-semibold mb-3 self-start">
+              Essencial
+            </div>
+            <h3 className="text-2xl font-bold mb-2">Starter</h3>
             <div className="mb-6">
               <div className="text-3xl font-bold text-primary mb-1">
                 R$ {getPrice("autonomo").totalPrice.toFixed(2)}
@@ -144,6 +155,7 @@ const Planos = () => {
             <Button onClick={() => setShowModal(true)} className="w-full mb-6">
               Assinar
             </Button>
+            <p className="text-xs text-muted-foreground mb-4">Perfeito para começar a se posicionar no digital</p>
             <div className="space-y-3 flex-1">
               {features.map((feature, idx) => (
                 <div key={idx} className="flex items-center justify-between gap-2 text-sm">
@@ -156,13 +168,13 @@ const Planos = () => {
             </div>
           </Card>
 
-          {/* Corretor Pro - Most Popular */}
+          {/* Pro - Most Popular */}
           <Card className="p-6 flex flex-col relative border-primary shadow-glow">
             <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-primary text-primary-foreground px-4 py-1 rounded-full text-sm font-semibold flex items-center gap-1">
               <Sparkles className="w-4 h-4" />
-              Mais Popular
+              Recomendado
             </div>
-            <h3 className="text-2xl font-bold mb-2">Corretor Pro</h3>
+            <h3 className="text-2xl font-bold mb-2">Pro</h3>
             <div className="mb-6">
               <div className="text-3xl font-bold text-primary mb-1">
                 R$ {getPrice("pro").totalPrice.toFixed(2)}
@@ -174,6 +186,7 @@ const Planos = () => {
             <Button onClick={() => setShowModal(true)} className="w-full mb-6">
               Assinar
             </Button>
+            <p className="text-xs text-muted-foreground mb-4">Seu site completo com CRM</p>
             <div className="space-y-3 flex-1">
               {features.map((feature, idx) => (
                 <div key={idx} className="flex items-center justify-between gap-2 text-sm">
@@ -186,9 +199,12 @@ const Planos = () => {
             </div>
           </Card>
 
-          {/* Corretor Master */}
+          {/* Master */}
           <Card className="p-6 flex flex-col">
-            <h3 className="text-2xl font-bold mb-2">Corretor Master</h3>
+            <div className="inline-flex items-center gap-2 px-3 py-1 bg-yellow-500/10 text-yellow-500 rounded-full text-xs font-semibold mb-3 self-start">
+              Premium
+            </div>
+            <h3 className="text-2xl font-bold mb-2">Master</h3>
             <div className="mb-6">
               <div className="text-3xl font-bold text-primary mb-1">
                 R$ {getPrice("master").totalPrice.toFixed(2)}
@@ -200,6 +216,7 @@ const Planos = () => {
             <Button onClick={() => setShowModal(true)} className="w-full mb-6">
               Assinar
             </Button>
+            <p className="text-xs text-muted-foreground mb-4">Para corretores e equipes que querem escalar</p>
             <div className="space-y-3 flex-1">
               {features.map((feature, idx) => (
                 <div key={idx} className="flex items-center justify-between gap-2 text-sm">
@@ -211,6 +228,16 @@ const Planos = () => {
               ))}
             </div>
           </Card>
+        </div>
+
+        {/* Guarantee & Security */}
+        <div className="text-center mb-8">
+          <p className="text-sm text-muted-foreground mb-2">
+            Todos os planos incluem 30 dias de garantia. Cancele quando quiser, sem multas.
+          </p>
+          <div className="inline-flex items-center gap-2 px-4 py-2 bg-primary/10 text-primary rounded-full text-xs font-semibold">
+            🔒 LGPD-ready
+          </div>
         </div>
 
         {/* Coming Soon Modal */}

@@ -6,56 +6,48 @@ export const PricingComparison = () => {
   const plans = [
     {
       name: "Starter",
-      price: "Grátis",
-      period: "para sempre",
-      description: "Perfeito para começar",
+      price: "R$ 49",
+      period: "/mês",
+      description: "Bio profissional + leads",
       highlight: false,
+      badge: "Essencial",
       features: [
-        { text: "Link personalizado principal", included: true },
-        { text: "QR Code ilimitado", included: true },
-        { text: "Redirecionamento instantâneo", included: true },
+        { text: "Bio profissional completa", included: true },
+        { text: "Link + QR Code personalizado", included: true },
         { text: "Métricas básicas", included: true },
-        { text: "Links adicionais ilimitados", included: false },
-        { text: "Métricas avançadas por imóvel", included: false },
-        { text: "Agendamentos automáticos", included: false }
+        { text: "Painel de leads", included: true }
       ],
-      cta: "Começar Grátis",
-      link: "/login"
+      cta: "Começar",
+      link: "/planos"
     },
     {
       name: "Pro",
-      price: "R$ 47",
+      price: "R$ 99",
       period: "/mês",
-      description: "Para corretores profissionais",
+      description: "Site completo + CRM",
       highlight: true,
-      badge: "Mais Popular",
+      badge: "Recomendado",
       features: [
         { text: "Tudo do Starter +", included: true },
-        { text: "Links adicionais ilimitados", included: true },
-        { text: "Métricas avançadas por imóvel", included: true },
-        { text: "Tabela detalhada de performance", included: true },
-        { text: "Acesso às campanhas premium", included: true },
-        { text: "Suporte prioritário", included: true },
-        { text: "Agendamentos automáticos", included: false }
+        { text: "Site com até 5 imóveis", included: true },
+        { text: "Dashboard CRM completo", included: true },
+        { text: "Métricas detalhadas", included: true }
       ],
       cta: "Assinar Pro",
       link: "/planos"
     },
     {
       name: "Master",
-      price: "R$ 97",
+      price: "R$ 199",
       period: "/mês",
-      description: "Para equipes e imobiliárias",
+      description: "Escale seus resultados",
       highlight: false,
       badge: "Premium",
       features: [
         { text: "Tudo do Pro +", included: true },
-        { text: "Agendamentos automáticos (em breve)", included: true },
-        { text: "Chatbot qualificador (em breve)", included: true },
-        { text: "Integração com portais (em breve)", included: true },
-        { text: "Disparos em massa (em breve)", included: true },
-        { text: "API para integração", included: true },
-        { text: "Suporte dedicado", included: true }
+        { text: "Imóveis ilimitados", included: true },
+        { text: "Domínio próprio", included: true },
+        { text: "Equipe até 3 usuários", included: true }
       ],
       cta: "Assinar Master",
       link: "/planos"
@@ -63,14 +55,14 @@ export const PricingComparison = () => {
   ];
 
   return (
-    <section className="py-20 px-4">
+    <section className="py-12 sm:py-16 md:py-20 px-4">
       <div className="container mx-auto max-w-7xl">
-        <div className="text-center mb-16">
-          <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl mb-4 font-bold">
-            Escolha o plano ideal para o seu crescimento
+        <div className="text-center mb-8 sm:mb-12">
+          <h2 className="text-2xl sm:text-3xl md:text-4xl mb-3 sm:mb-4 font-bold leading-tight px-2">
+            Escolha o plano ideal
           </h2>
-          <p className="text-base sm:text-lg md:text-xl text-muted-foreground">
-            Comece grátis e evolua conforme suas necessidades
+          <p className="text-sm sm:text-base md:text-lg text-muted-foreground mb-4 sm:mb-6 px-2">
+            Da bio ao site completo — evolua conforme cresce
           </p>
         </div>
 
@@ -128,9 +120,14 @@ export const PricingComparison = () => {
           ))}
         </div>
 
-        <div className="text-center mt-12">
-          <p className="text-sm text-muted-foreground">
-            Todos os planos incluem 30 dias de garantia. Cancele quando quiser, sem multas.
+        <div className="text-center mt-8 sm:mt-12">
+          <Button asChild variant="outline" size="lg" className="mb-4">
+            <Link to="/planos">
+              Ver todos os planos e detalhes →
+            </Link>
+          </Button>
+          <p className="text-xs sm:text-sm text-muted-foreground">
+            30 dias de garantia • Cancele quando quiser
           </p>
         </div>
       </div>
