@@ -5,10 +5,18 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
-import { Copy, Loader2, CheckCircle2, AlertCircle } from "lucide-react";
+import { Copy, Loader2, CheckCircle2, AlertCircle, Zap } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { supabase } from "@/integrations/supabase/client";
+import { useNavigate } from "react-router-dom";
 
-export const WebhookTester = () => {
+interface WebhookTesterProps {
+  userPlan: string;
+  userId: string;
+}
+
+export const WebhookTester = ({ userPlan, userId }: WebhookTesterProps) => {
+  const navigate = useNavigate();
   const [testing, setTesting] = useState(false);
   const [testResult, setTestResult] = useState<{ success: boolean; message: string } | null>(null);
   const [testData, setTestData] = useState({
@@ -18,13 +26,49 @@ export const WebhookTester = () => {
   });
 
   const webhookUrl = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/webhook-whatsapp`;
+  
+  // Verifica se é plano Pro ou Master
+  const isPro = userPlan.toLowerCase() === 'pro' || userPlan.toLowerCase() === 'master';
 
   const handleCopyUrl = () => {
     navigator.clipboard.writeText(webhookUrl);
     toast.success("Link copiado com sucesso!");
   };
 
-  const handleTest = async () => {
+  const handleSimulationTest = async () => {
+    setTesting(true);
+    setTestResult(null);
+
+    try {
+      // Para Free/Starter: criar um lead simulado
+      const { error } = await supabase.from('leads').insert({
+        corretor_id: userId,
+        nome: testData.nome,
+        telefone: testData.telefone,
+        mensagem_inicial: testData.mensagem,
+        origem: 'Simulação',
+        status: 'Novo'
+      });
+
+      if (error) throw error;
+
+      setTestResult({
+        success: true,
+        message: '✅ Lead criado com sucesso! Atualize sua página para ver o resultado.'
+      });
+      toast.success("✅ Lead simulado criado com sucesso!");
+    } catch (error) {
+      setTestResult({
+        success: false,
+        message: error instanceof Error ? error.message : '⚠️ Erro ao criar lead simulado'
+      });
+      toast.error("Erro ao criar lead de teste.");
+    } finally {
+      setTesting(false);
+    }
+  };
+
+  const handleProTest = async () => {
     setTesting(true);
     setTestResult(null);
 
@@ -41,14 +85,12 @@ export const WebhookTester = () => {
 
       if (response.ok) {
         if (data.ignored) {
-          // Mensagem foi ignorada pelo filtro inteligente
           setTestResult({
             success: false,
             message: '⚠️ ' + data.message
           });
           toast.info("Mensagem ignorada — não parece ser um contato de cliente");
         } else {
-          // Lead criado com sucesso
           setTestResult({
             success: true,
             message: `✅ Lead criado com sucesso — mensagem reconhecida como profissional! ID: ${data.lead_id}`
@@ -73,14 +115,120 @@ export const WebhookTester = () => {
     }
   };
 
+  const handleTest = isPro ? handleProTest : handleSimulationTest;
+
+  // Renderização para Free/Starter
+  if (!isPro) {
+    return (
+      <Card className="bg-gradient-to-br from-gray-900 to-gray-800 border-gray-700">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2 text-white">
+            🧠 Teste a automação de leads
+          </CardTitle>
+          <CardDescription className="text-gray-300">
+            Experimente como funciona o filtro inteligente do ImobiZap — leads reais são criados automaticamente no plano Pro.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-6">
+          {/* Campos de teste */}
+          <div className="space-y-4">
+            <div>
+              <Label htmlFor="sim-nome" className="text-white">Nome do Cliente</Label>
+              <Input
+                id="sim-nome"
+                value={testData.nome}
+                onChange={(e) => setTestData({ ...testData, nome: e.target.value })}
+                placeholder="Nome completo"
+                className="bg-gray-800 border-gray-600 text-white"
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="sim-telefone" className="text-white">Telefone</Label>
+              <Input
+                id="sim-telefone"
+                value={testData.telefone}
+                onChange={(e) => setTestData({ ...testData, telefone: e.target.value })}
+                placeholder="+55 11 98765-4321"
+                className="bg-gray-800 border-gray-600 text-white"
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="sim-mensagem" className="text-white">Mensagem simulada</Label>
+              <Textarea
+                id="sim-mensagem"
+                value={testData.mensagem}
+                onChange={(e) => setTestData({ ...testData, mensagem: e.target.value })}
+                placeholder="Mensagem inicial do cliente"
+                rows={3}
+                className="bg-gray-800 border-gray-600 text-white"
+              />
+            </div>
+
+            <Button
+              onClick={handleTest}
+              disabled={testing}
+              className="w-full bg-green-600 hover:bg-green-700"
+            >
+              {testing ? (
+                <>
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  Criando lead de teste...
+                </>
+              ) : (
+                <>
+                  <Zap className="w-4 h-4 mr-2" />
+                  Testar lead automático
+                </>
+              )}
+            </Button>
+
+            {testResult && (
+              <Alert variant={testResult.success ? "default" : "destructive"}>
+                {testResult.success ? (
+                  <CheckCircle2 className="h-4 w-4" />
+                ) : (
+                  <AlertCircle className="h-4 w-4" />
+                )}
+                <AlertDescription>
+                  {testResult.message}
+                </AlertDescription>
+              </Alert>
+            )}
+          </div>
+
+          {/* CTA para upgrade */}
+          <div className="border-t border-gray-700 pt-6">
+            <div className="bg-green-950/30 border border-green-800 rounded-lg p-4">
+              <p className="text-sm font-semibold text-green-400 mb-2">
+                🚀 Ative o plano Pro para integrar com WhatsApp
+              </p>
+              <p className="text-xs text-green-300 mb-4">
+                Com o plano Pro, você recebe leads reais automaticamente via Z-API quando clientes enviarem mensagens para seu WhatsApp profissional.
+              </p>
+              <Button
+                onClick={() => navigate('/planos')}
+                className="w-full bg-green-600 hover:bg-green-700"
+              >
+                Ativar plano Pro
+              </Button>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  // Renderização para Pro/Master
   return (
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          🧩 Automação de Leads
+          🧩 Automação de Leads via WhatsApp
         </CardTitle>
         <CardDescription>
-          Configure o webhook para capturar leads automaticamente via WhatsApp
+          Configure o webhook Z-API para capturar leads automaticamente
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
@@ -103,7 +251,8 @@ export const WebhookTester = () => {
             </Button>
           </div>
           <p className="text-xs text-muted-foreground mt-2">
-            💡 Você só precisa configurar esse link uma vez dentro da sua conta Z-API. Depois disso, todos os contatos do WhatsApp serão registrados automaticamente.
+            💡 Configure este link uma única vez dentro da sua conta Z-API (em "Webhook de Recebimento de Mensagens").
+            Após isso, todos os contatos recebidos no seu WhatsApp profissional serão registrados automaticamente como leads.
           </p>
         </div>
 
@@ -163,7 +312,7 @@ export const WebhookTester = () => {
 
         {/* Testador */}
         <div className="border-t pt-6">
-          <Label className="text-sm font-semibold mb-4 block">🧪 Testar Conexão</Label>
+          <Label className="text-sm font-semibold mb-4 block">🧪 Testar Conexão Z-API</Label>
           
           <div className="space-y-4">
             <div>
@@ -200,15 +349,18 @@ export const WebhookTester = () => {
             <Button
               onClick={handleTest}
               disabled={testing}
-              className="w-full"
+              className="w-full bg-green-600 hover:bg-green-700"
             >
               {testing ? (
                 <>
                   <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                  Testando conexão...
+                  Testando conexão Z-API...
                 </>
               ) : (
-                'Testar Conexão'
+                <>
+                  <Zap className="w-4 h-4 mr-2" />
+                  Testar Conexão Z-API
+                </>
               )}
             </Button>
 

@@ -917,9 +917,11 @@ const AppPage = () => {
         )}
 
         {/* 🧩 Automação de Leads (Webhook Tester) */}
-        <div className="mb-8">
-          <WebhookTester />
-        </div>
+        {user && (
+          <div className="mb-8">
+            <WebhookTester userPlan={userPlan || 'free'} userId={user.id} />
+          </div>
+        )}
 
         {/* 💬 Gerenciador de Leads */}
         {user && (
