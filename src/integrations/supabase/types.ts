@@ -110,46 +110,70 @@ export type Database = {
       }
       imoveis: {
         Row: {
+          andar: string | null
           ativo: boolean
           bairro: string | null
+          banheiros: number | null
           cidade: string | null
           corretor_id: string
           created_at: string
           descricao: string | null
           fotos: string[] | null
           id: string
+          metragem: number | null
+          mobilia: string | null
           preco: number
+          quartos: number | null
           tipo: string
           titulo: string
+          transporte_proximo: string | null
           updated_at: string
+          vagas: number | null
+          walk_score: number | null
         }
         Insert: {
+          andar?: string | null
           ativo?: boolean
           bairro?: string | null
+          banheiros?: number | null
           cidade?: string | null
           corretor_id: string
           created_at?: string
           descricao?: string | null
           fotos?: string[] | null
           id?: string
+          metragem?: number | null
+          mobilia?: string | null
           preco: number
+          quartos?: number | null
           tipo: string
           titulo: string
+          transporte_proximo?: string | null
           updated_at?: string
+          vagas?: number | null
+          walk_score?: number | null
         }
         Update: {
+          andar?: string | null
           ativo?: boolean
           bairro?: string | null
+          banheiros?: number | null
           cidade?: string | null
           corretor_id?: string
           created_at?: string
           descricao?: string | null
           fotos?: string[] | null
           id?: string
+          metragem?: number | null
+          mobilia?: string | null
           preco?: number
+          quartos?: number | null
           tipo?: string
           titulo?: string
+          transporte_proximo?: string | null
           updated_at?: string
+          vagas?: number | null
+          walk_score?: number | null
         }
         Relationships: [
           {

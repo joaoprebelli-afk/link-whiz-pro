@@ -25,6 +25,14 @@ interface Imovel {
   fotos: string[];
   ativo: boolean;
   created_at: string;
+  quartos?: number | null;
+  banheiros?: number | null;
+  metragem?: number | null;
+  andar?: string | null;
+  vagas?: number | null;
+  mobilia?: string | null;
+  walk_score?: number | null;
+  transporte_proximo?: string | null;
 }
 
 interface ImoveisManagerProps {
@@ -58,7 +66,15 @@ export const ImoveisManager = ({ userId }: ImoveisManagerProps) => {
     preco: "",
     bairro: "",
     cidade: "",
-    ativo: true
+    ativo: true,
+    quartos: "",
+    banheiros: "",
+    metragem: "",
+    andar: "",
+    vagas: "",
+    mobilia: "",
+    walk_score: "",
+    transporte_proximo: ""
   });
 
   useEffect(() => {
@@ -155,7 +171,15 @@ export const ImoveisManager = ({ userId }: ImoveisManagerProps) => {
         bairro: formData.bairro || null,
         cidade: formData.cidade || null,
         fotos: previewUrls,
-        ativo: formData.ativo
+        ativo: formData.ativo,
+        quartos: formData.quartos ? parseInt(formData.quartos) : null,
+        banheiros: formData.banheiros ? parseInt(formData.banheiros) : null,
+        metragem: formData.metragem ? parseFloat(formData.metragem) : null,
+        andar: formData.andar || null,
+        vagas: formData.vagas ? parseInt(formData.vagas) : null,
+        mobilia: formData.mobilia || null,
+        walk_score: formData.walk_score ? parseInt(formData.walk_score) : null,
+        transporte_proximo: formData.transporte_proximo || null
       };
 
       if (editingImovel) {
@@ -196,7 +220,15 @@ export const ImoveisManager = ({ userId }: ImoveisManagerProps) => {
       preco: imovel.preco.toString(),
       bairro: imovel.bairro || "",
       cidade: imovel.cidade || "",
-      ativo: imovel.ativo
+      ativo: imovel.ativo,
+      quartos: imovel.quartos?.toString() || "",
+      banheiros: imovel.banheiros?.toString() || "",
+      metragem: imovel.metragem?.toString() || "",
+      andar: imovel.andar || "",
+      vagas: imovel.vagas?.toString() || "",
+      mobilia: imovel.mobilia || "",
+      walk_score: imovel.walk_score?.toString() || "",
+      transporte_proximo: imovel.transporte_proximo || ""
     });
     setPreviewUrls(imovel.fotos || []);
     setIsDialogOpen(true);
@@ -244,7 +276,15 @@ export const ImoveisManager = ({ userId }: ImoveisManagerProps) => {
       preco: "",
       bairro: "",
       cidade: "",
-      ativo: true
+      ativo: true,
+      quartos: "",
+      banheiros: "",
+      metragem: "",
+      andar: "",
+      vagas: "",
+      mobilia: "",
+      walk_score: "",
+      transporte_proximo: ""
     });
     setPreviewUrls([]);
     setEditingImovel(null);
@@ -384,6 +424,119 @@ export const ImoveisManager = ({ userId }: ImoveisManagerProps) => {
                     placeholder="Descrição detalhada do imóvel"
                     rows={4}
                   />
+                </div>
+
+                {/* Informações técnicas */}
+                <div className="space-y-4 border-t pt-4">
+                  <h3 className="font-semibold text-sm">📊 Informações Técnicas</h3>
+                  
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+                    <div>
+                      <Label htmlFor="quartos">Quartos</Label>
+                      <Input
+                        id="quartos"
+                        type="number"
+                        min="0"
+                        value={formData.quartos}
+                        onChange={(e) => setFormData({ ...formData, quartos: e.target.value })}
+                        placeholder="0"
+                      />
+                    </div>
+
+                    <div>
+                      <Label htmlFor="banheiros">Banheiros</Label>
+                      <Input
+                        id="banheiros"
+                        type="number"
+                        min="0"
+                        value={formData.banheiros}
+                        onChange={(e) => setFormData({ ...formData, banheiros: e.target.value })}
+                        placeholder="0"
+                      />
+                    </div>
+
+                    <div>
+                      <Label htmlFor="metragem">Área (m²)</Label>
+                      <Input
+                        id="metragem"
+                        type="number"
+                        step="0.01"
+                        min="0"
+                        value={formData.metragem}
+                        onChange={(e) => setFormData({ ...formData, metragem: e.target.value })}
+                        placeholder="0.00"
+                      />
+                    </div>
+
+                    <div>
+                      <Label htmlFor="andar">Andar</Label>
+                      <Input
+                        id="andar"
+                        value={formData.andar}
+                        onChange={(e) => setFormData({ ...formData, andar: e.target.value })}
+                        placeholder="Ex: 5º andar"
+                      />
+                    </div>
+
+                    <div>
+                      <Label htmlFor="vagas">Vagas</Label>
+                      <Input
+                        id="vagas"
+                        type="number"
+                        min="0"
+                        value={formData.vagas}
+                        onChange={(e) => setFormData({ ...formData, vagas: e.target.value })}
+                        placeholder="0"
+                      />
+                    </div>
+
+                    <div>
+                      <Label htmlFor="mobilia">Mobília</Label>
+                      <Select
+                        value={formData.mobilia}
+                        onValueChange={(value) => setFormData({ ...formData, mobilia: value })}
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder="Selecione" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="Mobiliado">Mobiliado</SelectItem>
+                          <SelectItem value="Semi-mobiliado">Semi-mobiliado</SelectItem>
+                          <SelectItem value="Sem mobília">Sem mobília</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Indicadores de qualidade (opcional) */}
+                <div className="space-y-4 border-t pt-4">
+                  <h3 className="font-semibold text-sm">📈 Indicadores de Qualidade (Opcional)</h3>
+                  
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <Label htmlFor="walk_score">Walk Score (0-100)</Label>
+                      <Input
+                        id="walk_score"
+                        type="number"
+                        min="0"
+                        max="100"
+                        value={formData.walk_score}
+                        onChange={(e) => setFormData({ ...formData, walk_score: e.target.value })}
+                        placeholder="0"
+                      />
+                    </div>
+
+                    <div>
+                      <Label htmlFor="transporte_proximo">Transporte Próximo</Label>
+                      <Input
+                        id="transporte_proximo"
+                        value={formData.transporte_proximo}
+                        onChange={(e) => setFormData({ ...formData, transporte_proximo: e.target.value })}
+                        placeholder="Ex: Próximo ao metrô"
+                      />
+                    </div>
+                  </div>
                 </div>
 
                 <div>

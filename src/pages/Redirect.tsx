@@ -102,7 +102,7 @@ const Redirect = () => {
           if (canShowPatrocinado) {
             const { data: patrocinado } = await supabase
               .from('imoveis')
-              .select('id, titulo, tipo, preco, bairro, cidade, descricao, fotos')
+              .select('id, titulo, tipo, preco, bairro, cidade, descricao, fotos, quartos, banheiros, metragem, andar, vagas, mobilia, walk_score, transporte_proximo')
               .eq('corretor_id', linkUserData.user_id)
               .eq('ativo', true)
               .order('created_at', { ascending: false })

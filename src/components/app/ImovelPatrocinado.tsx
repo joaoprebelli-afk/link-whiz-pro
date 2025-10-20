@@ -1,7 +1,14 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { MessageSquare, MapPin, Home } from "lucide-react";
+import { MessageSquare, MapPin, Home, Bed, Bath, Maximize2, Building2, Car, Armchair, TrendingUp, Train } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from "@/components/ui/carousel";
 
 interface Imovel {
   id: string;
@@ -12,6 +19,14 @@ interface Imovel {
   cidade: string | null;
   descricao: string | null;
   fotos: string[];
+  quartos?: number | null;
+  banheiros?: number | null;
+  metragem?: number | null;
+  andar?: string | null;
+  vagas?: number | null;
+  mobilia?: string | null;
+  walk_score?: number | null;
+  transporte_proximo?: string | null;
 }
 
 interface ImovelPatrocinadoProps {
@@ -89,7 +104,7 @@ export const ImovelPatrocinado = ({ imovel, corretorPhone, slug, alias, utmSourc
         </p>
       </div>
 
-      <Card className="w-full overflow-hidden hover:shadow-2xl transition-all border-2 border-[#00ff7f]">
+      <Card className="w-full overflow-hidden hover:shadow-2xl transition-all border-2 border-[#00ff7f] rounded-2xl">
         <div className="absolute top-4 left-4 z-10">
           <span className="bg-[#00ff7f] text-white px-3 py-1 rounded-full text-xs font-bold shadow-lg">
             ⭐ DESTAQUE
@@ -98,14 +113,28 @@ export const ImovelPatrocinado = ({ imovel, corretorPhone, slug, alias, utmSourc
         
         <CardContent className="p-0">
           <div className="flex flex-col w-full">
-            {/* Foto principal */}
-            <div className="w-full h-48 sm:h-64 bg-gray-100 flex-shrink-0 relative">
+            {/* Carrossel de fotos */}
+            <div className="w-full h-56 sm:h-80 bg-gray-100 flex-shrink-0 relative">
               {imovel.fotos && imovel.fotos.length > 0 ? (
-                <img
-                  src={imovel.fotos[0]}
-                  alt={imovel.titulo}
-                  className="w-full h-full object-cover"
-                />
+                <Carousel className="w-full h-full">
+                  <CarouselContent>
+                    {imovel.fotos.map((foto, index) => (
+                      <CarouselItem key={index}>
+                        <img
+                          src={foto}
+                          alt={`${imovel.titulo} - Foto ${index + 1}`}
+                          className="w-full h-56 sm:h-80 object-cover"
+                        />
+                      </CarouselItem>
+                    ))}
+                  </CarouselContent>
+                  {imovel.fotos.length > 1 && (
+                    <>
+                      <CarouselPrevious className="left-2" />
+                      <CarouselNext className="right-2" />
+                    </>
+                  )}
+                </Carousel>
               ) : (
                 <div className="w-full h-full flex items-center justify-center">
                   <Home className="w-16 h-16 text-gray-400" />
@@ -136,7 +165,68 @@ export const ImovelPatrocinado = ({ imovel, corretorPhone, slug, alias, utmSourc
                 </p>
               )}
 
-              <div className="flex flex-col gap-3 pt-2 border-t w-full">
+              {/* Seção técnica */}
+              {(imovel.quartos || imovel.banheiros || imovel.metragem || imovel.andar || imovel.vagas || imovel.mobilia) && (
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 py-3 border-t border-b">
+                  {imovel.quartos && (
+                    <div className="flex items-center gap-2">
+                      <Bed className="w-4 h-4 text-[#00ff7f]" />
+                      <span className="text-xs sm:text-sm text-gray-700">{imovel.quartos} quartos</span>
+                    </div>
+                  )}
+                  {imovel.banheiros && (
+                    <div className="flex items-center gap-2">
+                      <Bath className="w-4 h-4 text-[#00ff7f]" />
+                      <span className="text-xs sm:text-sm text-gray-700">{imovel.banheiros} banheiros</span>
+                    </div>
+                  )}
+                  {imovel.metragem && (
+                    <div className="flex items-center gap-2">
+                      <Maximize2 className="w-4 h-4 text-[#00ff7f]" />
+                      <span className="text-xs sm:text-sm text-gray-700">{imovel.metragem} m²</span>
+                    </div>
+                  )}
+                  {imovel.andar && (
+                    <div className="flex items-center gap-2">
+                      <Building2 className="w-4 h-4 text-[#00ff7f]" />
+                      <span className="text-xs sm:text-sm text-gray-700">{imovel.andar}</span>
+                    </div>
+                  )}
+                  {imovel.vagas !== null && imovel.vagas !== undefined && (
+                    <div className="flex items-center gap-2">
+                      <Car className="w-4 h-4 text-[#00ff7f]" />
+                      <span className="text-xs sm:text-sm text-gray-700">{imovel.vagas} vaga{imovel.vagas !== 1 ? 's' : ''}</span>
+                    </div>
+                  )}
+                  {imovel.mobilia && (
+                    <div className="flex items-center gap-2">
+                      <Armchair className="w-4 h-4 text-[#00ff7f]" />
+                      <span className="text-xs sm:text-sm text-gray-700">{imovel.mobilia}</span>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Indicadores de qualidade (opcional) */}
+              {(imovel.walk_score || imovel.transporte_proximo) && (
+                <div className="space-y-2 bg-gray-50 p-3 rounded-lg">
+                  {imovel.walk_score && (
+                    <div className="flex items-center gap-2">
+                      <TrendingUp className="w-4 h-4 text-[#00ff7f]" />
+                      <span className="text-xs sm:text-sm text-gray-700">Walk Score: {imovel.walk_score}/100</span>
+                    </div>
+                  )}
+                  {imovel.transporte_proximo && (
+                    <div className="flex items-center gap-2">
+                      <Train className="w-4 h-4 text-[#00ff7f]" />
+                      <span className="text-xs sm:text-sm text-gray-700">{imovel.transporte_proximo}</span>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Preço e botão */}
+              <div className="space-y-3 pt-2">
                 <div>
                   <p className="text-2xl sm:text-3xl font-bold text-[#00ff7f]">
                     {formatPrice(imovel.preco)}
@@ -150,6 +240,10 @@ export const ImovelPatrocinado = ({ imovel, corretorPhone, slug, alias, utmSourc
                   <MessageSquare className="w-4 h-4 sm:w-5 sm:h-5 mr-2" />
                   💬 Falar sobre este imóvel
                 </Button>
+
+                <p className="text-xs text-center text-gray-500">
+                  Imóvel em destaque — atualizado automaticamente pelo painel ImobiZap
+                </p>
               </div>
             </div>
           </div>
