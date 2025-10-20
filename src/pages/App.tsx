@@ -20,7 +20,9 @@ import { WebhookTester } from "@/components/app/WebhookTester";
 import { ImoveisManager } from "@/components/app/ImoveisManager";
 import { OnboardingChecklist } from "@/components/app/OnboardingChecklist";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
-import { BetaWarningCards } from "@/components/app/BetaWarningCards";
+import { BetaFounderBanner } from "@/components/app/BetaFounderBanner";
+import { PaidFeaturesCard } from "@/components/app/PaidFeaturesCard";
+import { ProPlanCard } from "@/components/app/ProPlanCard";
 
 const linkSchema = z.object({
   slug: z.string()
@@ -728,9 +730,23 @@ const AppPage = () => {
           />
         </div>
 
-        {/* Beta Warning Cards */}
-        <BetaWarningCards userPlan={userPlan || 'gratuito'} />
+        {/* 1️⃣ Banner Founder Beta */}
+        <BetaFounderBanner />
 
+        {/* 2️⃣ Recursos pagos liberados */}
+        <PaidFeaturesCard />
+
+        {/* 3️⃣ Teste funcional de automação de leads */}
+        {user && (
+          <div className="mb-8">
+            <WebhookTester userPlan={userPlan || 'free'} userId={user.id} />
+          </div>
+        )}
+
+        {/* 4️⃣ Card informativo "Pro em breve" */}
+        <ProPlanCard />
+
+        {/* 5️⃣ Seções "Meus Links" e métricas */}
         <h1 className="text-3xl md:text-4xl font-bold mb-6 md:mb-8">Meus Links</h1>
 
         {/* Link Principal */}
@@ -914,13 +930,6 @@ const AppPage = () => {
               <BioEditor userId={user.id} userPlan={userPlan || 'free'} />
             </CardContent>
           </Card>
-        )}
-
-        {/* 🧩 Automação de Leads (Webhook Tester) */}
-        {user && (
-          <div className="mb-8">
-            <WebhookTester userPlan={userPlan || 'free'} userId={user.id} />
-          </div>
         )}
 
         {/* 💬 Gerenciador de Leads */}

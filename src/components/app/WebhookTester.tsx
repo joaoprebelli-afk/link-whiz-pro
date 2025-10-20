@@ -5,7 +5,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
-import { Copy, Loader2, CheckCircle2, AlertCircle, Zap } from "lucide-react";
+import { Copy, Loader2, CheckCircle2, AlertCircle, Zap, Sparkles } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "react-router-dom";
@@ -20,9 +20,9 @@ export const WebhookTester = ({ userPlan, userId }: WebhookTesterProps) => {
   const [testing, setTesting] = useState(false);
   const [testResult, setTestResult] = useState<{ success: boolean; message: string } | null>(null);
   const [testData, setTestData] = useState({
-    nome: "Carlos Silva",
-    telefone: "+5511987654321",
-    mensagem: "Olá, vi o imóvel na Vila Mariana"
+    nome: "",
+    telefone: "",
+    mensagem: "Olá, vi o imóvel na Vila Mariana e gostaria de mais detalhes."
   });
 
   const webhookUrl = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/webhook-whatsapp`;
@@ -36,8 +36,16 @@ export const WebhookTester = ({ userPlan, userId }: WebhookTesterProps) => {
   };
 
   const handleSimulationTest = async () => {
+    if (!testData.nome || !testData.telefone || !testData.mensagem) {
+      toast.error("Preencha todos os campos do teste");
+      return;
+    }
+
     setTesting(true);
     setTestResult(null);
+    
+    // Show loading message
+    await new Promise(resolve => setTimeout(resolve, 1500));
 
     try {
       // Para Free/Starter: criar um lead simulado
@@ -54,15 +62,23 @@ export const WebhookTester = ({ userPlan, userId }: WebhookTesterProps) => {
 
       setTestResult({
         success: true,
-        message: '✅ Lead criado com sucesso! Atualize sua página para ver o resultado.'
+        message: `🎯 Lead criado com sucesso!\n"${testData.nome}" foi identificado como um cliente interessado.`
       });
-      toast.success("✅ Lead simulado criado com sucesso!");
-    } catch (error) {
+      toast.success("✅ Lead de teste criado! Confira na seção 'Gerenciador de Leads'");
+      
+      // Reset form
+      setTestData({ 
+        nome: "", 
+        telefone: "", 
+        mensagem: "Olá, vi o imóvel na Vila Mariana e gostaria de mais detalhes." 
+      });
+    } catch (error: any) {
+      console.error("Erro ao criar lead simulado:", error);
       setTestResult({
         success: false,
-        message: error instanceof Error ? error.message : '⚠️ Erro ao criar lead simulado'
+        message: error.message || "Erro ao criar lead de teste"
       });
-      toast.error("Erro ao criar lead de teste.");
+      toast.error("Erro ao criar lead de teste");
     } finally {
       setTesting(false);
     }
@@ -120,50 +136,56 @@ export const WebhookTester = ({ userPlan, userId }: WebhookTesterProps) => {
   // Renderização para Free/Starter
   if (!isPro) {
     return (
-      <Card className="bg-gradient-to-br from-gray-900 to-gray-800 border-gray-700">
+      <Card className="border-primary/20 bg-gradient-to-br from-primary/5 to-background">
         <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-white">
-            🧠 Teste a automação de leads
-          </CardTitle>
-          <CardDescription className="text-gray-300">
-            Experimente como funciona o filtro inteligente do ImobiZap — leads reais são criados automaticamente no plano Pro.
+          <div className="flex items-center gap-3 mb-2">
+            <div className="h-10 w-10 rounded-full bg-primary/20 flex items-center justify-center">
+              <Sparkles className="h-5 w-5 text-primary" />
+            </div>
+            <CardTitle className="text-xl">🧠 Teste a automação de leads</CardTitle>
+          </div>
+          <CardDescription>
+            Veja como o filtro inteligente do ImobiZap identifica clientes interessados automaticamente — os leads reais são criados via ZAPI apenas no plano Pro.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
           {/* Campos de teste */}
           <div className="space-y-4">
             <div>
-              <Label htmlFor="sim-nome" className="text-white">Nome do Cliente</Label>
+              <Label htmlFor="sim-nome">Nome do cliente</Label>
               <Input
                 id="sim-nome"
                 value={testData.nome}
                 onChange={(e) => setTestData({ ...testData, nome: e.target.value })}
-                placeholder="Nome completo"
-                className="bg-gray-800 border-gray-600 text-white"
+                placeholder="Ex: Carlos Silva"
+                className="mt-2"
               />
             </div>
 
             <div>
-              <Label htmlFor="sim-telefone" className="text-white">Telefone</Label>
+              <Label htmlFor="sim-telefone">Telefone</Label>
               <Input
                 id="sim-telefone"
                 value={testData.telefone}
                 onChange={(e) => setTestData({ ...testData, telefone: e.target.value })}
                 placeholder="+55 11 98765-4321"
-                className="bg-gray-800 border-gray-600 text-white"
+                className="mt-2"
               />
             </div>
 
             <div>
-              <Label htmlFor="sim-mensagem" className="text-white">Mensagem simulada</Label>
+              <Label htmlFor="sim-mensagem">Mensagem simulada</Label>
               <Textarea
                 id="sim-mensagem"
                 value={testData.mensagem}
                 onChange={(e) => setTestData({ ...testData, mensagem: e.target.value })}
-                placeholder="Mensagem inicial do cliente"
+                placeholder="Olá, vi o imóvel na Vila Mariana e gostaria de mais detalhes."
                 rows={3}
-                className="bg-gray-800 border-gray-600 text-white"
+                className="mt-2"
               />
+              <p className="text-xs text-muted-foreground mt-1">
+                💡 Mensagem realista de exemplo já preenchida
+              </p>
             </div>
 
             <Button
@@ -174,46 +196,37 @@ export const WebhookTester = ({ userPlan, userId }: WebhookTesterProps) => {
               {testing ? (
                 <>
                   <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                  Criando lead de teste...
+                  Processando lead...
                 </>
               ) : (
                 <>
-                  <Zap className="w-4 h-4 mr-2" />
-                  Testar lead automático
+                  <CheckCircle2 className="w-4 h-4 mr-2" />
+                  Testar automação de leads
                 </>
               )}
             </Button>
 
             {testResult && (
-              <Alert variant={testResult.success ? "default" : "destructive"}>
+              <Alert className={testResult.success ? "border-green-500 bg-green-50 dark:bg-green-950/20" : "border-red-500 bg-red-50 dark:bg-red-950/20"}>
                 {testResult.success ? (
-                  <CheckCircle2 className="h-4 w-4" />
+                  <CheckCircle2 className="h-4 w-4 text-green-600" />
                 ) : (
-                  <AlertCircle className="h-4 w-4" />
+                  <AlertCircle className="h-4 w-4 text-red-600" />
                 )}
-                <AlertDescription>
+                <AlertDescription className={testResult.success ? "text-green-800 dark:text-green-200 whitespace-pre-line" : "text-red-800 dark:text-red-200"}>
                   {testResult.message}
                 </AlertDescription>
               </Alert>
             )}
-          </div>
 
-          {/* CTA para upgrade */}
-          <div className="border-t border-gray-700 pt-6">
-            <div className="bg-green-950/30 border border-green-800 rounded-lg p-4">
-              <p className="text-sm font-semibold text-green-400 mb-2">
-                🚀 Ative o plano Pro para integrar com WhatsApp
-              </p>
-              <p className="text-xs text-green-300 mb-4">
-                Com o plano Pro, você recebe leads reais automaticamente via Z-API quando clientes enviarem mensagens para seu WhatsApp profissional.
-              </p>
-              <Button
-                onClick={() => navigate('/planos')}
-                className="w-full bg-green-600 hover:bg-green-700"
-              >
-                Ativar plano Pro
-              </Button>
-            </div>
+            {testResult?.success && (
+              <Alert className="bg-blue-50 dark:bg-blue-950/20 border-blue-200 dark:border-blue-800">
+                <Zap className="h-4 w-4 text-blue-600" />
+                <AlertDescription className="text-blue-800 dark:text-blue-200">
+                  🧩 A automação completa de leads será habilitada para contas Pro assim que a integração com a ZAPI for liberada.
+                </AlertDescription>
+              </Alert>
+            )}
           </div>
         </CardContent>
       </Card>
