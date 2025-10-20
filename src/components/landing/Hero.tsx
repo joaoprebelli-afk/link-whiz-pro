@@ -8,6 +8,12 @@ export const Hero = () => {
       <div className="absolute inset-0 bg-gradient-to-b from-primary/5 to-transparent pointer-events-none" />
       
       <div className="container mx-auto max-w-5xl text-center relative">
+        <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20 mb-3 animate-fade-in max-w-full">
+          <span className="text-xs sm:text-sm font-medium text-primary text-center">
+            🧪 Versão Beta do ImobiZap — <span className="hidden sm:inline">lançada em </span>outubro de 2025
+          </span>
+        </div>
+        
         <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20 mb-6 animate-fade-in">
           <Sparkles className="w-4 h-4 text-primary" />
           <span className="text-sm font-medium text-primary">100% Grátis para começar</span>
