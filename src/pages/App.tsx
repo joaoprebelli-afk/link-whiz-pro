@@ -17,6 +17,7 @@ import { VanityManager } from "@/components/app/VanityManager";
 import { BioEditor } from "@/components/app/BioEditor";
 import { LeadsManager } from "@/components/app/LeadsManager";
 import { WebhookTester } from "@/components/app/WebhookTester";
+import { ImoveisManager } from "@/components/app/ImoveisManager";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 
 const linkSchema = z.object({
@@ -812,6 +813,13 @@ const AppPage = () => {
         <div className="mb-8">
           <WebhookTester />
         </div>
+
+        {/* Gerenciador de Imóveis */}
+        {user && (
+          <div className="mb-8">
+            <ImoveisManager userId={user.id} />
+          </div>
+        )}
 
         {/* Gerenciador de Aliases */}
         {user && primaryLink && (

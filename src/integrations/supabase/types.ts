@@ -108,6 +108,59 @@ export type Database = {
           },
         ]
       }
+      imoveis: {
+        Row: {
+          ativo: boolean
+          bairro: string | null
+          cidade: string | null
+          corretor_id: string
+          created_at: string
+          descricao: string | null
+          fotos: string[] | null
+          id: string
+          preco: number
+          tipo: string
+          titulo: string
+          updated_at: string
+        }
+        Insert: {
+          ativo?: boolean
+          bairro?: string | null
+          cidade?: string | null
+          corretor_id: string
+          created_at?: string
+          descricao?: string | null
+          fotos?: string[] | null
+          id?: string
+          preco: number
+          tipo: string
+          titulo: string
+          updated_at?: string
+        }
+        Update: {
+          ativo?: boolean
+          bairro?: string | null
+          cidade?: string | null
+          corretor_id?: string
+          created_at?: string
+          descricao?: string | null
+          fotos?: string[] | null
+          id?: string
+          preco?: number
+          tipo?: string
+          titulo?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "imoveis_corretor_id_fkey"
+            columns: ["corretor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       leads: {
         Row: {
           corretor_id: string
