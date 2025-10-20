@@ -13,6 +13,7 @@ import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { PremiumFeatureReminder } from "./PremiumFeatureReminder";
 
 interface Imovel {
   id: string;
@@ -37,6 +38,7 @@ interface Imovel {
 
 interface ImoveisManagerProps {
   userId: string;
+  userPlan?: string;
 }
 
 const tiposImoveis = [
@@ -52,7 +54,7 @@ const tiposImoveis = [
   "Outro"
 ];
 
-export const ImoveisManager = ({ userId }: ImoveisManagerProps) => {
+export const ImoveisManager = ({ userId, userPlan = 'gratuito' }: ImoveisManagerProps) => {
   const [imoveis, setImoveis] = useState<Imovel[]>([]);
   const [loading, setLoading] = useState(true);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -206,6 +208,20 @@ export const ImoveisManager = ({ userId }: ImoveisManagerProps) => {
 
         if (error) throw error;
         toast.success("Imóvel criado com sucesso!");
+
+        // Toast adicional para recursos premium no Beta
+        if (userPlan === 'free' || userPlan === 'gratuito') {
+          setTimeout(() => {
+            toast.success("Você acabou de usar um recurso do plano Starter — aproveite o acesso gratuito durante o Beta!", {
+              duration: 4000,
+              style: {
+                background: 'rgba(0, 0, 0, 0.9)',
+                color: 'hsl(var(--primary))',
+                border: '1px solid hsl(var(--primary))'
+              }
+            });
+          }, 500);
+        }
       }
 
       setIsDialogOpen(false);
@@ -321,7 +337,11 @@ export const ImoveisManager = ({ userId }: ImoveisManagerProps) => {
   }
 
   return (
-    <Card>
+    <>
+      {/* Premium Feature Reminder */}
+      <PremiumFeatureReminder feature="imoveis" userPlan={userPlan} />
+      
+      <Card>
       <CardHeader>
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
@@ -717,5 +737,6 @@ export const ImoveisManager = ({ userId }: ImoveisManagerProps) => {
         )}
       </CardContent>
     </Card>
+    </>
   );
 };

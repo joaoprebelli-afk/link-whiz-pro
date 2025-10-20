@@ -20,6 +20,7 @@ import { WebhookTester } from "@/components/app/WebhookTester";
 import { ImoveisManager } from "@/components/app/ImoveisManager";
 import { OnboardingChecklist } from "@/components/app/OnboardingChecklist";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+import { BetaWarningCards } from "@/components/app/BetaWarningCards";
 
 const linkSchema = z.object({
   slug: z.string()
@@ -667,6 +668,9 @@ const AppPage = () => {
           />
         </div>
 
+        {/* Beta Warning Cards */}
+        <BetaWarningCards userPlan={userPlan || 'gratuito'} />
+
         <h1 className="text-3xl md:text-4xl font-bold mb-6 md:mb-8">Meus Links</h1>
 
         {/* Link Principal */}
@@ -867,7 +871,7 @@ const AppPage = () => {
         {/* 🏠 Gerenciador de Imóveis */}
         {user && (
           <div className="mb-8">
-            <ImoveisManager userId={user.id} />
+            <ImoveisManager userId={user.id} userPlan={userPlan || 'gratuito'} />
           </div>
         )}
 

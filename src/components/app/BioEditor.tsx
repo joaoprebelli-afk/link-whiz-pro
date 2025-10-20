@@ -10,6 +10,8 @@ import { useToast } from "@/hooks/use-toast";
 import { Loader2, Plus, X } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { normalizeSocialLinks } from "@/lib/socialUtils";
+import { PremiumFeatureReminder } from "./PremiumFeatureReminder";
+import { toast as sonnerToast } from "sonner";
 
 interface BioEditorProps {
   userId: string;
@@ -122,6 +124,20 @@ export const BioEditor = ({ userId, userPlan }: BioEditorProps) => {
         title: "Bio atualizada!",
         description: "Suas informações foram salvas com sucesso."
       });
+
+      // Toast adicional para recursos premium no Beta
+      if (userPlan === 'free' || userPlan === 'gratuito') {
+        setTimeout(() => {
+          sonnerToast.success("Você acabou de usar um recurso do plano Starter — aproveite o acesso gratuito durante o Beta!", {
+            duration: 4000,
+            style: {
+              background: 'rgba(0, 0, 0, 0.9)',
+              color: 'hsl(var(--primary))',
+              border: '1px solid hsl(var(--primary))'
+            }
+          });
+        }, 500);
+      }
     } catch (error) {
       console.error('Error saving bio:', error);
       toast({
@@ -178,6 +194,9 @@ export const BioEditor = ({ userId, userPlan }: BioEditorProps) => {
 
   return (
     <div className="space-y-6">
+      {/* Premium Feature Reminder */}
+      <PremiumFeatureReminder feature="bio" userPlan={userPlan} />
+
       {/* Beta Mode Info Banner */}
       {isBetaMode && (
         <Card className="border-primary/50 bg-primary/5">
