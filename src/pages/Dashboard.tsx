@@ -56,6 +56,19 @@ const Dashboard = () => {
     };
 
     checkAuth();
+
+    // Realtime subscription for analytics updates
+    const channel = supabase
+      .channel('realtime:analytics')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'analytics' }, () => {
+        console.log('📊 Analytics atualizado em tempo real');
+        fetchAnalytics();
+      })
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
   }, [navigate]);
 
   const fetchAnalytics = async () => {
@@ -85,37 +98,8 @@ const Dashboard = () => {
 
       setAnalytics(formattedData);
 
-      // Verifica se há dados reais antes de gerar o gráfico
-      const hasRealData = formattedData.some(item => 
-        item.page_views > 0 || item.whatsapp_clicks > 0 || item.vcard_downloads > 0
-      );
-
-      if (hasRealData) {
-        // Se houver dados reais, gera histórico baseado nos totais atuais
-        const mockChartData: ChartDataPoint[] = [];
-        const today = new Date();
-        const totalViews = formattedData.reduce((sum, item) => sum + item.page_views, 0);
-        const totalClicks = formattedData.reduce((sum, item) => sum + item.whatsapp_clicks, 0);
-        
-        for (let i = 6; i >= 0; i--) {
-          const date = new Date(today);
-          date.setDate(date.getDate() - i);
-          const dateStr = date.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
-          
-          // Distribui os dados de forma mais realista
-          const factor = i === 0 ? 0.3 : Math.random() * 0.2;
-          mockChartData.push({
-            date: dateStr,
-            visualizacoes: Math.floor(totalViews * factor),
-            cliques: Math.floor(totalClicks * factor),
-          });
-        }
-        
-        setChartData(mockChartData);
-      } else {
-        // Se não houver dados reais, mantém o array vazio
-        setChartData([]);
-      }
+      // Não gerar dados mock - apenas mostrar dados reais
+      setChartData([]);
 
       // Busca estatísticas de leads
       const { data: { session } } = await supabase.auth.getSession();
@@ -417,7 +401,12 @@ const Dashboard = () => {
         {/* Gráfico */}
         <Card className="mb-8">
           <CardHeader>
-            <CardTitle>Evolução dos últimos 7 dias</CardTitle>
+            <div className="flex items-center justify-between">
+              <CardTitle>Evolução dos últimos 7 dias</CardTitle>
+              <span className="text-xs text-muted-foreground bg-muted px-3 py-1 rounded-full">
+                🔄 Atualização em tempo real
+              </span>
+            </div>
           </CardHeader>
           <CardContent>
             {chartData.length === 0 ? (
@@ -427,42 +416,47 @@ const Dashboard = () => {
                 </p>
               </div>
             ) : (
-              <div className="h-[300px] w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={chartData}>
-                    <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
-                    <XAxis 
-                      dataKey="date" 
-                      className="text-xs"
-                      tick={{ fill: 'hsl(var(--muted-foreground))' }}
-                    />
-                    <YAxis 
-                      className="text-xs"
-                      tick={{ fill: 'hsl(var(--muted-foreground))' }}
-                    />
-                    <Tooltip 
-                      contentStyle={{ 
-                        backgroundColor: 'hsl(var(--card))',
-                        border: '1px solid hsl(var(--border))',
-                        borderRadius: '8px'
-                      }}
-                    />
-                    <Legend />
-                    <Bar 
-                      dataKey="visualizacoes" 
-                      name="Visualizações" 
-                      fill="#3b82f6" 
-                      radius={[8, 8, 0, 0]}
-                    />
-                    <Bar 
-                      dataKey="cliques" 
-                      name="Cliques WhatsApp" 
-                      fill="#22c55e" 
-                      radius={[8, 8, 0, 0]}
-                    />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
+              <>
+                <div className="h-[300px] w-full">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={chartData}>
+                      <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
+                      <XAxis 
+                        dataKey="date" 
+                        className="text-xs"
+                        tick={{ fill: 'hsl(var(--muted-foreground))' }}
+                      />
+                      <YAxis 
+                        className="text-xs"
+                        tick={{ fill: 'hsl(var(--muted-foreground))' }}
+                      />
+                      <Tooltip 
+                        contentStyle={{ 
+                          backgroundColor: 'hsl(var(--card))',
+                          border: '1px solid hsl(var(--border))',
+                          borderRadius: '8px'
+                        }}
+                      />
+                      <Legend />
+                      <Bar 
+                        dataKey="visualizacoes" 
+                        name="Visualizações" 
+                        fill="#3b82f6" 
+                        radius={[8, 8, 0, 0]}
+                      />
+                      <Bar 
+                        dataKey="cliques" 
+                        name="Cliques WhatsApp" 
+                        fill="#22c55e" 
+                        radius={[8, 8, 0, 0]}
+                      />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+                <p className="text-xs text-muted-foreground text-center mt-4">
+                  ⚠️ Visualizações ≠ mensagens enviadas — o cliente pode abrir o WhatsApp sem enviar.
+                </p>
+              </>
             )}
           </CardContent>
         </Card>

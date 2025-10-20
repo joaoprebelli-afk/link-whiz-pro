@@ -26,13 +26,29 @@ const Redirect = () => {
   const utmSource = urlParams.get('utm_source');
 
   useEffect(() => {
-    const fetchLinkData = async () => {
-      if (!currentSlug) {
-        setLoading(false);
-        return;
-      }
+    fetchLinkData();
 
-      try {
+    // Realtime subscription for properties updates
+    const channel = supabase
+      .channel('realtime:properties')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'imoveis' }, () => {
+        console.log('🏡 Imóveis atualizados em tempo real');
+        fetchLinkData();
+      })
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [currentSlug, currentAlias]);
+
+  const fetchLinkData = async () => {
+    if (!currentSlug) {
+      setLoading(false);
+      return;
+    }
+
+    try {
         // Call public RPC to get link + profile in one call
         const { data, error } = await supabase.rpc('get_public_link_and_profile', {
           slug_text: currentSlug,
@@ -125,15 +141,12 @@ const Redirect = () => {
             setImoveis(imoveisData || []);
           }
         }
-      } catch (err) {
-        console.error('Error:', err);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchLinkData();
-  }, [currentSlug, currentAlias]);
+    } catch (err) {
+      console.error('Error:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleWhatsAppClick = () => {
     if (!linkData?.phone_number) return;
