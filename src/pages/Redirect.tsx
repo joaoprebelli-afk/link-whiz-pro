@@ -2,10 +2,8 @@ import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
-import { BioLockedCard } from "@/components/app/BioLockedCard";
 import { BioSection } from "@/components/app/BioSection";
 import { ImoveisPublicos } from "@/components/app/ImoveisPublicos";
-import { ImoveisLockedCard } from "@/components/app/ImoveisLockedCard";
 import { MessageSquare, Download } from "lucide-react";
 
 const Redirect = () => {
@@ -262,9 +260,9 @@ const Redirect = () => {
           )}
         </div>
 
-        {/* Bio Section or Locked Card */}
-        <div className="pt-8">
-          {profile?.plan && profile.plan !== 'free' && profile.plan !== 'gratuito' ? (
+        {/* Bio Section - Only show for Starter+ plans */}
+        {profile?.plan && profile.plan !== 'free' && profile.plan !== 'gratuito' && (
+          <div className="pt-8">
             <BioSection
               creci={profile.creci}
               areas_atuacao={profile.areas_atuacao}
@@ -272,13 +270,11 @@ const Redirect = () => {
               bio_text={profile.bio_text}
               redes={profile.redes}
             />
-          ) : (
-            <BioLockedCard />
-          )}
-        </div>
+          </div>
+        )}
 
-        {/* Imóveis Section */}
-        {profile?.plan && ['pro', 'master'].includes(profile.plan.toLowerCase()) ? (
+        {/* Imóveis Section - Only show for Pro+ plans */}
+        {profile?.plan && ['pro', 'master'].includes(profile.plan.toLowerCase()) && (
           <ImoveisPublicos
             imoveis={imoveis}
             corretorPhone={linkData.phone_number}
@@ -286,8 +282,6 @@ const Redirect = () => {
             alias={currentAlias}
             utmSource={utmSource}
           />
-        ) : (
-          <ImoveisLockedCard />
         )}
 
         {/* Footer */}
