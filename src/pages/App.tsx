@@ -14,6 +14,7 @@ import { z } from "zod";
 import { QRCodeCanvas } from "qrcode.react";
 import { AliasManager } from "@/components/app/AliasManager";
 import { VanityManager } from "@/components/app/VanityManager";
+import { BioEditor } from "@/components/app/BioEditor";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 
 const linkSchema = z.object({
@@ -784,6 +785,19 @@ const AppPage = () => {
             </div>
           </CardContent>
         </Card>
+
+        {/* Minha Bio */}
+        {user && (
+          <Card className="mb-8">
+            <CardHeader>
+              <CardTitle>Minha Bio</CardTitle>
+              <CardDescription>Configure sua bio profissional completa</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <BioEditor userId={user.id} userPlan={userPlan || 'free'} />
+            </CardContent>
+          </Card>
+        )}
 
         {/* Gerenciador de Aliases */}
         {user && primaryLink && (

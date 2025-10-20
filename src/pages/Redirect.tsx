@@ -2,9 +2,9 @@ import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { MessageSquare, Download, ExternalLink } from "lucide-react";
-import { QRCodeSVG } from "qrcode.react";
+import { BioLockedCard } from "@/components/app/BioLockedCard";
+import { BioSection } from "@/components/app/BioSection";
+import { MessageSquare, Download } from "lucide-react";
 
 const Redirect = () => {
   const { slug } = useParams();
@@ -63,7 +63,14 @@ const Redirect = () => {
         // Set profile data
         setProfile({
           full_name: linkInfo.full_name,
-          avatar_url: linkInfo.avatar_url
+          avatar_url: linkInfo.avatar_url,
+          cidade: linkInfo.cidade,
+          plan: linkInfo.plan,
+          creci: linkInfo.creci,
+          areas_atuacao: linkInfo.areas_atuacao,
+          segmentos: linkInfo.segmentos,
+          bio_text: linkInfo.bio_text,
+          redes: linkInfo.redes
         });
 
         // Increment page views
@@ -183,6 +190,11 @@ const Redirect = () => {
             {profile?.full_name || 'Corretor(a)'}
           </h1>
           <p className="text-gray-600">Corretor(a) de Imóveis</p>
+          {profile?.cidade && (
+            <p className="text-sm text-muted-foreground">
+              {profile.cidade}
+            </p>
+          )}
           {currentAlias && (
             <p className="text-sm text-primary font-medium">
               {currentAlias}
@@ -213,6 +225,21 @@ const Redirect = () => {
               <Download className="w-5 h-5 mr-2" />
               💾 Salvar Contato
             </Button>
+          )}
+        </div>
+
+        {/* Bio Section or Locked Card */}
+        <div className="pt-8">
+          {profile?.plan && profile.plan !== 'free' && profile.plan !== 'gratuito' ? (
+            <BioSection
+              creci={profile.creci}
+              areas_atuacao={profile.areas_atuacao}
+              segmentos={profile.segmentos}
+              bio_text={profile.bio_text}
+              redes={profile.redes}
+            />
+          ) : (
+            <BioLockedCard />
           )}
         </div>
 

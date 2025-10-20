@@ -158,34 +158,52 @@ export type Database = {
       }
       profiles: {
         Row: {
+          areas_atuacao: string[] | null
           avatar_url: string | null
+          bio_text: string | null
+          cidade: string | null
           created_at: string
+          creci: string | null
           email: string
           full_name: string | null
           id: string
           plan: string | null
+          redes: Json | null
+          segmentos: string[] | null
           subscription_expires_at: string | null
           subscription_status: string
           updated_at: string
         }
         Insert: {
+          areas_atuacao?: string[] | null
           avatar_url?: string | null
+          bio_text?: string | null
+          cidade?: string | null
           created_at?: string
+          creci?: string | null
           email: string
           full_name?: string | null
           id: string
           plan?: string | null
+          redes?: Json | null
+          segmentos?: string[] | null
           subscription_expires_at?: string | null
           subscription_status?: string
           updated_at?: string
         }
         Update: {
+          areas_atuacao?: string[] | null
           avatar_url?: string | null
+          bio_text?: string | null
+          cidade?: string | null
           created_at?: string
+          creci?: string | null
           email?: string
           full_name?: string | null
           id?: string
           plan?: string | null
+          redes?: Json | null
+          segmentos?: string[] | null
           subscription_expires_at?: string | null
           subscription_status?: string
           updated_at?: string
@@ -218,10 +236,17 @@ export type Database = {
       get_public_link_and_profile: {
         Args: { alias_text?: string; slug_text: string }
         Returns: {
+          areas_atuacao: string[]
           avatar_url: string
+          bio_text: string
+          cidade: string
+          creci: string
           full_name: string
           message: string
           phone_number: string
+          plan: string
+          redes: Json
+          segmentos: string[]
           slug: string
           target_path: string
           type: Database["public"]["Enums"]["link_type"]
