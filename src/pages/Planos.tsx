@@ -1,33 +1,35 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { Header } from "@/components/Header";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Sparkles } from "lucide-react";
+import { CheckCircle, XCircle, Zap, Bot, ChartBar, Building2, MessageSquare } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { useEffect } from "react";
-
-type PaymentFrequency = "monthly" | "quarterly" | "semiannual" | "annual";
 
 interface PlanFeature {
   name: string;
-  autonomo: string | boolean;
+  free: string | boolean;
+  starter: string | boolean;
   pro: string | boolean;
-  master: string | boolean;
+  premium: string | boolean;
 }
 
 const Planos = () => {
   const navigate = useNavigate();
-  const [frequency, setFrequency] = useState<PaymentFrequency>("monthly");
-  const [showModal, setShowModal] = useState(false);
+  const [searchParams] = useSearchParams();
   const [userEmail, setUserEmail] = useState("");
-  const [user, setUser] = useState(null);
+  const [user, setUser] = useState<any>(null);
+  const [userPlan, setUserPlan] = useState<string>("free");
+  const [showWhatsAppModal, setShowWhatsAppModal] = useState(false);
+  const isBetaPromo = searchParams.get("promo") === "beta30";
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
       setUser(session?.user ?? null);
       setUserEmail(session?.user?.email ?? "");
+      // Durante o Beta, todos estão no plano free testando recursos do Starter
+      setUserPlan("free");
     });
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
@@ -43,64 +45,82 @@ const Planos = () => {
     navigate("/");
   };
 
-  const discounts = {
-    monthly: 0,
-    quarterly: 0.1,
-    semiannual: 0.15,
-    annual: 0.25,
-  };
-
-  const basePrices = {
-    autonomo: 49,
-    pro: 99,
-    master: 199,
-  };
-
-  const getPrice = (plan: keyof typeof basePrices) => {
-    const basePrice = basePrices[plan];
-    const discount = discounts[frequency];
-    const multiplier = frequency === "monthly" ? 1 : frequency === "quarterly" ? 3 : frequency === "semiannual" ? 6 : 12;
-    const totalPrice = basePrice * multiplier * (1 - discount);
-    const monthlyEquivalent = totalPrice / multiplier;
-    
-    return { totalPrice, monthlyEquivalent, multiplier };
-  };
-
   const features: PlanFeature[] = [
-    { name: "Bio profissional (foto, CRECI, área)", autonomo: true, pro: true, master: true },
-    { name: "Tipos de imóveis que atende", autonomo: true, pro: true, master: true },
-    { name: "Link principal + QR Code", autonomo: true, pro: true, master: true },
-    { name: "Página de contato com WhatsApp", autonomo: true, pro: true, master: true },
-    { name: "Métricas básicas (views/cliques)", autonomo: true, pro: true, master: true },
-    { name: "Painel de leads recebidos", autonomo: true, pro: true, master: true },
-    { name: "Site com portfólio de imóveis", autonomo: false, pro: "Até 5 imóveis", master: "Ilimitados" },
-    { name: "Dashboard CRM completo", autonomo: false, pro: true, master: true },
-    { name: "Métricas detalhadas por imóvel", autonomo: false, pro: true, master: true },
-    { name: "Domínio próprio personalizado", autonomo: false, pro: false, master: true },
-    { name: "Equipe (múltiplos usuários)", autonomo: false, pro: false, master: "Até 3" },
-    { name: "Campanhas Premium no imobizap.app", autonomo: false, pro: true, master: true },
-    { name: "Agendamentos automáticos (em breve)", autonomo: false, pro: false, master: true },
-    { name: "Chatbot qualificador (em breve)", autonomo: false, pro: false, master: true },
-    { name: "Integração com portais (em breve)", autonomo: false, pro: false, master: true },
-    { name: "Suporte", autonomo: "Email", pro: "Prioritário", master: "Dedicado" },
+    { name: "Link profissional e QR code", free: true, starter: true, pro: true, premium: true },
+    { name: "Contador de cliques básico (7 dias)", free: true, starter: true, pro: true, premium: true },
+    { name: "Contador avançado (30 dias) e analytics", free: false, starter: true, pro: true, premium: true },
+    { name: "Bio profissional completa", free: false, starter: true, pro: true, premium: true },
+    { name: "Adição e edição de imóveis", free: false, starter: true, pro: true, premium: true },
+    { name: "Imóveis ativos", free: "—", starter: "1", pro: "5", premium: "20" },
+    { name: "Leads manuais", free: false, starter: true, pro: true, premium: true },
+    { name: "Leads automáticos via ZAPI", free: false, starter: false, pro: true, premium: true },
+    { name: "Chatbot básico (perfil público)", free: false, starter: false, pro: true, premium: true },
+    { name: "Chatbot agentic com IA", free: false, starter: false, pro: false, premium: true },
+    { name: "IA que recomenda o imóvel ideal", free: false, starter: false, pro: false, premium: true },
+    { name: "Métricas detalhadas e relatórios", free: false, starter: true, pro: true, premium: true },
+    { name: "Suporte prioritário", free: false, starter: true, pro: true, premium: true },
   ];
 
   const renderFeatureValue = (value: string | boolean) => {
     if (typeof value === "boolean") {
       return value ? (
-        <span className="text-lg">✅</span>
+        <CheckCircle className="w-5 h-5 text-primary" />
       ) : (
-        <span className="text-lg">❌</span>
+        <XCircle className="w-5 h-5 text-muted-foreground/30" />
       );
     }
-    return <span className="text-sm text-center">{value}</span>;
+    return <span className="text-sm font-medium">{value}</span>;
   };
 
-  const frequencyOptions = [
-    { value: "monthly" as PaymentFrequency, label: "Mensal" },
-    { value: "quarterly" as PaymentFrequency, label: "Trimestral (Economize 10%)" },
-    { value: "semiannual" as PaymentFrequency, label: "Semestral (Economize 15%)" },
-    { value: "annual" as PaymentFrequency, label: "Anual (Economize 25%)" },
+  const plans = [
+    {
+      id: "free",
+      name: "Free",
+      price: 0,
+      period: "para sempre",
+      description: "Ideal para corretores iniciantes",
+      badge: null,
+      highlight: false,
+      icon: Zap,
+      cta: "Usar grátis para sempre",
+      ctaAction: () => navigate("/login"),
+    },
+    {
+      id: "starter",
+      name: "Starter",
+      price: 49,
+      period: "mês",
+      description: "Profissionalize seu perfil e publique seu primeiro imóvel",
+      badge: "⭐ Mais Popular",
+      highlight: true,
+      icon: Building2,
+      cta: "Ativar plano Starter",
+      ctaAction: () => navigate("/checkout?plan=starter"),
+    },
+    {
+      id: "pro",
+      name: "Pro",
+      price: 99,
+      period: "mês",
+      description: "Automação com leads via ZAPI e chatbot básico",
+      badge: null,
+      highlight: false,
+      icon: ChartBar,
+      cta: "Ativar plano Pro",
+      ctaAction: () => navigate("/checkout?plan=pro"),
+    },
+    {
+      id: "premium",
+      name: "Premium",
+      price: 199,
+      period: "mês",
+      description: "IA avançada e até 20 imóveis ativos",
+      badge: "🧠 IA Avançada",
+      highlight: false,
+      icon: Bot,
+      cta: "Falar com especialista 💬",
+      ctaAction: () => setShowWhatsAppModal(true),
+    },
   ];
 
   return (
@@ -113,158 +133,127 @@ const Planos = () => {
       />
       
       <main className="container mx-auto px-4 pt-24 pb-16">
-        {/* Banner de desenvolvimento */}
-        <div className="mb-8 px-4 py-3 bg-yellow-500/10 border border-yellow-500/30 rounded-lg text-center">
-          <p className="text-sm text-yellow-600 dark:text-yellow-400">
-            🚧 Planos pagos em desenvolvimento — aproveite o plano gratuito enquanto isso!
-          </p>
-        </div>
+        {/* Beta Banner */}
+        {userPlan === "free" && (
+          <div className="mb-8 px-6 py-4 bg-primary/10 border border-primary/30 rounded-lg">
+            <p className="text-sm text-center">
+              🎁 <strong>Você está testando gratuitamente recursos do plano Starter (Beta).</strong> Após o lançamento oficial, esses recursos serão exclusivos dos planos pagos.
+            </p>
+          </div>
+        )}
 
-        <div className="text-center mb-12">
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-4 px-2">
-            Planos feitos para cada fase da sua jornada como corretor
+        {/* Header */}
+        <div className="text-center mb-12 max-w-3xl mx-auto">
+          <h1 className="text-4xl md:text-5xl font-bold mb-4">
+            💼 Encontre o plano certo para o seu momento.
           </h1>
-          <p className="text-muted-foreground text-base sm:text-lg px-2">
-            Comece com sua bio profissional e evolua para seu site completo e gestão total de leads.
+          <p className="text-lg text-muted-foreground">
+            Comece gratuito e evolua conforme sua operação cresce.
           </p>
-        </div>
-
-        {/* Frequency Selector */}
-        <div className="flex flex-wrap justify-center gap-3 mb-12">
-          {frequencyOptions.map((option) => (
-            <Button
-              key={option.value}
-              variant={frequency === option.value ? "default" : "outline"}
-              onClick={() => setFrequency(option.value)}
-              className="min-w-[140px]"
-            >
-              {option.label}
-            </Button>
-          ))}
         </div>
 
         {/* Plans Grid */}
-        <div className="grid md:grid-cols-3 gap-6 max-w-6xl mx-auto mb-16">
-          {/* Starter */}
-          <Card className="p-6 flex flex-col">
-            <div className="inline-flex items-center gap-2 px-3 py-1 bg-primary/10 text-primary rounded-full text-xs font-semibold mb-3 self-start">
-              Essencial
-            </div>
-            <h3 className="text-2xl font-bold mb-2">Starter</h3>
-            <div className="mb-6">
-              <div className="text-3xl font-bold text-primary mb-1">
-                R$ {getPrice("autonomo").totalPrice.toFixed(2)}
-              </div>
-              <div className="text-sm text-muted-foreground">
-                R$ {getPrice("autonomo").monthlyEquivalent.toFixed(2)}/mês
-              </div>
-            </div>
-            <Button disabled variant="secondary" className="w-full mb-6 opacity-50 cursor-not-allowed">
-              Em breve
-            </Button>
-            <p className="text-xs text-muted-foreground mb-4">Perfeito para começar a se posicionar no digital</p>
-            <div className="space-y-3 flex-1">
-              {features.map((feature, idx) => (
-                <div key={idx} className="flex items-center justify-between gap-2 text-sm">
-                  <span className="text-muted-foreground flex-1">{feature.name}</span>
-                  <div className="flex-shrink-0">
-                    {renderFeatureValue(feature.autonomo)}
+        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-16 max-w-7xl mx-auto">
+          {plans.map((plan) => {
+            const Icon = plan.icon;
+            const isCurrentPlan = userPlan === plan.id;
+            
+            return (
+              <Card 
+                key={plan.id}
+                className={`relative flex flex-col transition-all hover:scale-105 ${
+                  plan.highlight 
+                    ? "border-primary shadow-[0_0_30px_rgba(0,255,127,0.35)]" 
+                    : ""
+                }`}
+              >
+                {plan.badge && (
+                  <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-primary text-primary-foreground px-4 py-1 rounded-full text-xs font-semibold whitespace-nowrap">
+                    {plan.badge}
                   </div>
-                </div>
-              ))}
-            </div>
-          </Card>
+                )}
+                
+                <CardHeader className="text-center pb-4">
+                  <div className="mx-auto mb-4 p-3 bg-primary/10 rounded-full w-fit">
+                    <Icon className="w-6 h-6 text-primary" />
+                  </div>
+                  <CardTitle className="text-2xl">{plan.name}</CardTitle>
+                  <CardDescription className="text-xs min-h-[40px]">
+                    {plan.description}
+                  </CardDescription>
+                </CardHeader>
 
-          {/* Pro - Most Popular */}
-          <Card className="p-6 flex flex-col relative border-primary shadow-glow">
-            <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-primary text-primary-foreground px-4 py-1 rounded-full text-sm font-semibold flex items-center gap-1">
-              <Sparkles className="w-4 h-4" />
-              Recomendado
-            </div>
-            <h3 className="text-2xl font-bold mb-2">Pro</h3>
-            <div className="mb-6">
-              <div className="text-3xl font-bold text-primary mb-1">
-                R$ {getPrice("pro").totalPrice.toFixed(2)}
-              </div>
-              <div className="text-sm text-muted-foreground">
-                R$ {getPrice("pro").monthlyEquivalent.toFixed(2)}/mês
-              </div>
-            </div>
-            <Button disabled variant="secondary" className="w-full mb-6 opacity-50 cursor-not-allowed">
-              Disponível em breve
-            </Button>
-            <p className="text-xs text-muted-foreground mb-4">Seu site completo com CRM</p>
-            <div className="space-y-3 flex-1">
-              {features.map((feature, idx) => (
-                <div key={idx} className="flex items-center justify-between gap-2 text-sm">
-                  <span className="text-muted-foreground flex-1">{feature.name}</span>
-                  <div className="flex-shrink-0">
-                    {renderFeatureValue(feature.pro)}
+                <CardContent className="flex-1 flex flex-col">
+                  <div className="text-center mb-6">
+                    <div className="text-4xl font-bold text-primary mb-1">
+                      R$ {plan.price}
+                    </div>
+                    <div className="text-sm text-muted-foreground">
+                      {plan.period}
+                    </div>
                   </div>
-                </div>
-              ))}
-            </div>
-          </Card>
 
-          {/* Master */}
-          <Card className="p-6 flex flex-col">
-            <div className="inline-flex items-center gap-2 px-3 py-1 bg-yellow-500/10 text-yellow-500 rounded-full text-xs font-semibold mb-3 self-start">
-              Premium
-            </div>
-            <h3 className="text-2xl font-bold mb-2">Master</h3>
-            <div className="mb-6">
-              <div className="text-3xl font-bold text-primary mb-1">
-                R$ {getPrice("master").totalPrice.toFixed(2)}
-              </div>
-              <div className="text-sm text-muted-foreground">
-                R$ {getPrice("master").monthlyEquivalent.toFixed(2)}/mês
-              </div>
-            </div>
-            <Button disabled variant="secondary" className="w-full mb-6 opacity-50 cursor-not-allowed">
-              Disponível em breve
-            </Button>
-            <p className="text-xs text-muted-foreground mb-4">Para corretores e equipes que querem escalar</p>
-            <div className="space-y-3 flex-1">
-              {features.map((feature, idx) => (
-                <div key={idx} className="flex items-center justify-between gap-2 text-sm">
-                  <span className="text-muted-foreground flex-1">{feature.name}</span>
-                  <div className="flex-shrink-0">
-                    {renderFeatureValue(feature.master)}
+                  {isCurrentPlan ? (
+                    <Button variant="secondary" disabled className="w-full mb-6">
+                      ✅ Plano atual
+                    </Button>
+                  ) : (
+                    <Button 
+                      variant={plan.highlight ? "default" : "outline"}
+                      className="w-full mb-6"
+                      onClick={plan.ctaAction}
+                    >
+                      {plan.cta}
+                    </Button>
+                  )}
+
+                  <div className="space-y-3 text-sm">
+                    {features.map((feature, idx) => {
+                      const planKey = plan.id as keyof Omit<PlanFeature, "name">;
+                      const value = feature[planKey];
+                      
+                      return (
+                        <div key={idx} className="flex items-center justify-between gap-2">
+                          <span className="text-muted-foreground text-xs flex-1">
+                            {feature.name}
+                          </span>
+                          <div className="flex-shrink-0">
+                            {renderFeatureValue(value)}
+                          </div>
+                        </div>
+                      );
+                    })}
                   </div>
-                </div>
-              ))}
-            </div>
-          </Card>
+                </CardContent>
+              </Card>
+            );
+          })}
         </div>
 
-        {/* Guarantee & Security */}
-        <div className="text-center mb-8">
-          <p className="text-sm text-muted-foreground mb-4">
-            O plano gratuito já está 100% funcional. Os planos pagos serão lançados nas próximas semanas com recursos avançados.
-          </p>
+        {/* Footer */}
+        <div className="text-center max-w-3xl mx-auto">
           <p className="text-sm text-muted-foreground mb-2">
-            Todos os planos incluem 30 dias de garantia. Cancele quando quiser, sem multas.
+            💡 Você está no modo Beta! Todas as funções do plano Starter estão liberadas temporariamente (exceto métricas avançadas de 30 dias).
           </p>
-          <div className="inline-flex items-center gap-2 px-4 py-2 bg-primary/10 text-primary rounded-full text-xs font-semibold">
-            🔒 LGPD-ready
-          </div>
         </div>
 
-        {/* Coming Soon Modal */}
-        <Dialog open={showModal} onOpenChange={setShowModal}>
+        {/* WhatsApp Modal */}
+        <Dialog open={showWhatsAppModal} onOpenChange={setShowWhatsAppModal}>
           <DialogContent className="sm:max-w-md">
             <DialogHeader>
-              <DialogTitle className="text-2xl">Você será o primeiro a saber!</DialogTitle>
+              <DialogTitle className="text-2xl flex items-center gap-2">
+                <MessageSquare className="w-6 h-6 text-primary" />
+                Falar com especialista
+              </DialogTitle>
               <DialogDescription className="text-base pt-4">
-                Os pagamentos automáticos via PIX serão liberados em breve. Nós vamos te notificar no e-mail abaixo assim que os planos estiverem disponíveis.
+                Entre em contato com nossa equipe comercial para conhecer todas as vantagens do plano Premium e como a IA pode transformar sua operação imobiliária.
               </DialogDescription>
             </DialogHeader>
-            <div className="bg-card border border-border rounded-lg p-4 my-4">
-              <div className="text-sm text-muted-foreground mb-1">Seu e-mail cadastrado:</div>
-              <div className="text-lg font-semibold text-primary">{userEmail || "Faça login para continuar"}</div>
-            </div>
-            <Button onClick={() => setShowModal(false)} className="w-full">
-              Ok, me avise!
+            <Button 
+              className="w-full"
+              onClick={() => window.open("https://wa.me/5511999999999?text=Olá!%20Quero%20conhecer%20o%20plano%20Premium", "_blank")}
+            >
+              Abrir WhatsApp
             </Button>
           </DialogContent>
         </Dialog>
