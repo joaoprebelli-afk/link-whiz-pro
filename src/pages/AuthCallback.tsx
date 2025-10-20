@@ -18,6 +18,24 @@ const AuthCallback = () => {
         }
 
         if (session) {
+          // Garantir que o perfil existe antes de redirecionar
+          const { data: profile, error: profileError } = await supabase
+            .from('profiles')
+            .select('id')
+            .eq('id', session.user.id)
+            .maybeSingle();
+
+          // Se perfil não existe, criar agora (fallback caso trigger falhe)
+          if (!profile && !profileError) {
+            await supabase.from('profiles').insert({
+              id: session.user.id,
+              email: session.user.email!,
+              full_name: session.user.user_metadata?.full_name || session.user.user_metadata?.name || session.user.email?.split('@')[0],
+              avatar_url: session.user.user_metadata?.avatar_url,
+              plan: 'gratuito'
+            });
+          }
+
           navigate("/app");
         } else {
           navigate("/login");
