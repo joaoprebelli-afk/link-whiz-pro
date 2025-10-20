@@ -1,5 +1,6 @@
 import { Badge } from "@/components/ui/badge";
 import { Globe, Instagram, Linkedin, Facebook } from "lucide-react";
+import { normalizeSocialUrl } from "@/lib/socialUtils";
 
 interface BioSectionProps {
   creci?: string;
@@ -15,6 +16,14 @@ interface BioSectionProps {
 }
 
 export const BioSection = ({ creci, areas_atuacao, segmentos, bio_text, redes }: BioSectionProps) => {
+  // Normalize social links to ensure they have proper protocols
+  const normalizedRedes = redes ? {
+    instagram: redes.instagram ? normalizeSocialUrl('instagram', redes.instagram) : '',
+    linkedin: redes.linkedin ? normalizeSocialUrl('linkedin', redes.linkedin) : '',
+    facebook: redes.facebook ? normalizeSocialUrl('facebook', redes.facebook) : '',
+    website: redes.website ? normalizeSocialUrl('website', redes.website) : ''
+  } : null;
+
   return (
     <div className="space-y-6 w-full">
       {/* CRECI Badge */}
@@ -71,15 +80,15 @@ export const BioSection = ({ creci, areas_atuacao, segmentos, bio_text, redes }:
       )}
 
       {/* Redes Sociais */}
-      {redes && Object.values(redes).some(url => url) && (
+      {normalizedRedes && Object.values(normalizedRedes).some(url => url) && (
         <div className="space-y-3">
           <h3 className="text-base font-bold text-gray-900 uppercase tracking-wide">
             🌐 Conecte-se
           </h3>
           <div className="flex gap-4">
-            {redes.instagram && (
+            {normalizedRedes.instagram && (
               <a
-                href={redes.instagram}
+                href={normalizedRedes.instagram}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-14 h-14 rounded-full bg-gradient-to-br from-purple-500 via-pink-500 to-orange-400 hover:scale-110 flex items-center justify-center transition-all shadow-lg"
@@ -88,9 +97,9 @@ export const BioSection = ({ creci, areas_atuacao, segmentos, bio_text, redes }:
                 <Instagram className="w-7 h-7 text-white" />
               </a>
             )}
-            {redes.linkedin && (
+            {normalizedRedes.linkedin && (
               <a
-                href={redes.linkedin}
+                href={normalizedRedes.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-14 h-14 rounded-full bg-[#0A66C2] hover:scale-110 flex items-center justify-center transition-all shadow-lg"
@@ -99,9 +108,9 @@ export const BioSection = ({ creci, areas_atuacao, segmentos, bio_text, redes }:
                 <Linkedin className="w-7 h-7 text-white" />
               </a>
             )}
-            {redes.facebook && (
+            {normalizedRedes.facebook && (
               <a
-                href={redes.facebook}
+                href={normalizedRedes.facebook}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-14 h-14 rounded-full bg-[#1877F2] hover:scale-110 flex items-center justify-center transition-all shadow-lg"
@@ -110,9 +119,9 @@ export const BioSection = ({ creci, areas_atuacao, segmentos, bio_text, redes }:
                 <Facebook className="w-7 h-7 text-white" />
               </a>
             )}
-            {redes.website && (
+            {normalizedRedes.website && (
               <a
-                href={redes.website}
+                href={normalizedRedes.website}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-14 h-14 rounded-full bg-gray-700 hover:scale-110 flex items-center justify-center transition-all shadow-lg"
