@@ -18,6 +18,10 @@ const Redirect = () => {
   const currentSlug = pathParts[0];
   const currentAlias = pathParts[1] || null;
 
+  // Capture UTM source from URL query parameters
+  const urlParams = new URLSearchParams(window.location.search);
+  const utmSource = urlParams.get('utm_source');
+
   useEffect(() => {
     const fetchLinkData = async () => {
       if (!currentSlug) {
@@ -73,10 +77,11 @@ const Redirect = () => {
           redes: linkInfo.redes
         });
 
-        // Increment page views
+        // Increment page views with UTM tracking
         await supabase.rpc('increment_page_views', { 
           link_slug: currentSlug,
-          link_alias: currentAlias 
+          link_alias: currentAlias,
+          utm_source_param: utmSource
         });
       } catch (err) {
         console.error('Error:', err);
@@ -112,10 +117,11 @@ const Redirect = () => {
       window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
     }
 
-    // Track analytics after redirect (non-blocking)
+    // Track analytics after redirect (non-blocking) with UTM tracking
     supabase.rpc('increment_whatsapp_clicks', { 
       link_slug: currentSlug || '',
-      link_alias: currentAlias 
+      link_alias: currentAlias,
+      utm_source_param: utmSource
     });
   };
 
@@ -131,10 +137,11 @@ const Redirect = () => {
       window.open(linkData.vcard_url, '_blank', 'noopener,noreferrer');
     }
 
-    // Track analytics after redirect (non-blocking)
+    // Track analytics after redirect (non-blocking) with UTM tracking
     supabase.rpc('increment_vcard_downloads', { 
       link_slug: currentSlug || '',
-      link_alias: currentAlias 
+      link_alias: currentAlias,
+      utm_source_param: utmSource
     });
   };
 

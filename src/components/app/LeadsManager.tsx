@@ -235,12 +235,24 @@ export const LeadsManager = ({ userId }: LeadsManagerProps) => {
 
                 <div>
                   <Label htmlFor="origem">Origem</Label>
-                  <Input
-                    id="origem"
+                  <Select
                     value={formData.origem}
-                    onChange={(e) => setFormData({ ...formData, origem: e.target.value })}
-                    placeholder="Ex: Instagram, QR Code, Anúncio"
-                  />
+                    onValueChange={(value) => setFormData({ ...formData, origem: value })}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Selecione a origem" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="Instagram">Instagram</SelectItem>
+                      <SelectItem value="Facebook">Facebook</SelectItem>
+                      <SelectItem value="QR Code">QR Code</SelectItem>
+                      <SelectItem value="Placa">Placa</SelectItem>
+                      <SelectItem value="Google">Google</SelectItem>
+                      <SelectItem value="Indicação">Indicação</SelectItem>
+                      <SelectItem value="Site">Site</SelectItem>
+                      <SelectItem value="Outro">Outro</SelectItem>
+                    </SelectContent>
+                  </Select>
                 </div>
 
                 <div>

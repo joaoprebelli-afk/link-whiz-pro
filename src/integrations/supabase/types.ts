@@ -19,6 +19,7 @@ export type Database = {
           alias: string | null
           created_at: string
           id: string
+          last_utm_source: string | null
           last_view_at: string | null
           link_id: string
           page_views: number
@@ -30,6 +31,7 @@ export type Database = {
           alias?: string | null
           created_at?: string
           id?: string
+          last_utm_source?: string | null
           last_view_at?: string | null
           link_id: string
           page_views?: number
@@ -41,6 +43,7 @@ export type Database = {
           alias?: string | null
           created_at?: string
           id?: string
+          last_utm_source?: string | null
           last_view_at?: string | null
           link_id?: string
           page_views?: number
@@ -305,15 +308,36 @@ export type Database = {
         Returns: undefined
       }
       increment_page_views: {
-        Args: { link_alias?: string; link_slug: string } | { link_slug: string }
+        Args:
+          | { link_alias?: string; link_slug: string }
+          | {
+              link_alias?: string
+              link_slug: string
+              utm_source_param?: string
+            }
+          | { link_slug: string }
         Returns: undefined
       }
       increment_vcard_downloads: {
-        Args: { link_alias?: string; link_slug: string } | { link_slug: string }
+        Args:
+          | { link_alias?: string; link_slug: string }
+          | {
+              link_alias?: string
+              link_slug: string
+              utm_source_param?: string
+            }
+          | { link_slug: string }
         Returns: undefined
       }
       increment_whatsapp_clicks: {
-        Args: { link_alias?: string; link_slug: string } | { link_slug: string }
+        Args:
+          | { link_alias?: string; link_slug: string }
+          | {
+              link_alias?: string
+              link_slug: string
+              utm_source_param?: string
+            }
+          | { link_slug: string }
         Returns: undefined
       }
       suggest_unique_slug: {
