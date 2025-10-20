@@ -298,7 +298,7 @@ const Redirect = () => {
 
         {/* Seção "Imóvel Patrocinado" - Starter plan (temporariamente Free) */}
         {profile?.plan && ['starter', 'pro', 'master', 'free', 'gratuito'].includes(profile.plan.toLowerCase()) && (
-          <div className="bg-white rounded-2xl shadow-lg p-8">
+          <div className="bg-white rounded-2xl shadow-lg p-4 sm:p-8 w-full">
             <ImovelPatrocinado
               imovel={imovelPatrocinado}
               corretorPhone={linkData.phone_number}

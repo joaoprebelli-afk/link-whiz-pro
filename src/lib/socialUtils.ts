@@ -15,23 +15,42 @@ export const normalizeSocialUrl = (platform: 'instagram' | 'linkedin' | 'faceboo
   }
   
   // Remove @ se existir
-  const username = trimmed.replace(/^@/, '');
+  let username = trimmed.replace(/^@/, '');
   
-  // Converte para URL baseado na plataforma
+  // Detecta e remove domínios já presentes no input para evitar duplicação
   switch (platform) {
     case 'instagram':
+      // Remove instagram.com se já estiver presente
+      if (username.includes('instagram.com/')) {
+        username = username.replace(/^(https?:\/\/)?(www\.)?instagram\.com\//, '');
+        return `https://instagram.com/${username}`;
+      }
       return `https://instagram.com/${username}`;
+      
     case 'facebook':
+      // Remove facebook.com se já estiver presente
+      if (username.includes('facebook.com/')) {
+        username = username.replace(/^(https?:\/\/)?(www\.)?facebook\.com\//, '');
+        return `https://facebook.com/${username}`;
+      }
       return `https://facebook.com/${username}`;
+      
     case 'linkedin':
+      // Remove linkedin.com se já estiver presente
+      if (username.includes('linkedin.com/')) {
+        username = username.replace(/^(https?:\/\/)?(www\.)?linkedin\.com\//, '');
+        return `https://linkedin.com/${username}`;
+      }
       // LinkedIn normalmente usa /in/ para perfis pessoais
       if (username.includes('/')) {
         return `https://linkedin.com/${username}`;
       }
       return `https://linkedin.com/in/${username}`;
+      
     case 'website':
       // Para websites, adiciona https:// se não tiver protocolo
       return `https://${username}`;
+      
     default:
       return trimmed;
   }
