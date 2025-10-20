@@ -37,7 +37,7 @@ export const Hero = () => {
         </div>
 
         <p className="text-sm text-muted-foreground mb-16">
-          Sem cartão de crédito. Leva menos de 1 minuto.
+          Sem cartão, sem pegadinhas. O plano gratuito já está ativo!
         </p>
 
         <div className="mt-16 p-4 sm:p-8 bg-card rounded-2xl border border-primary/20 shadow-glow backdrop-blur-sm">

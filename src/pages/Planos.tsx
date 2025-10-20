@@ -113,6 +113,13 @@ const Planos = () => {
       />
       
       <main className="container mx-auto px-4 pt-24 pb-16">
+        {/* Banner de desenvolvimento */}
+        <div className="mb-8 px-4 py-3 bg-yellow-500/10 border border-yellow-500/30 rounded-lg text-center">
+          <p className="text-sm text-yellow-600 dark:text-yellow-400">
+            🚧 Planos pagos em desenvolvimento — aproveite o plano gratuito enquanto isso!
+          </p>
+        </div>
+
         <div className="text-center mb-12">
           <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-4 px-2">
             Planos feitos para cada fase da sua jornada como corretor
@@ -152,8 +159,8 @@ const Planos = () => {
                 R$ {getPrice("autonomo").monthlyEquivalent.toFixed(2)}/mês
               </div>
             </div>
-            <Button onClick={() => setShowModal(true)} className="w-full mb-6">
-              Assinar
+            <Button disabled variant="secondary" className="w-full mb-6 opacity-50 cursor-not-allowed">
+              Em breve
             </Button>
             <p className="text-xs text-muted-foreground mb-4">Perfeito para começar a se posicionar no digital</p>
             <div className="space-y-3 flex-1">
@@ -183,8 +190,8 @@ const Planos = () => {
                 R$ {getPrice("pro").monthlyEquivalent.toFixed(2)}/mês
               </div>
             </div>
-            <Button onClick={() => setShowModal(true)} className="w-full mb-6">
-              Assinar
+            <Button disabled variant="secondary" className="w-full mb-6 opacity-50 cursor-not-allowed">
+              Disponível em breve
             </Button>
             <p className="text-xs text-muted-foreground mb-4">Seu site completo com CRM</p>
             <div className="space-y-3 flex-1">
@@ -213,8 +220,8 @@ const Planos = () => {
                 R$ {getPrice("master").monthlyEquivalent.toFixed(2)}/mês
               </div>
             </div>
-            <Button onClick={() => setShowModal(true)} className="w-full mb-6">
-              Assinar
+            <Button disabled variant="secondary" className="w-full mb-6 opacity-50 cursor-not-allowed">
+              Disponível em breve
             </Button>
             <p className="text-xs text-muted-foreground mb-4">Para corretores e equipes que querem escalar</p>
             <div className="space-y-3 flex-1">
@@ -232,6 +239,9 @@ const Planos = () => {
 
         {/* Guarantee & Security */}
         <div className="text-center mb-8">
+          <p className="text-sm text-muted-foreground mb-4">
+            O plano gratuito já está 100% funcional. Os planos pagos serão lançados nas próximas semanas com recursos avançados.
+          </p>
           <p className="text-sm text-muted-foreground mb-2">
             Todos os planos incluem 30 dias de garantia. Cancele quando quiser, sem multas.
           </p>

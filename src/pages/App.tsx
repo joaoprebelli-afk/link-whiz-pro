@@ -392,8 +392,17 @@ const AppPage = () => {
           userPhoto={user?.user_metadata?.avatar_url}
           onLogout={handleLogout}
         />
+
+        {/* Banner de desenvolvimento */}
+        <div className="bg-primary/10 border-b border-primary/20 py-3 mt-16">
+          <div className="container mx-auto px-4">
+            <p className="text-xs sm:text-sm text-center text-primary">
+              🚧 Algumas funções premium estão em desenvolvimento. Aproveite o painel gratuito para criar seu link, QR Code e acompanhar suas métricas básicas.
+            </p>
+          </div>
+        </div>
         
-        <div className="container mx-auto px-4 pt-24 pb-12">
+        <div className="container mx-auto px-4 pt-8 pb-12">
           {/* Seção do Plano */}
           <Card className="mb-6 bg-gradient-to-r from-primary/5 to-primary/10 border-primary/20">
             <CardContent className="flex flex-col sm:flex-row items-center justify-between gap-4 py-4">
@@ -579,8 +588,16 @@ const AppPage = () => {
         userPhoto={user?.user_metadata?.avatar_url}
         onLogout={handleLogout}
       />
-      
-      <div className="container mx-auto px-4 pt-24 pb-12">
+        {/* Banner de desenvolvimento */}
+        <div className="bg-primary/10 border-b border-primary/20 py-3">
+          <div className="container mx-auto px-4">
+            <p className="text-xs sm:text-sm text-center text-primary">
+              🚧 Algumas funções premium estão em desenvolvimento. Aproveite o painel gratuito para criar seu link, QR Code e acompanhar suas métricas básicas.
+            </p>
+          </div>
+        </div>
+        
+        <div className="container mx-auto px-4 pt-8 pb-12">
         {/* Seção do Plano */}
         <Card className="mb-6 bg-gradient-to-r from-primary/5 to-primary/10 border-primary/20">
           <CardContent className="flex flex-col sm:flex-row items-center justify-between gap-4 py-4">
@@ -590,8 +607,8 @@ const AppPage = () => {
                 {userPlan || "Gratuito"}
               </p>
             </div>
-            <Button asChild variant="default">
-              <a href="/planos">Atualizar plano</a>
+            <Button disabled variant="secondary" className="opacity-50 cursor-not-allowed">
+              Em breve
             </Button>
           </CardContent>
         </Card>
@@ -625,17 +642,19 @@ const AppPage = () => {
                     <BarChart3 className="w-4 h-4" />
                     Ver Métricas
                   </Button>
-                  <Button 
-                    variant="default" 
-                    size="sm" 
-                    onClick={() => navigate('/dashboard-pro')}
-                    className="gap-2"
-                  >
-                    <BarChart3 className="w-4 h-4" />
-                    Dashboard Pro
-                  </Button>
-                </div>
+              <Button disabled variant="secondary" size="sm" className="gap-2 opacity-50 cursor-not-allowed">
+                <BarChart3 className="w-4 h-4" />
+                Em breve
+              </Button>
               </div>
+            </div>
+
+            {/* Aviso sobre painel de leads */}
+            <div className="mt-4 px-4 py-3 bg-muted/30 rounded-lg border border-border">
+              <p className="text-xs text-muted-foreground text-center">
+                📊 O painel de leads automáticos será ativado em breve nos planos Starter e Pro.
+              </p>
+            </div>
             </div>
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-4">
               <div className="flex-1 bg-background p-3 md:p-4 rounded-lg border border-border font-mono text-primary text-sm md:text-base break-all">
@@ -803,12 +822,10 @@ const AppPage = () => {
               <p className="text-sm md:text-base text-muted-foreground mb-4 md:mb-6">
                 Você ainda não possui links de campanha
               </p>
-              <Button asChild variant="hero" size="lg" className="w-full sm:w-auto text-sm md:text-base">
-                <a href="/planos">
-                  <Plus className="w-4 h-4 md:w-5 md:h-5 mr-2" />
-                  <span className="hidden sm:inline">Comprar Novo Link de Campanha</span>
-                  <span className="sm:hidden">Comprar Link de Campanha</span>
-                </a>
+              <Button disabled variant="secondary" size="lg" className="w-full sm:w-auto text-sm md:text-base opacity-50 cursor-not-allowed">
+                <Plus className="w-4 h-4 md:w-5 md:h-5 mr-2" />
+                <span className="hidden sm:inline">Em breve</span>
+                <span className="sm:hidden">Em breve</span>
               </Button>
             </div>
           </CardContent>

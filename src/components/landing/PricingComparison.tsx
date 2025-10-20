@@ -106,15 +106,8 @@ export const PricingComparison = () => {
                 ))}
               </ul>
 
-              <Button 
-                asChild 
-                variant={plan.highlight ? "default" : "outline"} 
-                size="lg" 
-                className="w-full"
-              >
-                <Link to={plan.link}>
-                  {plan.cta}
-                </Link>
+              <Button disabled variant="secondary" className="w-full mb-6 opacity-50 cursor-not-allowed">
+                Em breve
               </Button>
             </div>
           ))}
