@@ -23,6 +23,7 @@ import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { BetaFounderBanner } from "@/components/app/BetaFounderBanner";
 import { PaidFeaturesCard } from "@/components/app/PaidFeaturesCard";
 import { ProPlanCard } from "@/components/app/ProPlanCard";
+import BetaFeedbackButton from "@/components/app/BetaFeedbackButton";
 
 const linkSchema = z.object({
   slug: z.string()
@@ -64,6 +65,7 @@ const AppPage = () => {
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [fullName, setFullName] = useState<string>("");
   
   // Onboarding checklist states
   const [hasBioCompleted, setHasBioCompleted] = useState(false);
@@ -127,12 +129,13 @@ const AppPage = () => {
         // Busca o plano do usuário, avatar e dados de bio
         const { data: profile } = await supabase
           .from('profiles')
-          .select('plan, avatar_url, creci, cidade, bio_text, areas_atuacao, segmentos, redes')
+          .select('plan, avatar_url, creci, cidade, bio_text, areas_atuacao, segmentos, redes, full_name')
           .eq('id', session.user.id)
           .maybeSingle();
         
         setUserPlan(profile?.plan || null);
         setAvatarUrl(profile?.avatar_url || null);
+        setFullName(profile?.full_name || session.user.email || "");
 
         // Check if bio is completed (at least one field filled)
         const bioCompleted = !!(
@@ -745,6 +748,18 @@ const AppPage = () => {
 
         {/* 4️⃣ Card informativo "Pro em breve" */}
         <ProPlanCard />
+
+        {/* Botão de Feedback Beta */}
+        {user && (
+          <div className="mb-8 flex justify-center">
+            <BetaFeedbackButton
+              userId={user.id}
+              userName={fullName}
+              userEmail={user.email || ""}
+              userPlan={userPlan || "gratuito"}
+            />
+          </div>
+        )}
 
         {/* 5️⃣ Seções "Meus Links" e métricas */}
         <h1 className="text-3xl md:text-4xl font-bold mb-6 md:mb-8">Meus Links</h1>

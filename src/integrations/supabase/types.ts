@@ -108,6 +108,45 @@ export type Database = {
           },
         ]
       }
+      feedbacks: {
+        Row: {
+          created_at: string
+          data_envio: string
+          email: string
+          feedback_faltando: string | null
+          feedback_gostou: string | null
+          feedback_melhorar: string | null
+          id: string
+          nome: string
+          plano: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          data_envio?: string
+          email: string
+          feedback_faltando?: string | null
+          feedback_gostou?: string | null
+          feedback_melhorar?: string | null
+          id?: string
+          nome: string
+          plano?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          data_envio?: string
+          email?: string
+          feedback_faltando?: string | null
+          feedback_gostou?: string | null
+          feedback_melhorar?: string | null
+          id?: string
+          nome?: string
+          plano?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       imoveis: {
         Row: {
           andar: string | null
