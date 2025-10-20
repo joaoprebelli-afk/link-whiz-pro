@@ -162,6 +162,12 @@ export const ImoveisManager = ({ userId }: ImoveisManagerProps) => {
       return;
     }
 
+    // Limite de 1 imóvel nesta fase (não se aplica ao editar)
+    if (!editingImovel && imoveis.length >= 1) {
+      toast.error("Limite de 1 imóvel atingido nesta fase");
+      return;
+    }
+
     try {
       const imovelData = {
         titulo: formData.titulo,
@@ -331,14 +337,18 @@ export const ImoveisManager = ({ userId }: ImoveisManagerProps) => {
               <Tooltip>
                 <TooltipTrigger asChild>
                   <DialogTrigger asChild>
-                    <Button className="w-full sm:w-auto">
+                    <Button className="w-full sm:w-auto" disabled={imoveis.length >= 1}>
                       <Plus className="w-4 h-4 mr-2" />
                       Novo Imóvel
                     </Button>
                   </DialogTrigger>
                 </TooltipTrigger>
                 <TooltipContent>
-                  <p className="text-xs max-w-xs">Adicione um imóvel para exibir na sua página pública e receber contatos diretos pelo WhatsApp.</p>
+                  <p className="text-xs max-w-xs">
+                    {imoveis.length >= 1 
+                      ? "Limite de 1 imóvel atingido nesta fase. Edite o existente ou exclua-o para adicionar outro." 
+                      : "Adicione um imóvel para exibir na sua página pública e receber contatos diretos pelo WhatsApp."}
+                  </p>
                 </TooltipContent>
               </Tooltip>
             </TooltipProvider>
