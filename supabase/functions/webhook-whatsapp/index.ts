@@ -9,6 +9,65 @@ interface WhatsAppWebhookPayload {
   nome: string;
   telefone: string;
   mensagem: string;
+  utm_source?: string; // Para detectar se veio de um link ImobiZap
+}
+
+// Função para validar se a mensagem é profissional
+function isProfessionalMessage(message: string, hasUtmSource: boolean): boolean {
+  // Se veio de um link do ImobiZap, é sempre profissional
+  if (hasUtmSource) {
+    return true;
+  }
+
+  // Lista de palavras-chave do mercado imobiliário
+  const keywords = [
+    'imobizap',
+    'imovel',
+    'imóvel',
+    'apartamento',
+    'casa',
+    'aluguel',
+    'alugar',
+    'compra',
+    'comprar',
+    'venda',
+    'vender',
+    'visita',
+    'visitar',
+    'corretor',
+    'corretora',
+    'imobiliaria',
+    'imobiliária',
+    'interesse',
+    'interessado',
+    'interessada',
+    'quarto',
+    'quartos',
+    'suite',
+    'suíte',
+    'garagem',
+    'vaga',
+    'condominio',
+    'condomínio',
+    'bairro',
+    'zona',
+    'metragem',
+    'metro',
+    'iptu',
+    'financiamento',
+    'entrada',
+    'parcela',
+    'negocio',
+    'negócio',
+    'proposta',
+    'oferta'
+  ];
+
+  // Converter mensagem para minúsculas
+  const lowerMessage = message.toLowerCase();
+
+  // Verificar se contém alguma palavra-chave
+  return keywords.some(keyword => lowerMessage.includes(keyword));
 }
 
 Deno.serve(async (req) => {
@@ -95,6 +154,32 @@ Deno.serve(async (req) => {
 
     const corretorId = linkData.user_id;
     console.log('[webhook-whatsapp] Found corretor_id:', corretorId);
+
+    // Validar se a mensagem é profissional
+    const hasUtmSource = !!payload.utm_source;
+    const isProMesage = isProfessionalMessage(payload.mensagem, hasUtmSource);
+    
+    console.log('[webhook-whatsapp] Message validation:', {
+      hasUtmSource,
+      isProfessional: isProMesage,
+      messagePreview: payload.mensagem.substring(0, 50)
+    });
+
+    if (!isProMesage) {
+      console.log('[webhook-whatsapp] Message ignored - not professional');
+      return new Response(
+        JSON.stringify({ 
+          success: false,
+          ignored: true,
+          message: 'Mensagem ignorada — não parece ser um contato de cliente',
+          reason: 'Message does not contain professional keywords or UTM source'
+        }),
+        { 
+          status: 200, 
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' } 
+        }
+      );
+    }
 
     // Create lead automatically
     const { data: leadData, error: leadError } = await supabase

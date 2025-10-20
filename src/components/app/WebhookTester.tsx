@@ -40,11 +40,21 @@ export const WebhookTester = () => {
       const data = await response.json();
 
       if (response.ok) {
-        setTestResult({
-          success: true,
-          message: `✅ Lead criado com sucesso! ID: ${data.lead_id}`
-        });
-        toast.success("Lead criado com sucesso!");
+        if (data.ignored) {
+          // Mensagem foi ignorada pelo filtro inteligente
+          setTestResult({
+            success: false,
+            message: '⚠️ ' + data.message
+          });
+          toast.info("Mensagem ignorada — não parece ser um contato de cliente");
+        } else {
+          // Lead criado com sucesso
+          setTestResult({
+            success: true,
+            message: `✅ Lead criado com sucesso — mensagem reconhecida como profissional! ID: ${data.lead_id}`
+          });
+          toast.success("Lead criado com sucesso!");
+        }
       } else {
         setTestResult({
           success: false,
@@ -98,6 +108,47 @@ export const WebhookTester = () => {
           </p>
         </div>
 
+        {/* Filtro Inteligente */}
+        <div className="bg-purple-50 dark:bg-purple-950/20 border border-purple-200 dark:border-purple-800 rounded-lg p-4">
+          <p className="text-sm font-semibold text-purple-800 dark:text-purple-200 mb-2">
+            🧠 Filtro Inteligente de Leads
+          </p>
+          <p className="text-xs text-purple-700 dark:text-purple-300 mb-3">
+            O ImobiZap reconhece automaticamente quando uma mensagem veio de um cliente interessado.
+            Assim, apenas contatos profissionais são salvos como leads no seu painel — sem misturar conversas pessoais.
+          </p>
+          
+          {/* Tabela de Exemplos */}
+          <div className="bg-white dark:bg-gray-900 rounded-md overflow-hidden border border-purple-200 dark:border-purple-800">
+            <table className="w-full text-xs">
+              <thead className="bg-purple-100 dark:bg-purple-900/30">
+                <tr>
+                  <th className="px-3 py-2 text-left text-purple-800 dark:text-purple-200 font-semibold">Mensagem recebida</th>
+                  <th className="px-3 py-2 text-center text-purple-800 dark:text-purple-200 font-semibold">Resultado</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-purple-100 dark:divide-purple-900/30">
+                <tr>
+                  <td className="px-3 py-2 text-purple-700 dark:text-purple-300">"Oi, vi o imóvel na Vila Mariana"</td>
+                  <td className="px-3 py-2 text-center">✅ Lead criado</td>
+                </tr>
+                <tr>
+                  <td className="px-3 py-2 text-purple-700 dark:text-purple-300">"Boa noite primo"</td>
+                  <td className="px-3 py-2 text-center">❌ Ignorado</td>
+                </tr>
+                <tr>
+                  <td className="px-3 py-2 text-purple-700 dark:text-purple-300">"Tenho interesse naquele apê"</td>
+                  <td className="px-3 py-2 text-center">✅ Lead criado</td>
+                </tr>
+                <tr>
+                  <td className="px-3 py-2 text-purple-700 dark:text-purple-300">"Mãe, compra pão"</td>
+                  <td className="px-3 py-2 text-center">❌ Ignorado</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
         {/* Como Funciona */}
         <div className="bg-blue-50 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
           <p className="text-sm font-semibold text-blue-800 dark:text-blue-200 mb-2">
@@ -105,7 +156,8 @@ export const WebhookTester = () => {
           </p>
           <ul className="text-xs text-blue-700 dark:text-blue-300 space-y-2 list-disc list-inside">
             <li>O sistema detecta mensagens recebidas pelo seu número do WhatsApp profissional</li>
-            <li>Quando há uma nova conversa, o ImobiZap cria um lead no painel</li>
+            <li>Filtra automaticamente mensagens com palavras-chave do mercado imobiliário</li>
+            <li>Cria leads apenas de contatos reais de clientes interessados</li>
             <li>Você pode acompanhar tudo em <strong>Meus Leads</strong></li>
           </ul>
         </div>
