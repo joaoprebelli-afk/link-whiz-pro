@@ -4,6 +4,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { BioLockedCard } from "@/components/app/BioLockedCard";
 import { BioSection } from "@/components/app/BioSection";
+import { ImoveisPublicos } from "@/components/app/ImoveisPublicos";
+import { ImoveisLockedCard } from "@/components/app/ImoveisLockedCard";
 import { MessageSquare, Download } from "lucide-react";
 
 const Redirect = () => {
@@ -11,6 +13,7 @@ const Redirect = () => {
   const navigate = useNavigate();
   const [linkData, setLinkData] = useState<any>(null);
   const [profile, setProfile] = useState<any>(null);
+  const [imoveis, setImoveis] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
   // Parse slug and alias from URL
@@ -83,6 +86,30 @@ const Redirect = () => {
           link_alias: currentAlias,
           utm_source_param: utmSource
         });
+
+        // Fetch imoveis if Pro or Master plan
+        if (linkInfo.plan && ['pro', 'master'].includes(linkInfo.plan.toLowerCase())) {
+          const { data: { session } } = await supabase.auth.getSession();
+          
+          // Get user_id from link to fetch their properties
+          const { data: linkUserData } = await supabase
+            .from('links')
+            .select('user_id')
+            .eq('slug', currentSlug)
+            .maybeSingle();
+
+          if (linkUserData) {
+            const { data: imoveisData } = await supabase
+              .from('imoveis')
+              .select('id, titulo, tipo, preco, bairro, cidade, fotos')
+              .eq('corretor_id', linkUserData.user_id)
+              .eq('ativo', true)
+              .order('created_at', { ascending: false })
+              .limit(5);
+
+            setImoveis(imoveisData || []);
+          }
+        }
       } catch (err) {
         console.error('Error:', err);
       } finally {
@@ -249,6 +276,19 @@ const Redirect = () => {
             <BioLockedCard />
           )}
         </div>
+
+        {/* Imóveis Section */}
+        {profile?.plan && ['pro', 'master'].includes(profile.plan.toLowerCase()) ? (
+          <ImoveisPublicos
+            imoveis={imoveis}
+            corretorPhone={linkData.phone_number}
+            slug={currentSlug}
+            alias={currentAlias}
+            utmSource={utmSource}
+          />
+        ) : (
+          <ImoveisLockedCard />
+        )}
 
         {/* Footer */}
         <p className="text-center text-sm text-gray-500 pt-8">
