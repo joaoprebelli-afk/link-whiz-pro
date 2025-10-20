@@ -242,12 +242,43 @@ const AppPage = () => {
     email_profissional?: string;
   }>({});
 
+  const [submitting, setSubmitting] = useState(false);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    if (!user) return;
+    // Força scroll para o topo (fix mobile)
+    window.scrollTo(0, 0);
 
-    // Validação client-side
+    // Proteção contra múltiplos cliques
+    if (submitting) {
+      console.log("⚠️ Já está criando o link...");
+      return;
+    }
+
+    // Validação: user.id deve existir
+    if (!user?.id) {
+      toast.error("Aguarde alguns segundos até a conta ser carregada...");
+      console.log("❌ User ID não disponível:", user);
+      return;
+    }
+
+    // Validação: slug não pode estar vazio
+    if (!formData.slug.trim()) {
+      toast.error("Escolha um nome para seu link profissional.");
+      setErrors({ ...errors, slug: "O slug não pode estar vazio" });
+      return;
+    }
+
+    // Debug log
+    console.log("✅ Criando link com dados:", { 
+      userId: user.id, 
+      slug: formData.slug,
+      whatsapp: formData.whatsapp,
+      email: formData.email_profissional 
+    });
+
+    // Validação client-side com Zod
     try {
       linkSchema.parse(formData);
       setErrors({});
@@ -260,9 +291,12 @@ const AppPage = () => {
           }
         });
         setErrors(fieldErrors);
+        console.log("❌ Erros de validação:", fieldErrors);
         return;
       }
     }
+
+    setSubmitting(true);
 
     try {
       // Call Edge Function instead of direct insert
@@ -285,9 +319,13 @@ const AppPage = () => {
 
       setPrimaryLink(data.data);
       setPrimarySlug(data.data.slug);
-      toast.success("Link criado com sucesso!");
+      toast.success("✅ Seu link foi criado com sucesso!");
+      console.log("✅ Link criado:", data.data);
     } catch (error: any) {
-      toast.error(error.message || "Erro ao criar link");
+      console.error("❌ Erro ao criar link:", error);
+      toast.error(error.message || "Erro ao criar link. Tente novamente.");
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -612,8 +650,21 @@ const AppPage = () => {
                     </div>
                   </div>
 
-                  <Button type="submit" variant="hero" size="lg" className="w-full">
-                    Criar Meu Link Grátis
+                  <Button 
+                    type="submit" 
+                    variant="hero" 
+                    size="lg" 
+                    className="w-full"
+                    disabled={submitting || uploadingAvatar}
+                  >
+                    {submitting ? (
+                      <>
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        Criando seu link...
+                      </>
+                    ) : (
+                      "Criar Meu Link Grátis"
+                    )}
                   </Button>
                 </form>
               </CardContent>
