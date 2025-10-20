@@ -21,7 +21,7 @@ export const WebhookTester = () => {
 
   const handleCopyUrl = () => {
     navigator.clipboard.writeText(webhookUrl);
-    toast.success("URL copiada para a área de transferência!");
+    toast.success("Link copiado com sucesso!");
   };
 
   const handleTest = async () => {
@@ -42,22 +42,22 @@ export const WebhookTester = () => {
       if (response.ok) {
         setTestResult({
           success: true,
-          message: `Lead criado com sucesso! ID: ${data.lead_id}`
+          message: `✅ Lead criado com sucesso! ID: ${data.lead_id}`
         });
-        toast.success("Webhook testado com sucesso!");
+        toast.success("Lead criado com sucesso!");
       } else {
         setTestResult({
           success: false,
-          message: data.error || 'Erro desconhecido'
+          message: data.error || '⚠️ Erro desconhecido'
         });
-        toast.error("Erro ao testar webhook");
+        toast.error("Erro ao testar conexão. Verifique o número.");
       }
     } catch (error) {
       setTestResult({
         success: false,
-        message: error instanceof Error ? error.message : 'Erro de conexão'
+        message: error instanceof Error ? error.message : '⚠️ Erro de conexão'
       });
-      toast.error("Erro ao conectar com o webhook");
+      toast.error("Erro ao conectar. Verifique a configuração.");
     } finally {
       setTesting(false);
     }
@@ -67,16 +67,17 @@ export const WebhookTester = () => {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          🔗 Webhook WhatsApp (Z-API)
+          💬 Automação de Leads do WhatsApp
         </CardTitle>
         <CardDescription>
-          Endpoint público para receber mensagens automáticas e criar leads
+          Ative o recebimento automático de contatos pelo WhatsApp.
+          Sempre que alguém enviar mensagem pro seu número, o ImobiZap cria um lead automaticamente no seu painel.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
-        {/* URL do Webhook */}
+        {/* URL de Integração */}
         <div>
-          <Label className="text-sm font-semibold mb-2 block">URL do Webhook</Label>
+          <Label className="text-sm font-semibold mb-2 block">🔗 Seu link de integração (Z-API)</Label>
           <div className="flex gap-2">
             <Input
               value={webhookUrl}
@@ -87,30 +88,31 @@ export const WebhookTester = () => {
               variant="outline"
               size="icon"
               onClick={handleCopyUrl}
+              title="Copiar Link"
             >
               <Copy className="w-4 h-4" />
             </Button>
           </div>
           <p className="text-xs text-muted-foreground mt-2">
-            Use esta URL na configuração da sua conta Z-API para receber mensagens automaticamente.
+            💡 Você só precisa configurar esse link uma vez dentro da sua conta Z-API. Depois disso, todos os contatos do WhatsApp serão registrados automaticamente.
           </p>
         </div>
 
-        {/* Formato Esperado */}
-        <div>
-          <Label className="text-sm font-semibold mb-2 block">Formato JSON Esperado</Label>
-          <div className="bg-muted p-4 rounded-lg font-mono text-xs overflow-x-auto">
-            <pre>{`{
-  "nome": "Carlos Silva",
-  "telefone": "+5511987654321",
-  "mensagem": "Olá, vi o imóvel..."
-}`}</pre>
-          </div>
+        {/* Como Funciona */}
+        <div className="bg-blue-50 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
+          <p className="text-sm font-semibold text-blue-800 dark:text-blue-200 mb-2">
+            📘 Como funciona:
+          </p>
+          <ul className="text-xs text-blue-700 dark:text-blue-300 space-y-2 list-disc list-inside">
+            <li>O sistema detecta mensagens recebidas pelo seu número do WhatsApp profissional</li>
+            <li>Quando há uma nova conversa, o ImobiZap cria um lead no painel</li>
+            <li>Você pode acompanhar tudo em <strong>Meus Leads</strong></li>
+          </ul>
         </div>
 
         {/* Testador */}
         <div className="border-t pt-6">
-          <Label className="text-sm font-semibold mb-4 block">🧪 Testar Webhook</Label>
+          <Label className="text-sm font-semibold mb-4 block">🧪 Testar Conexão</Label>
           
           <div className="space-y-4">
             <div>
@@ -152,10 +154,10 @@ export const WebhookTester = () => {
               {testing ? (
                 <>
                   <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                  Testando...
+                  Testando conexão...
                 </>
               ) : (
-                'Testar Webhook'
+                'Testar Conexão'
               )}
             </Button>
 
@@ -174,19 +176,6 @@ export const WebhookTester = () => {
           </div>
         </div>
 
-        {/* Observações */}
-        <div className="bg-blue-50 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
-          <p className="text-sm text-blue-800 dark:text-blue-200">
-            <strong>ℹ️ Como funciona:</strong>
-          </p>
-          <ul className="text-xs text-blue-700 dark:text-blue-300 mt-2 space-y-1 list-disc list-inside">
-            <li>O webhook recebe mensagens via POST da Z-API</li>
-            <li>Valida se o número de telefone está cadastrado em algum link</li>
-            <li>Cria automaticamente um lead com origem "WhatsApp" e status "Novo"</li>
-            <li>Retorna HTTP 200 em caso de sucesso</li>
-            <li>Não envia resposta automática (apenas registra o lead)</li>
-          </ul>
-        </div>
       </CardContent>
     </Card>
   );
