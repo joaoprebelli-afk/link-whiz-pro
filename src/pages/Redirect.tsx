@@ -197,72 +197,78 @@ const Redirect = () => {
     : '?';
 
   return (
-    <div className="min-h-screen bg-white text-black p-4 flex flex-col items-center justify-center">
-      <div className="w-full max-w-md space-y-6">
-        {/* Avatar */}
-        <div className="flex justify-center">
-          <div className="w-32 h-32 rounded-full overflow-hidden border-4 border-gray-200 bg-gray-100 flex items-center justify-center">
-            {profile?.avatar_url ? (
-              <img 
-                src={profile.avatar_url} 
-                alt={profile.full_name || 'Perfil'} 
-                className="w-full h-full object-cover"
-              />
-            ) : (
-              <span className="text-3xl text-gray-700 font-semibold">
-                {initials}
-              </span>
+    <div className="min-h-screen bg-white text-gray-900 p-4 py-8">
+      <div className="max-w-2xl mx-auto space-y-8">
+        {/* Cabeçalho do Corretor */}
+        <div className="bg-white rounded-2xl shadow-lg p-8 space-y-6">
+          {/* Avatar */}
+          <div className="flex justify-center">
+            <div className="w-32 h-32 rounded-full overflow-hidden border-4 border-[#00ff7f] bg-gray-100 flex items-center justify-center shadow-xl">
+              {profile?.avatar_url ? (
+                <img 
+                  src={profile.avatar_url} 
+                  alt={profile.full_name || 'Perfil'} 
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <span className="text-3xl text-gray-700 font-semibold">
+                  {initials}
+                </span>
+              )}
+            </div>
+          </div>
+
+          {/* Name and Title */}
+          <div className="text-center space-y-2">
+            <h1 className="text-3xl font-bold text-gray-900">
+              {profile?.full_name || 'Corretor(a)'}
+            </h1>
+            <p className="text-lg text-gray-600 font-medium">Corretor(a) de Imóveis</p>
+            {profile?.cidade && (
+              <p className="text-base text-gray-500 flex items-center justify-center gap-1">
+                📍 {profile.cidade}
+              </p>
+            )}
+            {currentAlias && (
+              <p className="text-sm text-[#00ff7f] font-semibold">
+                #{currentAlias}
+              </p>
+            )}
+          </div>
+
+          {/* Buttons */}
+          <div className="space-y-3">
+            {linkData.phone_number && (
+              <Button
+                onClick={handleWhatsAppClick}
+                size="lg"
+                className="w-full h-14 text-lg bg-[#25D366] hover:bg-[#20BA5A] text-white rounded-xl shadow-md transition-all hover:scale-105"
+              >
+                <MessageSquare className="w-6 h-6 mr-2" />
+                💬 Falar no WhatsApp
+              </Button>
+            )}
+
+            {linkData.vcard_url && (
+              <Button
+                onClick={handleDownloadVCard}
+                size="lg"
+                variant="outline"
+                className="w-full h-14 text-lg border-2 border-gray-300 text-gray-700 hover:bg-gray-50 rounded-xl shadow-sm transition-all"
+              >
+                <Download className="w-5 h-5 mr-2" />
+                💾 Salvar Contato
+              </Button>
             )}
           </div>
         </div>
 
-        {/* Name and Title */}
-        <div className="text-center space-y-1">
-          <h1 className="text-2xl font-bold">
-            {profile?.full_name || 'Corretor(a)'}
-          </h1>
-          <p className="text-gray-600">Corretor(a) de Imóveis</p>
-          {profile?.cidade && (
-            <p className="text-sm text-muted-foreground">
-              {profile.cidade}
-            </p>
-          )}
-          {currentAlias && (
-            <p className="text-sm text-primary font-medium">
-              {currentAlias}
-            </p>
-          )}
-        </div>
-
-        {/* Buttons */}
-        <div className="space-y-3 pt-4">
-          {linkData.phone_number && (
-            <Button
-              onClick={handleWhatsAppClick}
-              size="lg"
-              className="w-full h-14 text-lg bg-[#25D366] hover:bg-[#20BA5A] text-white"
-            >
-              <MessageSquare className="w-6 h-6 mr-2" />
-              Falar no WhatsApp
-            </Button>
-          )}
-
-          {linkData.vcard_url && (
-            <Button
-              onClick={handleDownloadVCard}
-              size="lg"
-              variant="outline"
-              className="w-full h-14 text-lg border-2 border-[#128C7E] text-[#128C7E] hover:bg-[#128C7E] hover:text-white"
-            >
-              <Download className="w-5 h-5 mr-2" />
-              💾 Salvar Contato
-            </Button>
-          )}
-        </div>
-
-        {/* Bio Section - Always show during BETA mode */}
+        {/* Seção "Sobre o Corretor" */}
         {profile && (
-          <div className="pt-8">
+          <div className="bg-white rounded-2xl shadow-lg p-8">
+            <h2 className="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-2">
+              🧑‍💼 Sobre o Corretor
+            </h2>
             <BioSection
               creci={profile.creci}
               areas_atuacao={profile.areas_atuacao}
@@ -273,19 +279,21 @@ const Redirect = () => {
           </div>
         )}
 
-        {/* Imóveis Section - Only show for Pro+ plans */}
+        {/* Seção "Imóveis em Destaque" */}
         {profile?.plan && ['pro', 'master'].includes(profile.plan.toLowerCase()) && (
-          <ImoveisPublicos
-            imoveis={imoveis}
-            corretorPhone={linkData.phone_number}
-            slug={currentSlug}
-            alias={currentAlias}
-            utmSource={utmSource}
-          />
+          <div className="bg-white rounded-2xl shadow-lg p-8">
+            <ImoveisPublicos
+              imoveis={imoveis}
+              corretorPhone={linkData.phone_number}
+              slug={currentSlug}
+              alias={currentAlias}
+              utmSource={utmSource}
+            />
+          </div>
         )}
 
         {/* Footer */}
-        <p className="text-center text-sm text-gray-500 pt-8">
+        <p className="text-center text-sm text-gray-500 pt-4">
           Contato criado via ImobiZap 💚
         </p>
       </div>

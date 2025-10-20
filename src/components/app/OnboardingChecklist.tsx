@@ -1,17 +1,20 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { CheckCircle2, Circle, User, Home, Zap } from "lucide-react";
+import { CheckCircle2, Circle, User, Home, Zap, ExternalLink } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
+import { Button } from "@/components/ui/button";
 
 interface OnboardingChecklistProps {
   hasBioCompleted: boolean;
   hasImoveis: boolean;
   hasTestedWebhook: boolean;
+  primarySlug?: string | null;
 }
 
 export const OnboardingChecklist = ({ 
   hasBioCompleted, 
   hasImoveis, 
-  hasTestedWebhook 
+  hasTestedWebhook,
+  primarySlug
 }: OnboardingChecklistProps) => {
   const steps = [
     {
@@ -36,6 +39,32 @@ export const OnboardingChecklist = ({
 
   const completedSteps = steps.filter(step => step.completed).length;
   const progress = (completedSteps / steps.length) * 100;
+
+  // Show success message if bio is completed
+  if (hasBioCompleted && primarySlug) {
+    return (
+      <Card className="border-primary/30 bg-gradient-to-br from-card to-primary/5">
+        <CardHeader className="pb-4">
+          <CardTitle className="text-lg flex items-center gap-2">
+            <CheckCircle2 className="w-6 h-6 text-primary" />
+            <span>✅ Sua bio foi publicada com sucesso!</span>
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <p className="text-sm text-muted-foreground mb-4">
+            Seu perfil profissional está online e pronto para receber visitantes.
+          </p>
+          <Button
+            onClick={() => window.open(`/${primarySlug}`, '_blank')}
+            className="w-full bg-primary hover:bg-primary/90"
+          >
+            <ExternalLink className="w-4 h-4 mr-2" />
+            Ver meu perfil público
+          </Button>
+        </CardContent>
+      </Card>
+    );
+  }
 
   // Don't show if all steps are completed
   if (completedSteps === steps.length) {

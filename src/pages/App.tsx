@@ -66,6 +66,7 @@ const AppPage = () => {
   const [hasBioCompleted, setHasBioCompleted] = useState(false);
   const [hasImoveis, setHasImoveis] = useState(false);
   const [hasTestedWebhook, setHasTestedWebhook] = useState(false);
+  const [primarySlug, setPrimarySlug] = useState<string | null>(null);
 
   // Preview mode detection
   const isPreviewMode = window.location.hostname.includes('lovable.app') || import.meta.env.DEV;
@@ -105,9 +106,11 @@ const AppPage = () => {
             click_count: 42
           };
           setPrimaryLink(mockLink);
+          setPrimarySlug(mockLink.slug);
         } else {
           // view=new_user ou default: não tem link primário
           setPrimaryLink(null);
+          setPrimarySlug(null);
         }
         
         setLoading(false);
@@ -164,6 +167,7 @@ const AppPage = () => {
           .maybeSingle();
 
         setPrimaryLink(links);
+        setPrimarySlug(links?.slug || null);
 
         // Busca métricas de WhatsApp da tabela analytics
         if (links) {
@@ -211,7 +215,9 @@ const AppPage = () => {
           filter: `id=eq.${primaryLink.id}`
         },
         (payload) => {
-          setPrimaryLink(payload.new as Link);
+          const updatedLink = payload.new as Link;
+          setPrimaryLink(updatedLink);
+          setPrimarySlug(updatedLink.slug);
         }
       )
       .subscribe();
@@ -277,6 +283,7 @@ const AppPage = () => {
       }
 
       setPrimaryLink(data.data);
+      setPrimarySlug(data.data.slug);
       toast.success("Link criado com sucesso!");
     } catch (error: any) {
       toast.error(error.message || "Erro ao criar link");
@@ -656,6 +663,7 @@ const AppPage = () => {
             hasBioCompleted={hasBioCompleted}
             hasImoveis={hasImoveis}
             hasTestedWebhook={hasTestedWebhook}
+            primarySlug={primarySlug}
           />
         </div>
 

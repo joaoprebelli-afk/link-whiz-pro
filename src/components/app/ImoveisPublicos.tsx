@@ -56,23 +56,30 @@ export const ImoveisPublicos = ({ imoveis, corretorPhone, slug, alias, utmSource
     });
   };
 
-  if (imoveis.length === 0) {
-    return null;
-  }
-
   return (
-    <div className="pt-8 space-y-4">
+    <div className="space-y-6">
       <div className="text-center">
-        <h2 className="text-xl font-bold text-gray-900 mb-2">
-          🏠 Imóveis em Destaque
+        <h2 className="text-2xl font-bold text-gray-900 mb-2 flex items-center justify-center gap-2">
+          🏘️ Imóveis em Destaque
         </h2>
-        <p className="text-sm text-gray-600">
-          Confira as melhores oportunidades disponíveis
+        <p className="text-base text-gray-600">
+          {imoveis.length > 0 
+            ? 'Confira as melhores oportunidades disponíveis' 
+            : 'Nenhum imóvel ativo cadastrado ainda'}
         </p>
       </div>
 
-      <div className="grid grid-cols-1 gap-4">
-        {imoveis.map((imovel) => (
+      {imoveis.length === 0 && (
+        <div className="text-center py-8 text-gray-500">
+          <Home className="w-16 h-16 mx-auto mb-4 text-gray-300" />
+          <p className="text-lg">Este corretor ainda não cadastrou imóveis.</p>
+          <p className="text-sm mt-2">Entre em contato pelo WhatsApp para mais informações!</p>
+        </div>
+      )}
+
+      {imoveis.length > 0 && (
+        <div className="grid grid-cols-1 gap-4">
+          {imoveis.map((imovel) => (
           <Card key={imovel.id} className="overflow-hidden hover:shadow-lg transition-shadow">
             <CardContent className="p-0">
               <div className="flex flex-col sm:flex-row">
@@ -125,8 +132,9 @@ export const ImoveisPublicos = ({ imoveis, corretorPhone, slug, alias, utmSource
               </div>
             </CardContent>
           </Card>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 };

@@ -16,11 +16,11 @@ interface BioSectionProps {
 
 export const BioSection = ({ creci, areas_atuacao, segmentos, bio_text, redes }: BioSectionProps) => {
   return (
-    <div className="space-y-6 w-full max-w-md">
+    <div className="space-y-6 w-full">
       {/* CRECI Badge */}
       {creci && (
-        <div className="flex justify-center">
-          <Badge variant="outline" className="border-primary text-primary px-4 py-2">
+        <div className="flex justify-start">
+          <Badge variant="outline" className="border-[#00ff7f] text-[#00ff7f] px-4 py-2 text-sm font-semibold">
             CRECI: {creci}
           </Badge>
         </div>
@@ -28,13 +28,13 @@ export const BioSection = ({ creci, areas_atuacao, segmentos, bio_text, redes }:
 
       {/* Áreas de Atuação */}
       {areas_atuacao && areas_atuacao.length > 0 && (
-        <div className="space-y-2">
-          <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">
-            Áreas de Atuação
+        <div className="space-y-3">
+          <h3 className="text-base font-bold text-gray-900 uppercase tracking-wide">
+            📍 Áreas de Atuação
           </h3>
           <div className="flex flex-wrap gap-2">
             {areas_atuacao.map((area, idx) => (
-              <Badge key={idx} variant="secondary" className="text-xs">
+              <Badge key={idx} className="bg-gray-100 text-gray-800 hover:bg-gray-200 px-3 py-1.5 text-sm rounded-full border-0">
                 {area}
               </Badge>
             ))}
@@ -44,13 +44,13 @@ export const BioSection = ({ creci, areas_atuacao, segmentos, bio_text, redes }:
 
       {/* Segmentos */}
       {segmentos && segmentos.length > 0 && (
-        <div className="space-y-2">
-          <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">
-            Especialidades
+        <div className="space-y-3">
+          <h3 className="text-base font-bold text-gray-900 uppercase tracking-wide">
+            ⭐ Especialidades
           </h3>
           <div className="flex flex-wrap gap-2">
             {segmentos.map((seg, idx) => (
-              <Badge key={idx} variant="default" className="text-xs bg-primary/10 text-primary border-primary/20">
+              <Badge key={idx} className="bg-gray-100 text-gray-800 hover:bg-gray-200 px-3 py-1.5 text-sm rounded-full border-0">
                 {seg}
               </Badge>
             ))}
@@ -60,11 +60,11 @@ export const BioSection = ({ creci, areas_atuacao, segmentos, bio_text, redes }:
 
       {/* Sobre Mim */}
       {bio_text && (
-        <div className="space-y-2">
-          <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">
-            Sobre Mim
+        <div className="space-y-3">
+          <h3 className="text-base font-bold text-gray-900 uppercase tracking-wide">
+            💬 Sobre Mim
           </h3>
-          <p className="text-sm leading-relaxed text-foreground/90">
+          <p className="text-base leading-relaxed text-gray-700 bg-gray-50 p-4 rounded-xl">
             {bio_text}
           </p>
         </div>
@@ -72,20 +72,20 @@ export const BioSection = ({ creci, areas_atuacao, segmentos, bio_text, redes }:
 
       {/* Redes Sociais */}
       {redes && Object.values(redes).some(url => url) && (
-        <div className="space-y-2">
-          <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">
-            Conecte-se
+        <div className="space-y-3">
+          <h3 className="text-base font-bold text-gray-900 uppercase tracking-wide">
+            🌐 Conecte-se
           </h3>
-          <div className="flex gap-3">
+          <div className="flex gap-4">
             {redes.instagram && (
               <a
                 href={redes.instagram}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-12 h-12 rounded-full bg-gradient-to-br from-purple-500 via-pink-500 to-orange-400 hover:opacity-80 flex items-center justify-center transition-all shadow-md"
+                className="w-14 h-14 rounded-full bg-gradient-to-br from-purple-500 via-pink-500 to-orange-400 hover:scale-110 flex items-center justify-center transition-all shadow-lg"
                 title="Instagram"
               >
-                <Instagram className="w-6 h-6 text-white" />
+                <Instagram className="w-7 h-7 text-white" />
               </a>
             )}
             {redes.linkedin && (
@@ -93,10 +93,10 @@ export const BioSection = ({ creci, areas_atuacao, segmentos, bio_text, redes }:
                 href={redes.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-12 h-12 rounded-full bg-[#0A66C2] hover:opacity-80 flex items-center justify-center transition-all shadow-md"
+                className="w-14 h-14 rounded-full bg-[#0A66C2] hover:scale-110 flex items-center justify-center transition-all shadow-lg"
                 title="LinkedIn"
               >
-                <Linkedin className="w-6 h-6 text-white" />
+                <Linkedin className="w-7 h-7 text-white" />
               </a>
             )}
             {redes.facebook && (
@@ -104,10 +104,10 @@ export const BioSection = ({ creci, areas_atuacao, segmentos, bio_text, redes }:
                 href={redes.facebook}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-12 h-12 rounded-full bg-[#1877F2] hover:opacity-80 flex items-center justify-center transition-all shadow-md"
+                className="w-14 h-14 rounded-full bg-[#1877F2] hover:scale-110 flex items-center justify-center transition-all shadow-lg"
                 title="Facebook"
               >
-                <Facebook className="w-6 h-6 text-white" />
+                <Facebook className="w-7 h-7 text-white" />
               </a>
             )}
             {redes.website && (
@@ -115,10 +115,10 @@ export const BioSection = ({ creci, areas_atuacao, segmentos, bio_text, redes }:
                 href={redes.website}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-12 h-12 rounded-full bg-primary hover:opacity-80 flex items-center justify-center transition-all shadow-md"
+                className="w-14 h-14 rounded-full bg-gray-700 hover:scale-110 flex items-center justify-center transition-all shadow-lg"
                 title="Website"
               >
-                <Globe className="w-6 h-6 text-primary-foreground" />
+                <Globe className="w-7 h-7 text-white" />
               </a>
             )}
           </div>
