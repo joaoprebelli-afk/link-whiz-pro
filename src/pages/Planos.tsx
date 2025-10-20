@@ -13,7 +13,7 @@ interface PlanFeature {
   free: string | boolean;
   starter: string | boolean;
   pro: string | boolean;
-  premium: string | boolean;
+  master: string | boolean;
 }
 
 const Planos = () => {
@@ -47,19 +47,24 @@ const Planos = () => {
   };
 
   const features: PlanFeature[] = [
-    { name: "Link profissional e QR code", free: true, starter: true, pro: true, premium: true },
-    { name: "Contador de cliques básico (7 dias)", free: true, starter: true, pro: true, premium: true },
-    { name: "Contador avançado (30 dias) e analytics", free: false, starter: false, pro: true, premium: true },
-    { name: "Bio profissional completa", free: true, starter: true, pro: true, premium: true },
-    { name: "Adição e edição de imóveis", free: true, starter: true, pro: true, premium: true },
-    { name: "Imóveis ativos", free: "—", starter: "1", pro: "5", premium: "20" },
-    { name: "Leads manuais (até 50)", free: true, starter: true, pro: true, premium: true },
-    { name: "Leads automáticos via ZAPI", free: false, starter: false, pro: false, premium: false },
-    { name: "Chatbot básico (perfil público)", free: false, starter: false, pro: false, premium: false },
-    { name: "Chatbot agentic com IA", free: false, starter: false, pro: false, premium: false },
-    { name: "IA que recomenda o imóvel ideal", free: false, starter: false, pro: false, premium: false },
-    { name: "Métricas detalhadas e relatórios", free: false, starter: false, pro: false, premium: false },
-    { name: "Suporte prioritário", free: false, starter: false, pro: false, premium: false },
+    { name: "Link profissional e QR code", free: true, starter: true, pro: true, master: true },
+    { name: "Alterar foto de perfil", free: true, starter: true, pro: true, master: true },
+    { name: "Botões: Salvar Contato e WhatsApp", free: true, starter: true, pro: true, master: true },
+    { name: "Métricas básicas (7 dias)", free: true, starter: true, pro: true, master: true },
+    { name: "Contador avançado (30 dias)", free: false, starter: "⚙️", pro: true, master: true },
+    { name: "Bio profissional completa", free: false, starter: true, pro: true, master: true },
+    { name: "Adição e edição de imóveis", free: false, starter: true, pro: true, master: true },
+    { name: "Imóveis ativos", free: "—", starter: "5", pro: "10", master: "30" },
+    { name: "Imóveis patrocinados", free: "—", starter: "1", pro: "5", master: "10" },
+    { name: "Leads manuais", free: false, starter: "250", pro: "Ilimitado", master: "Ilimitado" },
+    { name: "Leads automáticos via ZAPI", free: false, starter: false, pro: true, master: true },
+    { name: "Chatbot básico", free: false, starter: false, pro: true, master: true },
+    { name: "Chatbot agentic com IA", free: false, starter: false, pro: false, master: true },
+    { name: "IA recomendadora de imóveis", free: false, starter: false, pro: false, master: true },
+    { name: "Exportação de leads (CSV)", free: false, starter: false, pro: true, master: true },
+    { name: "Métricas detalhadas e relatórios", free: false, starter: false, pro: true, master: true },
+    { name: "Suporte prioritário", free: false, starter: false, pro: true, master: true },
+    { name: "Onboarding personalizado", free: false, starter: false, pro: false, master: true },
   ];
 
   const renderFeatureValue = (value: string | boolean) => {
@@ -75,12 +80,25 @@ const Planos = () => {
 
   const plans = [
     {
+      id: "free",
+      name: "Free",
+      price: 0,
+      period: "sempre",
+      description: "Tenha seu link profissional básico com WhatsApp e vCard gratuito para sempre",
+      badge: null,
+      highlight: false,
+      icon: Zap,
+      cta: "current",
+      tooltip: "Você está usando o plano gratuito padrão.",
+      ctaAction: null,
+    },
+    {
       id: "starter",
       name: "Starter",
       price: 49,
       period: "mês",
-      description: "Profissionalize seu perfil e publique seu primeiro imóvel",
-      badge: null,
+      description: "Profissionalize seu perfil, publique até 5 imóveis e tenha 1 patrocinado",
+      badge: "🧪 Modo Beta ativo",
       highlight: false,
       icon: Building2,
       cta: "beta",
@@ -92,7 +110,7 @@ const Planos = () => {
       name: "Pro",
       price: 99,
       period: "mês",
-      description: "Automação inteligente com leads via ZAPI e chatbot básico",
+      description: "Automatize seus leads via ZAPI, chatbot básico e exporte seus contatos em CSV",
       badge: "🔥 Mais Popular",
       highlight: true,
       icon: ChartBar,
@@ -101,30 +119,17 @@ const Planos = () => {
       ctaAction: null,
     },
     {
-      id: "premium",
-      name: "Premium",
+      id: "master",
+      name: "Master",
       price: 199,
       period: "mês",
-      description: "IA avançada e até 20 imóveis ativos",
+      description: "Tenha o poder total da IA para gerenciar até 30 imóveis ativos e 10 patrocinados",
       badge: "🧠 IA Avançada",
       highlight: false,
       icon: Bot,
       cta: "Em breve",
-      tooltip: "O plano Premium será lançado após a fase de IA avançada do ImobiZap.",
+      tooltip: "O plano Master será lançado após a fase de IA avançada do ImobiZap.",
       ctaAction: null,
-    },
-    {
-      id: "free",
-      name: "Free",
-      price: 0,
-      period: "para sempre",
-      description: "Ideal para corretores iniciantes",
-      badge: null,
-      highlight: false,
-      icon: Zap,
-      cta: "current",
-      tooltip: "Você está usando o plano gratuito padrão.",
-      ctaAction: () => navigate("/login"),
     },
   ];
 
@@ -209,19 +214,10 @@ const Planos = () => {
                         </p>
                       </div>
                     </div>
-                  ) : plan.cta === "current" ? (
-                    <TooltipProvider>
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <Button variant="secondary" disabled className="w-full mb-6">
-                            ✅ Plano atual
-                          </Button>
-                        </TooltipTrigger>
-                        <TooltipContent>
-                          <p>{plan.tooltip}</p>
-                        </TooltipContent>
-                      </Tooltip>
-                    </TooltipProvider>
+                   ) : plan.cta === "current" ? (
+                    <Button variant="secondary" disabled className="w-full mb-6 bg-green-600 text-white opacity-100 cursor-default">
+                      🟩 Plano atual
+                    </Button>
                   ) : plan.ctaAction ? (
                     <Button 
                       variant={plan.highlight ? "default" : "outline"}
@@ -274,8 +270,11 @@ const Planos = () => {
 
         {/* Beta Notice */}
         <div className="text-center max-w-3xl mx-auto mb-8">
-          <p className="text-sm text-muted-foreground mb-2">
-            ⚠️ Durante o modo Beta, todas as funções do plano Starter estão disponíveis parcialmente e podem mudar sem aviso prévio.
+          <p className="text-sm text-muted-foreground mb-4">
+            💡 <strong>Durante o modo Beta, todas as funções do Starter estão liberadas gratuitamente, exceto métricas avançadas.</strong>
+          </p>
+          <p className="text-xs text-muted-foreground">
+            💡 As funcionalidades de automação via ZAPI e IA avançada serão liberadas conforme o lançamento dos planos pagos.
           </p>
         </div>
       </main>
