@@ -38,7 +38,9 @@ export const BioEditor = ({ userId, userPlan }: BioEditorProps) => {
   const [newArea, setNewArea] = useState("");
   const [newSegmento, setNewSegmento] = useState("");
 
-  const isPlanFree = userPlan === 'free' || userPlan === 'gratuito';
+  // BETA: All features temporarily unlocked
+  const isBetaMode = true;
+  const isPlanFree = !isBetaMode && (userPlan === 'free' || userPlan === 'gratuito');
 
   useEffect(() => {
     loadBioData();
@@ -169,11 +171,24 @@ export const BioEditor = ({ userId, userPlan }: BioEditorProps) => {
 
   return (
     <div className="space-y-6">
-      {isPlanFree && (
+      {/* Beta Mode Info Banner */}
+      {isBetaMode && (
         <Card className="border-primary/50 bg-primary/5">
           <CardContent className="p-4">
             <p className="text-sm text-center">
-              <strong>Bio visível apenas no Starter.</strong> Ative para liberar sua página profissional completa.
+              💡 <strong>Durante o período de testes</strong>, todos os campos da bio estão liberados. 
+              Sua página pública exibirá essas informações automaticamente.
+            </p>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Free Plan Warning (Post-Beta) */}
+      {!isBetaMode && isPlanFree && (
+        <Card className="border-primary/50 bg-primary/5">
+          <CardContent className="p-4">
+            <p className="text-sm text-center">
+              <strong>Sua bio profissional está disponível no plano Starter.</strong> Faça upgrade para liberar novamente.
             </p>
             <Button 
               onClick={() => navigate('/planos#starter')}

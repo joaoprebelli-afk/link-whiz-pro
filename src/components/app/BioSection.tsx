@@ -1,5 +1,5 @@
 import { Badge } from "@/components/ui/badge";
-import { ExternalLink, Instagram, Linkedin, Facebook } from "lucide-react";
+import { Globe, Instagram, Linkedin, Facebook } from "lucide-react";
 
 interface BioSectionProps {
   creci?: string;
@@ -71,10 +71,10 @@ export const BioSection = ({ creci, areas_atuacao, segmentos, bio_text, redes }:
       )}
 
       {/* Redes Sociais */}
-      {redes && Object.keys(redes).length > 0 && (
+      {redes && Object.values(redes).some(url => url) && (
         <div className="space-y-2">
           <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">
-            Redes Sociais
+            Conecte-se
           </h3>
           <div className="flex gap-3">
             {redes.instagram && (
@@ -82,9 +82,10 @@ export const BioSection = ({ creci, areas_atuacao, segmentos, bio_text, redes }:
                 href={redes.instagram}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-10 h-10 rounded-full bg-primary/10 hover:bg-primary/20 flex items-center justify-center transition-colors"
+                className="w-12 h-12 rounded-full bg-gradient-to-br from-purple-500 via-pink-500 to-orange-400 hover:opacity-80 flex items-center justify-center transition-all shadow-md"
+                title="Instagram"
               >
-                <Instagram className="w-5 h-5 text-primary" />
+                <Instagram className="w-6 h-6 text-white" />
               </a>
             )}
             {redes.linkedin && (
@@ -92,9 +93,10 @@ export const BioSection = ({ creci, areas_atuacao, segmentos, bio_text, redes }:
                 href={redes.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-10 h-10 rounded-full bg-primary/10 hover:bg-primary/20 flex items-center justify-center transition-colors"
+                className="w-12 h-12 rounded-full bg-[#0A66C2] hover:opacity-80 flex items-center justify-center transition-all shadow-md"
+                title="LinkedIn"
               >
-                <Linkedin className="w-5 h-5 text-primary" />
+                <Linkedin className="w-6 h-6 text-white" />
               </a>
             )}
             {redes.facebook && (
@@ -102,9 +104,10 @@ export const BioSection = ({ creci, areas_atuacao, segmentos, bio_text, redes }:
                 href={redes.facebook}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-10 h-10 rounded-full bg-primary/10 hover:bg-primary/20 flex items-center justify-center transition-colors"
+                className="w-12 h-12 rounded-full bg-[#1877F2] hover:opacity-80 flex items-center justify-center transition-all shadow-md"
+                title="Facebook"
               >
-                <Facebook className="w-5 h-5 text-primary" />
+                <Facebook className="w-6 h-6 text-white" />
               </a>
             )}
             {redes.website && (
@@ -112,9 +115,10 @@ export const BioSection = ({ creci, areas_atuacao, segmentos, bio_text, redes }:
                 href={redes.website}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-10 h-10 rounded-full bg-primary/10 hover:bg-primary/20 flex items-center justify-center transition-colors"
+                className="w-12 h-12 rounded-full bg-primary hover:opacity-80 flex items-center justify-center transition-all shadow-md"
+                title="Website"
               >
-                <ExternalLink className="w-5 h-5 text-primary" />
+                <Globe className="w-6 h-6 text-primary-foreground" />
               </a>
             )}
           </div>

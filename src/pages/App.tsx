@@ -18,6 +18,7 @@ import { BioEditor } from "@/components/app/BioEditor";
 import { LeadsManager } from "@/components/app/LeadsManager";
 import { WebhookTester } from "@/components/app/WebhookTester";
 import { ImoveisManager } from "@/components/app/ImoveisManager";
+import { OnboardingChecklist } from "@/components/app/OnboardingChecklist";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 
 const linkSchema = z.object({
@@ -60,6 +61,11 @@ const AppPage = () => {
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  
+  // Onboarding checklist states
+  const [hasBioCompleted, setHasBioCompleted] = useState(false);
+  const [hasImoveis, setHasImoveis] = useState(false);
+  const [hasTestedWebhook, setHasTestedWebhook] = useState(false);
 
   // Preview mode detection
   const isPreviewMode = window.location.hostname.includes('lovable.app') || import.meta.env.DEV;
@@ -112,15 +118,42 @@ const AppPage = () => {
       if (session) {
         setUser(session.user);
 
-        // Busca o plano do usuário e avatar
+        // Busca o plano do usuário, avatar e dados de bio
         const { data: profile } = await supabase
           .from('profiles')
-          .select('plan, avatar_url')
+          .select('plan, avatar_url, creci, cidade, bio_text, areas_atuacao, segmentos, redes')
           .eq('id', session.user.id)
           .maybeSingle();
         
         setUserPlan(profile?.plan || null);
         setAvatarUrl(profile?.avatar_url || null);
+
+        // Check if bio is completed (at least one field filled)
+        const bioCompleted = !!(
+          profile?.creci || 
+          profile?.cidade || 
+          profile?.bio_text || 
+          (profile?.areas_atuacao && profile.areas_atuacao.length > 0) ||
+          (profile?.segmentos && profile.segmentos.length > 0) ||
+          (profile?.redes && Object.values(profile.redes).some(v => v))
+        );
+        setHasBioCompleted(bioCompleted);
+
+        // Check if user has imoveis
+        const { data: imoveisData, count: imoveisCount } = await supabase
+          .from('imoveis')
+          .select('id', { count: 'exact', head: true })
+          .eq('corretor_id', session.user.id);
+        
+        setHasImoveis((imoveisCount || 0) > 0);
+
+        // Check if user has tested webhook (has at least one lead)
+        const { data: leadsData, count: leadsCount } = await supabase
+          .from('leads')
+          .select('id', { count: 'exact', head: true })
+          .eq('corretor_id', session.user.id);
+        
+        setHasTestedWebhook((leadsCount || 0) > 0);
 
         // Busca link primário
         const { data: links } = await supabase
@@ -616,6 +649,15 @@ const AppPage = () => {
             </Button>
           </CardContent>
         </Card>
+
+        {/* Onboarding Checklist */}
+        <div className="mb-6">
+          <OnboardingChecklist 
+            hasBioCompleted={hasBioCompleted}
+            hasImoveis={hasImoveis}
+            hasTestedWebhook={hasTestedWebhook}
+          />
+        </div>
 
         <h1 className="text-3xl md:text-4xl font-bold mb-6 md:mb-8">Meus Links</h1>
 

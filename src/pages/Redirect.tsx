@@ -260,8 +260,8 @@ const Redirect = () => {
           )}
         </div>
 
-        {/* Bio Section - Only show for Starter+ plans */}
-        {profile?.plan && profile.plan !== 'free' && profile.plan !== 'gratuito' && (
+        {/* Bio Section - Always show during BETA mode */}
+        {profile && (
           <div className="pt-8">
             <BioSection
               creci={profile.creci}
