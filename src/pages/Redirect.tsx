@@ -148,7 +148,7 @@ const Redirect = () => {
     }
   };
 
-  const handleWhatsAppClick = () => {
+  const handleWhatsAppClick = async () => {
     if (!linkData?.phone_number) return;
 
     const cleanPhone = linkData.phone_number.replace(/\D/g, '');
@@ -158,10 +158,20 @@ const Redirect = () => {
       whatsappUrl += `?text=${encodeURIComponent(linkData.message)}`;
     }
 
+    // Track analytics BEFORE redirect with UTM tracking
+    await supabase.rpc('increment_whatsapp_clicks', { 
+      link_slug: currentSlug || '',
+      link_alias: currentAlias,
+      utm_source_param: utmSource
+    });
+
+    // Wait 200ms to ensure tracking is recorded
+    await new Promise(resolve => setTimeout(resolve, 200));
+
     // Detect iOS for better compatibility
     const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
     
-    // Open immediately (synchronously) to avoid iOS blocking
+    // Open after tracking
     if (isIOS) {
       try {
         window.location.href = whatsappUrl;
@@ -171,33 +181,29 @@ const Redirect = () => {
     } else {
       window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
     }
+  };
 
-    // Track analytics after redirect (non-blocking) with UTM tracking
-    supabase.rpc('increment_whatsapp_clicks', { 
+  const handleDownloadVCard = async () => {
+    if (!linkData?.vcard_url) return;
+
+    // Track analytics BEFORE redirect with UTM tracking
+    await supabase.rpc('increment_vcard_downloads', { 
       link_slug: currentSlug || '',
       link_alias: currentAlias,
       utm_source_param: utmSource
     });
-  };
 
-  const handleDownloadVCard = () => {
-    if (!linkData?.vcard_url) return;
+    // Wait 200ms to ensure tracking is recorded
+    await new Promise(resolve => setTimeout(resolve, 200));
 
     const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
     
-    // Open immediately (synchronously) to avoid iOS blocking
+    // Open after tracking
     if (isIOS) {
       window.open(linkData.vcard_url, '_blank', 'noopener,noreferrer');
     } else {
       window.open(linkData.vcard_url, '_blank', 'noopener,noreferrer');
     }
-
-    // Track analytics after redirect (non-blocking) with UTM tracking
-    supabase.rpc('increment_vcard_downloads', { 
-      link_slug: currentSlug || '',
-      link_alias: currentAlias,
-      utm_source_param: utmSource
-    });
   };
 
   if (loading) {

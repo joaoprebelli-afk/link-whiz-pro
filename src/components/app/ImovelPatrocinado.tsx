@@ -47,15 +47,26 @@ export const ImovelPatrocinado = ({ imovel, corretorPhone, slug, alias, utmSourc
     }).format(price);
   };
 
-  const handleWhatsAppClick = () => {
+  const handleWhatsAppClick = async () => {
     if (!imovel) return;
     
     const cleanPhone = corretorPhone.replace(/\D/g, '');
     const mensagem = `Olá, vi o imóvel "${imovel.titulo}" no seu perfil do ImobiZap!`;
     const whatsappUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(mensagem)}`;
     
+    // Track analytics BEFORE redirect
+    await supabase.rpc('increment_whatsapp_clicks', { 
+      link_slug: slug,
+      link_alias: alias,
+      utm_source_param: utmSource
+    });
+
+    // Wait 200ms to ensure tracking is recorded
+    await new Promise(resolve => setTimeout(resolve, 200));
+
     const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
     
+    // Open after tracking
     if (isIOS) {
       try {
         window.location.href = whatsappUrl;
@@ -65,13 +76,6 @@ export const ImovelPatrocinado = ({ imovel, corretorPhone, slug, alias, utmSourc
     } else {
       window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
     }
-
-    // Track analytics
-    supabase.rpc('increment_whatsapp_clicks', { 
-      link_slug: slug,
-      link_alias: alias,
-      utm_source_param: utmSource
-    });
   };
 
   if (!imovel) {
