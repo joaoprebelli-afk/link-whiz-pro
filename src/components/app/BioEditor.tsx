@@ -80,8 +80,6 @@ export const BioEditor = ({ userId, userPlan }: BioEditorProps) => {
     segmentos: [] as string[],
     redes: {
       instagram: "",
-      linkedin: "",
-      facebook: "",
       website: ""
     }
   });
@@ -130,10 +128,8 @@ export const BioEditor = ({ userId, userPlan }: BioEditorProps) => {
           segmentos: data.segmentos || [],
           redes: redesData && typeof redesData === 'object' ? {
             instagram: redesData.instagram || "",
-            linkedin: redesData.linkedin || "",
-            facebook: redesData.facebook || "",
             website: redesData.website || ""
-          } : { instagram: "", linkedin: "", facebook: "", website: "" }
+          } : { instagram: "", website: "" }
         });
 
         // Check if there are custom areas or segmentos
@@ -527,39 +523,30 @@ export const BioEditor = ({ userId, userPlan }: BioEditorProps) => {
                   redes: { ...prev.redes, instagram: e.target.value }
                 }))}
                 disabled={isPlanFree}
-                placeholder="@usuario"
+                placeholder="@usuario ou instagram.com/usuario"
                 className="mt-1"
               />
+              <p className="text-xs text-muted-foreground mt-1">
+                Digite apenas o @usuario ou o link completo
+              </p>
             </div>
 
             <div>
-              <Label htmlFor="facebook" className="text-sm">Facebook</Label>
+              <Label htmlFor="website" className="text-sm">Website</Label>
               <Input
-                id="facebook"
-                value={formData.redes.facebook}
+                id="website"
+                value={formData.redes.website}
                 onChange={(e) => setFormData(prev => ({ 
                   ...prev, 
-                  redes: { ...prev.redes, facebook: e.target.value }
+                  redes: { ...prev.redes, website: e.target.value }
                 }))}
                 disabled={isPlanFree}
-                placeholder="facebook.com/usuario"
+                placeholder="seusite.com.br"
                 className="mt-1"
               />
-            </div>
-
-            <div>
-              <Label htmlFor="linkedin" className="text-sm">LinkedIn</Label>
-              <Input
-                id="linkedin"
-                value={formData.redes.linkedin}
-                onChange={(e) => setFormData(prev => ({ 
-                  ...prev, 
-                  redes: { ...prev.redes, linkedin: e.target.value }
-                }))}
-                disabled={isPlanFree}
-                placeholder="linkedin.com/in/usuario"
-                className="mt-1"
-              />
+              <p className="text-xs text-muted-foreground mt-1">
+                Digite o endereço do seu site (sem https://)
+              </p>
             </div>
           </CardContent>
         </Card>

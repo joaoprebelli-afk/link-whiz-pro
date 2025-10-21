@@ -1,5 +1,5 @@
 import { Badge } from "@/components/ui/badge";
-import { Globe, Instagram, Linkedin, Facebook } from "lucide-react";
+import { Globe, Instagram } from "lucide-react";
 import { normalizeSocialUrl } from "@/lib/socialUtils";
 
 interface BioSectionProps {
@@ -9,8 +9,6 @@ interface BioSectionProps {
   bio_text?: string;
   redes?: {
     instagram?: string;
-    linkedin?: string;
-    facebook?: string;
     website?: string;
   };
 }
@@ -19,8 +17,6 @@ export const BioSection = ({ creci, areas_atuacao, segmentos, bio_text, redes }:
   // Normalize social links to ensure they have proper protocols
   const normalizedRedes = redes ? {
     instagram: redes.instagram ? normalizeSocialUrl('instagram', redes.instagram) : '',
-    linkedin: redes.linkedin ? normalizeSocialUrl('linkedin', redes.linkedin) : '',
-    facebook: redes.facebook ? normalizeSocialUrl('facebook', redes.facebook) : '',
     website: redes.website ? normalizeSocialUrl('website', redes.website) : ''
   } : null;
 
@@ -95,28 +91,6 @@ export const BioSection = ({ creci, areas_atuacao, segmentos, bio_text, redes }:
                 title="Instagram"
               >
                 <Instagram className="w-7 h-7 text-white" />
-              </a>
-            )}
-            {normalizedRedes.linkedin && (
-              <a
-                href={normalizedRedes.linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-14 h-14 rounded-full bg-[#0A66C2] hover:scale-110 flex items-center justify-center transition-all shadow-lg"
-                title="LinkedIn"
-              >
-                <Linkedin className="w-7 h-7 text-white" />
-              </a>
-            )}
-            {normalizedRedes.facebook && (
-              <a
-                href={normalizedRedes.facebook}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-14 h-14 rounded-full bg-[#1877F2] hover:scale-110 flex items-center justify-center transition-all shadow-lg"
-                title="Facebook"
-              >
-                <Facebook className="w-7 h-7 text-white" />
               </a>
             )}
             {normalizedRedes.website && (
