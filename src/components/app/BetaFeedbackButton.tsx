@@ -111,7 +111,7 @@ export default function BetaFeedbackButton({
                   💭 Sua opinião ajuda a construir o futuro do ImobiZap!
                 </DialogTitle>
                 <DialogDescription className="text-base">
-                  Você está participando do modo Beta do plano Starter.
+                  Você está participando do modo Beta do plano Corretor Autônomo.
                   <br />
                   Queremos saber o que você achou — suas sugestões e ideias
                   ajudam a melhorar o produto antes do lançamento oficial 🚀

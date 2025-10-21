@@ -53,7 +53,7 @@ export const BetaWarningCards = ({ userPlan }: BetaWarningCardsProps) => {
               </div>
               <div className="flex-1 space-y-2">
                 <h3 className="font-semibold text-lg">
-                  🎁 Você está testando recursos do plano Starter gratuitamente!
+                  🎁 Você está testando recursos do plano Corretor Autônomo gratuitamente!
                 </h3>
                 <p className="text-sm text-muted-foreground">
                   Ganhe <strong className="text-primary">30% de desconto</strong> por 3 meses ao fazer o upgrade quando o período Beta acabar.
@@ -140,7 +140,7 @@ export const BetaWarningCards = ({ userPlan }: BetaWarningCardsProps) => {
               </div>
               <div className="flex-1">
                 <p className="text-sm">
-                  <strong>Lembre-se:</strong> após o Beta, esses recursos estarão disponíveis apenas no plano Starter.
+                  <strong>Lembre-se:</strong> após o Beta, esses recursos estarão disponíveis apenas no plano Corretor Autônomo.
                 </p>
               </div>
             </div>

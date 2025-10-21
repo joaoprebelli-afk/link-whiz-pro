@@ -30,7 +30,7 @@ export const PaidFeaturesCard = () => {
               </div>
             </div>
             <p className="text-xs text-muted-foreground">
-              📅 Esses recursos estarão disponíveis apenas no plano Starter após o fim do Beta.
+              📅 Esses recursos estarão disponíveis apenas no plano Corretor Autônomo após o fim do Beta.
             </p>
           </div>
         </div>

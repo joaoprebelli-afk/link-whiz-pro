@@ -212,7 +212,7 @@ export const ImoveisManager = ({ userId, userPlan = 'gratuito' }: ImoveisManager
         // Toast adicional para recursos premium no Beta
         if (userPlan === 'free' || userPlan === 'gratuito') {
           setTimeout(() => {
-            toast.success("Você acabou de usar um recurso do plano Starter — aproveite o acesso gratuito durante o Beta!", {
+            toast.success("Você acabou de usar um recurso do plano Corretor Autônomo — aproveite o acesso gratuito durante o Beta!", {
               duration: 4000,
               style: {
                 background: 'rgba(0, 0, 0, 0.9)',

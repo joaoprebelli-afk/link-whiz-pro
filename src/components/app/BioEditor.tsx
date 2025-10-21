@@ -92,7 +92,7 @@ export const BioEditor = ({ userId, userPlan }: BioEditorProps) => {
     if (isPlanFree) {
       toast({
         title: "Recurso bloqueado",
-        description: "A bio profissional está disponível no plano Starter.",
+        description: "A bio profissional está disponível no plano Corretor Autônomo.",
         variant: "destructive"
       });
       return;
@@ -128,7 +128,7 @@ export const BioEditor = ({ userId, userPlan }: BioEditorProps) => {
       // Toast adicional para recursos premium no Beta
       if (userPlan === 'free' || userPlan === 'gratuito') {
         setTimeout(() => {
-          sonnerToast.success("Você acabou de usar um recurso do plano Starter — aproveite o acesso gratuito durante o Beta!", {
+          sonnerToast.success("Você acabou de usar um recurso do plano Corretor Autônomo — aproveite o acesso gratuito durante o Beta!", {
             duration: 4000,
             style: {
               background: 'rgba(0, 0, 0, 0.9)',
@@ -214,13 +214,13 @@ export const BioEditor = ({ userId, userPlan }: BioEditorProps) => {
         <Card className="border-primary/50 bg-primary/5">
           <CardContent className="p-4">
             <p className="text-sm text-center">
-              <strong>Sua bio profissional está disponível no plano Starter.</strong> Faça upgrade para liberar novamente.
+              <strong>Sua bio profissional está disponível no plano Corretor Autônomo.</strong> Faça upgrade para liberar novamente.
             </p>
             <Button 
               onClick={() => navigate('/planos#starter')}
               className="w-full mt-3"
             >
-              Ativar Starter
+              Ativar Corretor Autônomo
             </Button>
           </CardContent>
         </Card>

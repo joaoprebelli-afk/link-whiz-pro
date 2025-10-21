@@ -12,9 +12,9 @@ export const PremiumFeatureReminder = ({ feature, userPlan }: PremiumFeatureRemi
   if (!isPlanFree) return null;
 
   const messages = {
-    bio: "Edição de bio profissional disponível apenas no plano Starter (liberado temporariamente).",
-    imoveis: "Cadastro e edição de imóveis fazem parte do plano Starter — aproveite o teste gratuito!",
-    redes: "Links de redes sociais são um recurso exclusivo do plano Starter."
+    bio: "Edição de bio profissional disponível apenas no plano Corretor Autônomo (liberado temporariamente).",
+    imoveis: "Cadastro e edição de imóveis fazem parte do plano Corretor Autônomo — aproveite o teste gratuito!",
+    redes: "Links de redes sociais são um recurso exclusivo do plano Corretor Autônomo."
   };
 
   return (

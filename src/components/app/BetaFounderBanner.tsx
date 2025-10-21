@@ -23,8 +23,8 @@ export const BetaFounderBanner = () => {
                 🎉 Parabéns, você é um Founder Beta!
               </h3>
               <p className="text-sm text-muted-foreground">
-                Você está testando gratuitamente os recursos do plano Starter antes do lançamento oficial.
-                Ao encerrar o Beta, você terá <strong className="text-primary">30% de desconto por 3 meses</strong> no upgrade para o plano Starter.
+                Você está testando gratuitamente os recursos do plano Corretor Autônomo antes do lançamento oficial.
+                Ao encerrar o Beta, você terá <strong className="text-primary">30% de desconto por 3 meses</strong> no upgrade para o plano Corretor Autônomo.
               </p>
               <Button 
                 onClick={() => setShowModal(true)}
@@ -53,7 +53,7 @@ export const BetaFounderBanner = () => {
               <div className="bg-muted/50 rounded-lg p-4 space-y-2">
                 <div className="flex items-start gap-2">
                   <CheckCircle2 className="h-5 w-5 text-green-600 mt-0.5 flex-shrink-0" />
-                  <span className="text-sm">30% de desconto por 3 meses no plano Starter</span>
+                  <span className="text-sm">30% de desconto por 3 meses no plano Corretor Autônomo</span>
                 </div>
                 <div className="flex items-start gap-2">
                   <CheckCircle2 className="h-5 w-5 text-green-600 mt-0.5 flex-shrink-0" />

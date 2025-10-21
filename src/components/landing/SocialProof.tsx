@@ -32,7 +32,7 @@ export const SocialProof = () => {
             🚀 Lançamento Beta: o ImobiZap está evoluindo com você, corretor.
           </h2>
           <p className="text-base sm:text-lg md:text-xl text-muted-foreground max-w-4xl mx-auto leading-relaxed">
-            Estamos dando o primeiro grande passo com o plano Starter — e queremos que você faça parte dessa história desde o começo.
+            Estamos dando o primeiro grande passo com o plano Corretor Autônomo — e queremos que você faça parte dessa história desde o começo.
             <br className="hidden sm:block" />
             <br className="hidden sm:block" />
             O ImobiZap nasceu pra resolver o dia a dia real do corretor: gerar leads, mostrar imóveis com credibilidade e simplificar o contato pelo WhatsApp.

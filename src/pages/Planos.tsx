@@ -48,23 +48,26 @@ const Planos = () => {
 
   const features: PlanFeature[] = [
     { name: "Link profissional e QR code", free: true, starter: true, pro: true, master: true },
-    { name: "Alterar foto de perfil", free: true, starter: true, pro: true, master: true },
+    { name: "Página pública com vCard", free: true, starter: true, pro: true, master: true },
     { name: "Botões: Salvar Contato e WhatsApp", free: true, starter: true, pro: true, master: true },
-    { name: "Métricas básicas (7 dias)", free: true, starter: true, pro: true, master: true },
-    { name: "Contador avançado (30 dias)", free: false, starter: "⚙️", pro: true, master: true },
+    { name: "Alterar foto de perfil", free: true, starter: true, pro: true, master: true },
+    { name: "Métricas de 7 dias", free: true, starter: true, pro: true, master: true },
     { name: "Bio profissional completa", free: false, starter: true, pro: true, master: true },
-    { name: "Adição e edição de imóveis", free: false, starter: true, pro: true, master: true },
+    { name: "Cadastro de imóveis", free: false, starter: true, pro: true, master: true },
     { name: "Imóveis ativos", free: "—", starter: "5", pro: "10", master: "30" },
     { name: "Imóveis patrocinados", free: "—", starter: "1", pro: "5", master: "10" },
-    { name: "Leads manuais", free: false, starter: "250", pro: "Ilimitado", master: "Ilimitado" },
+    { name: "Leads manuais", free: "50", starter: "250", pro: "Ilimitado", master: "Ilimitado" },
+    { name: "Botões personalizados", free: false, starter: true, pro: true, master: true },
+    { name: "Redes sociais", free: false, starter: true, pro: true, master: true },
+    { name: "Métricas detalhadas (30 dias)", free: false, starter: false, pro: true, master: true },
     { name: "Leads automáticos via ZAPI", free: false, starter: false, pro: true, master: true },
     { name: "Chatbot básico", free: false, starter: false, pro: true, master: true },
-    { name: "Chatbot agentic com IA", free: false, starter: false, pro: false, master: true },
-    { name: "IA recomendadora de imóveis", free: false, starter: false, pro: false, master: true },
     { name: "Exportação de leads (CSV)", free: false, starter: false, pro: true, master: true },
-    { name: "Métricas detalhadas e relatórios", free: false, starter: false, pro: true, master: true },
-    { name: "Suporte prioritário", free: false, starter: false, pro: true, master: true },
-    { name: "Onboarding personalizado", free: false, starter: false, pro: false, master: true },
+    { name: "Prioridade em suporte", free: false, starter: true, pro: true, master: true },
+    { name: "Chatbot com IA Agentic", free: false, starter: false, pro: false, master: true },
+    { name: "Relatórios automáticos", free: false, starter: false, pro: false, master: true },
+    { name: "Integração Meta Ads", free: false, starter: false, pro: false, master: true },
+    { name: "Consultor dedicado", free: false, starter: false, pro: false, master: true },
   ];
 
   const renderFeatureValue = (value: string | boolean) => {
@@ -81,23 +84,23 @@ const Planos = () => {
   const plans = [
     {
       id: "free",
-      name: "Free",
+      name: "Gratuito",
       price: 0,
       period: "sempre",
-      description: "Tenha seu link profissional básico com WhatsApp e vCard gratuito para sempre",
+      description: "Link profissional com contador de cliques, vCard e botões de contato. Até 50 leads manuais.",
       badge: null,
       highlight: false,
       icon: Zap,
       cta: "current",
-      tooltip: "Você está usando o plano gratuito padrão.",
+      tooltip: "Você está usando o plano gratuito.",
       ctaAction: null,
     },
     {
       id: "starter",
-      name: "Starter",
+      name: "Corretor Autônomo",
       price: 49,
       period: "mês",
-      description: "Profissionalize seu perfil, publique até 5 imóveis e tenha 1 patrocinado",
+      description: "Bio completa, até 5 imóveis (1 patrocinado), 250 leads manuais e métricas de 7 dias.",
       badge: "🧪 Modo Beta ativo",
       highlight: false,
       icon: Building2,
@@ -107,28 +110,28 @@ const Planos = () => {
     },
     {
       id: "pro",
-      name: "Pro",
+      name: "Corretor Profissional",
       price: 99,
       period: "mês",
-      description: "Automatize seus leads via ZAPI, chatbot básico e exporte seus contatos em CSV",
+      description: "Leads automáticos via ZAPI, chatbot básico, 10 imóveis (5 patrocinados) e exportação CSV.",
       badge: "🔥 Mais Popular",
       highlight: true,
       icon: ChartBar,
       cta: "Em breve",
-      tooltip: "O plano Pro será liberado junto à integração real com a Z-API.",
+      tooltip: "O plano Corretor Profissional será liberado junto à integração com Z-API.",
       ctaAction: null,
     },
     {
       id: "master",
-      name: "Master",
+      name: "Corretor Premium",
       price: 199,
       period: "mês",
-      description: "Tenha o poder total da IA para gerenciar até 30 imóveis ativos e 10 patrocinados",
+      description: "IA Agentic, 30 imóveis (10 patrocinados), relatórios automáticos e consultor dedicado.",
       badge: "🧠 IA Avançada",
       highlight: false,
       icon: Bot,
       cta: "Em breve",
-      tooltip: "O plano Master será lançado após a fase de IA avançada do ImobiZap.",
+      tooltip: "O plano Corretor Premium será lançado após a fase de IA avançada do ImobiZap.",
       ctaAction: null,
     },
   ];
@@ -147,7 +150,7 @@ const Planos = () => {
         {userPlan === "free" && (
           <div className="mb-8 px-6 py-4 bg-primary/10 border border-primary/30 rounded-lg">
             <p className="text-sm text-center">
-              🎁 <strong>Você está testando gratuitamente recursos do plano Starter (Beta).</strong> Após o lançamento oficial, esses recursos serão exclusivos dos planos pagos.
+              🎁 <strong>Você está testando gratuitamente recursos do plano Corretor Autônomo (Beta).</strong> Após o lançamento oficial, esses recursos serão exclusivos dos planos pagos.
             </p>
           </div>
         )}
@@ -210,7 +213,7 @@ const Planos = () => {
                           🧪 <span className="font-semibold">Você está no modo Beta</span>
                         </div>
                         <p className="text-xs opacity-90">
-                          Algumas funcionalidades do plano Starter ainda estão em desenvolvimento.
+                          Algumas funcionalidades do plano Corretor Autônomo ainda estão em desenvolvimento.
                         </p>
                       </div>
                     </div>
@@ -271,7 +274,7 @@ const Planos = () => {
         {/* Beta Notice */}
         <div className="text-center max-w-3xl mx-auto mb-8">
           <p className="text-sm text-muted-foreground mb-4">
-            💡 <strong>Durante o modo Beta, todas as funções do Starter estão liberadas gratuitamente, exceto métricas avançadas.</strong>
+            💡 <strong>Durante o modo Beta, todas as funções do plano Corretor Autônomo estão liberadas gratuitamente, exceto métricas avançadas.</strong>
           </p>
           <p className="text-xs text-muted-foreground">
             💡 As funcionalidades de automação via ZAPI e IA avançada serão liberadas conforme o lançamento dos planos pagos.
@@ -298,7 +301,7 @@ const Planos = () => {
               Falar com especialista
             </DialogTitle>
             <DialogDescription className="text-base pt-4">
-              Entre em contato com nossa equipe comercial para conhecer todas as vantagens do plano Premium e como a IA pode transformar sua operação imobiliária.
+              Entre em contato com nossa equipe comercial para conhecer todas as vantagens do plano Corretor Premium e como a IA pode transformar sua operação imobiliária.
             </DialogDescription>
           </DialogHeader>
           <Button 

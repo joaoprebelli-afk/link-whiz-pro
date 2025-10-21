@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 export const PricingComparison = () => {
   const plans = [
     {
-      name: "Starter",
+      name: "Corretor Autônomo",
       price: "R$ 49",
       period: "/mês",
       description: "Bio profissional + leads",
@@ -14,42 +14,42 @@ export const PricingComparison = () => {
       features: [
         { text: "Bio profissional completa", included: true },
         { text: "Link + QR Code personalizado", included: true },
-        { text: "Métricas básicas", included: true },
-        { text: "Painel de leads", included: true }
+        { text: "Métricas básicas (7 dias)", included: true },
+        { text: "Até 250 leads manuais", included: true }
       ],
       cta: "Começar",
       link: "/planos"
     },
     {
-      name: "Pro",
+      name: "Corretor Profissional",
       price: "R$ 99",
       period: "/mês",
       description: "Site completo + CRM",
       highlight: true,
       badge: "Recomendado",
       features: [
-        { text: "Tudo do Starter +", included: true },
-        { text: "Site com até 5 imóveis", included: true },
-        { text: "Dashboard CRM completo", included: true },
-        { text: "Métricas detalhadas", included: true }
+        { text: "Tudo do Corretor Autônomo +", included: true },
+        { text: "Até 10 imóveis (5 patrocinados)", included: true },
+        { text: "Leads automáticos via ZAPI", included: true },
+        { text: "Métricas avançadas (30 dias)", included: true }
       ],
       cta: "Assinar Pro",
       link: "/planos"
     },
     {
-      name: "Master",
+      name: "Corretor Premium",
       price: "R$ 199",
       period: "/mês",
       description: "Escale seus resultados",
       highlight: false,
       badge: "Premium",
       features: [
-        { text: "Tudo do Pro +", included: true },
-        { text: "Imóveis ilimitados", included: true },
-        { text: "Domínio próprio", included: true },
-        { text: "Equipe até 3 usuários", included: true }
+        { text: "Tudo do Corretor Profissional +", included: true },
+        { text: "Até 30 imóveis (10 patrocinados)", included: true },
+        { text: "IA Agentic avançada", included: true },
+        { text: "Consultor dedicado", included: true }
       ],
-      cta: "Assinar Master",
+      cta: "Assinar Premium",
       link: "/planos"
     }
   ];

@@ -482,7 +482,7 @@ const AppPage = () => {
         <div className="bg-green-50 dark:bg-green-950/20 border-b border-green-200 dark:border-green-800 py-3 mt-16">
           <div className="container mx-auto px-4">
             <p className="text-xs sm:text-sm text-center text-green-800 dark:text-green-200">
-              💡 Você está testando o ImobiZap Starter gratuitamente por tempo limitado.
+              💡 Você está testando o ImobiZap Corretor Autônomo gratuitamente por tempo limitado.
             </p>
           </div>
         </div>
