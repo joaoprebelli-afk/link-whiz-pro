@@ -26,8 +26,8 @@ const linkSchema = z.object({
   slug: z.string()
     .min(1, "O slug não pode estar vazio")
     .min(3, "Mínimo 3 caracteres")
-    .max(50, "Máximo 50 caracteres")
-    .regex(/^[a-z0-9-]+$/, "Use apenas letras minúsculas, números e hífens"),
+    .max(30, "Máximo 30 caracteres")
+    .regex(/^[a-z0-9._-]+$/, "Use apenas letras minúsculas, números, pontos, underscores e hífens"),
   whatsapp: z.string()
     .min(1, "O telefone não pode estar vazio")
     .regex(/^\+\d{10,15}$/, "Formato inválido. Deve começar com + seguido de 10 a 15 dígitos"),
@@ -250,39 +250,26 @@ const AppPage = () => {
     e.preventDefault();
     
     // Força scroll para o topo (fix mobile)
-    window.scrollTo(0, 0);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
 
     // Proteção contra múltiplos cliques
     if (submitting) {
-      console.log("⚠️ Já está criando o link...");
       return;
     }
 
     // Validação: user.id deve existir
     if (!user?.id) {
       toast.error("Aguarde alguns segundos até a conta ser carregada...");
-      console.log("❌ User ID não disponível:", user);
       return;
     }
 
-    // Validação: slug não pode estar vazio
-    if (!formData.slug.trim()) {
-      toast.error("Escolha um nome para seu link profissional.");
-      setErrors({ ...errors, slug: "O slug não pode estar vazio" });
-      return;
-    }
-
-    // Debug log
-    console.log("✅ Criando link com dados:", { 
-      userId: user.id, 
-      slug: formData.slug,
-      whatsapp: formData.whatsapp,
-      email: formData.email_profissional 
-    });
+    // Normaliza slug (lowercase, remove espaços)
+    const normalizedSlug = formData.slug.toLowerCase().trim().replace(/\s+/g, '-');
+    const normalizedData = { ...formData, slug: normalizedSlug };
 
     // Validação client-side com Zod
     try {
-      linkSchema.parse(formData);
+      linkSchema.parse(normalizedData);
       setErrors({});
     } catch (error) {
       if (error instanceof z.ZodError) {
@@ -293,7 +280,7 @@ const AppPage = () => {
           }
         });
         setErrors(fieldErrors);
-        console.log("❌ Erros de validação:", fieldErrors);
+        toast.error("Por favor, corrija os erros no formulário");
         return;
       }
     }
@@ -301,31 +288,77 @@ const AppPage = () => {
     setSubmitting(true);
 
     try {
-      // Call Edge Function instead of direct insert
-      const { data, error } = await supabase.functions.invoke('create-primary-link', {
-        body: {
-          slug: formData.slug,
-          phone_number: formData.whatsapp,
-          message: formData.message || null,
-          email_profissional: formData.email_profissional || null
-        }
+      // Verifica se slug já existe
+      const { data: existingLink } = await supabase
+        .from('links')
+        .select('slug')
+        .eq('slug', normalizedSlug)
+        .eq('type', 'primary')
+        .maybeSingle();
+
+      if (existingLink) {
+        // Gera sugestões automáticas
+        const firstName = user?.user_metadata?.full_name?.split(' ')[0]?.toLowerCase() || 'corretor';
+        const suggestions = [
+          `${normalizedSlug}.${firstName}`,
+          `${normalizedSlug}_${firstName}`,
+          `${firstName}.${normalizedSlug}`,
+          `${normalizedSlug}${Math.floor(Math.random() * 999)}`
+        ];
+        
+        setErrors({ 
+          slug: `❌ Esse nome já está sendo usado. Sugestões: ${suggestions.join(', ')}` 
+        });
+        toast.error("Esse nome já está em uso. Tente outro!");
+        setSubmitting(false);
+        return;
+      }
+
+      // Cria link primário direto no banco
+      const { data: newLink, error: insertError } = await supabase
+        .from('links')
+        .insert({
+          slug: normalizedSlug,
+          phone_number: normalizedData.whatsapp,
+          message: normalizedData.message || null,
+          email_profissional: normalizedData.email_profissional || null,
+          user_id: user.id,
+          type: 'primary',
+          is_primary: true
+        })
+        .select()
+        .single();
+
+      if (insertError) throw insertError;
+
+      // Cria registro de analytics automaticamente
+      await supabase.from('analytics').insert({
+        link_id: newLink.id,
+        page_views: 0,
+        whatsapp_clicks: 0,
+        vcard_downloads: 0
       });
 
-      if (error) {
-        throw new Error(error.message || "Erro ao criar link");
-      }
-
-      if (data.error) {
-        throw new Error(data.error);
-      }
-
-      setPrimaryLink(data.data);
-      setPrimarySlug(data.data.slug);
-      toast.success("✅ Seu link foi criado com sucesso!");
-      console.log("✅ Link criado:", data.data);
+      setPrimaryLink(newLink);
+      setPrimarySlug(newLink.slug);
+      toast.success("✅ Link criado com sucesso!");
     } catch (error: any) {
-      console.error("❌ Erro ao criar link:", error);
-      toast.error(error.message || "Erro ao criar link. Tente novamente.");
+      console.error("Erro ao criar link:", error);
+      
+      if (error.code === '23505') {
+        const firstName = user?.user_metadata?.full_name?.split(' ')[0]?.toLowerCase() || 'corretor';
+        const suggestions = [
+          `${normalizedSlug}.${firstName}`,
+          `${normalizedSlug}_${firstName}`,
+          `${firstName}.${normalizedSlug}`,
+        ];
+        setErrors({ 
+          slug: `Esse nome já existe. Tente: ${suggestions.join(', ')}` 
+        });
+        toast.error("Nome já em uso. Veja as sugestões!");
+      } else {
+        toast.error("Erro ao criar link. Tente novamente.");
+      }
     } finally {
       setSubmitting(false);
     }
@@ -535,10 +568,10 @@ const AppPage = () => {
                       />
                     </div>
                     {errors.slug ? (
-                      <p className="text-xs text-destructive mt-2">{errors.slug}</p>
+                      <p className="text-xs text-destructive mt-2 whitespace-pre-wrap">{errors.slug}</p>
                     ) : (
                       <p className="text-xs text-muted-foreground mt-2">
-                        Use apenas letras minúsculas, números e hífens
+                        Use apenas letras minúsculas, números, pontos (.), underscores (_) e hífens (-)
                       </p>
                     )}
                     <div className="mt-3 p-3 bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800 rounded-lg">
@@ -665,7 +698,7 @@ const AppPage = () => {
                     type="submit" 
                     variant="hero" 
                     size="lg" 
-                    className="w-full"
+                    className="w-full transition-all"
                     disabled={submitting || uploadingAvatar}
                   >
                     {submitting ? (
@@ -674,9 +707,28 @@ const AppPage = () => {
                         Criando seu link...
                       </>
                     ) : (
-                      "Criar Meu Link Grátis"
+                      <>
+                        Criar Meu Link Grátis
+                      </>
                     )}
                   </Button>
+                  
+                  {primaryLink && (
+                    <div className="mt-4 p-4 bg-green-50 dark:bg-green-950/20 border border-green-200 dark:border-green-800 rounded-lg">
+                      <p className="text-sm text-green-800 dark:text-green-200 font-medium mb-2">
+                        ✅ Link criado com sucesso!
+                      </p>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => window.open(`/r/${primaryLink.slug}`, '_blank')}
+                        className="w-full"
+                      >
+                        Testar meu link
+                      </Button>
+                    </div>
+                  )}
                 </form>
               </CardContent>
             </Card>

@@ -197,17 +197,27 @@ export const ImoveisManager = ({ userId, userPlan = 'gratuito' }: ImoveisManager
           .eq('id', editingImovel.id);
 
         if (error) throw error;
-        toast.success("Imóvel atualizado com sucesso!");
+        toast.success("✅ Imóvel atualizado! Aparece instantaneamente em /r/:slug");
       } else {
-        const { error } = await supabase
+        const { data: newImovel, error } = await supabase
           .from('imoveis')
           .insert({
             ...imovelData,
             corretor_id: userId
-          });
+          })
+          .select()
+          .single();
 
         if (error) throw error;
-        toast.success("Imóvel criado com sucesso!");
+        
+        // Tutorial de primeira vez
+        if (imoveis.length === 0 && previewUrls.length > 0) {
+          toast.success("🏡 Dica: A primeira foto será a capa do seu imóvel!", {
+            duration: 3000
+          });
+        }
+        
+        toast.success("✅ Imóvel cadastrado com sucesso!");
 
         // Toast adicional para recursos premium no Beta
         if (userPlan === 'free' || userPlan === 'gratuito') {
