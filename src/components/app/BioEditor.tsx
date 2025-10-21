@@ -4,19 +4,66 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Plus, X } from "lucide-react";
+import { Loader2, HelpCircle } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { normalizeSocialLinks } from "@/lib/socialUtils";
-import { PremiumFeatureReminder } from "./PremiumFeatureReminder";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { toast as sonnerToast } from "sonner";
 
 interface BioEditorProps {
   userId: string;
   userPlan: string;
 }
+
+const ESTADOS_BRASILEIROS = [
+  { value: "AC", label: "Acre (AC)" },
+  { value: "AL", label: "Alagoas (AL)" },
+  { value: "AP", label: "Amapá (AP)" },
+  { value: "AM", label: "Amazonas (AM)" },
+  { value: "BA", label: "Bahia (BA)" },
+  { value: "CE", label: "Ceará (CE)" },
+  { value: "DF", label: "Distrito Federal (DF)" },
+  { value: "ES", label: "Espírito Santo (ES)" },
+  { value: "GO", label: "Goiás (GO)" },
+  { value: "MA", label: "Maranhão (MA)" },
+  { value: "MT", label: "Mato Grosso (MT)" },
+  { value: "MS", label: "Mato Grosso do Sul (MS)" },
+  { value: "MG", label: "Minas Gerais (MG)" },
+  { value: "PA", label: "Pará (PA)" },
+  { value: "PB", label: "Paraíba (PB)" },
+  { value: "PR", label: "Paraná (PR)" },
+  { value: "PE", label: "Pernambuco (PE)" },
+  { value: "PI", label: "Piauí (PI)" },
+  { value: "RJ", label: "Rio de Janeiro (RJ)" },
+  { value: "RN", label: "Rio Grande do Norte (RN)" },
+  { value: "RS", label: "Rio Grande do Sul (RS)" },
+  { value: "RO", label: "Rondônia (RO)" },
+  { value: "RR", label: "Roraima (RR)" },
+  { value: "SC", label: "Santa Catarina (SC)" },
+  { value: "SP", label: "São Paulo (SP)" },
+  { value: "SE", label: "Sergipe (SE)" },
+  { value: "TO", label: "Tocantins (TO)" }
+];
+
+const AREAS_OPCOES = [
+  "Zona Sul",
+  "Zona Norte",
+  "Zona Leste",
+  "Zona Oeste",
+  "Centro"
+];
+
+const SEGMENTOS_OPCOES = [
+  "Minha Casa Minha Vida",
+  "Alto Padrão",
+  "Lançamentos",
+  "Locação",
+  "Comerciais"
+];
 
 export const BioEditor = ({ userId, userPlan }: BioEditorProps) => {
   const { toast } = useToast();
@@ -27,6 +74,7 @@ export const BioEditor = ({ userId, userPlan }: BioEditorProps) => {
   const [formData, setFormData] = useState({
     creci: "",
     cidade: "",
+    estado: "",
     bio_text: "",
     areas_atuacao: [] as string[],
     segmentos: [] as string[],
@@ -38,8 +86,10 @@ export const BioEditor = ({ userId, userPlan }: BioEditorProps) => {
     }
   });
 
-  const [newArea, setNewArea] = useState("");
-  const [newSegmento, setNewSegmento] = useState("");
+  const [outroArea, setOutroArea] = useState("");
+  const [outroSegmento, setOutroSegmento] = useState("");
+  const [showOutroArea, setShowOutroArea] = useState(false);
+  const [showOutroSegmento, setShowOutroSegmento] = useState(false);
 
   // BETA: All features temporarily unlocked
   const isBetaMode = true;
@@ -62,9 +112,19 @@ export const BioEditor = ({ userId, userPlan }: BioEditorProps) => {
 
       if (data) {
         const redesData = data.redes as any;
+        // Parse cidade e estado se vier no formato "Cidade - UF"
+        let cidade = data.cidade || "";
+        let estado = "";
+        if (cidade.includes(" - ")) {
+          const parts = cidade.split(" - ");
+          cidade = parts[0];
+          estado = parts[1];
+        }
+
         setFormData({
           creci: data.creci || "",
-          cidade: data.cidade || "",
+          cidade: cidade,
+          estado: estado,
           bio_text: data.bio_text || "",
           areas_atuacao: data.areas_atuacao || [],
           segmentos: data.segmentos || [],
@@ -75,6 +135,19 @@ export const BioEditor = ({ userId, userPlan }: BioEditorProps) => {
             website: redesData.website || ""
           } : { instagram: "", linkedin: "", facebook: "", website: "" }
         });
+
+        // Check if there are custom areas or segmentos
+        const hasCustomArea = data.areas_atuacao?.some((a: string) => !AREAS_OPCOES.includes(a));
+        const hasCustomSegmento = data.segmentos?.some((s: string) => !SEGMENTOS_OPCOES.includes(s));
+        
+        if (hasCustomArea) {
+          setShowOutroArea(true);
+          setOutroArea(data.areas_atuacao?.find((a: string) => !AREAS_OPCOES.includes(a)) || "");
+        }
+        if (hasCustomSegmento) {
+          setShowOutroSegmento(true);
+          setOutroSegmento(data.segmentos?.find((s: string) => !SEGMENTOS_OPCOES.includes(s)) || "");
+        }
       }
     } catch (error) {
       console.error('Error loading bio:', error);
@@ -103,14 +176,33 @@ export const BioEditor = ({ userId, userPlan }: BioEditorProps) => {
       // Normalizar URLs de redes sociais antes de salvar
       const normalizedRedes = normalizeSocialLinks(formData.redes);
       
+      // Build areas_atuacao array with custom value if exists
+      let finalAreas = [...formData.areas_atuacao];
+      if (showOutroArea && outroArea.trim() && !finalAreas.includes(outroArea.trim())) {
+        finalAreas = finalAreas.filter(a => !AREAS_OPCOES.includes(a));
+        finalAreas.push(outroArea.trim().substring(0, 15));
+      }
+
+      // Build segmentos array with custom value if exists
+      let finalSegmentos = [...formData.segmentos];
+      if (showOutroSegmento && outroSegmento.trim() && !finalSegmentos.includes(outroSegmento.trim())) {
+        finalSegmentos = finalSegmentos.filter(s => !SEGMENTOS_OPCOES.includes(s));
+        finalSegmentos.push(outroSegmento.trim().substring(0, 15));
+      }
+
+      // Combine cidade and estado
+      const cidadeCompleta = formData.estado 
+        ? `${formData.cidade} - ${formData.estado}` 
+        : formData.cidade;
+      
       const { error } = await supabase
         .from('profiles')
         .update({
           creci: formData.creci,
-          cidade: formData.cidade,
+          cidade: cidadeCompleta,
           bio_text: formData.bio_text,
-          areas_atuacao: formData.areas_atuacao,
-          segmentos: formData.segmentos,
+          areas_atuacao: finalAreas,
+          segmentos: finalSegmentos,
           redes: normalizedRedes
         })
         .eq('id', userId);
@@ -122,7 +214,7 @@ export const BioEditor = ({ userId, userPlan }: BioEditorProps) => {
 
       toast({
         title: "Bio atualizada!",
-        description: "Suas informações foram salvas com sucesso."
+        description: "Suas informações foram salvas e sua página pública foi atualizada."
       });
 
       // Toast adicional para recursos premium no Beta
@@ -150,37 +242,21 @@ export const BioEditor = ({ userId, userPlan }: BioEditorProps) => {
     }
   };
 
-  const addArea = () => {
-    if (newArea.trim() && !formData.areas_atuacao.includes(newArea.trim())) {
-      setFormData(prev => ({
-        ...prev,
-        areas_atuacao: [...prev.areas_atuacao, newArea.trim()]
-      }));
-      setNewArea("");
-    }
-  };
-
-  const removeArea = (area: string) => {
+  const toggleArea = (area: string) => {
     setFormData(prev => ({
       ...prev,
-      areas_atuacao: prev.areas_atuacao.filter(a => a !== area)
+      areas_atuacao: prev.areas_atuacao.includes(area)
+        ? prev.areas_atuacao.filter(a => a !== area)
+        : [...prev.areas_atuacao, area]
     }));
   };
 
-  const addSegmento = () => {
-    if (newSegmento.trim() && !formData.segmentos.includes(newSegmento.trim())) {
-      setFormData(prev => ({
-        ...prev,
-        segmentos: [...prev.segmentos, newSegmento.trim()]
-      }));
-      setNewSegmento("");
-    }
-  };
-
-  const removeSegmento = (seg: string) => {
+  const toggleSegmento = (segmento: string) => {
     setFormData(prev => ({
       ...prev,
-      segmentos: prev.segmentos.filter(s => s !== seg)
+      segmentos: prev.segmentos.includes(segmento)
+        ? prev.segmentos.filter(s => s !== segmento)
+        : [...prev.segmentos, segmento]
     }));
   };
 
@@ -193,220 +269,312 @@ export const BioEditor = ({ userId, userPlan }: BioEditorProps) => {
   }
 
   return (
-    <div className="space-y-6">
-      {/* Premium Feature Reminder */}
-      <PremiumFeatureReminder feature="bio" userPlan={userPlan} />
+    <TooltipProvider>
+      <div className="space-y-4">
+        {/* Informações Básicas */}
+        <Card>
+          <CardHeader className="pb-4">
+            <div className="flex items-center gap-2">
+              <CardTitle className="text-lg">Informações Básicas</CardTitle>
+              <Tooltip>
+                <TooltipTrigger>
+                  <HelpCircle className="w-4 h-4 text-muted-foreground" />
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p className="text-xs max-w-xs">Preencha seu CRECI e cidade para ser encontrado por clientes na sua região</p>
+                </TooltipContent>
+              </Tooltip>
+            </div>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <div>
+              <Label htmlFor="creci" className="text-sm">CRECI</Label>
+              <Input
+                id="creci"
+                value={formData.creci}
+                onChange={(e) => setFormData(prev => ({ ...prev, creci: e.target.value }))}
+                disabled={isPlanFree}
+                placeholder="Ex: CRECI 12345-F"
+                className="mt-1"
+              />
+            </div>
 
-      {/* Beta Mode Info Banner */}
-      {isBetaMode && (
-        <Card className="border-primary/50 bg-primary/5">
-          <CardContent className="p-4">
-            <p className="text-sm text-center">
-              💡 <strong>Durante o período de testes</strong>, todos os campos da bio estão liberados. 
-              Sua página pública exibirá essas informações automaticamente.
-            </p>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <Label htmlFor="cidade" className="text-sm">Cidade</Label>
+                <Input
+                  id="cidade"
+                  value={formData.cidade}
+                  onChange={(e) => setFormData(prev => ({ ...prev, cidade: e.target.value }))}
+                  disabled={isPlanFree}
+                  placeholder="São Paulo"
+                  className="mt-1"
+                />
+              </div>
+              <div>
+                <Label htmlFor="estado" className="text-sm">Estado</Label>
+                <Select
+                  value={formData.estado}
+                  onValueChange={(value) => setFormData(prev => ({ ...prev, estado: value }))}
+                  disabled={isPlanFree}
+                >
+                  <SelectTrigger className="mt-1">
+                    <SelectValue placeholder="Selecione" />
+                  </SelectTrigger>
+                  <SelectContent className="max-h-60 bg-background">
+                    {ESTADOS_BRASILEIROS.map((estado) => (
+                      <SelectItem key={estado.value} value={estado.value}>
+                        {estado.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
           </CardContent>
         </Card>
-      )}
 
-      {/* Free Plan Warning (Post-Beta) */}
-      {!isBetaMode && isPlanFree && (
-        <Card className="border-primary/50 bg-primary/5">
-          <CardContent className="p-4">
-            <p className="text-sm text-center">
-              <strong>Sua bio profissional está disponível no plano Corretor Autônomo.</strong> Faça upgrade para liberar novamente.
-            </p>
-            <Button 
-              onClick={() => navigate('/planos#starter')}
-              className="w-full mt-3"
-            >
-              Ativar Corretor Autônomo
-            </Button>
+        {/* Áreas de Atuação */}
+        <Card>
+          <CardHeader className="pb-4">
+            <div className="flex items-center gap-2">
+              <CardTitle className="text-lg">Áreas de Atuação</CardTitle>
+              <Tooltip>
+                <TooltipTrigger>
+                  <HelpCircle className="w-4 h-4 text-muted-foreground" />
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p className="text-xs max-w-xs">Selecione as regiões onde você atua</p>
+                </TooltipContent>
+              </Tooltip>
+            </div>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <div className="grid grid-cols-2 gap-3">
+              {AREAS_OPCOES.map((area) => (
+                <div key={area} className="flex items-center space-x-2">
+                  <Checkbox
+                    id={`area-${area}`}
+                    checked={formData.areas_atuacao.includes(area)}
+                    onCheckedChange={() => toggleArea(area)}
+                    disabled={isPlanFree}
+                  />
+                  <label
+                    htmlFor={`area-${area}`}
+                    className="text-sm leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 cursor-pointer"
+                  >
+                    {area}
+                  </label>
+                </div>
+              ))}
+              <div className="flex items-center space-x-2">
+                <Checkbox
+                  id="area-outro"
+                  checked={showOutroArea}
+                  onCheckedChange={(checked) => {
+                    setShowOutroArea(!!checked);
+                    if (!checked) {
+                      setOutroArea("");
+                      setFormData(prev => ({
+                        ...prev,
+                        areas_atuacao: prev.areas_atuacao.filter(a => AREAS_OPCOES.includes(a))
+                      }));
+                    }
+                  }}
+                  disabled={isPlanFree}
+                />
+                <label
+                  htmlFor="area-outro"
+                  className="text-sm leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 cursor-pointer"
+                >
+                  Outro
+                </label>
+              </div>
+            </div>
+            {showOutroArea && (
+              <Input
+                value={outroArea}
+                onChange={(e) => setOutroArea(e.target.value.substring(0, 15))}
+                disabled={isPlanFree}
+                placeholder="Digite (máx. 15 caracteres)"
+                maxLength={15}
+                className="mt-2"
+              />
+            )}
           </CardContent>
         </Card>
-      )}
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Informações Básicas</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div>
-            <Label htmlFor="creci">CRECI</Label>
-            <Input
-              id="creci"
-              value={formData.creci}
-              onChange={(e) => setFormData(prev => ({ ...prev, creci: e.target.value }))}
-              disabled={isPlanFree}
-              placeholder="Ex: CRECI 12345-F"
-            />
-          </div>
-
-          <div>
-            <Label htmlFor="cidade">Cidade</Label>
-            <Input
-              id="cidade"
-              value={formData.cidade}
-              onChange={(e) => setFormData(prev => ({ ...prev, cidade: e.target.value }))}
-              disabled={isPlanFree}
-              placeholder="Ex: São Paulo - SP"
-            />
-          </div>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Áreas de Atuação</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="flex gap-2">
-            <Input
-              value={newArea}
-              onChange={(e) => setNewArea(e.target.value)}
-              onKeyPress={(e) => e.key === 'Enter' && addArea()}
-              disabled={isPlanFree}
-              placeholder="Ex: Zona Sul"
-            />
-            <Button onClick={addArea} disabled={isPlanFree} size="icon">
-              <Plus className="w-4 h-4" />
-            </Button>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {formData.areas_atuacao.map((area, idx) => (
-              <Badge key={idx} variant="secondary" className="flex items-center gap-1">
-                {area}
-                {!isPlanFree && (
-                  <X 
-                    className="w-3 h-3 cursor-pointer" 
-                    onClick={() => removeArea(area)}
+        {/* Especialidades / Segmentos */}
+        <Card>
+          <CardHeader className="pb-4">
+            <div className="flex items-center gap-2">
+              <CardTitle className="text-lg">Especialidades / Segmentos</CardTitle>
+              <Tooltip>
+                <TooltipTrigger>
+                  <HelpCircle className="w-4 h-4 text-muted-foreground" />
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p className="text-xs max-w-xs">Indique seus segmentos de atuação no mercado imobiliário</p>
+                </TooltipContent>
+              </Tooltip>
+            </div>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <div className="grid grid-cols-1 gap-3">
+              {SEGMENTOS_OPCOES.map((segmento) => (
+                <div key={segmento} className="flex items-center space-x-2">
+                  <Checkbox
+                    id={`seg-${segmento}`}
+                    checked={formData.segmentos.includes(segmento)}
+                    onCheckedChange={() => toggleSegmento(segmento)}
+                    disabled={isPlanFree}
                   />
-                )}
-              </Badge>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
+                  <label
+                    htmlFor={`seg-${segmento}`}
+                    className="text-sm leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 cursor-pointer"
+                  >
+                    {segmento}
+                  </label>
+                </div>
+              ))}
+              <div className="flex items-center space-x-2">
+                <Checkbox
+                  id="seg-outro"
+                  checked={showOutroSegmento}
+                  onCheckedChange={(checked) => {
+                    setShowOutroSegmento(!!checked);
+                    if (!checked) {
+                      setOutroSegmento("");
+                      setFormData(prev => ({
+                        ...prev,
+                        segmentos: prev.segmentos.filter(s => SEGMENTOS_OPCOES.includes(s))
+                      }));
+                    }
+                  }}
+                  disabled={isPlanFree}
+                />
+                <label
+                  htmlFor="seg-outro"
+                  className="text-sm leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 cursor-pointer"
+                >
+                  Outro
+                </label>
+              </div>
+            </div>
+            {showOutroSegmento && (
+              <Input
+                value={outroSegmento}
+                onChange={(e) => setOutroSegmento(e.target.value.substring(0, 15))}
+                disabled={isPlanFree}
+                placeholder="Digite (máx. 15 caracteres)"
+                maxLength={15}
+                className="mt-2"
+              />
+            )}
+          </CardContent>
+        </Card>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Especialidades / Segmentos</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="flex gap-2">
-            <Input
-              value={newSegmento}
-              onChange={(e) => setNewSegmento(e.target.value)}
-              onKeyPress={(e) => e.key === 'Enter' && addSegmento()}
+        {/* Sobre Mim */}
+        <Card>
+          <CardHeader className="pb-4">
+            <div className="flex items-center gap-2">
+              <CardTitle className="text-lg">Sobre Mim</CardTitle>
+              <Tooltip>
+                <TooltipTrigger>
+                  <HelpCircle className="w-4 h-4 text-muted-foreground" />
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p className="text-xs max-w-xs">Compartilhe sua experiência e o que te motiva como corretor</p>
+                </TooltipContent>
+              </Tooltip>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <Textarea
+              value={formData.bio_text}
+              onChange={(e) => setFormData(prev => ({ ...prev, bio_text: e.target.value }))}
               disabled={isPlanFree}
-              placeholder="Ex: Minha Casa Minha Vida"
+              placeholder="Conte um pouco sobre sua experiência e o que te motiva como corretor."
+              rows={5}
+              className="resize-none"
             />
-            <Button onClick={addSegmento} disabled={isPlanFree} size="icon">
-              <Plus className="w-4 h-4" />
-            </Button>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {formData.segmentos.map((seg, idx) => (
-              <Badge key={idx} variant="default" className="flex items-center gap-1">
-                {seg}
-                {!isPlanFree && (
-                  <X 
-                    className="w-3 h-3 cursor-pointer" 
-                    onClick={() => removeSegmento(seg)}
-                  />
-                )}
-              </Badge>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Sobre Mim</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <Textarea
-            value={formData.bio_text}
-            onChange={(e) => setFormData(prev => ({ ...prev, bio_text: e.target.value }))}
-            disabled={isPlanFree}
-            placeholder="Conte um pouco sobre sua experiência e expertise..."
-            rows={6}
-          />
-        </CardContent>
-      </Card>
+        {/* Redes Sociais */}
+        <Card>
+          <CardHeader className="pb-4">
+            <div className="flex items-center gap-2">
+              <CardTitle className="text-lg">Redes Sociais (opcional)</CardTitle>
+              <Tooltip>
+                <TooltipTrigger>
+                  <HelpCircle className="w-4 h-4 text-muted-foreground" />
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p className="text-xs max-w-xs">Adicione seus perfis nas redes sociais para facilitar o contato</p>
+                </TooltipContent>
+              </Tooltip>
+            </div>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <div>
+              <Label htmlFor="instagram" className="text-sm">Instagram</Label>
+              <Input
+                id="instagram"
+                value={formData.redes.instagram}
+                onChange={(e) => setFormData(prev => ({ 
+                  ...prev, 
+                  redes: { ...prev.redes, instagram: e.target.value }
+                }))}
+                disabled={isPlanFree}
+                placeholder="@usuario"
+                className="mt-1"
+              />
+            </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Redes Sociais</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div>
-            <Label htmlFor="instagram">Instagram</Label>
-            <Input
-              id="instagram"
-              value={formData.redes.instagram}
-              onChange={(e) => setFormData(prev => ({ 
-                ...prev, 
-                redes: { ...prev.redes, instagram: e.target.value }
-              }))}
-              disabled={isPlanFree}
-              placeholder="https://instagram.com/seuperfil"
-            />
-          </div>
+            <div>
+              <Label htmlFor="facebook" className="text-sm">Facebook</Label>
+              <Input
+                id="facebook"
+                value={formData.redes.facebook}
+                onChange={(e) => setFormData(prev => ({ 
+                  ...prev, 
+                  redes: { ...prev.redes, facebook: e.target.value }
+                }))}
+                disabled={isPlanFree}
+                placeholder="facebook.com/usuario"
+                className="mt-1"
+              />
+            </div>
 
-          <div>
-            <Label htmlFor="linkedin">LinkedIn</Label>
-            <Input
-              id="linkedin"
-              value={formData.redes.linkedin}
-              onChange={(e) => setFormData(prev => ({ 
-                ...prev, 
-                redes: { ...prev.redes, linkedin: e.target.value }
-              }))}
-              disabled={isPlanFree}
-              placeholder="https://linkedin.com/in/seuperfil"
-            />
-          </div>
+            <div>
+              <Label htmlFor="linkedin" className="text-sm">LinkedIn</Label>
+              <Input
+                id="linkedin"
+                value={formData.redes.linkedin}
+                onChange={(e) => setFormData(prev => ({ 
+                  ...prev, 
+                  redes: { ...prev.redes, linkedin: e.target.value }
+                }))}
+                disabled={isPlanFree}
+                placeholder="linkedin.com/in/usuario"
+                className="mt-1"
+              />
+            </div>
+          </CardContent>
+        </Card>
 
-          <div>
-            <Label htmlFor="facebook">Facebook</Label>
-            <Input
-              id="facebook"
-              value={formData.redes.facebook}
-              onChange={(e) => setFormData(prev => ({ 
-                ...prev, 
-                redes: { ...prev.redes, facebook: e.target.value }
-              }))}
-              disabled={isPlanFree}
-              placeholder="https://facebook.com/seuperfil"
-            />
-          </div>
-
-          <div>
-            <Label htmlFor="website">Website</Label>
-            <Input
-              id="website"
-              value={formData.redes.website}
-              onChange={(e) => setFormData(prev => ({ 
-                ...prev, 
-                redes: { ...prev.redes, website: e.target.value }
-              }))}
-              disabled={isPlanFree}
-              placeholder="https://seusite.com.br"
-            />
-          </div>
-        </CardContent>
-      </Card>
-
-      <Button 
-        onClick={handleSave} 
-        disabled={saving || isPlanFree}
-        className="w-full"
-      >
-        {saving && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-        Salvar Bio
-      </Button>
-    </div>
+        {/* Botão Salvar */}
+        <Button 
+          onClick={handleSave} 
+          disabled={saving || isPlanFree}
+          className="w-full"
+          size="lg"
+        >
+          {saving && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+          Salvar Bio e Atualizar Página Pública
+        </Button>
+      </div>
+    </TooltipProvider>
   );
 };
