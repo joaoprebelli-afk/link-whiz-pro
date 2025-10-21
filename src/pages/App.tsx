@@ -246,6 +246,62 @@ const AppPage = () => {
   }>({});
 
   const [submitting, setSubmitting] = useState(false);
+  const [countryCode, setCountryCode] = useState("+55");
+  const [normalizedSlug, setNormalizedSlug] = useState("");
+  const [slugAvailable, setSlugAvailable] = useState<boolean | null>(null);
+
+  // Função para normalizar o slug
+  const normalizeSlug = (text: string): string => {
+    return text
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "") // Remove acentos
+      .replace(/[^a-z0-9\s-]/g, "") // Remove caracteres especiais
+      .replace(/\s+/g, "-") // Substitui espaços por hífens
+      .replace(/-+/g, "-") // Remove hífens duplicados
+      .replace(/^-|-$/g, ""); // Remove hífens do início/fim
+  };
+
+  // Valida número de WhatsApp baseado no país
+  const validatePhone = (phone: string, country: string): boolean => {
+    const digitsOnly = phone.replace(/\D/g, "");
+    if (country === "+55") {
+      // Brasil: 10-11 dígitos (DDD + número)
+      return digitsOnly.length >= 10 && digitsOnly.length <= 11;
+    } else if (country === "+1") {
+      // EUA: 10 dígitos
+      return digitsOnly.length === 10;
+    }
+    return digitsOnly.length >= 10;
+  };
+
+  // Atualiza o slug normalizado quando o usuário digita
+  useEffect(() => {
+    if (formData.slug) {
+      const normalized = normalizeSlug(formData.slug);
+      setNormalizedSlug(normalized);
+      
+      // Verifica se o slug está disponível (debounce)
+      const timer = setTimeout(async () => {
+        if (normalized.length >= 3) {
+          const { data } = await supabase
+            .from("links")
+            .select("slug")
+            .eq("slug", normalized)
+            .maybeSingle();
+          
+          setSlugAvailable(data === null);
+        } else {
+          setSlugAvailable(null);
+        }
+      }, 500);
+      
+      return () => clearTimeout(timer);
+    } else {
+      setNormalizedSlug("");
+      setSlugAvailable(null);
+    }
+  }, [formData.slug]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -264,65 +320,51 @@ const AppPage = () => {
       return;
     }
 
-    // Normaliza slug (lowercase, remove espaços)
-    const normalizedSlug = formData.slug.toLowerCase().trim().replace(/\s+/g, '-');
-    const normalizedData = { ...formData, slug: normalizedSlug };
+    // Validações amigáveis
+    if (!formData.slug.trim()) {
+      toast.error("📝 Digite o nome do seu link");
+      setErrors({ slug: "Por favor, digite o nome do seu link" });
+      return;
+    }
 
-    // Validação client-side com Zod
-    try {
-      linkSchema.parse(normalizedData);
-      setErrors({});
-    } catch (error) {
-      if (error instanceof z.ZodError) {
-        const fieldErrors: any = {};
-        error.errors.forEach((err) => {
-          if (err.path[0]) {
-            fieldErrors[err.path[0]] = err.message;
-          }
-        });
-        setErrors(fieldErrors);
-        toast.error("Por favor, corrija os erros no formulário");
-        return;
-      }
+    if (!formData.whatsapp.trim()) {
+      toast.error("📱 Digite seu número de WhatsApp");
+      setErrors({ whatsapp: "Por favor, digite seu número de WhatsApp" });
+      return;
+    }
+
+    if (normalizedSlug.length < 3) {
+      toast.error("📏 Link muito curto — use pelo menos 3 caracteres (ex: joao-silva)");
+      setErrors({ slug: "Use pelo menos 3 caracteres no seu link" });
+      return;
+    }
+
+    if (slugAvailable === false) {
+      toast.error("⚠️ Este link já está em uso. Tente outro nome, como seu sobrenome ou cidade.");
+      return;
+    }
+
+    if (!validatePhone(formData.whatsapp, countryCode)) {
+      const example = countryCode === "+55" ? "11999999999" : "4159999999";
+      toast.error(`📱 Verifique seu número — digite apenas números com DDD. Exemplo: ${example}`);
+      setErrors({ whatsapp: `Digite apenas números com DDD. Exemplo: ${example}` });
+      return;
     }
 
     setSubmitting(true);
 
     try {
-      // Verifica se slug já existe
-      const { data: existingLink } = await supabase
-        .from('links')
-        .select('slug')
-        .eq('slug', normalizedSlug)
-        .eq('type', 'primary')
-        .maybeSingle();
-
-      if (existingLink) {
-        // Gera sugestões automáticas
-        const firstName = user?.user_metadata?.full_name?.split(' ')[0]?.toLowerCase() || 'corretor';
-        const suggestions = [
-          `${normalizedSlug}.${firstName}`,
-          `${normalizedSlug}_${firstName}`,
-          `${firstName}.${normalizedSlug}`,
-          `${normalizedSlug}${Math.floor(Math.random() * 999)}`
-        ];
-        
-        setErrors({ 
-          slug: `❌ Esse nome já está sendo usado. Sugestões: ${suggestions.join(', ')}` 
-        });
-        toast.error("Esse nome já está em uso. Tente outro!");
-        setSubmitting(false);
-        return;
-      }
+      // Prepara o número com código do país
+      const fullPhone = `${countryCode}${formData.whatsapp.replace(/\D/g, "")}`;
 
       // Cria link primário direto no banco
       const { data: newLink, error: insertError } = await supabase
         .from('links')
         .insert({
           slug: normalizedSlug,
-          phone_number: normalizedData.whatsapp,
-          message: normalizedData.message || null,
-          email_profissional: normalizedData.email_profissional || null,
+          phone_number: fullPhone,
+          message: formData.message || null,
+          email_profissional: formData.email_profissional || null,
           user_id: user.id,
           type: 'primary',
           is_primary: true
@@ -340,25 +382,33 @@ const AppPage = () => {
         vcard_downloads: 0
       });
 
+      const createdLink = `imobizap.app/${normalizedSlug}`;
+      
       setPrimaryLink(newLink);
       setPrimarySlug(newLink.slug);
-      toast.success("✅ Link criado com sucesso!");
+      
+      toast.success(
+        <div className="flex flex-col gap-1">
+          <p className="font-semibold">🎉 Link criado com sucesso!</p>
+          <a 
+            href={`https://${createdLink}`} 
+            target="_blank" 
+            rel="noopener noreferrer"
+            className="text-sm underline"
+          >
+            {createdLink}
+          </a>
+        </div>,
+        { duration: 5000 }
+      );
     } catch (error: any) {
       console.error("Erro ao criar link:", error);
       
       if (error.code === '23505') {
-        const firstName = user?.user_metadata?.full_name?.split(' ')[0]?.toLowerCase() || 'corretor';
-        const suggestions = [
-          `${normalizedSlug}.${firstName}`,
-          `${normalizedSlug}_${firstName}`,
-          `${firstName}.${normalizedSlug}`,
-        ];
-        setErrors({ 
-          slug: `Esse nome já existe. Tente: ${suggestions.join(', ')}` 
-        });
-        toast.error("Nome já em uso. Veja as sugestões!");
+        toast.error("⚠️ Este link já está em uso. Tente outro nome.");
+        setErrors({ slug: "Este link já está em uso" });
       } else {
-        toast.error("Erro ao criar link. Tente novamente.");
+        toast.error("❌ Erro ao criar link. Por favor, tente novamente em instantes.");
       }
     } finally {
       setSubmitting(false);
@@ -564,74 +614,87 @@ const AppPage = () => {
               <CardContent>
                 <form onSubmit={handleSubmit} className="space-y-6">
                   <div>
-                    <Label htmlFor="slug">Seu Link Personalizado</Label>
+                    <Label htmlFor="slug">Nome do seu link profissional *</Label>
                     <div className="flex mt-2">
-                      <span className="inline-flex items-center px-4 bg-muted border border-r-0 border-input rounded-l-lg text-muted-foreground">
+                      <span className="inline-flex items-center px-4 bg-muted border border-r-0 border-input rounded-l-lg text-muted-foreground text-sm">
                         imobizap.app/
                       </span>
                       <Input
                         id="slug"
-                        placeholder="seu-nome"
+                        placeholder="Simone Corretora Imóveis"
                         value={formData.slug}
                         onChange={(e) => setFormData({...formData, slug: e.target.value})}
-                        className="rounded-l-none"
+                        className={`rounded-l-none ${slugAvailable === false ? "border-red-500" : slugAvailable === true ? "border-green-500" : ""}`}
                       />
                     </div>
-                    {errors.slug ? (
-                      <p className="text-xs text-destructive mt-2 whitespace-pre-wrap">{errors.slug}</p>
-                    ) : (
-                      <p className="text-xs text-muted-foreground mt-2">
-                        Use apenas letras minúsculas, números, pontos (.), underscores (_) e hífens (-)
-                      </p>
+                    {normalizedSlug && (
+                      <div className="mt-2 p-2 rounded-lg bg-muted/50">
+                        <p className={`text-sm font-medium ${slugAvailable === false ? "text-red-600" : "text-blue-600"}`}>
+                          {slugAvailable === false ? "⚠️" : "✓"} Seu link será: <span className="font-bold">imobizap.app/{normalizedSlug}</span>
+                        </p>
+                        {slugAvailable === false && (
+                          <p className="text-red-600 text-xs mt-1">
+                            Este link já está em uso, tente outro nome.
+                          </p>
+                        )}
+                      </div>
                     )}
-                    <div className="mt-3 p-3 bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800 rounded-lg">
-                      <p className="text-xs text-amber-800 dark:text-amber-200">
-                        ⚠️ <strong>Atenção:</strong> O nome do seu link principal (/seu-nome) é permanente. Escolha com cuidado! A opção de criar novos links para campanhas estará disponível em breve nos nossos planos pagos.
-                      </p>
-                    </div>
+                    {errors.slug && (
+                      <p className="text-xs text-destructive mt-2">{errors.slug}</p>
+                    )}
+                    <p className="text-xs text-muted-foreground mt-2">
+                      💡 Recomendamos usar apenas seu primeiro nome e sobrenome (ex: simone-silva)
+                    </p>
                   </div>
 
                   <div>
-                    <Label htmlFor="whatsapp">Número do WhatsApp</Label>
-                    <Input
-                      id="whatsapp"
-                      type="tel"
-                      placeholder="+55 (11) 99999-9999"
-                      value={formData.whatsapp}
-                      onChange={(e) => setFormData({...formData, whatsapp: e.target.value})}
-                      className="mt-2"
-                    />
-                    {errors.whatsapp ? (
-                      <p className="text-xs text-destructive mt-2">{errors.whatsapp}</p>
-                    ) : (
-                      <p className="text-xs text-muted-foreground mt-2">
-                        Importante: Inclua o código do país (ex: +55 para Brasil, +1 para EUA).
+                    <Label htmlFor="whatsapp">Número do WhatsApp *</Label>
+                    <div className="flex gap-2 mt-2">
+                      <select
+                        value={countryCode}
+                        onChange={(e) => setCountryCode(e.target.value)}
+                        className="w-32 px-3 py-2 border border-input bg-background rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+                      >
+                        <option value="+55">🇧🇷 +55 Brasil</option>
+                        <option value="+1">🇺🇸 +1 EUA</option>
+                      </select>
+                      <Input
+                        id="whatsapp"
+                        type="tel"
+                        placeholder={countryCode === "+55" ? "11999999999" : "4159999999"}
+                        value={formData.whatsapp}
+                        onChange={(e) => setFormData({...formData, whatsapp: e.target.value.replace(/\D/g, "")})}
+                        className="flex-1"
+                      />
+                    </div>
+                    <p className="text-xs text-muted-foreground mt-2">
+                      📱 Digite apenas números com DDD. Exemplo: {countryCode === "+55" ? "11999999999 (Brasil)" : "4159999999 (EUA)"}
+                    </p>
+                    {formData.whatsapp && !validatePhone(formData.whatsapp, countryCode) && (
+                      <p className="text-xs text-red-600 mt-1">
+                        ⚠️ Verifique seu número — não inclua espaços ou símbolos
                       </p>
+                    )}
+                    {errors.whatsapp && (
+                      <p className="text-xs text-destructive mt-1">{errors.whatsapp}</p>
                     )}
                   </div>
 
                   <div>
                     <Label htmlFor="message">
-                      Mensagem que o cliente verá no WhatsApp (opcional) 💬
+                      Mensagem padrão do WhatsApp (opcional)
                     </Label>
                     <Textarea
                       id="message"
-                      placeholder="Exemplo: Olá! Tenho interesse neste imóvel. Pode me enviar mais informações?"
+                      placeholder="Olá! Gostaria de mais informações..."
                       value={formData.message}
                       onChange={(e) => setFormData({...formData, message: e.target.value})}
                       className="mt-2"
-                      rows={4}
+                      rows={3}
                     />
                     <p className="text-xs text-muted-foreground mt-2">
-                      💡 Essa mensagem aparece automaticamente no WhatsApp do cliente, pronta para ele enviar pra você.
-                      Não é uma mensagem que você envia — é o texto que o cliente vê quando abre o chat.
+                      💬 Esta mensagem aparecerá automaticamente quando alguém clicar no seu link
                     </p>
-                    {formData.message && (
-                      <div className="mt-2 p-3 bg-muted/50 rounded-lg border border-border">
-                        <p className="text-xs font-medium text-muted-foreground mb-1">🟢 Preview:</p>
-                        <p className="text-sm italic">Cliente: "{formData.message}"</p>
-                      </div>
-                    )}
                   </div>
 
                   <div>
@@ -726,16 +789,16 @@ const AppPage = () => {
                     variant="hero" 
                     size="lg" 
                     className="w-full transition-all"
-                    disabled={submitting || uploadingAvatar}
+                    disabled={submitting || uploadingAvatar || slugAvailable === false || (formData.whatsapp && !validatePhone(formData.whatsapp, countryCode))}
                   >
                     {submitting ? (
                       <>
                         <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                        Criando seu link...
+                        ✨ Criando seu link...
                       </>
                     ) : (
                       <>
-                        Criar Meu Link Grátis
+                        🚀 Criar meu link profissional
                       </>
                     )}
                   </Button>
