@@ -4,7 +4,9 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
-import { Copy, Download, Plus, Loader2, Pencil, Check, X, BarChart3, Upload, User as UserIcon } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Copy, Download, Loader2, Pencil, Check, X, Upload, User as UserIcon } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
@@ -12,17 +14,12 @@ import { supabase } from "@/integrations/supabase/client";
 import type { User } from "@supabase/supabase-js";
 import { z } from "zod";
 import { QRCodeCanvas } from "qrcode.react";
-import { AliasManager } from "@/components/app/AliasManager";
-import { VanityManager } from "@/components/app/VanityManager";
 import { BioEditor } from "@/components/app/BioEditor";
-import { LeadsManager } from "@/components/app/LeadsManager";
-import { WebhookTester } from "@/components/app/WebhookTester";
 import { ImoveisManager } from "@/components/app/ImoveisManager";
-import { OnboardingChecklist } from "@/components/app/OnboardingChecklist";
+import { OnboardingCarousel } from "@/components/app/OnboardingCarousel";
+import { LeadsManagerTab } from "@/components/app/LeadsManagerTab";
+import { MetricsTab } from "@/components/app/MetricsTab";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
-import { BetaFounderBanner } from "@/components/app/BetaFounderBanner";
-import { PaidFeaturesCard } from "@/components/app/PaidFeaturesCard";
-import { ProPlanCard } from "@/components/app/ProPlanCard";
 import BetaFeedbackButton from "@/components/app/BetaFeedbackButton";
 
 const linkSchema = z.object({
@@ -698,60 +695,159 @@ const AppPage = () => {
         userPhoto={user?.user_metadata?.avatar_url}
         onLogout={handleLogout}
       />
-        {/* Banner Beta - Starter temporariamente liberado */}
-        <div className="bg-green-50 dark:bg-green-950/20 border-b border-green-200 dark:border-green-800 py-3">
-          <div className="container mx-auto px-4">
-            <p className="text-xs sm:text-sm text-center text-green-800 dark:text-green-200">
-              💡 Você está testando o ImobiZap Starter gratuitamente por tempo limitado.
-            </p>
+      
+      {/* Compact Header with Plan */}
+      <div className="sticky top-16 z-40 bg-background border-b">
+        <div className="container mx-auto px-4 py-3">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <Badge variant="secondary" className="text-xs">
+                Plano atual: {userPlan === 'gratuito' || !userPlan ? 'Gratuito' : userPlan}
+              </Badge>
+              <Badge variant="outline" className="text-xs bg-green-50 dark:bg-green-950/20 text-green-700 dark:text-green-400 border-green-200 dark:border-green-800">
+                🎉 Fundador Beta
+              </Badge>
+            </div>
+            <Button variant="ghost" size="sm" disabled className="text-xs">
+              Fazer upgrade
+            </Button>
           </div>
         </div>
+      </div>
         
-        <div className="container mx-auto px-4 pt-8 pb-12">
-        {/* Seção do Plano */}
-        <Card className="mb-6 bg-gradient-to-r from-primary/5 to-primary/10 border-primary/20">
-          <CardContent className="flex flex-col sm:flex-row items-center justify-between gap-4 py-4">
-            <div>
-              <p className="text-sm text-muted-foreground">Plano atual</p>
-              <p className="text-xl font-bold capitalize">
-                {userPlan || "Gratuito"}
-              </p>
+      <div className="container mx-auto px-4 py-6 max-w-4xl">
+        {/* Onboarding Carousel */}
+        <OnboardingCarousel 
+          hasBioCompleted={hasBioCompleted}
+          hasImoveis={hasImoveis}
+          primarySlug={primarySlug}
+        />
+
+        {/* Seus Links Section */}
+        <Card className="mb-6">
+          <CardHeader className="pb-4">
+            <CardTitle className="text-lg">Seus Links</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+              <div className="flex-1 bg-muted/30 p-3 rounded-lg font-mono text-sm break-all">
+                imobizap.app/{primaryLink.slug}
+              </div>
+              <Button variant="outline" size="sm" onClick={handleCopyLink}>
+                <Copy className="w-4 h-4 mr-2" />
+                Copiar
+              </Button>
             </div>
-            <Button disabled variant="secondary" className="opacity-50 cursor-not-allowed">
-              Em breve
-            </Button>
+
+            <div className="flex items-center gap-4">
+              <div ref={qrRef} className="bg-background p-2 rounded-lg border">
+                <QRCodeCanvas 
+                  value={`https://imobizap.app/${primaryLink.slug}`}
+                  size={80}
+                  level="H"
+                  includeMargin={true}
+                />
+              </div>
+              <div className="flex-1">
+                <Button variant="outline" size="sm" onClick={handleDownloadQR} className="w-full">
+                  <Download className="w-4 h-4 mr-2" />
+                  Baixar QR
+                </Button>
+                <p className="text-xs text-muted-foreground mt-2">
+                  {whatsappClicks} {whatsappClicks === 1 ? 'clique' : 'cliques'} no WhatsApp
+                </p>
+              </div>
+            </div>
+
+            <div className="text-xs text-muted-foreground px-3 py-2 bg-muted/20 rounded-lg">
+              📱 Leads automáticos via ZAPI: Em breve nos planos pagos
+            </div>
           </CardContent>
         </Card>
 
-        {/* Onboarding Checklist */}
-        <div className="mb-6">
-          <OnboardingChecklist 
-            hasBioCompleted={hasBioCompleted}
-            hasImoveis={hasImoveis}
-            hasTestedWebhook={hasTestedWebhook}
-            primarySlug={primarySlug}
-          />
+        {/* Tabs for Leads | Métricas | Imóveis */}
+        <Tabs defaultValue="leads" className="mb-6">
+          <TabsList className="grid w-full grid-cols-3 mb-4">
+            <TabsTrigger value="leads">Leads</TabsTrigger>
+            <TabsTrigger value="metrics">Métricas</TabsTrigger>
+            <TabsTrigger value="imoveis" id="imoveis-tab">Imóveis</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="leads" className="mt-0">
+            {user && <LeadsManagerTab userId={user.id} />}
+          </TabsContent>
+
+          <TabsContent value="metrics" className="mt-0">
+            {user && <MetricsTab userId={user.id} linkId={primaryLink.id} />}
+          </TabsContent>
+
+          <TabsContent value="imoveis" className="mt-0">
+            {user && <ImoveisManager userId={user.id} userPlan={userPlan || 'gratuito'} />}
+          </TabsContent>
+        </Tabs>
+
+        {/* Bio Section */}
+        <div id="bio-section" className="mb-6">
+          {user && (
+            <Card>
+              <CardHeader>
+                <CardTitle>Minha Bio</CardTitle>
+                <CardDescription>Configure sua bio profissional completa</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="mb-4">
+                  <Label htmlFor="avatar-config">Foto profissional</Label>
+                  <div className="flex items-center gap-4 mt-3">
+                    <Avatar className="h-20 w-20 border-2 border-border">
+                      {avatarUrl ? (
+                        <AvatarImage src={avatarUrl} alt="Foto profissional" />
+                      ) : (
+                        <AvatarFallback className="bg-muted">
+                          <UserIcon className="h-10 w-10 text-muted-foreground" />
+                        </AvatarFallback>
+                      )}
+                    </Avatar>
+                    <div className="flex-1">
+                      <input
+                        ref={fileInputRef}
+                        type="file"
+                        accept="image/*"
+                        onChange={handleAvatarUpload}
+                        className="hidden"
+                        id="avatar-config"
+                      />
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => fileInputRef.current?.click()}
+                        disabled={uploadingAvatar}
+                        className="w-full"
+                      >
+                        {uploadingAvatar ? (
+                          <>
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                            Enviando...
+                          </>
+                        ) : (
+                          <>
+                            <Upload className="mr-2 h-4 w-4" />
+                            {avatarUrl ? 'Alterar' : 'Adicionar'}
+                          </>
+                        )}
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+                <BioEditor userId={user.id} userPlan={userPlan || 'free'} />
+              </CardContent>
+            </Card>
+          )}
         </div>
 
-        {/* 1️⃣ Banner Founder Beta */}
-        <BetaFounderBanner />
-
-        {/* 2️⃣ Recursos pagos liberados */}
-        <PaidFeaturesCard />
-
-        {/* 3️⃣ Teste funcional de automação de leads */}
+        {/* Feedback Button - Footer */}
         {user && (
-          <div className="mb-8">
-            <WebhookTester userPlan={userPlan || 'free'} userId={user.id} />
-          </div>
-        )}
-
-        {/* 4️⃣ Card informativo "Pro em breve" */}
-        <ProPlanCard />
-
-        {/* Botão de Feedback Beta */}
-        {user && (
-          <div className="mb-8 flex justify-center">
+          <div className="mt-8 flex justify-center">
             <BetaFeedbackButton
               userId={user.id}
               userName={fullName}
@@ -760,252 +856,6 @@ const AppPage = () => {
             />
           </div>
         )}
-
-        {/* 5️⃣ Seções "Meus Links" e métricas */}
-        <h1 className="text-3xl md:text-4xl font-bold mb-6 md:mb-8">Meus Links</h1>
-
-        {/* Link Principal */}
-        <Card className="mb-8">
-          <CardHeader>
-            <CardTitle>Seu Link Principal</CardTitle>
-            <CardDescription>Link gratuito e permanente</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-6">
-            {/* Contador de Cliques */}
-            <div className="bg-gradient-to-br from-primary/10 to-primary/5 p-4 md:p-6 rounded-lg border-2 border-primary/20">
-              <div className="text-center">
-                <p className="text-xs md:text-sm text-muted-foreground mb-2">Total de Cliques</p>
-                <p className="text-4xl md:text-5xl font-bold text-primary mb-1">
-                  {whatsappClicks}
-                </p>
-                <p className="text-xs text-muted-foreground mb-4">
-                  {whatsappClicks === 1 ? 'Pessoa redirecionada' : 'Pessoas redirecionadas'} para seu WhatsApp
-                </p>
-                <div className="flex flex-col sm:flex-row gap-2 justify-center">
-                  <Button 
-                    variant="outline" 
-                    size="sm" 
-                    onClick={() => navigate('/dashboard')}
-                    className="gap-2"
-                  >
-                    <BarChart3 className="w-4 h-4" />
-                    Ver Métricas
-                  </Button>
-              <Button disabled variant="secondary" size="sm" className="gap-2 opacity-50 cursor-not-allowed">
-                <BarChart3 className="w-4 h-4" />
-                Em breve
-              </Button>
-              </div>
-            </div>
-
-            {/* Aviso sobre painel de leads */}
-            <div className="mt-4 px-4 py-3 bg-muted/30 rounded-lg border border-border">
-              <p className="text-xs text-muted-foreground text-center">
-                📊 O painel de leads automáticos será ativado em breve nos planos Starter e Pro.
-              </p>
-            </div>
-            </div>
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-4">
-              <div className="flex-1 bg-background p-3 md:p-4 rounded-lg border border-border font-mono text-primary text-sm md:text-base break-all">
-                imobizap.app/{primaryLink.slug}
-              </div>
-              <Button variant="outline" size="icon" onClick={handleCopyLink} className="sm:shrink-0">
-                <Copy className="w-4 h-4" />
-              </Button>
-            </div>
-
-            <div>
-              <Label className="mb-2 block">Mensagem Inicial</Label>
-              {isEditingMessage ? (
-                <div className="space-y-3">
-                  <Textarea
-                    value={editedMessage}
-                    onChange={(e) => setEditedMessage(e.target.value)}
-                    placeholder="Olá! Vi seu anúncio e gostaria de saber mais..."
-                    rows={4}
-                  />
-                  <div className="flex gap-2">
-                    <Button variant="hero" size="sm" onClick={handleSaveMessage}>
-                      <Check className="w-4 h-4 mr-2" />
-                      Salvar
-                    </Button>
-                    <Button variant="outline" size="sm" onClick={handleCancelEdit}>
-                      <X className="w-4 h-4 mr-2" />
-                      Cancelar
-                    </Button>
-                  </div>
-                </div>
-              ) : (
-                <div className="space-y-3">
-                  <div className="bg-background p-4 rounded-lg border border-border min-h-[100px]">
-                    <p className="text-sm text-muted-foreground">
-                      {primaryLink.message || "Nenhuma mensagem configurada"}
-                    </p>
-                  </div>
-                  <Button variant="outline" size="sm" onClick={handleEditMessage}>
-                    <Pencil className="w-4 h-4 mr-2" />
-                    Editar
-                  </Button>
-                </div>
-              )}
-            </div>
-
-            <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
-              <div ref={qrRef} className="bg-background p-3 md:p-4 rounded-lg border border-border">
-                <QRCodeCanvas 
-                  value={`https://imobizap.app/${primaryLink.slug}`}
-                  size={128}
-                  level="H"
-                  includeMargin={true}
-                />
-              </div>
-              <div className="flex-1 text-center sm:text-left">
-                <h3 className="font-semibold mb-2 text-sm md:text-base">QR Code</h3>
-                <p className="text-xs md:text-sm text-muted-foreground mb-4">
-                  Use em placas, panfletos e materiais impressos
-                </p>
-                <Button variant="outline" onClick={handleDownloadQR} className="w-full sm:w-auto">
-                  <Download className="w-4 h-4 mr-2" />
-                  Baixar QR Code
-                </Button>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Configuração de Perfil */}
-        <Card className="mb-8">
-          <CardHeader>
-            <CardTitle>Configuração de Perfil</CardTitle>
-            <CardDescription>Personalize suas informações profissionais</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div>
-              <Label htmlFor="avatar-config">
-                Foto profissional (opcional)
-              </Label>
-              <div className="flex items-center gap-4 mt-3">
-                <Avatar className="h-24 w-24 border-2 border-border">
-                  {avatarUrl ? (
-                    <AvatarImage src={avatarUrl} alt="Foto profissional" />
-                  ) : (
-                    <AvatarFallback className="bg-muted">
-                      <UserIcon className="h-12 w-12 text-muted-foreground" />
-                    </AvatarFallback>
-                  )}
-                </Avatar>
-                <div className="flex-1">
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept="image/*"
-                    onChange={handleAvatarUpload}
-                    className="hidden"
-                    id="avatar-config"
-                  />
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => fileInputRef.current?.click()}
-                    disabled={uploadingAvatar}
-                    className="w-full sm:w-auto mb-2"
-                  >
-                    {uploadingAvatar ? (
-                      <>
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                        Enviando...
-                      </>
-                    ) : (
-                      <>
-                        <Upload className="mr-2 h-4 w-4" />
-                        {avatarUrl ? 'Alterar foto' : 'Adicionar foto'}
-                      </>
-                    )}
-                  </Button>
-                  <p className="text-xs text-muted-foreground">
-                    Sua foto aparecerá no seu cartão de contato e nas métricas.
-                  </p>
-                  <p className="text-xs text-muted-foreground mt-1">
-                    ✨ Disponível em todos os planos, inclusive Free.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Minha Bio */}
-        {user && (
-          <Card className="mb-8">
-            <CardHeader>
-              <CardTitle>Minha Bio</CardTitle>
-              <CardDescription>Configure sua bio profissional completa</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <BioEditor userId={user.id} userPlan={userPlan || 'free'} />
-            </CardContent>
-          </Card>
-        )}
-
-        {/* 💬 Gerenciador de Leads */}
-        {user && (
-          <div className="mb-8">
-            <LeadsManager userId={user.id} />
-          </div>
-        )}
-
-        {/* 🏠 Gerenciador de Imóveis */}
-        {user && (
-          <div className="mb-8">
-            <ImoveisManager userId={user.id} userPlan={userPlan || 'gratuito'} />
-          </div>
-        )}
-
-        {/* 📊 Gerenciador de Aliases */}
-        {user && primaryLink && (
-          <div className="mb-8">
-            <AliasManager 
-              userId={user.id}
-              userPlan={userPlan || 'free'}
-              primarySlug={primaryLink.slug}
-              onAliasesChange={fetchAliasesFromDB}
-            />
-          </div>
-        )}
-
-        {/* Gerenciador de Vanity Links */}
-        {user && primaryLink && (
-          <div className="mb-8">
-            <VanityManager 
-              userId={user.id}
-              userPlan={userPlan || 'free'}
-              primarySlug={primaryLink.slug}
-              aliases={aliases}
-            />
-          </div>
-        )}
-
-        {/* Links de Campanha */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-lg md:text-xl">Links de Campanha</CardTitle>
-            <CardDescription className="text-xs md:text-sm">
-              Crie links específicos para diferentes campanhas e rastreie resultados
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="text-center py-8 md:py-12 px-4">
-              <p className="text-sm md:text-base text-muted-foreground mb-4 md:mb-6">
-                Você ainda não possui links de campanha
-              </p>
-              <Button disabled variant="secondary" size="lg" className="w-full sm:w-auto text-sm md:text-base opacity-50 cursor-not-allowed">
-                <Plus className="w-4 h-4 md:w-5 md:h-5 mr-2" />
-                <span className="hidden sm:inline">Em breve</span>
-                <span className="sm:hidden">Em breve</span>
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
       </div>
     </div>
   );

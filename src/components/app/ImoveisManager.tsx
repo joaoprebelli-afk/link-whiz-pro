@@ -571,6 +571,9 @@ export const ImoveisManager = ({ userId, userPlan = 'gratuito' }: ImoveisManager
 
                 <div>
                   <Label>Fotos (até 5)</Label>
+                  <p className="text-xs text-muted-foreground mt-1 mb-3">
+                    💡 A primeira foto é a capa — escolha a mais atrativa
+                  </p>
                   <div className="mt-2 space-y-4">
                     <div className="flex items-center gap-2">
                       <Input
@@ -587,21 +590,60 @@ export const ImoveisManager = ({ userId, userPlan = 'gratuito' }: ImoveisManager
                     {previewUrls.length > 0 && (
                       <div className="grid grid-cols-3 gap-2">
                         {previewUrls.map((url, index) => (
-                          <div key={index} className="relative group">
+                          <div 
+                            key={index} 
+                            className="relative group cursor-move"
+                            draggable
+                            onDragStart={(e) => e.dataTransfer.setData('photoIndex', index.toString())}
+                            onDragOver={(e) => e.preventDefault()}
+                            onDrop={(e) => {
+                              e.preventDefault();
+                              const draggedIndex = parseInt(e.dataTransfer.getData('photoIndex'));
+                              if (draggedIndex !== index) {
+                                const newUrls = [...previewUrls];
+                                const [removed] = newUrls.splice(draggedIndex, 1);
+                                newUrls.splice(index, 0, removed);
+                                setPreviewUrls(newUrls);
+                              }
+                            }}
+                          >
+                            {index === 0 && (
+                              <div className="absolute top-1 left-1 bg-primary text-primary-foreground text-xs px-1.5 py-0.5 rounded z-10">
+                                ⭐ Capa
+                              </div>
+                            )}
                             <img
                               src={url}
                               alt={`Foto ${index + 1}`}
                               className="w-full h-24 object-cover rounded-lg border"
                             />
-                            <Button
-                              type="button"
-                              variant="destructive"
-                              size="icon"
-                              className="absolute top-1 right-1 h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity"
-                              onClick={() => handleRemovePhoto(index)}
-                            >
-                              <X className="w-3 h-3" />
-                            </Button>
+                            <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-all rounded-lg flex items-center justify-center">
+                              <Button
+                                type="button"
+                                variant="destructive"
+                                size="icon"
+                                className="h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity"
+                                onClick={() => handleRemovePhoto(index)}
+                              >
+                                <X className="w-3 h-3" />
+                              </Button>
+                            </div>
+                            {index !== 0 && (
+                              <Button
+                                type="button"
+                                variant="secondary"
+                                size="sm"
+                                className="absolute bottom-1 left-1 right-1 text-xs opacity-0 group-hover:opacity-100 transition-opacity"
+                                onClick={() => {
+                                  const newUrls = [...previewUrls];
+                                  const [removed] = newUrls.splice(index, 1);
+                                  newUrls.unshift(removed);
+                                  setPreviewUrls(newUrls);
+                                }}
+                              >
+                                Definir capa
+                              </Button>
+                            )}
                           </div>
                         ))}
                       </div>
