@@ -711,6 +711,8 @@ const AppPage = () => {
                         <p className="text-xs text-muted-foreground mt-2">
                           {avatarPreview && !uploadingAvatar ? (
                             <span className="text-green-600 dark:text-green-400">✓ Preview da foto — clique em "Criar meu link" para salvar</span>
+                          ) : avatarUrl ? (
+                            '✅ Foto enviada com sucesso!'
                           ) : (
                             'Sua foto aparecerá no seu cartão de contato e perfil público.'
                           )}
@@ -926,7 +928,9 @@ const AppPage = () => {
                       </Button>
                       <p className="text-xs text-muted-foreground mt-2">
                         {avatarPreview && !uploadingAvatar ? (
-                          <span className="text-green-600 dark:text-green-400">✓ Foto atualizada com sucesso!</span>
+                         <span className="text-green-600 dark:text-green-400">✓ Preview da foto — salve a bio para confirmar</span>
+                        ) : avatarUrl ? (
+                          '✅ Foto profissional atualizada com sucesso!'
                         ) : (
                           'Máximo 5MB. Formatos: JPG, PNG, WEBP'
                         )}

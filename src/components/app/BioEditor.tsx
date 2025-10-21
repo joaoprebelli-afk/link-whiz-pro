@@ -172,18 +172,24 @@ export const BioEditor = ({ userId, userPlan }: BioEditorProps) => {
       // Normalizar URLs de redes sociais antes de salvar
       const normalizedRedes = normalizeSocialLinks(formData.redes);
       
-      // Build areas_atuacao array with custom value if exists
+      // Build areas_atuacao array with custom value if exists (mantém os selecionados + adiciona o customizado)
       let finalAreas = [...formData.areas_atuacao];
-      if (showOutroArea && outroArea.trim() && !finalAreas.includes(outroArea.trim())) {
-        finalAreas = finalAreas.filter(a => !AREAS_OPCOES.includes(a));
-        finalAreas.push(outroArea.trim().substring(0, 15));
+      if (showOutroArea && outroArea.trim()) {
+        // Remove any existing custom values (não-opcões) e adiciona o novo
+        finalAreas = finalAreas.filter(a => AREAS_OPCOES.includes(a));
+        if (!finalAreas.includes(outroArea.trim())) {
+          finalAreas.push(outroArea.trim().substring(0, 15));
+        }
       }
 
-      // Build segmentos array with custom value if exists
+      // Build segmentos array with custom value if exists (mantém os selecionados + adiciona o customizado)
       let finalSegmentos = [...formData.segmentos];
-      if (showOutroSegmento && outroSegmento.trim() && !finalSegmentos.includes(outroSegmento.trim())) {
-        finalSegmentos = finalSegmentos.filter(s => !SEGMENTOS_OPCOES.includes(s));
-        finalSegmentos.push(outroSegmento.trim().substring(0, 15));
+      if (showOutroSegmento && outroSegmento.trim()) {
+        // Remove any existing custom values (não-opcões) e adiciona o novo
+        finalSegmentos = finalSegmentos.filter(s => SEGMENTOS_OPCOES.includes(s));
+        if (!finalSegmentos.includes(outroSegmento.trim())) {
+          finalSegmentos.push(outroSegmento.trim().substring(0, 15));
+        }
       }
 
       // Combine cidade and estado

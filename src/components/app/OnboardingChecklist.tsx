@@ -1,5 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { CheckCircle2, Circle, User, Home, Zap, ExternalLink } from "lucide-react";
+import { CheckCircle2, Circle, User, Home, Zap, ExternalLink, Pencil } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
 
@@ -50,7 +50,7 @@ export const OnboardingChecklist = ({
             <span>✅ Sua bio foi publicada com sucesso!</span>
           </CardTitle>
         </CardHeader>
-        <CardContent>
+        <CardContent className="space-y-2">
           <p className="text-sm text-muted-foreground mb-4">
             Seu perfil profissional está online e pronto para receber visitantes.
           </p>
@@ -61,6 +61,16 @@ export const OnboardingChecklist = ({
             <ExternalLink className="w-4 h-4 mr-2" />
             Ver meu perfil público
           </Button>
+          <Button
+            onClick={() => {
+              document.getElementById('bio-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }}
+            variant="outline"
+            className="w-full"
+          >
+            <Pencil className="w-4 h-4 mr-2" />
+            Alterar Minha Bio
+          </Button>
         </CardContent>
       </Card>
     );
@@ -70,6 +80,35 @@ export const OnboardingChecklist = ({
   if (completedSteps === steps.length) {
     return null;
   }
+
+  const handleStepClick = (stepId: number) => {
+    switch(stepId) {
+      case 1:
+        // Go to bio section
+        document.getElementById('bio-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        break;
+      case 2:
+        // Click on Imóveis tab
+        const imoveisTab = document.querySelector('[value="imoveis"]') as HTMLButtonElement;
+        if (imoveisTab) {
+          imoveisTab.click();
+          setTimeout(() => {
+            imoveisTab.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }, 100);
+        }
+        break;
+      case 3:
+        // Go to leads tab (webhook testing is there)
+        const leadsTab = document.querySelector('[value="leads"]') as HTMLButtonElement;
+        if (leadsTab) {
+          leadsTab.click();
+          setTimeout(() => {
+            leadsTab.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }, 100);
+        }
+        break;
+    }
+  };
 
   return (
     <Card className="border-primary/30 bg-gradient-to-br from-card to-primary/5">
@@ -86,12 +125,14 @@ export const OnboardingChecklist = ({
         {steps.map((step) => {
           const Icon = step.icon;
           return (
-            <div 
-              key={step.id} 
-              className={`flex items-start gap-3 p-3 rounded-lg transition-all ${
+            <button
+              key={step.id}
+              onClick={() => !step.completed && handleStepClick(step.id)}
+              disabled={step.completed}
+              className={`w-full flex items-start gap-3 p-3 rounded-lg transition-all text-left ${
                 step.completed 
-                  ? 'bg-primary/10 border border-primary/30' 
-                  : 'bg-muted/30'
+                  ? 'bg-primary/10 border border-primary/30 cursor-default' 
+                  : 'bg-muted/30 hover:bg-muted/50 cursor-pointer'
               }`}
             >
               <div className="flex-shrink-0 mt-0.5">
@@ -109,7 +150,7 @@ export const OnboardingChecklist = ({
                   {step.label}
                 </p>
               </div>
-            </div>
+            </button>
           );
         })}
       </CardContent>
