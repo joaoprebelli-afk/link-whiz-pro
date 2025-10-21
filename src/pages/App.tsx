@@ -63,6 +63,7 @@ const AppPage = () => {
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [fullName, setFullName] = useState<string>("");
+  const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
   
   // Onboarding checklist states
   const [hasBioCompleted, setHasBioCompleted] = useState(false);
@@ -438,6 +439,13 @@ const AppPage = () => {
       return;
     }
 
+    // Criar preview local antes do upload
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      setAvatarPreview(reader.result as string);
+    };
+    reader.readAsDataURL(file);
+
     setUploadingAvatar(true);
 
     try {
@@ -465,10 +473,12 @@ const AppPage = () => {
       if (updateError) throw updateError;
 
       setAvatarUrl(publicUrl);
-      toast.success('Foto profissional atualizada com sucesso!');
+      setAvatarPreview(null); // Limpa preview local
+      toast.success('✅ Foto profissional atualizada com sucesso!');
     } catch (error: any) {
       console.error('Erro ao fazer upload:', error);
       toast.error('Erro ao enviar a foto. Tente novamente.');
+      setAvatarPreview(null); // Limpa preview em caso de erro
     } finally {
       setUploadingAvatar(false);
     }
@@ -650,15 +660,26 @@ const AppPage = () => {
                       Foto profissional (opcional)
                     </Label>
                     <div className="flex items-center gap-4 mt-2">
-                      <Avatar className="h-20 w-20">
-                        {avatarUrl ? (
-                          <AvatarImage src={avatarUrl} alt="Foto profissional" />
-                        ) : (
-                          <AvatarFallback className="bg-muted">
-                            <UserIcon className="h-10 w-10 text-muted-foreground" />
-                          </AvatarFallback>
+                      <div className="relative">
+                        <Avatar className="h-20 w-20 ring-2 ring-border">
+                          {avatarPreview || avatarUrl ? (
+                            <AvatarImage 
+                              src={avatarPreview || avatarUrl || ''} 
+                              alt="Foto profissional"
+                              className="object-cover"
+                            />
+                          ) : (
+                            <AvatarFallback className="bg-muted">
+                              <UserIcon className="h-10 w-10 text-muted-foreground" />
+                            </AvatarFallback>
+                          )}
+                        </Avatar>
+                        {uploadingAvatar && (
+                          <div className="absolute inset-0 flex items-center justify-center bg-background/80 rounded-full">
+                            <Loader2 className="h-6 w-6 animate-spin text-primary" />
+                          </div>
                         )}
-                      </Avatar>
+                      </div>
                       <div className="flex-1">
                         <input
                           ref={fileInputRef}
@@ -683,12 +704,16 @@ const AppPage = () => {
                           ) : (
                             <>
                               <Upload className="mr-2 h-4 w-4" />
-                              Escolher foto
+                              {avatarUrl || avatarPreview ? 'Trocar foto' : 'Escolher foto'}
                             </>
                           )}
                         </Button>
                         <p className="text-xs text-muted-foreground mt-2">
-                          Sua foto aparecerá no seu cartão de contato e nas métricas.
+                          {avatarPreview && !uploadingAvatar ? (
+                            <span className="text-green-600 dark:text-green-400">✓ Preview da foto — clique em "Criar meu link" para salvar</span>
+                          ) : (
+                            'Sua foto aparecerá no seu cartão de contato e perfil público.'
+                          )}
                         </p>
                       </div>
                     </div>
@@ -850,15 +875,26 @@ const AppPage = () => {
                 <div className="mb-4">
                   <Label htmlFor="avatar-config">Foto profissional</Label>
                   <div className="flex items-center gap-4 mt-3">
-                    <Avatar className="h-20 w-20 border-2 border-border">
-                      {avatarUrl ? (
-                        <AvatarImage src={avatarUrl} alt="Foto profissional" />
-                      ) : (
-                        <AvatarFallback className="bg-muted">
-                          <UserIcon className="h-10 w-10 text-muted-foreground" />
-                        </AvatarFallback>
+                    <div className="relative">
+                      <Avatar className="h-20 w-20 ring-2 ring-border">
+                        {avatarPreview || avatarUrl ? (
+                          <AvatarImage 
+                            src={avatarPreview || avatarUrl || ''} 
+                            alt="Foto profissional"
+                            className="object-cover"
+                          />
+                        ) : (
+                          <AvatarFallback className="bg-muted">
+                            <UserIcon className="h-10 w-10 text-muted-foreground" />
+                          </AvatarFallback>
+                        )}
+                      </Avatar>
+                      {uploadingAvatar && (
+                        <div className="absolute inset-0 flex items-center justify-center bg-background/80 rounded-full">
+                          <Loader2 className="h-6 w-6 animate-spin text-primary" />
+                        </div>
                       )}
-                    </Avatar>
+                    </div>
                     <div className="flex-1">
                       <input
                         ref={fileInputRef}
@@ -884,10 +920,17 @@ const AppPage = () => {
                         ) : (
                           <>
                             <Upload className="mr-2 h-4 w-4" />
-                            {avatarUrl ? 'Alterar' : 'Adicionar'}
+                            {avatarUrl || avatarPreview ? 'Trocar foto' : 'Adicionar foto'}
                           </>
                         )}
                       </Button>
+                      <p className="text-xs text-muted-foreground mt-2">
+                        {avatarPreview && !uploadingAvatar ? (
+                          <span className="text-green-600 dark:text-green-400">✓ Foto atualizada com sucesso!</span>
+                        ) : (
+                          'Máximo 5MB. Formatos: JPG, PNG, WEBP'
+                        )}
+                      </p>
                     </div>
                   </div>
                 </div>
