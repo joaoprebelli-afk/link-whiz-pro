@@ -16,7 +16,7 @@ import { z } from "zod";
 import { QRCodeCanvas } from "qrcode.react";
 import { BioEditor } from "@/components/app/BioEditor";
 import { ImoveisManager } from "@/components/app/ImoveisManager";
-import { OnboardingCarousel } from "@/components/app/OnboardingCarousel";
+import { OnboardingChecklist } from "@/components/app/OnboardingChecklist";
 import { LeadsManagerTab } from "@/components/app/LeadsManagerTab";
 import { MetricsTab } from "@/components/app/MetricsTab";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
@@ -795,10 +795,11 @@ const AppPage = () => {
       </div>
         
       <div className="container mx-auto px-4 py-6 max-w-4xl">
-        {/* Onboarding Carousel */}
-        <OnboardingCarousel 
+        {/* Onboarding Checklist */}
+        <OnboardingChecklist 
           hasBioCompleted={hasBioCompleted}
           hasImoveis={hasImoveis}
+          hasTestedWebhook={hasTestedWebhook}
           primarySlug={primarySlug}
         />
 
@@ -928,7 +929,7 @@ const AppPage = () => {
                       </Button>
                       <p className="text-xs text-muted-foreground mt-2">
                         {avatarPreview && !uploadingAvatar ? (
-                         <span className="text-green-600 dark:text-green-400">✓ Preview da foto — salve a bio para confirmar</span>
+                         <span className="text-green-600 dark:text-green-400">✓ Preparando upload...</span>
                         ) : avatarUrl ? (
                           '✅ Foto profissional atualizada com sucesso!'
                         ) : (

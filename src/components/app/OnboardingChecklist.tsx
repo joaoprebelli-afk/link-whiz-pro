@@ -89,22 +89,24 @@ export const OnboardingChecklist = ({
         break;
       case 2:
         // Click on Imóveis tab
-        const imoveisTab = document.querySelector('[value="imoveis"]') as HTMLButtonElement;
+        const imoveisTab = document.querySelector('button[value="imoveis"]') as HTMLButtonElement;
         if (imoveisTab) {
           imoveisTab.click();
           setTimeout(() => {
-            imoveisTab.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          }, 100);
+            const tabsSection = document.querySelector('[role="tablist"]');
+            tabsSection?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }, 150);
         }
         break;
       case 3:
         // Go to leads tab (webhook testing is there)
-        const leadsTab = document.querySelector('[value="leads"]') as HTMLButtonElement;
+        const leadsTab = document.querySelector('button[value="leads"]') as HTMLButtonElement;
         if (leadsTab) {
           leadsTab.click();
           setTimeout(() => {
-            leadsTab.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          }, 100);
+            const tabsSection = document.querySelector('[role="tablist"]');
+            tabsSection?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }, 150);
         }
         break;
     }

@@ -297,15 +297,6 @@ const Redirect = () => {
               </Button>
             )}
           </div>
-
-          {/* Métricas de vCard Downloads */}
-          {linkData.vcard_url && (
-            <div className="mt-4 text-center">
-              <p className="text-xs text-gray-500">
-                💼 Pessoas que salvaram este contato na agenda
-              </p>
-            </div>
-          )}
         </div>
 
         {/* Seção "Sobre o Corretor" */}
