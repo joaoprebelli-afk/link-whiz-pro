@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, Loader2, Pencil, Trash2, Phone, MapPin } from "lucide-react";
+import { Plus, Loader2, Pencil, Trash2, Phone, MapPin, MessageCircle } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { format } from "date-fns";
@@ -32,12 +32,16 @@ interface LeadsManagerTabProps {
 }
 
 const statusColors = {
-  'Novo': 'bg-green-500/10 text-green-700 dark:text-green-400 border-green-500/20',
-  'Em contato': 'bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-500/20',
-  'Agendado': 'bg-yellow-500/10 text-yellow-700 dark:text-yellow-400 border-yellow-500/20',
-  'Vendido': 'bg-purple-500/10 text-purple-700 dark:text-purple-400 border-purple-500/20',
-  'Perdido': 'bg-red-500/10 text-red-700 dark:text-red-400 border-red-500/20'
+  'Novo': 'bg-gray-500/10 text-gray-700 dark:text-gray-400 border-gray-500/20',
+  'Prospect': 'bg-blue-400/10 text-blue-600 dark:text-blue-400 border-blue-400/20',
+  'Em contato': 'bg-yellow-500/10 text-yellow-700 dark:text-yellow-400 border-yellow-500/20',
+  'Agendado': 'bg-purple-500/10 text-purple-700 dark:text-purple-400 border-purple-500/20',
+  'Vendido': 'bg-green-500/10 text-green-700 dark:text-green-400 border-green-500/20',
+  'Perdido': 'bg-red-500/10 text-red-700 dark:text-red-400 border-red-500/20',
+  'Curioso': 'bg-orange-500/10 text-orange-700 dark:text-orange-400 border-orange-500/20'
 };
+
+const STATUS_ORDER = ['Novo', 'Prospect', 'Em contato', 'Agendado', 'Vendido', 'Perdido', 'Curioso'];
 
 export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
   const [leads, setLeads] = useState<Lead[]>([]);
@@ -46,6 +50,9 @@ export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingLead, setEditingLead] = useState<Lead | null>(null);
   const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [whatsappModalOpen, setWhatsappModalOpen] = useState(false);
+  const [selectedLead, setSelectedLead] = useState<Lead | null>(null);
+  const [whatsappMessage, setWhatsappMessage] = useState("");
   const [formData, setFormData] = useState({
     nome: "",
     telefone: "",
@@ -89,6 +96,14 @@ export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
     }
   };
 
+  const normalizePhone = (phone: string): string => {
+    let cleaned = phone.replace(/\D/g, '');
+    if (!cleaned.startsWith('55') && cleaned.length >= 10) {
+      cleaned = '55' + cleaned;
+    }
+    return '+' + cleaned;
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -97,13 +112,17 @@ export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
       return;
     }
 
+    const normalizedPhone = normalizePhone(formData.telefone);
+
     try {
       if (editingLead) {
+        const statusChanged = editingLead.status !== formData.status;
+        
         const { error } = await supabase
           .from('leads')
           .update({
             nome: formData.nome,
-            telefone: formData.telefone,
+            telefone: normalizedPhone,
             mensagem_inicial: formData.mensagem_inicial || null,
             origem: formData.origem || null,
             status: formData.status,
@@ -115,14 +134,19 @@ export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
           .eq('id', editingLead.id);
 
         if (error) throw error;
-        toast.success("Lead atualizado!");
+        
+        if (statusChanged) {
+          toast.success("✅ Status atualizado com sucesso!");
+        } else {
+          toast.success("Lead atualizado!");
+        }
       } else {
         const { error } = await supabase
           .from('leads')
           .insert({
             corretor_id: userId,
             nome: formData.nome,
-            telefone: formData.telefone,
+            telefone: normalizedPhone,
             mensagem_inicial: formData.mensagem_inicial || null,
             origem: formData.origem || null,
             status: formData.status,
@@ -201,6 +225,41 @@ export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
     }
   };
 
+  const handleCallLead = (phone: string) => {
+    window.location.href = `tel:${phone}`;
+  };
+
+  const handleOpenWhatsApp = (lead: Lead) => {
+    setSelectedLead(lead);
+    setWhatsappMessage(`Olá ${lead.nome}, tudo bem? Vi seu interesse no imóvel e gostaria de te ajudar 😊`);
+    setWhatsappModalOpen(true);
+  };
+
+  const handleSendWhatsApp = () => {
+    if (!selectedLead) return;
+    
+    let phone = selectedLead.telefone.replace(/\D/g, '');
+    if (!phone.startsWith('55')) {
+      phone = '55' + phone;
+    }
+    
+    const encodedMessage = encodeURIComponent(whatsappMessage);
+    window.open(`https://wa.me/${phone}?text=${encodedMessage}`, '_blank');
+    setWhatsappModalOpen(false);
+    toast.success("✅ Mensagem enviada!");
+  };
+
+  const getLeadCounts = () => {
+    const counts: Record<string, number> = {};
+    STATUS_ORDER.forEach(status => {
+      counts[status] = leads.filter(lead => lead.status === status).length;
+    });
+    return counts;
+  };
+
+  const leadCounts = getLeadCounts();
+  const isLeadInactive = (status: string) => status === 'Vendido' || status === 'Perdido';
+
   if (loading) {
     return (
       <div className="py-12 flex justify-center">
@@ -211,9 +270,22 @@ export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
 
   return (
     <div className="space-y-4">
+      {/* Lead Counts */}
+      <div className="bg-card rounded-lg p-4 border">
+        <h3 className="text-sm font-medium mb-3">📊 Resumo de Leads</h3>
+        <div className="flex flex-wrap gap-2 text-xs">
+          {STATUS_ORDER.map(status => (
+            <span key={status} className="flex items-center gap-1">
+              <span className="font-medium">{leadCounts[status]}</span>
+              <span className="text-muted-foreground">{status}</span>
+            </span>
+          )).reduce((prev, curr) => <>{prev} <span className="text-muted-foreground">|</span> {curr}</>)}
+        </div>
+      </div>
+
       {/* Status Filter Chips */}
       <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
-        {['all', 'Novo', 'Em contato', 'Agendado', 'Vendido', 'Perdido'].map((status) => (
+        {['all', ...STATUS_ORDER].map((status) => (
           <Button
             key={status}
             variant={statusFilter === status ? "default" : "outline"}
@@ -265,17 +337,38 @@ export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
                 </Badge>
               </div>
               
-              <div className="flex justify-between items-center">
+              <div className="flex justify-between items-center mt-3 pt-3 border-t">
                 <span className="text-xs text-muted-foreground">
                   {format(new Date(lead.created_at), "dd/MM/yyyy", { locale: ptBR })}
                 </span>
                 <div className="flex gap-1">
                   <Button
-                    variant="ghost"
+                    variant="outline"
                     size="sm"
-                    onClick={() => handleEdit(lead)}
+                    onClick={() => handleCallLead(lead.telefone)}
+                    disabled={isLeadInactive(lead.status)}
+                    className="gap-1"
                   >
-                    Ver detalhes
+                    <Phone className="w-3 h-3" />
+                    Ligar
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => handleOpenWhatsApp(lead)}
+                    disabled={isLeadInactive(lead.status)}
+                    className="gap-1"
+                  >
+                    <MessageCircle className="w-3 h-3" />
+                    WhatsApp
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => handleEdit(lead)}
+                    className="h-8 w-8"
+                  >
+                    <Pencil className="w-4 h-4" />
                   </Button>
                   <Button
                     variant="ghost"
@@ -327,9 +420,12 @@ export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
                 id="telefone"
                 value={formData.telefone}
                 onChange={(e) => setFormData({ ...formData, telefone: e.target.value })}
-                placeholder="+55 11 99999-9999"
+                placeholder="11 99999-9999"
                 required
               />
+              <p className="text-xs text-muted-foreground mt-1">
+                O código +55 (Brasil) será adicionado automaticamente.
+              </p>
             </div>
 
             <div>
@@ -364,10 +460,12 @@ export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="Novo">Novo</SelectItem>
+                  <SelectItem value="Prospect">Prospect</SelectItem>
                   <SelectItem value="Em contato">Em contato</SelectItem>
                   <SelectItem value="Agendado">Agendado</SelectItem>
                   <SelectItem value="Vendido">Vendido</SelectItem>
                   <SelectItem value="Perdido">Perdido</SelectItem>
+                  <SelectItem value="Curioso">Curioso</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -407,6 +505,42 @@ export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
               </Button>
             </div>
           </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* WhatsApp Modal */}
+      <Dialog open={whatsappModalOpen} onOpenChange={setWhatsappModalOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Enviar mensagem para {selectedLead?.nome}</DialogTitle>
+            <DialogDescription>
+              Personalize a mensagem antes de enviar pelo WhatsApp
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <Label htmlFor="whatsapp-message">Mensagem</Label>
+              <Textarea
+                id="whatsapp-message"
+                value={whatsappMessage}
+                onChange={(e) => setWhatsappMessage(e.target.value)}
+                rows={5}
+                className="resize-none"
+              />
+            </div>
+            <div className="flex gap-2">
+              <Button onClick={handleSendWhatsApp} className="flex-1 gap-2">
+                <MessageCircle className="w-4 h-4" />
+                Enviar pelo WhatsApp
+              </Button>
+              <Button
+                variant="outline"
+                onClick={() => setWhatsappModalOpen(false)}
+              >
+                Cancelar
+              </Button>
+            </div>
+          </div>
         </DialogContent>
       </Dialog>
     </div>
