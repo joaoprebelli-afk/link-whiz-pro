@@ -6,7 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Copy, Download, Loader2, Pencil, Check, X, Upload, User as UserIcon } from "lucide-react";
+import { Copy, Download, Loader2, Pencil, Check, X, Upload, User as UserIcon, Share2, ChevronDown, ChevronUp, Eye, Edit } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
@@ -70,6 +70,9 @@ const AppPage = () => {
   const [hasImoveis, setHasImoveis] = useState(false);
   const [hasTestedWebhook, setHasTestedWebhook] = useState(false);
   const [primarySlug, setPrimarySlug] = useState<string | null>(null);
+  
+  // Bio collapsed state
+  const [isBioCollapsed, setIsBioCollapsed] = useState(false);
 
   // Preview mode detection
   const isPreviewMode = window.location.hostname.includes('lovable.app') || import.meta.env.DEV;
@@ -418,7 +421,34 @@ const AppPage = () => {
   const handleCopyLink = () => {
     if (primaryLink) {
       navigator.clipboard.writeText(`https://imobizap.app/${primaryLink.slug}`);
-      toast.success("Link copiado!");
+      toast.success("✅ Link copiado!");
+    }
+  };
+
+  const handleShareLink = async () => {
+    if (!primaryLink) return;
+    
+    const shareData = {
+      title: 'Meu Link ImobiZap',
+      text: 'Confira meu perfil profissional no ImobiZap',
+      url: `https://imobizap.app/${primaryLink.slug}`
+    };
+
+    // Check if Web Share API is supported
+    if (navigator.share) {
+      try {
+        await navigator.share(shareData);
+        toast.success("✅ Link compartilhado com sucesso!");
+      } catch (error: any) {
+        // User cancelled or error occurred
+        if (error.name !== 'AbortError') {
+          // Fallback to copy
+          handleCopyLink();
+        }
+      }
+    } else {
+      // Fallback to copy on desktop
+      handleCopyLink();
     }
   };
 
@@ -857,7 +887,7 @@ const AppPage = () => {
         </div>
       </div>
         
-      <div className="container mx-auto px-4 py-6 max-w-4xl">
+      <div className="container mx-auto px-4 py-6 max-w-4xl pt-6">
         {/* Onboarding Checklist */}
         <OnboardingChecklist 
           hasBioCompleted={hasBioCompleted}
@@ -876,9 +906,9 @@ const AppPage = () => {
               <div className="flex-1 bg-muted/30 p-3 rounded-lg font-mono text-sm break-all">
                 imobizap.app/{primaryLink.slug}
               </div>
-              <Button variant="outline" size="sm" onClick={handleCopyLink}>
-                <Copy className="w-4 h-4 mr-2" />
-                Copiar
+              <Button variant="default" size="sm" onClick={handleShareLink}>
+                <Share2 className="w-4 h-4 mr-2" />
+                Compartilhar
               </Button>
             </div>
 
@@ -933,77 +963,126 @@ const AppPage = () => {
         <div id="bio-section" className="mb-6">
           {user && (
             <Card>
-              <CardHeader>
-                <CardTitle>Minha Bio</CardTitle>
-                <CardDescription>Configure sua bio profissional completa</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="mb-4">
-                  <Label htmlFor="avatar-config">Foto profissional</Label>
-                  <div className="flex items-center gap-4 mt-3">
-                    <div className="relative">
-                      <Avatar className="h-20 w-20 ring-2 ring-border">
-                        {avatarPreview || avatarUrl ? (
-                          <AvatarImage 
-                            src={avatarPreview || avatarUrl || ''} 
-                            alt="Foto profissional"
-                            className="object-cover"
-                          />
-                        ) : (
-                          <AvatarFallback className="bg-muted">
-                            <UserIcon className="h-10 w-10 text-muted-foreground" />
-                          </AvatarFallback>
-                        )}
-                      </Avatar>
-                      {uploadingAvatar && (
-                        <div className="absolute inset-0 flex items-center justify-center bg-background/80 rounded-full">
-                          <Loader2 className="h-6 w-6 animate-spin text-primary" />
-                        </div>
-                      )}
+              {hasBioCompleted && isBioCollapsed ? (
+                // Collapsed Success State
+                <CardContent className="py-6">
+                  <div className="flex flex-col items-center text-center gap-4">
+                    <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center">
+                      <Check className="w-8 h-8 text-primary" />
                     </div>
-                    <div className="flex-1">
-                      <input
-                        ref={fileInputRef}
-                        type="file"
-                        accept="image/*"
-                        onChange={handleAvatarUpload}
-                        className="hidden"
-                        id="avatar-config"
-                      />
-                      <Button
-                        type="button"
-                        variant="outline"
+                    <div>
+                      <h3 className="text-lg font-semibold mb-1">🎉 Parabéns! Você concluiu sua bio profissional.</h3>
+                      <p className="text-sm text-muted-foreground">Seu perfil está completo e atrativo para seus clientes.</p>
+                    </div>
+                    <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+                      <Button 
+                        variant="outline" 
                         size="sm"
-                        onClick={() => fileInputRef.current?.click()}
-                        disabled={uploadingAvatar}
-                        className="w-full"
+                        onClick={() => setIsBioCollapsed(false)}
                       >
-                        {uploadingAvatar ? (
-                          <>
-                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                            Enviando...
-                          </>
-                        ) : (
-                          <>
-                            <Upload className="mr-2 h-4 w-4" />
-                            {avatarUrl || avatarPreview ? 'Trocar foto' : 'Adicionar foto'}
-                          </>
-                        )}
+                        <Edit className="w-4 h-4 mr-2" />
+                        Editar Bio
                       </Button>
-                      <p className="text-xs text-muted-foreground mt-2">
-                        {avatarPreview && !uploadingAvatar ? (
-                         <span className="text-green-600 dark:text-green-400">✓ Preparando upload...</span>
-                        ) : avatarUrl ? (
-                          '✅ Foto profissional atualizada com sucesso!'
-                        ) : (
-                          'Máximo 5MB. Formatos: JPG, PNG, WEBP'
-                        )}
-                      </p>
+                      <Button 
+                        variant="default" 
+                        size="sm"
+                        onClick={() => window.open(`/${primaryLink.slug}`, '_blank')}
+                      >
+                        <Eye className="w-4 h-4 mr-2" />
+                        Ver meu perfil público
+                      </Button>
                     </div>
                   </div>
-                </div>
-                <BioEditor userId={user.id} userPlan={userPlan || 'free'} />
-              </CardContent>
+                </CardContent>
+              ) : (
+                // Expanded Edit State
+                <>
+                  <CardHeader>
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <CardTitle>Minha Bio</CardTitle>
+                        <CardDescription>Configure sua bio profissional completa</CardDescription>
+                      </div>
+                      {hasBioCompleted && (
+                        <Button 
+                          variant="ghost" 
+                          size="sm"
+                          onClick={() => setIsBioCollapsed(true)}
+                        >
+                          <ChevronUp className="w-4 h-4" />
+                        </Button>
+                      )}
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="mb-4">
+                      <Label htmlFor="avatar-config">Foto profissional</Label>
+                      <div className="flex items-center gap-4 mt-3">
+                        <div className="relative">
+                          <Avatar className="h-20 w-20 ring-2 ring-border">
+                            {avatarPreview || avatarUrl ? (
+                              <AvatarImage 
+                                src={avatarPreview || avatarUrl || ''} 
+                                alt="Foto profissional"
+                                className="object-cover"
+                              />
+                            ) : (
+                              <AvatarFallback className="bg-muted">
+                                <UserIcon className="h-10 w-10 text-muted-foreground" />
+                              </AvatarFallback>
+                            )}
+                          </Avatar>
+                          {uploadingAvatar && (
+                            <div className="absolute inset-0 flex items-center justify-center bg-background/80 rounded-full">
+                              <Loader2 className="h-6 w-6 animate-spin text-primary" />
+                            </div>
+                          )}
+                        </div>
+                        <div className="flex-1">
+                          <input
+                            ref={fileInputRef}
+                            type="file"
+                            accept="image/*"
+                            onChange={handleAvatarUpload}
+                            className="hidden"
+                            id="avatar-config"
+                          />
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() => fileInputRef.current?.click()}
+                            disabled={uploadingAvatar}
+                            className="w-full"
+                          >
+                            {uploadingAvatar ? (
+                              <>
+                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                Enviando...
+                              </>
+                            ) : (
+                              <>
+                                <Upload className="mr-2 h-4 w-4" />
+                                {avatarUrl || avatarPreview ? 'Trocar foto' : 'Adicionar foto'}
+                              </>
+                            )}
+                          </Button>
+                          <p className="text-xs text-muted-foreground mt-2">
+                            {avatarPreview && !uploadingAvatar ? (
+                             <span className="text-green-600 dark:text-green-400">✓ Preparando upload...</span>
+                            ) : avatarUrl ? (
+                              '✅ Foto profissional atualizada com sucesso!'
+                            ) : (
+                              'Máximo 5MB. Formatos: JPG, PNG, WEBP'
+                            )}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                    <BioEditor userId={user.id} userPlan={userPlan || 'free'} />
+                  </CardContent>
+                </>
+              )}
             </Card>
           )}
         </div>

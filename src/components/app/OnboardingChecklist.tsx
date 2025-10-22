@@ -1,12 +1,13 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { CheckCircle2, Circle, User, Home, Zap, ExternalLink, Pencil } from "lucide-react";
+import { CheckCircle2, Circle, User, Home, ClipboardList, ExternalLink, Pencil } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 
 interface OnboardingChecklistProps {
   hasBioCompleted: boolean;
   hasImoveis: boolean;
-  hasTestedWebhook: boolean;
+  hasTestedWebhook: boolean; // Now represents hasLeads
   primarySlug?: string | null;
 }
 
@@ -20,30 +21,59 @@ export const OnboardingChecklist = ({
     {
       id: 1,
       icon: User,
-      label: "Adicione sua foto e preencha sua bio profissional",
+      emoji: "🪪",
+      label: "Adicione sua foto e complete sua bio profissional",
       completed: hasBioCompleted
     },
     {
       id: 2,
       icon: Home,
-      label: "Cadastre pelo menos 1 imóvel em 'Meus Imóveis'",
+      emoji: "🏠",
+      label: "Cadastre pelo menos 1 imóvel no módulo 'Meus Imóveis'",
       completed: hasImoveis
     },
     {
       id: 3,
-      icon: Zap,
-      label: "Teste sua automação de leads clicando em 'Testar Conexão'",
-      completed: hasTestedWebhook
+      icon: ClipboardList,
+      emoji: "📋",
+      label: "Adicione leads manualmente para começar seus atendimentos",
+      completed: hasTestedWebhook // This now checks if user has leads
     }
   ];
 
   const completedSteps = steps.filter(step => step.completed).length;
   const progress = (completedSteps / steps.length) * 100;
+  const allCompleted = completedSteps === steps.length;
 
-  // Show success message if bio is completed
-  if (hasBioCompleted && primarySlug) {
+  // Show success message if all completed
+  if (allCompleted && primarySlug) {
     return (
-      <Card className="border-primary/30 bg-gradient-to-br from-card to-primary/5">
+      <Card className="border-primary/30 bg-gradient-to-br from-card to-primary/5 mb-6">
+        <CardContent className="py-6">
+          <div className="flex flex-col items-center text-center gap-4">
+            <Badge variant="default" className="text-base px-4 py-2">
+              ✅ Perfil configurado com sucesso!
+            </Badge>
+            <p className="text-sm text-muted-foreground">
+              Parabéns! Você completou todos os passos iniciais. Seu perfil está pronto para receber clientes.
+            </p>
+            <Button
+              onClick={() => window.open(`/${primarySlug}`, '_blank')}
+              className="bg-primary hover:bg-primary/90"
+            >
+              <ExternalLink className="w-4 h-4 mr-2" />
+              Ver meu perfil público
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  // Show success message if bio is completed (intermediate state)
+  if (hasBioCompleted && primarySlug && !allCompleted) {
+    return (
+      <Card className="border-primary/30 bg-gradient-to-br from-card to-primary/5 mb-6">
         <CardHeader className="pb-4">
           <CardTitle className="text-lg flex items-center gap-2">
             <CheckCircle2 className="w-6 h-6 text-primary" />
@@ -54,31 +84,28 @@ export const OnboardingChecklist = ({
           <p className="text-sm text-muted-foreground mb-4">
             Seu perfil profissional está online e pronto para receber visitantes.
           </p>
-          <Button
-            onClick={() => window.open(`/${primarySlug}`, '_blank')}
-            className="w-full bg-primary hover:bg-primary/90"
-          >
-            <ExternalLink className="w-4 h-4 mr-2" />
-            Ver meu perfil público
-          </Button>
-          <Button
-            onClick={() => {
-              document.getElementById('bio-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }}
-            variant="outline"
-            className="w-full"
-          >
-            <Pencil className="w-4 h-4 mr-2" />
-            Alterar Minha Bio
-          </Button>
+          <div className="flex gap-2">
+            <Button
+              onClick={() => window.open(`/${primarySlug}`, '_blank')}
+              className="flex-1 bg-primary hover:bg-primary/90"
+            >
+              <ExternalLink className="w-4 h-4 mr-2" />
+              Ver perfil
+            </Button>
+            <Button
+              onClick={() => {
+                document.getElementById('bio-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }}
+              variant="outline"
+              className="flex-1"
+            >
+              <Pencil className="w-4 h-4 mr-2" />
+              Editar Bio
+            </Button>
+          </div>
         </CardContent>
       </Card>
     );
-  }
-
-  // Don't show if all steps are completed
-  if (completedSteps === steps.length) {
-    return null;
   }
 
   const handleStepClick = (stepId: number) => {
@@ -99,7 +126,7 @@ export const OnboardingChecklist = ({
         }
         break;
       case 3:
-        // Go to leads tab (webhook testing is there)
+        // Go to leads tab to add leads manually
         const leadsTab = document.querySelector('button[value="leads"]') as HTMLButtonElement;
         if (leadsTab) {
           leadsTab.click();
@@ -113,10 +140,10 @@ export const OnboardingChecklist = ({
   };
 
   return (
-    <Card className="border-primary/30 bg-gradient-to-br from-card to-primary/5">
+    <Card className="border-primary/30 bg-gradient-to-br from-card to-primary/5 mb-6">
       <CardHeader className="pb-4">
         <CardTitle className="text-lg flex items-center justify-between">
-          <span>🚀 Comece em 3 passos</span>
+          <span>🚀 Comece em 3 passos simples</span>
           <span className="text-sm font-normal text-muted-foreground">
             {completedSteps} de {steps.length}
           </span>
@@ -145,7 +172,7 @@ export const OnboardingChecklist = ({
                 )}
               </div>
               <div className="flex-1 flex items-start gap-2">
-                <Icon className="w-4 h-4 mt-0.5 text-muted-foreground flex-shrink-0" />
+                <span className="text-lg flex-shrink-0">{step.emoji}</span>
                 <p className={`text-sm leading-relaxed ${
                   step.completed ? 'text-foreground' : 'text-muted-foreground'
                 }`}>
