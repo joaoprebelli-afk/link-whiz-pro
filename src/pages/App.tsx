@@ -610,9 +610,9 @@ const AppPage = () => {
           </div>
         </div>
         
-        <div className="container mx-auto px-4 pt-8 pb-12">
+        <div className="max-w-6xl mx-auto px-4 md:px-6 pt-24 pb-12">
           {/* Seção do Plano */}
-          <Card className="mb-6 bg-gradient-to-r from-primary/5 to-primary/10 border-primary/20">
+          <Card className="mb-6 bg-gradient-to-r from-primary/5 to-primary/10 border-primary/20 shadow-sm rounded-xl">
             <CardContent className="flex flex-col sm:flex-row items-center justify-between gap-4 py-4">
               <div>
                 <p className="text-sm text-muted-foreground">Plano atual</p>
@@ -626,15 +626,15 @@ const AppPage = () => {
             </CardContent>
           </Card>
           
-          <div className="max-w-2xl mx-auto">
+          <div className="max-w-3xl mx-auto">
             <div className="text-center mb-8">
-              <h1 className="text-3xl md:text-4xl font-bold mb-3">Crie seu Link Grátis</h1>
-              <p className="text-sm md:text-base text-muted-foreground">
-                Configure seu primeiro link em menos de 1 minuto
+              <h1 className="text-3xl md:text-4xl font-bold text-slate-900 dark:text-white mb-3">Crie seu Link Profissional</h1>
+              <p className="text-base text-slate-600 dark:text-slate-400">
+                Configure seu perfil profissional em menos de 1 minuto
               </p>
             </div>
 
-            <Card>
+            <Card className="shadow-md rounded-xl">
               <CardHeader>
                 <CardTitle>Configuração do Link</CardTitle>
                 <CardDescription>
@@ -869,8 +869,8 @@ const AppPage = () => {
       />
       
       {/* Compact Header with Plan */}
-      <div className="sticky top-16 z-40 bg-background border-b">
-        <div className="container mx-auto px-4 py-3">
+      <div className="sticky top-16 z-40 bg-background border-b shadow-sm">
+        <div className="max-w-6xl mx-auto px-4 md:px-6 py-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <Badge variant="secondary" className="text-xs">
@@ -887,9 +887,9 @@ const AppPage = () => {
         </div>
       </div>
         
-      <div className="container mx-auto px-4 py-6 max-w-4xl pt-6">
+      <main className="max-w-6xl mx-auto px-4 md:px-6 py-8 space-y-6 pt-8">
         {/* Onboarding Checklist */}
-        <OnboardingChecklist 
+        <OnboardingChecklist
           hasBioCompleted={hasBioCompleted}
           hasImoveis={hasImoveis}
           hasTestedWebhook={hasTestedWebhook}
@@ -897,9 +897,10 @@ const AppPage = () => {
         />
 
         {/* Seus Links Section */}
-        <Card className="mb-6">
+        <Card className="shadow-sm rounded-xl">
           <CardHeader className="pb-4">
-            <CardTitle className="text-lg">Seus Links</CardTitle>
+            <CardTitle className="text-lg font-semibold">Seus Links</CardTitle>
+            <CardDescription className="text-sm">Compartilhe seu perfil profissional</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
@@ -1098,7 +1099,7 @@ const AppPage = () => {
             />
           </div>
         )}
-      </div>
+      </main>
     </div>
   );
 };

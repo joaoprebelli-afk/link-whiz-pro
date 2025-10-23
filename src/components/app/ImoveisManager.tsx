@@ -47,7 +47,7 @@ const tiposImoveis = [
   "Terreno",
   "Sobrado",
   "Cobertura",
-  "Kitnet",
+  "Studio",
   "Chácara",
   "Fazenda",
   "Comercial",
@@ -75,8 +75,9 @@ export const ImoveisManager = ({ userId, userPlan = 'gratuito' }: ImoveisManager
     andar: "",
     vagas: "",
     mobilia: "",
-    walk_score: "",
-    transporte_proximo: ""
+    transporte_proximo: "",
+    condominio: "",
+    iptu: ""
   });
 
   useEffect(() => {
@@ -186,7 +187,6 @@ export const ImoveisManager = ({ userId, userPlan = 'gratuito' }: ImoveisManager
         andar: formData.andar || null,
         vagas: formData.vagas ? parseInt(formData.vagas) : null,
         mobilia: formData.mobilia || null,
-        walk_score: formData.walk_score ? parseInt(formData.walk_score) : null,
         transporte_proximo: formData.transporte_proximo || null
       };
 
@@ -259,8 +259,9 @@ export const ImoveisManager = ({ userId, userPlan = 'gratuito' }: ImoveisManager
       andar: imovel.andar || "",
       vagas: imovel.vagas?.toString() || "",
       mobilia: imovel.mobilia || "",
-      walk_score: imovel.walk_score?.toString() || "",
-      transporte_proximo: imovel.transporte_proximo || ""
+      transporte_proximo: imovel.transporte_proximo || "",
+      condominio: "",
+      iptu: ""
     });
     setPreviewUrls(imovel.fotos || []);
     setIsDialogOpen(true);
@@ -315,8 +316,9 @@ export const ImoveisManager = ({ userId, userPlan = 'gratuito' }: ImoveisManager
       andar: "",
       vagas: "",
       mobilia: "",
-      walk_score: "",
-      transporte_proximo: ""
+      transporte_proximo: "",
+      condominio: "",
+      iptu: ""
     });
     setPreviewUrls([]);
     setEditingImovel(null);
@@ -351,15 +353,15 @@ export const ImoveisManager = ({ userId, userPlan = 'gratuito' }: ImoveisManager
       {/* Premium Feature Reminder */}
       <PremiumFeatureReminder feature="imoveis" userPlan={userPlan} />
       
-      <Card>
+      <Card className="shadow-sm rounded-xl">
       <CardHeader>
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <CardTitle className="flex items-center gap-2">
+            <CardTitle className="flex items-center gap-2 font-semibold">
               🏠 Meus Imóveis
             </CardTitle>
             <CardDescription>
-              Gerencie seus imóveis anunciados
+              Gerencie os imóveis disponíveis no seu portfólio
             </CardDescription>
           </div>
           <Dialog open={isDialogOpen} onOpenChange={handleDialogOpenChange}>
@@ -531,7 +533,7 @@ export const ImoveisManager = ({ userId, userPlan = 'gratuito' }: ImoveisManager
                     </div>
 
                     <div>
-                      <Label htmlFor="mobilia">Mobília</Label>
+                      <Label htmlFor="mobilia">Mobiliado</Label>
                       <Select
                         value={formData.mobilia}
                         onValueChange={(value) => setFormData({ ...formData, mobilia: value })}
@@ -540,42 +542,60 @@ export const ImoveisManager = ({ userId, userPlan = 'gratuito' }: ImoveisManager
                           <SelectValue placeholder="Selecione" />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="Mobiliado">Mobiliado</SelectItem>
+                          <SelectItem value="Sim">Sim</SelectItem>
+                          <SelectItem value="Não">Não</SelectItem>
                           <SelectItem value="Semi-mobiliado">Semi-mobiliado</SelectItem>
-                          <SelectItem value="Sem mobília">Sem mobília</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
                   </div>
                 </div>
 
-                {/* Indicadores de qualidade (opcional) */}
+                {/* Custos Adicionais */}
                 <div className="space-y-4 border-t pt-4">
-                  <h3 className="font-semibold text-sm">📈 Indicadores de Qualidade (Opcional)</h3>
+                  <h3 className="font-semibold text-sm">💰 Custos Adicionais (Opcional)</h3>
                   
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <Label htmlFor="walk_score">Walk Score (0-100)</Label>
+                      <Label htmlFor="condominio">Condomínio (R$)</Label>
                       <Input
-                        id="walk_score"
+                        id="condominio"
                         type="number"
+                        step="0.01"
                         min="0"
-                        max="100"
-                        value={formData.walk_score}
-                        onChange={(e) => setFormData({ ...formData, walk_score: e.target.value })}
-                        placeholder="0"
+                        value={formData.condominio}
+                        onChange={(e) => setFormData({ ...formData, condominio: e.target.value })}
+                        placeholder="0.00"
                       />
                     </div>
 
                     <div>
-                      <Label htmlFor="transporte_proximo">Transporte Próximo</Label>
+                      <Label htmlFor="iptu">IPTU (R$)</Label>
                       <Input
-                        id="transporte_proximo"
-                        value={formData.transporte_proximo}
-                        onChange={(e) => setFormData({ ...formData, transporte_proximo: e.target.value })}
-                        placeholder="Ex: Próximo ao metrô"
+                        id="iptu"
+                        type="number"
+                        step="0.01"
+                        min="0"
+                        value={formData.iptu}
+                        onChange={(e) => setFormData({ ...formData, iptu: e.target.value })}
+                        placeholder="0.00"
                       />
                     </div>
+                  </div>
+                </div>
+
+                {/* Localização */}
+                <div className="space-y-4 border-t pt-4">
+                  <h3 className="font-semibold text-sm">📍 Localização (Opcional)</h3>
+                  
+                  <div>
+                    <Label htmlFor="transporte_proximo">Transporte Próximo</Label>
+                    <Input
+                      id="transporte_proximo"
+                      value={formData.transporte_proximo}
+                      onChange={(e) => setFormData({ ...formData, transporte_proximo: e.target.value })}
+                      placeholder="Ex: Próximo ao metrô Tatuapé"
+                    />
                   </div>
                 </div>
 

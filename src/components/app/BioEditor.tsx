@@ -272,12 +272,20 @@ export const BioEditor = ({ userId, userPlan }: BioEditorProps) => {
 
   return (
     <TooltipProvider>
-      <div className="space-y-4">
+      <div className="space-y-6">
+        {/* Header da Bio */}
+        <div className="space-y-2">
+          <h2 className="text-2xl font-bold text-slate-900 dark:text-white">Monte sua Bio Profissional</h2>
+          <p className="text-sm text-slate-600 dark:text-slate-400">
+            Estas informações serão exibidas no seu perfil público. Quanto mais completo, mais credibilidade você transmite.
+          </p>
+        </div>
+
         {/* Informações Básicas */}
-        <Card>
+        <Card className="shadow-sm rounded-xl">
           <CardHeader className="pb-4">
             <div className="flex items-center gap-2">
-              <CardTitle className="text-lg">Informações Básicas</CardTitle>
+              <CardTitle className="text-lg font-semibold">Informações Básicas</CardTitle>
               <Tooltip>
                 <TooltipTrigger>
                   <HelpCircle className="w-4 h-4 text-muted-foreground" />
@@ -296,7 +304,7 @@ export const BioEditor = ({ userId, userPlan }: BioEditorProps) => {
                 value={formData.creci}
                 onChange={(e) => setFormData(prev => ({ ...prev, creci: e.target.value }))}
                 disabled={isPlanFree}
-                placeholder="Ex: CRECI 12345-F"
+                placeholder="Ex: 12345-F/SP"
                 className="mt-1"
               />
             </div>
@@ -309,7 +317,7 @@ export const BioEditor = ({ userId, userPlan }: BioEditorProps) => {
                   value={formData.cidade}
                   onChange={(e) => setFormData(prev => ({ ...prev, cidade: e.target.value }))}
                   disabled={isPlanFree}
-                  placeholder="São Paulo"
+                  placeholder="Ex: São Paulo - SP"
                   className="mt-1"
                 />
               </div>
@@ -337,10 +345,10 @@ export const BioEditor = ({ userId, userPlan }: BioEditorProps) => {
         </Card>
 
         {/* Áreas de Atuação */}
-        <Card>
+        <Card className="shadow-sm rounded-xl">
           <CardHeader className="pb-4">
             <div className="flex items-center gap-2">
-              <CardTitle className="text-lg">Áreas de Atuação</CardTitle>
+              <CardTitle className="text-lg font-semibold">Áreas de Atuação</CardTitle>
               <Tooltip>
                 <TooltipTrigger>
                   <HelpCircle className="w-4 h-4 text-muted-foreground" />
@@ -407,10 +415,10 @@ export const BioEditor = ({ userId, userPlan }: BioEditorProps) => {
         </Card>
 
         {/* Especialidades / Segmentos */}
-        <Card>
+        <Card className="shadow-sm rounded-xl">
           <CardHeader className="pb-4">
             <div className="flex items-center gap-2">
-              <CardTitle className="text-lg">Especialidades / Segmentos</CardTitle>
+              <CardTitle className="text-lg font-semibold">Especialidades / Segmentos</CardTitle>
               <Tooltip>
                 <TooltipTrigger>
                   <HelpCircle className="w-4 h-4 text-muted-foreground" />
@@ -477,10 +485,10 @@ export const BioEditor = ({ userId, userPlan }: BioEditorProps) => {
         </Card>
 
         {/* Sobre Mim */}
-        <Card>
+        <Card className="shadow-sm rounded-xl">
           <CardHeader className="pb-4">
             <div className="flex items-center gap-2">
-              <CardTitle className="text-lg">Sobre Mim</CardTitle>
+              <CardTitle className="text-lg font-semibold">Sobre Mim</CardTitle>
               <Tooltip>
                 <TooltipTrigger>
                   <HelpCircle className="w-4 h-4 text-muted-foreground" />
@@ -496,7 +504,7 @@ export const BioEditor = ({ userId, userPlan }: BioEditorProps) => {
               value={formData.bio_text}
               onChange={(e) => setFormData(prev => ({ ...prev, bio_text: e.target.value }))}
               disabled={isPlanFree}
-              placeholder="Conte um pouco sobre sua experiência e o que te motiva como corretor."
+              placeholder="Conte brevemente sua experiência e o que te motiva como corretor(a)."
               rows={5}
               className="resize-none"
             />
@@ -504,10 +512,10 @@ export const BioEditor = ({ userId, userPlan }: BioEditorProps) => {
         </Card>
 
         {/* Redes Sociais */}
-        <Card>
+        <Card className="shadow-sm rounded-xl">
           <CardHeader className="pb-4">
             <div className="flex items-center gap-2">
-              <CardTitle className="text-lg">Redes Sociais (opcional)</CardTitle>
+              <CardTitle className="text-lg font-semibold">Redes Sociais (opcional)</CardTitle>
               <Tooltip>
                 <TooltipTrigger>
                   <HelpCircle className="w-4 h-4 text-muted-foreground" />
@@ -561,11 +569,11 @@ export const BioEditor = ({ userId, userPlan }: BioEditorProps) => {
         <Button 
           onClick={handleSave} 
           disabled={saving || isPlanFree}
-          className="w-full"
+          className="w-full bg-emerald-600 hover:bg-emerald-700"
           size="lg"
         >
           {saving && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-          Salvar Bio e Atualizar Página Pública
+          💾 Salvar e atualizar meu perfil público
         </Button>
       </div>
     </TooltipProvider>
