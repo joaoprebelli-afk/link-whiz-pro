@@ -259,7 +259,7 @@ const AppPage = () => {
       .toLowerCase()
       .normalize("NFD")
       .replace(/[\u0300-\u036f]/g, "") // Remove acentos
-      .replace(/[^a-z0-9\s-]/g, "") // Remove caracteres especiais
+      .replace(/[^a-z0-9._\s-]/g, "") // Permite letras minúsculas, números, pontos, underscores, hífens e espaços
       .replace(/\s+/g, "-") // Substitui espaços por hífens
       .replace(/-+/g, "-") // Remove hífens duplicados
       .replace(/^-|-$/g, ""); // Remove hífens do início/fim
@@ -651,7 +651,7 @@ const AppPage = () => {
                       </span>
                       <Input
                         id="slug"
-                        placeholder="Simone Corretora Imóveis"
+                        placeholder="Exemplo: joao-silva , joao.corretor"
                         value={formData.slug}
                         onChange={(e) => setFormData({...formData, slug: e.target.value})}
                         className={`rounded-l-none ${slugAvailable === false ? "border-red-500" : slugAvailable === true ? "border-green-500" : ""}`}
@@ -673,7 +673,7 @@ const AppPage = () => {
                       <p className="text-xs text-destructive mt-2">{errors.slug}</p>
                     )}
                     <p className="text-xs text-muted-foreground mt-2">
-                      💡 Recomendamos usar apenas seu primeiro nome e sobrenome (ex: simone-silva)
+                      💡 Use letras minúsculas, números, pontos, underscores e hífens (ex: joao.prebelli ou joao_corretor)
                     </p>
                   </div>
 
