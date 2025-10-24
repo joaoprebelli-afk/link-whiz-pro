@@ -22,7 +22,13 @@ export type Database = {
           last_utm_source: string | null
           last_view_at: string | null
           link_id: string
-          page_views: number
+          period_end: string | null
+          period_start: string | null
+          profile_id: string | null
+          total_imovel_clicks: number | null
+          total_leads: number | null
+          total_page_views: number
+          total_whatsapp_clicks: number | null
           updated_at: string
           vcard_downloads: number
           whatsapp_clicks: number
@@ -34,7 +40,13 @@ export type Database = {
           last_utm_source?: string | null
           last_view_at?: string | null
           link_id: string
-          page_views?: number
+          period_end?: string | null
+          period_start?: string | null
+          profile_id?: string | null
+          total_imovel_clicks?: number | null
+          total_leads?: number | null
+          total_page_views?: number
+          total_whatsapp_clicks?: number | null
           updated_at?: string
           vcard_downloads?: number
           whatsapp_clicks?: number
@@ -46,7 +58,13 @@ export type Database = {
           last_utm_source?: string | null
           last_view_at?: string | null
           link_id?: string
-          page_views?: number
+          period_end?: string | null
+          period_start?: string | null
+          profile_id?: string | null
+          total_imovel_clicks?: number | null
+          total_leads?: number | null
+          total_page_views?: number
+          total_whatsapp_clicks?: number | null
           updated_at?: string
           vcard_downloads?: number
           whatsapp_clicks?: number
@@ -59,42 +77,61 @@ export type Database = {
             referencedRelation: "links"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "analytics_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
         ]
       }
       campaigns: {
         Row: {
           amount_invested: number
+          auto_generated: boolean | null
+          budget: number | null
           clicks: number
           created_at: string
           fee: number
           id: string
           impressions: number
           leads: number
+          performance_metrics: Json | null
           plan: string
+          platform: string | null
           roi_estimated: number
           user_id: string
         }
         Insert: {
           amount_invested?: number
+          auto_generated?: boolean | null
+          budget?: number | null
           clicks?: number
           created_at?: string
           fee?: number
           id?: string
           impressions?: number
           leads?: number
+          performance_metrics?: Json | null
           plan: string
+          platform?: string | null
           roi_estimated?: number
           user_id: string
         }
         Update: {
           amount_invested?: number
+          auto_generated?: boolean | null
+          budget?: number | null
           clicks?: number
           created_at?: string
           fee?: number
           id?: string
           impressions?: number
           leads?: number
+          performance_metrics?: Json | null
           plan?: string
+          platform?: string | null
           roi_estimated?: number
           user_id?: string
         }
@@ -110,39 +147,54 @@ export type Database = {
       }
       feedbacks: {
         Row: {
+          approved: boolean | null
+          comment: string | null
           created_at: string
           data_envio: string
           email: string
-          feedback_faltando: string | null
-          feedback_gostou: string | null
-          feedback_melhorar: string | null
+          faltando: string | null
           id: string
+          melhorar: string | null
           nome: string
           plano: string
+          prosseguir: string | null
+          rating: number | null
+          reviewer_name: string | null
+          reviewer_photo: string | null
           user_id: string
         }
         Insert: {
+          approved?: boolean | null
+          comment?: string | null
           created_at?: string
           data_envio?: string
           email: string
-          feedback_faltando?: string | null
-          feedback_gostou?: string | null
-          feedback_melhorar?: string | null
+          faltando?: string | null
           id?: string
+          melhorar?: string | null
           nome: string
           plano?: string
+          prosseguir?: string | null
+          rating?: number | null
+          reviewer_name?: string | null
+          reviewer_photo?: string | null
           user_id: string
         }
         Update: {
+          approved?: boolean | null
+          comment?: string | null
           created_at?: string
           data_envio?: string
           email?: string
-          feedback_faltando?: string | null
-          feedback_gostou?: string | null
-          feedback_melhorar?: string | null
+          faltando?: string | null
           id?: string
+          melhorar?: string | null
           nome?: string
           plano?: string
+          prosseguir?: string | null
+          rating?: number | null
+          reviewer_name?: string | null
+          reviewer_photo?: string | null
           user_id?: string
         }
         Relationships: []
@@ -154,20 +206,29 @@ export type Database = {
           bairro: string | null
           banheiros: number | null
           cidade: string | null
+          condominio: number | null
           corretor_id: string
           created_at: string
           descricao: string | null
+          featured_until: string | null
           fotos: string[] | null
           id: string
+          iptu: number | null
+          is_featured: boolean | null
+          latitude: number | null
+          longitude: number | null
           metragem: number | null
           mobilia: string | null
           preco: number
           quartos: number | null
+          status: Database["public"]["Enums"]["imovel_status"] | null
+          tags: Json | null
           tipo: string
           titulo: string
           transporte_proximo: string | null
           updated_at: string
           vagas: number | null
+          views_count: number | null
           walk_score: number | null
         }
         Insert: {
@@ -176,20 +237,29 @@ export type Database = {
           bairro?: string | null
           banheiros?: number | null
           cidade?: string | null
+          condominio?: number | null
           corretor_id: string
           created_at?: string
           descricao?: string | null
+          featured_until?: string | null
           fotos?: string[] | null
           id?: string
+          iptu?: number | null
+          is_featured?: boolean | null
+          latitude?: number | null
+          longitude?: number | null
           metragem?: number | null
           mobilia?: string | null
           preco: number
           quartos?: number | null
+          status?: Database["public"]["Enums"]["imovel_status"] | null
+          tags?: Json | null
           tipo: string
           titulo: string
           transporte_proximo?: string | null
           updated_at?: string
           vagas?: number | null
+          views_count?: number | null
           walk_score?: number | null
         }
         Update: {
@@ -198,20 +268,29 @@ export type Database = {
           bairro?: string | null
           banheiros?: number | null
           cidade?: string | null
+          condominio?: number | null
           corretor_id?: string
           created_at?: string
           descricao?: string | null
+          featured_until?: string | null
           fotos?: string[] | null
           id?: string
+          iptu?: number | null
+          is_featured?: boolean | null
+          latitude?: number | null
+          longitude?: number | null
           metragem?: number | null
           mobilia?: string | null
           preco?: number
           quartos?: number | null
+          status?: Database["public"]["Enums"]["imovel_status"] | null
+          tags?: Json | null
           tipo?: string
           titulo?: string
           transporte_proximo?: string | null
           updated_at?: string
           vagas?: number | null
+          views_count?: number | null
           walk_score?: number | null
         }
         Relationships: [
@@ -226,45 +305,69 @@ export type Database = {
       }
       leads: {
         Row: {
+          auto_action: string | null
           budget: number | null
           corretor_id: string
           created_at: string
           financiamento_aprovado: boolean | null
+          follow_up_notes: string | null
           id: string
+          interest: string | null
+          last_contact_at: string | null
           mensagem_inicial: string | null
+          next_follow_up: string | null
           nome: string
           observacoes: string | null
           origem: string | null
+          origin_logo: string | null
+          priority: Database["public"]["Enums"]["lead_priority"] | null
+          prospect_date: string | null
           status: string
           telefone: string
           updated_at: string
           valor_entrada: number | null
         }
         Insert: {
+          auto_action?: string | null
           budget?: number | null
           corretor_id: string
           created_at?: string
           financiamento_aprovado?: boolean | null
+          follow_up_notes?: string | null
           id?: string
+          interest?: string | null
+          last_contact_at?: string | null
           mensagem_inicial?: string | null
+          next_follow_up?: string | null
           nome: string
           observacoes?: string | null
           origem?: string | null
+          origin_logo?: string | null
+          priority?: Database["public"]["Enums"]["lead_priority"] | null
+          prospect_date?: string | null
           status?: string
           telefone: string
           updated_at?: string
           valor_entrada?: number | null
         }
         Update: {
+          auto_action?: string | null
           budget?: number | null
           corretor_id?: string
           created_at?: string
           financiamento_aprovado?: boolean | null
+          follow_up_notes?: string | null
           id?: string
+          interest?: string | null
+          last_contact_at?: string | null
           mensagem_inicial?: string | null
+          next_follow_up?: string | null
           nome?: string
           observacoes?: string | null
           origem?: string | null
+          origin_logo?: string | null
+          priority?: Database["public"]["Enums"]["lead_priority"] | null
+          prospect_date?: string | null
           status?: string
           telefone?: string
           updated_at?: string
@@ -289,13 +392,15 @@ export type Database = {
           expires_at: string | null
           id: string
           is_primary: boolean
+          is_verified: boolean | null
           message: string | null
-          phone_number: string
+          share_count: number | null
           slug: string
           target_path: string | null
           type: Database["public"]["Enums"]["link_type"]
           user_id: string
           vcard_url: string | null
+          whatsapp_number: string
         }
         Insert: {
           alias?: string | null
@@ -305,13 +410,15 @@ export type Database = {
           expires_at?: string | null
           id?: string
           is_primary?: boolean
+          is_verified?: boolean | null
           message?: string | null
-          phone_number: string
+          share_count?: number | null
           slug: string
           target_path?: string | null
           type?: Database["public"]["Enums"]["link_type"]
           user_id: string
           vcard_url?: string | null
+          whatsapp_number: string
         }
         Update: {
           alias?: string | null
@@ -321,13 +428,15 @@ export type Database = {
           expires_at?: string | null
           id?: string
           is_primary?: boolean
+          is_verified?: boolean | null
           message?: string | null
-          phone_number?: string
+          share_count?: number | null
           slug?: string
           target_path?: string | null
           type?: Database["public"]["Enums"]["link_type"]
           user_id?: string
           vcard_url?: string | null
+          whatsapp_number?: string
         }
         Relationships: []
       }
@@ -335,53 +444,86 @@ export type Database = {
         Row: {
           areas_atuacao: string[] | null
           avatar_url: string | null
+          badges: Json | null
+          banner_photo: string | null
           bio_text: string | null
           cidade: string | null
+          contact_button_text: string | null
           created_at: string
           creci: string | null
           email: string
           full_name: string | null
+          headline: string | null
           id: string
           plan: string | null
+          profile_photo: string | null
           redes: Json | null
+          redirect_url: string | null
+          response_time: string | null
           segmentos: string[] | null
+          show_reviews: boolean | null
           subscription_expires_at: string | null
           subscription_status: string
           updated_at: string
+          verified: boolean | null
+          video_url: string | null
+          whatsapp_number: string | null
         }
         Insert: {
           areas_atuacao?: string[] | null
           avatar_url?: string | null
+          badges?: Json | null
+          banner_photo?: string | null
           bio_text?: string | null
           cidade?: string | null
+          contact_button_text?: string | null
           created_at?: string
           creci?: string | null
           email: string
           full_name?: string | null
+          headline?: string | null
           id: string
           plan?: string | null
+          profile_photo?: string | null
           redes?: Json | null
+          redirect_url?: string | null
+          response_time?: string | null
           segmentos?: string[] | null
+          show_reviews?: boolean | null
           subscription_expires_at?: string | null
           subscription_status?: string
           updated_at?: string
+          verified?: boolean | null
+          video_url?: string | null
+          whatsapp_number?: string | null
         }
         Update: {
           areas_atuacao?: string[] | null
           avatar_url?: string | null
+          badges?: Json | null
+          banner_photo?: string | null
           bio_text?: string | null
           cidade?: string | null
+          contact_button_text?: string | null
           created_at?: string
           creci?: string | null
           email?: string
           full_name?: string | null
+          headline?: string | null
           id?: string
           plan?: string | null
+          profile_photo?: string | null
           redes?: Json | null
+          redirect_url?: string | null
+          response_time?: string | null
           segmentos?: string[] | null
+          show_reviews?: boolean | null
           subscription_expires_at?: string | null
           subscription_status?: string
           updated_at?: string
+          verified?: boolean | null
+          video_url?: string | null
+          whatsapp_number?: string | null
         }
         Relationships: []
       }
@@ -404,10 +546,7 @@ export type Database = {
           phone_number: string
         }[]
       }
-      get_plan_limits: {
-        Args: { user_plan: string }
-        Returns: Json
-      }
+      get_plan_limits: { Args: { user_plan: string }; Returns: Json }
       get_public_link_and_profile: {
         Args: { alias_text?: string; slug_text: string }
         Returns: {
@@ -428,43 +567,49 @@ export type Database = {
           vcard_url: string
         }[]
       }
-      increment_link_clicks: {
-        Args: { link_slug: string }
-        Returns: undefined
-      }
-      increment_page_views: {
-        Args:
-          | { link_alias?: string; link_slug: string }
-          | {
+      increment_link_clicks: { Args: { link_slug: string }; Returns: undefined }
+      increment_page_views:
+        | { Args: { link_slug: string }; Returns: undefined }
+        | {
+            Args: { link_alias?: string; link_slug: string }
+            Returns: undefined
+          }
+        | {
+            Args: {
               link_alias?: string
               link_slug: string
               utm_source_param?: string
             }
-          | { link_slug: string }
-        Returns: undefined
-      }
-      increment_vcard_downloads: {
-        Args:
-          | { link_alias?: string; link_slug: string }
-          | {
+            Returns: undefined
+          }
+      increment_vcard_downloads:
+        | { Args: { link_slug: string }; Returns: undefined }
+        | {
+            Args: { link_alias?: string; link_slug: string }
+            Returns: undefined
+          }
+        | {
+            Args: {
               link_alias?: string
               link_slug: string
               utm_source_param?: string
             }
-          | { link_slug: string }
-        Returns: undefined
-      }
-      increment_whatsapp_clicks: {
-        Args:
-          | { link_alias?: string; link_slug: string }
-          | {
+            Returns: undefined
+          }
+      increment_whatsapp_clicks:
+        | { Args: { link_slug: string }; Returns: undefined }
+        | {
+            Args: { link_alias?: string; link_slug: string }
+            Returns: undefined
+          }
+        | {
+            Args: {
               link_alias?: string
               link_slug: string
               utm_source_param?: string
             }
-          | { link_slug: string }
-        Returns: undefined
-      }
+            Returns: undefined
+          }
       suggest_unique_slug: {
         Args: { p_base_slug: string; p_first_name: string }
         Returns: string
@@ -475,6 +620,8 @@ export type Database = {
       }
     }
     Enums: {
+      imovel_status: "disponivel" | "vendido" | "em_negociacao"
+      lead_priority: "baixa" | "media" | "alta"
       link_type: "primary" | "alias" | "vanity"
     }
     CompositeTypes: {
@@ -603,6 +750,8 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      imovel_status: ["disponivel", "vendido", "em_negociacao"],
+      lead_priority: ["baixa", "media", "alta"],
       link_type: ["primary", "alias", "vanity"],
     },
   },
