@@ -26,14 +26,14 @@ export const MetricsTab = ({ userId, linkId }: MetricsTabProps) => {
       try {
         const { data } = await supabase
           .from('analytics')
-          .select('whatsapp_clicks, page_views, vcard_downloads')
+          .select('whatsapp_clicks, total_page_views, vcard_downloads')
           .eq('link_id', linkId)
           .maybeSingle();
 
         if (data) {
           setMetrics({
             whatsappClicks: data.whatsapp_clicks || 0,
-            pageViews: data.page_views || 0,
+            pageViews: data.total_page_views || 0,
             vcardDownloads: data.vcard_downloads || 0
           });
         }

@@ -38,7 +38,7 @@ const linkSchema = z.object({
 interface Link {
   id: string;
   slug: string;
-  phone_number: string;
+  whatsapp_number: string;
   message: string | null;
   is_primary: boolean;
   click_count: number;
@@ -106,7 +106,7 @@ const AppPage = () => {
           const mockLink: Link = {
             id: 'preview-link-id',
             slug: 'meu-link-exemplo',
-            phone_number: '+5511999999999',
+            whatsapp_number: '+5511999999999',
             message: 'Olá! Vi seu anúncio e gostaria de saber mais informações.',
             is_primary: true,
             click_count: 42
@@ -365,7 +365,7 @@ const AppPage = () => {
         .from('links')
         .insert({
           slug: normalizedSlug,
-          phone_number: fullPhone,
+          whatsapp_number: fullPhone,
           message: formData.message || null,
           email_profissional: formData.email_profissional || null,
           user_id: user.id,
@@ -380,7 +380,7 @@ const AppPage = () => {
       // Cria registro de analytics automaticamente
       await supabase.from('analytics').insert({
         link_id: newLink.id,
-        page_views: 0,
+        total_page_views: 0,
         whatsapp_clicks: 0,
         vcard_downloads: 0
       });

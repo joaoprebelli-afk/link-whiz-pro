@@ -552,19 +552,27 @@ export type Database = {
         Returns: {
           areas_atuacao: string[]
           avatar_url: string
+          badges: Json
+          banner_photo: string
           bio_text: string
           cidade: string
           creci: string
           full_name: string
+          headline: string
           message: string
           phone_number: string
           plan: string
+          profile_photo: string
           redes: Json
+          response_time: string
           segmentos: string[]
           slug: string
           target_path: string
           type: Database["public"]["Enums"]["link_type"]
           vcard_url: string
+          verified: boolean
+          video_url: string
+          whatsapp_number: string
         }[]
       }
       increment_link_clicks: { Args: { link_slug: string }; Returns: undefined }

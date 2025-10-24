@@ -85,7 +85,7 @@ export const AliasManager = ({ userId, userPlan, primarySlug, onAliasesChange }:
           type: 'alias',
           slug: primarySlug,
           alias: normalizedAlias,
-          phone_number: '', // Will be set later if needed
+          whatsapp_number: '', // Will be set later if needed
         })
         .select()
         .single();

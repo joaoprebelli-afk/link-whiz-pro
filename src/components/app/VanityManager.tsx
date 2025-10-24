@@ -93,7 +93,7 @@ export const VanityManager = ({ userId, userPlan, primarySlug, aliases }: Vanity
           type: 'vanity',
           slug: normalizedSlug,
           target_path: targetPath,
-          phone_number: '', // Not used for vanity
+          whatsapp_number: '', // Not used for vanity
         })
         .select()
         .single();
