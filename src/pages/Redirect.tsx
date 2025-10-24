@@ -2,10 +2,14 @@ import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { BioSection } from "@/components/app/BioSection";
 import { ImoveisPublicos } from "@/components/app/ImoveisPublicos";
 import { ImovelPatrocinado } from "@/components/app/ImovelPatrocinado";
-import { MessageSquare, Download } from "lucide-react";
+import { ReviewsSection } from "@/components/app/ReviewsSection";
+import { VideoModal } from "@/components/app/VideoModal";
+import { MessageSquare, Download, CheckCircle2, Video, Eye, Instagram, Facebook, Linkedin, Globe } from "lucide-react";
+import { Helmet } from "react-helmet";
 
 const Redirect = () => {
   const { slug } = useParams();
@@ -14,7 +18,10 @@ const Redirect = () => {
   const [profile, setProfile] = useState<any>(null);
   const [imoveis, setImoveis] = useState<any[]>([]);
   const [imovelPatrocinado, setImovelPatrocinado] = useState<any>(null);
+  const [reviews, setReviews] = useState<any[]>([]);
+  const [analytics, setAnalytics] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [showVideoModal, setShowVideoModal] = useState(false);
 
   // Parse slug and alias from URL
   const pathParts = window.location.pathname.split('/').filter(Boolean);
@@ -83,7 +90,7 @@ const Redirect = () => {
           slug: linkInfo.slug
         });
 
-        // Set profile data
+        // Set profile data with new fields
         setProfile({
           full_name: linkInfo.full_name,
           avatar_url: linkInfo.avatar_url,
@@ -93,7 +100,15 @@ const Redirect = () => {
           areas_atuacao: linkInfo.areas_atuacao,
           segmentos: linkInfo.segmentos,
           bio_text: linkInfo.bio_text,
-          redes: linkInfo.redes
+          redes: linkInfo.redes,
+          profile_photo: linkInfo.profile_photo,
+          banner_photo: linkInfo.banner_photo,
+          headline: linkInfo.headline,
+          verified: linkInfo.verified,
+          response_time: linkInfo.response_time,
+          video_url: linkInfo.video_url,
+          badges: linkInfo.badges,
+          whatsapp_number: linkInfo.whatsapp_number
         });
 
         // Increment page views with UTM tracking
@@ -111,6 +126,8 @@ const Redirect = () => {
           .maybeSingle();
 
         if (linkUserData) {
+          const userId = linkUserData.user_id;
+          
           // Fetch imóvel patrocinado (1 imóvel) for Starter plan (temporarily Free during beta)
           const planLower = linkInfo.plan?.toLowerCase() || '';
           const canShowPatrocinado = ['starter', 'pro', 'master', 'free', 'gratuito'].includes(planLower);
@@ -118,9 +135,10 @@ const Redirect = () => {
           if (canShowPatrocinado) {
             const { data: patrocinado } = await supabase
               .from('imoveis')
-              .select('id, titulo, tipo, preco, bairro, cidade, descricao, fotos, quartos, banheiros, metragem, andar, vagas, mobilia, walk_score, transporte_proximo')
-              .eq('corretor_id', linkUserData.user_id)
+              .select('id, titulo, tipo, preco, bairro, cidade, descricao, fotos, quartos, banheiros, metragem, andar, vagas, mobilia, transporte_proximo, is_featured, condominio, iptu')
+              .eq('corretor_id', userId)
               .eq('ativo', true)
+              .order('is_featured', { ascending: false })
               .order('created_at', { ascending: false })
               .limit(1)
               .maybeSingle();
@@ -132,14 +150,35 @@ const Redirect = () => {
           if (['pro', 'master'].includes(planLower)) {
             const { data: imoveisData } = await supabase
               .from('imoveis')
-              .select('id, titulo, tipo, preco, bairro, cidade, fotos')
-              .eq('corretor_id', linkUserData.user_id)
+              .select('id, titulo, tipo, preco, bairro, cidade, fotos, is_featured, quartos, banheiros, vagas')
+              .eq('corretor_id', userId)
               .eq('ativo', true)
-              .order('created_at', { ascending: false })
+              .order('is_featured', { ascending: false })
+              .order('updated_at', { ascending: false })
               .limit(5);
 
             setImoveis(imoveisData || []);
           }
+
+          // Fetch reviews (approved only)
+          const { data: reviewsData } = await supabase
+            .from('feedbacks')
+            .select('id, reviewer_name, reviewer_photo, rating, comment, created_at')
+            .eq('user_id', userId)
+            .eq('approved', true)
+            .order('created_at', { ascending: false })
+            .limit(10);
+
+          setReviews(reviewsData || []);
+
+          // Fetch analytics for page views
+          const { data: analyticsData } = await supabase
+            .from('analytics')
+            .select('total_page_views, total_whatsapp_clicks')
+            .eq('profile_id', userId)
+            .maybeSingle();
+
+          setAnalytics(analyticsData);
         }
     } catch (err) {
       console.error('Error:', err);
@@ -232,121 +271,289 @@ const Redirect = () => {
     ? profile.full_name.split(' ').map((n: string) => n[0]).join('').toUpperCase().slice(0, 2)
     : '?';
 
+  const profilePhoto = profile?.profile_photo || profile?.avatar_url;
+  const whatsappNumber = profile?.whatsapp_number || linkData?.phone_number;
+
   return (
-    <div className="min-h-screen bg-white text-gray-900 p-4 py-8">
-      <div className="max-w-2xl mx-auto space-y-8">
-        {/* Cabeçalho do Corretor */}
-        <div className="bg-white rounded-2xl shadow-lg p-8 space-y-6">
-          {/* Avatar */}
-          <div className="flex justify-center">
-            <div className="w-32 h-32 rounded-full overflow-hidden border-4 border-[#00ff7f] bg-gray-100 flex items-center justify-center shadow-xl">
-              {profile?.avatar_url ? (
+    <>
+      <Helmet>
+        <title>{profile?.full_name ? `${profile.full_name} - Corretor(a) de Imóveis` : 'Corretor(a) de Imóveis'}</title>
+        <meta name="description" content={profile?.headline || profile?.bio_text?.substring(0, 160) || `Perfil de ${profile?.full_name || 'corretor'} de imóveis em ${profile?.cidade || ''}`} />
+        <meta property="og:title" content={`${profile?.full_name || 'Corretor(a)'} - ImobiZap`} />
+        <meta property="og:description" content={profile?.headline || profile?.bio_text?.substring(0, 160)} />
+        {profile?.banner_photo && <meta property="og:image" content={profile.banner_photo} />}
+        <meta property="og:type" content="profile" />
+      </Helmet>
+
+      <div className="min-h-screen bg-gradient-to-b from-slate-50 to-white">
+        <div className="max-w-4xl mx-auto">
+          {/* Header com Banner e Profile Photo */}
+          <div className="relative">
+            {/* Banner Photo */}
+            {profile?.banner_photo ? (
+              <div className="w-full h-48 md:h-64 overflow-hidden">
                 <img 
-                  src={profile.avatar_url} 
-                  alt={profile.full_name || 'Perfil'} 
+                  src={profile.banner_photo} 
+                  alt="Banner" 
                   className="w-full h-full object-cover"
                 />
-              ) : (
-                <span className="text-3xl text-gray-700 font-semibold">
-                  {initials}
-                </span>
-              )}
+              </div>
+            ) : (
+              <div className="w-full h-48 md:h-64 bg-gradient-to-r from-emerald-500 to-emerald-600" />
+            )}
+
+            {/* Profile Photo Overlay */}
+            <div className="absolute -bottom-16 left-1/2 transform -translate-x-1/2">
+              <div className="relative">
+                <div className="w-32 h-32 rounded-full overflow-hidden border-4 border-white bg-slate-100 flex items-center justify-center shadow-xl">
+                  {profilePhoto ? (
+                    <img 
+                      src={profilePhoto} 
+                      alt={profile?.full_name || 'Perfil'} 
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <span className="text-3xl text-slate-700 font-semibold">
+                      {initials}
+                    </span>
+                  )}
+                </div>
+                {profile?.verified && (
+                  <div className="absolute -bottom-1 -right-1 bg-emerald-500 rounded-full p-1.5 shadow-lg">
+                    <CheckCircle2 className="w-5 h-5 text-white" />
+                  </div>
+                )}
+              </div>
             </div>
           </div>
 
-          {/* Name and Title */}
-          <div className="text-center space-y-2">
-            <h1 className="text-3xl font-bold text-gray-900">
-              {profile?.full_name || 'Corretor(a)'}
-            </h1>
-            <p className="text-lg text-gray-600 font-medium">Corretor(a) de Imóveis</p>
-            {profile?.cidade && (
-              <p className="text-base text-gray-500 flex items-center justify-center gap-1">
-                📍 {profile.cidade}
-              </p>
-            )}
-            {currentAlias && (
-              <p className="text-sm text-[#00ff7f] font-semibold">
-                #{currentAlias}
-              </p>
-            )}
-          </div>
+          {/* Main Content */}
+          <div className="px-4 md:px-6 space-y-6 pb-12">
+            {/* Name, Headline, Badges */}
+            <div className="pt-20 text-center space-y-4">
+              <div className="space-y-2">
+                <h1 className="text-3xl md:text-4xl font-bold text-slate-900">
+                  {profile?.full_name || 'Corretor(a)'}
+                </h1>
+                {profile?.headline && (
+                  <p className="text-lg text-slate-600 font-medium max-w-2xl mx-auto">
+                    {profile.headline}
+                  </p>
+                )}
+                {profile?.cidade && (
+                  <p className="text-base text-slate-500 flex items-center justify-center gap-1">
+                    📍 {profile.cidade}
+                  </p>
+                )}
+              </div>
 
-          {/* Buttons */}
-          <div className="space-y-3">
-            {linkData.phone_number && (
-              <Button
-                onClick={handleWhatsAppClick}
-                size="lg"
-                className="w-full h-14 text-lg bg-[#25D366] hover:bg-[#20BA5A] text-white rounded-xl shadow-md transition-all hover:scale-105"
-              >
-                <MessageSquare className="w-6 h-6 mr-2" />
-                💬 Falar no WhatsApp
-              </Button>
+              {/* Badges */}
+              {profile?.badges && profile.badges.length > 0 && (
+                <div className="flex flex-wrap gap-2 justify-center">
+                  {profile.badges.map((badge: string, idx: number) => (
+                    <Badge key={idx} variant="secondary" className="px-3 py-1">
+                      {badge}
+                    </Badge>
+                  ))}
+                </div>
+              )}
+
+              {/* Analytics - Page Views */}
+              {analytics?.total_page_views > 0 && (
+                <div className="flex items-center justify-center gap-2 text-sm text-slate-500">
+                  <Eye className="w-4 h-4" />
+                  <span>{analytics.total_page_views} visualizações de perfil</span>
+                </div>
+              )}
+            </div>
+
+            {/* Action Buttons */}
+            <div className="space-y-3 max-w-md mx-auto">
+              {whatsappNumber && (
+                <Button
+                  onClick={handleWhatsAppClick}
+                  size="lg"
+                  className="w-full h-14 text-lg bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl shadow-md transition-all hover:scale-[1.02]"
+                >
+                  <MessageSquare className="w-6 h-6 mr-2" />
+                  📲 Falar no WhatsApp
+                </Button>
+              )}
+
+              <div className="grid grid-cols-2 gap-3">
+                {linkData?.vcard_url && (
+                  <Button
+                    onClick={handleDownloadVCard}
+                    size="lg"
+                    variant="outline"
+                    className="h-12 border-2 border-slate-300 text-slate-700 hover:bg-slate-50 rounded-xl shadow-sm transition-all"
+                  >
+                    <Download className="w-5 h-5 mr-2" />
+                    Salvar Contato
+                  </Button>
+                )}
+
+                {profile?.video_url && (
+                  <Button
+                    onClick={() => setShowVideoModal(true)}
+                    size="lg"
+                    variant="outline"
+                    className="h-12 border-2 border-slate-300 text-slate-700 hover:bg-slate-50 rounded-xl shadow-sm transition-all"
+                  >
+                    <Video className="w-5 h-5 mr-2" />
+                    📸 Vídeo
+                  </Button>
+                )}
+              </div>
+            </div>
+
+            {/* Seção "Sobre o Corretor" */}
+            {profile && (
+              <div className="bg-white rounded-2xl shadow-sm p-6 md:p-8">
+                <h2 className="text-2xl font-bold text-slate-900 mb-6 flex items-center gap-2">
+                  🧭 Sobre o Corretor
+                </h2>
+                
+                <div className="space-y-4">
+                  {/* Quick Info */}
+                  <div className="grid grid-cols-2 md:grid-cols-3 gap-4 pb-4 border-b border-slate-200">
+                    {profile.creci && (
+                      <div>
+                        <p className="text-xs text-slate-500 uppercase tracking-wide">CRECI</p>
+                        <p className="text-sm font-semibold text-slate-900">{profile.creci}</p>
+                      </div>
+                    )}
+                    {profile.response_time && (
+                      <div>
+                        <p className="text-xs text-slate-500 uppercase tracking-wide">Tempo de Resposta</p>
+                        <p className="text-sm font-semibold text-slate-900">{profile.response_time}</p>
+                      </div>
+                    )}
+                    {profile.cidade && (
+                      <div>
+                        <p className="text-xs text-slate-500 uppercase tracking-wide">Localização</p>
+                        <p className="text-sm font-semibold text-slate-900">{profile.cidade}</p>
+                      </div>
+                    )}
+                  </div>
+
+                  <BioSection
+                    creci={profile.creci}
+                    areas_atuacao={profile.areas_atuacao}
+                    segmentos={profile.segmentos}
+                    bio_text={profile.bio_text}
+                    redes={profile.redes}
+                  />
+                </div>
+              </div>
             )}
 
-            {linkData.vcard_url && (
-              <Button
-                onClick={handleDownloadVCard}
-                size="lg"
-                variant="outline"
-                className="w-full h-14 text-lg border-2 border-gray-300 text-gray-700 hover:bg-gray-50 rounded-xl shadow-sm transition-all"
-              >
-                <Download className="w-5 h-5 mr-2" />
-                💾 Salvar Contato
-              </Button>
+            {/* Seção "Imóvel Patrocinado" - Starter plan (temporariamente Free) */}
+            {profile?.plan && ['starter', 'pro', 'master', 'free', 'gratuito'].includes(profile.plan.toLowerCase()) && (
+              <div className="bg-white rounded-2xl shadow-sm p-4 md:p-8">
+                <ImovelPatrocinado
+                  imovel={imovelPatrocinado}
+                  corretorPhone={whatsappNumber}
+                  slug={currentSlug}
+                  alias={currentAlias}
+                  utmSource={utmSource}
+                />
+              </div>
             )}
+
+            {/* Seção "Imóveis em Destaque" - Pro e Master */}
+            {profile?.plan && ['pro', 'master'].includes(profile.plan.toLowerCase()) && imoveis.length > 0 && (
+              <div className="bg-white rounded-2xl shadow-sm p-6 md:p-8">
+                <h2 className="text-2xl font-bold text-slate-900 mb-6 flex items-center gap-2">
+                  🏠 Imóveis em Destaque
+                </h2>
+                <ImoveisPublicos
+                  imoveis={imoveis}
+                  corretorPhone={whatsappNumber}
+                  slug={currentSlug}
+                  alias={currentAlias}
+                  utmSource={utmSource}
+                />
+              </div>
+            )}
+
+            {/* Seção "Avaliações de Clientes" */}
+            {profile?.show_reviews !== false && reviews.length > 0 && (
+              <div className="bg-white rounded-2xl shadow-sm p-6 md:p-8">
+                <h2 className="text-2xl font-bold text-slate-900 mb-6 flex items-center gap-2">
+                  ⭐ Avaliações de Clientes
+                </h2>
+                <ReviewsSection reviews={reviews} />
+              </div>
+            )}
+
+            {/* Rodapé com Redes Sociais */}
+            {profile?.redes && Object.keys(profile.redes).length > 0 && (
+              <div className="bg-white rounded-2xl shadow-sm p-6 text-center space-y-4">
+                <p className="text-sm font-medium text-slate-700">Conecte-se comigo</p>
+                <div className="flex items-center justify-center gap-4">
+                  {profile.redes.instagram && (
+                    <a
+                      href={profile.redes.instagram}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="w-10 h-10 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-white hover:scale-110 transition-transform"
+                    >
+                      <Instagram className="w-5 h-5" />
+                    </a>
+                  )}
+                  {profile.redes.facebook && (
+                    <a
+                      href={profile.redes.facebook}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="w-10 h-10 rounded-full bg-blue-600 flex items-center justify-center text-white hover:scale-110 transition-transform"
+                    >
+                      <Facebook className="w-5 h-5" />
+                    </a>
+                  )}
+                  {profile.redes.linkedin && (
+                    <a
+                      href={profile.redes.linkedin}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="w-10 h-10 rounded-full bg-blue-700 flex items-center justify-center text-white hover:scale-110 transition-transform"
+                    >
+                      <Linkedin className="w-5 h-5" />
+                    </a>
+                  )}
+                  {profile.redes.website && (
+                    <a
+                      href={profile.redes.website}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="w-10 h-10 rounded-full bg-slate-700 flex items-center justify-center text-white hover:scale-110 transition-transform"
+                    >
+                      <Globe className="w-5 h-5" />
+                    </a>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* Footer */}
+            <p className="text-center text-sm text-slate-500 pt-4">
+              Contato criado via <span className="font-semibold text-emerald-600">ImobiZap</span> 💚
+            </p>
           </div>
         </div>
 
-        {/* Seção "Sobre o Corretor" */}
-        {profile && (
-          <div className="bg-white rounded-2xl shadow-lg p-8">
-            <h2 className="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-2">
-              🧑‍💼 Sobre o Corretor
-            </h2>
-            <BioSection
-              creci={profile.creci}
-              areas_atuacao={profile.areas_atuacao}
-              segmentos={profile.segmentos}
-              bio_text={profile.bio_text}
-              redes={profile.redes}
-            />
-          </div>
+        {/* Video Modal */}
+        {profile?.video_url && (
+          <VideoModal
+            isOpen={showVideoModal}
+            onClose={() => setShowVideoModal(false)}
+            videoUrl={profile.video_url}
+            realtorName={profile.full_name || 'Corretor(a)'}
+          />
         )}
-
-        {/* Seção "Imóvel Patrocinado" - Starter plan (temporariamente Free) */}
-        {profile?.plan && ['starter', 'pro', 'master', 'free', 'gratuito'].includes(profile.plan.toLowerCase()) && (
-          <div className="bg-white rounded-2xl shadow-lg p-4 sm:p-8 w-full">
-            <ImovelPatrocinado
-              imovel={imovelPatrocinado}
-              corretorPhone={linkData.phone_number}
-              slug={currentSlug}
-              alias={currentAlias}
-              utmSource={utmSource}
-            />
-          </div>
-        )}
-
-        {/* Seção "Imóveis em Destaque" - Pro e Master */}
-        {profile?.plan && ['pro', 'master'].includes(profile.plan.toLowerCase()) && imoveis.length > 0 && (
-          <div className="bg-white rounded-2xl shadow-lg p-8">
-            <ImoveisPublicos
-              imoveis={imoveis}
-              corretorPhone={linkData.phone_number}
-              slug={currentSlug}
-              alias={currentAlias}
-              utmSource={utmSource}
-            />
-          </div>
-        )}
-
-        {/* Footer */}
-        <p className="text-center text-sm text-gray-500 pt-4">
-          Contato criado via ImobiZap 💚
-        </p>
       </div>
-    </div>
+    </>
   );
 };
 
