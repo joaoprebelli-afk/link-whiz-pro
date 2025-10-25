@@ -863,31 +863,15 @@ const AppPage = () => {
     <div className="min-h-screen bg-background">
       <Header 
         isLoggedIn={true} 
-        userName={user?.user_metadata?.full_name || user?.email || "Usuário"}
-        userPhoto={user?.user_metadata?.avatar_url}
+        userName={fullName || user?.user_metadata?.full_name || user?.email || "Usuário"}
+        userPhoto={avatarUrl || user?.user_metadata?.avatar_url}
         onLogout={handleLogout}
+        userPlan={userPlan}
+        primarySlug={primarySlug}
+        onShare={handleShareLink}
       />
-      
-      {/* Compact Header with Plan */}
-      <div className="sticky top-16 z-40 bg-background border-b shadow-sm">
-        <div className="max-w-6xl mx-auto px-4 md:px-6 py-3">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <Badge variant="secondary" className="text-xs">
-                Plano atual: {userPlan === 'gratuito' || !userPlan ? 'Gratuito' : userPlan}
-              </Badge>
-              <Badge variant="outline" className="text-xs bg-green-50 dark:bg-green-950/20 text-green-700 dark:text-green-400 border-green-200 dark:border-green-800">
-                🎉 Fundador Beta
-              </Badge>
-            </div>
-            <Button variant="ghost" size="sm" disabled className="text-xs">
-              Fazer upgrade
-            </Button>
-          </div>
-        </div>
-      </div>
         
-      <main className="max-w-6xl mx-auto px-4 md:px-6 py-8 space-y-6 pt-8">
+      <main className="max-w-6xl mx-auto px-4 md:px-6 py-24 space-y-6">
         {/* Onboarding Checklist */}
         <OnboardingChecklist
           hasBioCompleted={hasBioCompleted}

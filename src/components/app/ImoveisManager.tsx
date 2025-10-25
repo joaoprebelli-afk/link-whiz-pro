@@ -14,6 +14,7 @@ import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { PremiumFeatureReminder } from "./PremiumFeatureReminder";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 interface Imovel {
   id: string;
@@ -384,304 +385,278 @@ export const ImoveisManager = ({ userId, userPlan = 'gratuito' }: ImoveisManager
                 </TooltipContent>
               </Tooltip>
             </TooltipProvider>
-            <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+              <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
               <DialogHeader>
                 <DialogTitle>{editingImovel ? "Editar Imóvel" : "Novo Imóvel"}</DialogTitle>
                 <DialogDescription>
                   Preencha as informações do imóvel
                 </DialogDescription>
               </DialogHeader>
-              <form onSubmit={handleSubmit} className="space-y-4">
-                <div>
-                  <Label htmlFor="titulo">Título *</Label>
-                  <Input
-                    id="titulo"
-                    value={formData.titulo}
-                    onChange={(e) => setFormData({ ...formData, titulo: e.target.value })}
-                    placeholder="Ex: Apartamento 3 quartos na Vila Mariana"
-                    required
-                  />
-                </div>
+              <form onSubmit={handleSubmit} className="space-y-6">
+                <Tabs defaultValue="basico" className="w-full">
+                  <TabsList className="grid w-full grid-cols-4">
+                    <TabsTrigger value="basico">Básico</TabsTrigger>
+                    <TabsTrigger value="detalhes">Detalhes</TabsTrigger>
+                    <TabsTrigger value="custos">Custos</TabsTrigger>
+                    <TabsTrigger value="localizacao">Localização</TabsTrigger>
+                  </TabsList>
 
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <Label htmlFor="tipo">Tipo *</Label>
-                    <Select
-                      value={formData.tipo}
-                      onValueChange={(value) => setFormData({ ...formData, tipo: value })}
-                    >
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {tiposImoveis.map((tipo) => (
-                          <SelectItem key={tipo} value={tipo}>{tipo}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-
-                  <div>
-                    <Label htmlFor="preco">Preço (R$) *</Label>
-                    <Input
-                      id="preco"
-                      type="number"
-                      step="0.01"
-                      value={formData.preco}
-                      onChange={(e) => setFormData({ ...formData, preco: e.target.value })}
-                      placeholder="0.00"
-                      required
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <Label htmlFor="bairro">Bairro</Label>
-                    <Input
-                      id="bairro"
-                      value={formData.bairro}
-                      onChange={(e) => setFormData({ ...formData, bairro: e.target.value })}
-                      placeholder="Ex: Vila Mariana"
-                    />
-                  </div>
-
-                  <div>
-                    <Label htmlFor="cidade">Cidade</Label>
-                    <Input
-                      id="cidade"
-                      value={formData.cidade}
-                      onChange={(e) => setFormData({ ...formData, cidade: e.target.value })}
-                      placeholder="Ex: São Paulo"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <Label htmlFor="descricao">Descrição</Label>
-                  <Textarea
-                    id="descricao"
-                    value={formData.descricao}
-                    onChange={(e) => setFormData({ ...formData, descricao: e.target.value })}
-                    placeholder="Descrição detalhada do imóvel"
-                    rows={4}
-                  />
-                </div>
-
-                {/* Informações técnicas */}
-                <div className="space-y-4 border-t pt-4">
-                  <h3 className="font-semibold text-sm">📊 Informações Técnicas</h3>
-                  
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+                  <TabsContent value="basico" className="space-y-4 mt-4">
                     <div>
-                      <Label htmlFor="quartos">Quartos</Label>
+                      <Label htmlFor="titulo">Título *</Label>
                       <Input
-                        id="quartos"
-                        type="number"
-                        min="0"
-                        value={formData.quartos}
-                        onChange={(e) => setFormData({ ...formData, quartos: e.target.value })}
-                        placeholder="0"
+                        id="titulo"
+                        value={formData.titulo}
+                        onChange={(e) => setFormData({ ...formData, titulo: e.target.value })}
+                        placeholder="Ex: Apartamento 3 quartos na Vila Mariana"
+                        required
                       />
                     </div>
 
-                    <div>
-                      <Label htmlFor="banheiros">Banheiros</Label>
-                      <Input
-                        id="banheiros"
-                        type="number"
-                        min="0"
-                        value={formData.banheiros}
-                        onChange={(e) => setFormData({ ...formData, banheiros: e.target.value })}
-                        placeholder="0"
-                      />
-                    </div>
-
-                    <div>
-                      <Label htmlFor="metragem">Área (m²)</Label>
-                      <Input
-                        id="metragem"
-                        type="number"
-                        step="0.01"
-                        min="0"
-                        value={formData.metragem}
-                        onChange={(e) => setFormData({ ...formData, metragem: e.target.value })}
-                        placeholder="0.00"
-                      />
-                    </div>
-
-                    <div>
-                      <Label htmlFor="andar">Andar</Label>
-                      <Input
-                        id="andar"
-                        value={formData.andar}
-                        onChange={(e) => setFormData({ ...formData, andar: e.target.value })}
-                        placeholder="Ex: 5º andar"
-                      />
-                    </div>
-
-                    <div>
-                      <Label htmlFor="vagas">Vagas</Label>
-                      <Input
-                        id="vagas"
-                        type="number"
-                        min="0"
-                        value={formData.vagas}
-                        onChange={(e) => setFormData({ ...formData, vagas: e.target.value })}
-                        placeholder="0"
-                      />
-                    </div>
-
-                    <div>
-                      <Label htmlFor="mobilia">Mobiliado</Label>
-                      <Select
-                        value={formData.mobilia}
-                        onValueChange={(value) => setFormData({ ...formData, mobilia: value })}
-                      >
-                        <SelectTrigger>
-                          <SelectValue placeholder="Selecione" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="Sim">Sim</SelectItem>
-                          <SelectItem value="Não">Não</SelectItem>
-                          <SelectItem value="Semi-mobiliado">Semi-mobiliado</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Custos Adicionais */}
-                <div className="space-y-4 border-t pt-4">
-                  <h3 className="font-semibold text-sm">💰 Custos Adicionais (Opcional)</h3>
-                  
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <Label htmlFor="condominio">Condomínio (R$)</Label>
-                      <Input
-                        id="condominio"
-                        type="number"
-                        step="0.01"
-                        min="0"
-                        value={formData.condominio}
-                        onChange={(e) => setFormData({ ...formData, condominio: e.target.value })}
-                        placeholder="0.00"
-                      />
-                    </div>
-
-                    <div>
-                      <Label htmlFor="iptu">IPTU (R$)</Label>
-                      <Input
-                        id="iptu"
-                        type="number"
-                        step="0.01"
-                        min="0"
-                        value={formData.iptu}
-                        onChange={(e) => setFormData({ ...formData, iptu: e.target.value })}
-                        placeholder="0.00"
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                {/* Localização */}
-                <div className="space-y-4 border-t pt-4">
-                  <h3 className="font-semibold text-sm">📍 Localização (Opcional)</h3>
-                  
-                  <div>
-                    <Label htmlFor="transporte_proximo">Transporte Próximo</Label>
-                    <Input
-                      id="transporte_proximo"
-                      value={formData.transporte_proximo}
-                      onChange={(e) => setFormData({ ...formData, transporte_proximo: e.target.value })}
-                      placeholder="Ex: Próximo ao metrô Tatuapé"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <Label>Fotos (até 5)</Label>
-                  <p className="text-xs text-muted-foreground mt-1 mb-3">
-                    💡 A primeira foto é a capa — escolha a mais atrativa
-                  </p>
-                  <div className="mt-2 space-y-4">
-                    <div className="flex items-center gap-2">
-                      <Input
-                        type="file"
-                        accept="image/*"
-                        multiple
-                        onChange={(e) => e.target.files && handlePhotoUpload(e.target.files)}
-                        disabled={uploadingPhotos || previewUrls.length >= 5}
-                        className="cursor-pointer"
-                      />
-                      {uploadingPhotos && <Loader2 className="w-5 h-5 animate-spin" />}
-                    </div>
-                    
-                    {previewUrls.length > 0 && (
-                      <div className="grid grid-cols-3 gap-2">
-                        {previewUrls.map((url, index) => (
-                          <div 
-                            key={index} 
-                            className="relative group cursor-move"
-                            draggable
-                            onDragStart={(e) => e.dataTransfer.setData('photoIndex', index.toString())}
-                            onDragOver={(e) => e.preventDefault()}
-                            onDrop={(e) => {
-                              e.preventDefault();
-                              const draggedIndex = parseInt(e.dataTransfer.getData('photoIndex'));
-                              if (draggedIndex !== index) {
-                                const newUrls = [...previewUrls];
-                                const [removed] = newUrls.splice(draggedIndex, 1);
-                                newUrls.splice(index, 0, removed);
-                                setPreviewUrls(newUrls);
-                              }
-                            }}
-                          >
-                            {index === 0 && (
-                              <div className="absolute top-1 left-1 bg-primary text-primary-foreground text-xs px-1.5 py-0.5 rounded z-10">
-                                ⭐ Capa
-                              </div>
-                            )}
-                            <img
-                              src={url}
-                              alt={`Foto ${index + 1}`}
-                              className="w-full h-24 object-cover rounded-lg border"
-                            />
-                            <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-all rounded-lg flex items-center justify-center">
-                              <Button
-                                type="button"
-                                variant="destructive"
-                                size="icon"
-                                className="h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity"
-                                onClick={() => handleRemovePhoto(index)}
-                              >
-                                <X className="w-3 h-3" />
-                              </Button>
-                            </div>
-                            {index !== 0 && (
-                              <Button
-                                type="button"
-                                variant="secondary"
-                                size="sm"
-                                className="absolute bottom-1 left-1 right-1 text-xs opacity-0 group-hover:opacity-100 transition-opacity"
-                                onClick={() => {
-                                  const newUrls = [...previewUrls];
-                                  const [removed] = newUrls.splice(index, 1);
-                                  newUrls.unshift(removed);
-                                  setPreviewUrls(newUrls);
-                                }}
-                              >
-                                Definir capa
-                              </Button>
-                            )}
-                          </div>
-                        ))}
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <Label htmlFor="tipo">Tipo *</Label>
+                        <Select
+                          value={formData.tipo}
+                          onValueChange={(value) => setFormData({ ...formData, tipo: value })}
+                        >
+                          <SelectTrigger>
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {tiposImoveis.map((tipo) => (
+                              <SelectItem key={tipo} value={tipo}>{tipo}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
                       </div>
-                    )}
-                  </div>
-                </div>
 
-                <div className="flex items-center gap-2">
+                      <div>
+                        <Label htmlFor="preco">Preço (R$) *</Label>
+                        <Input
+                          id="preco"
+                          type="number"
+                          step="0.01"
+                          value={formData.preco}
+                          onChange={(e) => setFormData({ ...formData, preco: e.target.value })}
+                          placeholder="0.00"
+                          required
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <Label htmlFor="descricao">Descrição</Label>
+                      <Textarea
+                        id="descricao"
+                        value={formData.descricao}
+                        onChange={(e) => setFormData({ ...formData, descricao: e.target.value })}
+                        placeholder="Descrição detalhada do imóvel"
+                        rows={4}
+                      />
+                    </div>
+
+                    {/* Photo Upload with Preview */}
+                    <div>
+                      <Label>Fotos (até 5)</Label>
+                      <p className="text-xs text-muted-foreground mt-1 mb-3">
+                        💡 A primeira foto é a capa — escolha a mais atrativa
+                      </p>
+                      <div className="mt-2 space-y-4">
+                        <div className="flex items-center gap-2">
+                          <Input
+                            type="file"
+                            accept="image/*"
+                            multiple
+                            onChange={(e) => e.target.files && handlePhotoUpload(e.target.files)}
+                            disabled={uploadingPhotos || previewUrls.length >= 5}
+                            className="cursor-pointer"
+                          />
+                          {uploadingPhotos && <Loader2 className="w-5 h-5 animate-spin" />}
+                        </div>
+                        
+                        {previewUrls.length > 0 && (
+                          <div className="grid grid-cols-3 gap-2">
+                            {previewUrls.map((url, index) => (
+                              <div 
+                                key={index} 
+                                className="relative group"
+                              >
+                                {index === 0 && (
+                                  <div className="absolute top-1 left-1 bg-primary text-primary-foreground text-xs px-1.5 py-0.5 rounded z-10">
+                                    ⭐ Capa
+                                  </div>
+                                )}
+                                <img
+                                  src={url}
+                                  alt={`Foto ${index + 1}`}
+                                  className="w-full h-24 object-cover rounded-lg border"
+                                />
+                                <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-all rounded-lg flex items-center justify-center">
+                                  <Button
+                                    type="button"
+                                    variant="destructive"
+                                    size="icon"
+                                    className="h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity"
+                                    onClick={() => handleRemovePhoto(index)}
+                                  >
+                                    <X className="w-3 h-3" />
+                                  </Button>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </TabsContent>
+
+                  <TabsContent value="detalhes" className="space-y-4 mt-4">
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+                      <div>
+                        <Label htmlFor="quartos">Quartos</Label>
+                        <Input
+                          id="quartos"
+                          type="number"
+                          min="0"
+                          value={formData.quartos}
+                          onChange={(e) => setFormData({ ...formData, quartos: e.target.value })}
+                          placeholder="0"
+                        />
+                      </div>
+
+                      <div>
+                        <Label htmlFor="banheiros">Banheiros</Label>
+                        <Input
+                          id="banheiros"
+                          type="number"
+                          min="0"
+                          value={formData.banheiros}
+                          onChange={(e) => setFormData({ ...formData, banheiros: e.target.value })}
+                          placeholder="0"
+                        />
+                      </div>
+
+                      <div>
+                        <Label htmlFor="metragem">Área (m²)</Label>
+                        <Input
+                          id="metragem"
+                          type="number"
+                          step="0.01"
+                          min="0"
+                          value={formData.metragem}
+                          onChange={(e) => setFormData({ ...formData, metragem: e.target.value })}
+                          placeholder="0.00"
+                        />
+                      </div>
+
+                      <div>
+                        <Label htmlFor="andar">Andar</Label>
+                        <Input
+                          id="andar"
+                          value={formData.andar}
+                          onChange={(e) => setFormData({ ...formData, andar: e.target.value })}
+                          placeholder="Ex: 5º andar"
+                        />
+                      </div>
+
+                      <div>
+                        <Label htmlFor="vagas">Vagas</Label>
+                        <Input
+                          id="vagas"
+                          type="number"
+                          min="0"
+                          value={formData.vagas}
+                          onChange={(e) => setFormData({ ...formData, vagas: e.target.value })}
+                          placeholder="0"
+                        />
+                      </div>
+
+                      <div>
+                        <Label htmlFor="mobilia">Mobiliado</Label>
+                        <Select
+                          value={formData.mobilia}
+                          onValueChange={(value) => setFormData({ ...formData, mobilia: value })}
+                        >
+                          <SelectTrigger>
+                            <SelectValue placeholder="Selecione" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="Sim">Sim</SelectItem>
+                            <SelectItem value="Não">Não</SelectItem>
+                            <SelectItem value="Semi-mobiliado">Semi-mobiliado</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    </div>
+                  </TabsContent>
+
+                  <TabsContent value="custos" className="space-y-4 mt-4">
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <Label htmlFor="condominio">Condomínio (R$)</Label>
+                        <Input
+                          id="condominio"
+                          type="number"
+                          step="0.01"
+                          min="0"
+                          value={formData.condominio}
+                          onChange={(e) => setFormData({ ...formData, condominio: e.target.value })}
+                          placeholder="0.00"
+                        />
+                      </div>
+
+                      <div>
+                        <Label htmlFor="iptu">IPTU (R$)</Label>
+                        <Input
+                          id="iptu"
+                          type="number"
+                          step="0.01"
+                          min="0"
+                          value={formData.iptu}
+                          onChange={(e) => setFormData({ ...formData, iptu: e.target.value })}
+                          placeholder="0.00"
+                        />
+                      </div>
+                    </div>
+                  </TabsContent>
+
+                  <TabsContent value="localizacao" className="space-y-4 mt-4">
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <Label htmlFor="bairro">Bairro</Label>
+                        <Input
+                          id="bairro"
+                          value={formData.bairro}
+                          onChange={(e) => setFormData({ ...formData, bairro: e.target.value })}
+                          placeholder="Ex: Vila Mariana"
+                        />
+                      </div>
+
+                      <div>
+                        <Label htmlFor="cidade">Cidade</Label>
+                        <Input
+                          id="cidade"
+                          value={formData.cidade}
+                          onChange={(e) => setFormData({ ...formData, cidade: e.target.value })}
+                          placeholder="Ex: São Paulo"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <Label htmlFor="transporte_proximo">Transporte Próximo</Label>
+                      <Input
+                        id="transporte_proximo"
+                        value={formData.transporte_proximo}
+                        onChange={(e) => setFormData({ ...formData, transporte_proximo: e.target.value })}
+                        placeholder="Ex: Próximo ao metrô Tatuapé"
+                      />
+                    </div>
+                  </TabsContent>
+                </Tabs>
+
+                <div className="flex items-center gap-2 mt-4">
                   <Switch
                     id="ativo"
                     checked={formData.ativo}
@@ -694,7 +669,7 @@ export const ImoveisManager = ({ userId, userPlan = 'gratuito' }: ImoveisManager
 
                 <div className="flex gap-2">
                   <Button type="submit" className="flex-1">
-                    {editingImovel ? "Salvar Alterações" : "Criar Imóvel"}
+                    {editingImovel ? "✅ Salvar Alterações" : "✅ Criar Imóvel"}
                   </Button>
                   <Button
                     type="button"

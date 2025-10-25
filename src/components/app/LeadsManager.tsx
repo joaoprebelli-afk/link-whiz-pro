@@ -8,11 +8,12 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Plus, Loader2, Pencil, Trash2 } from "lucide-react";
+import { Plus, Loader2, Pencil, Trash2, Phone, MessageCircle, Instagram, Facebook, QrCode, MapPin, Globe, Users, FileText } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import { WhatsAppModal } from "./WhatsAppModal";
 
 interface Lead {
   id: string;
@@ -34,9 +35,23 @@ interface LeadsManagerProps {
 
 const statusColors = {
   'Novo': 'bg-green-500/10 text-green-700 dark:text-green-400 border-green-500/20',
-  'Em andamento': 'bg-yellow-500/10 text-yellow-700 dark:text-yellow-400 border-yellow-500/20',
-  'Fechado': 'bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-500/20',
-  'Perdido': 'bg-red-500/10 text-red-700 dark:text-red-400 border-red-500/20'
+  'Prospect': 'bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-500/20',
+  'Em contato': 'bg-yellow-500/10 text-yellow-700 dark:text-yellow-400 border-yellow-500/20',
+  'Agendado': 'bg-purple-500/10 text-purple-700 dark:text-purple-400 border-purple-500/20',
+  'Vendido': 'bg-green-600/10 text-green-800 dark:text-green-300 border-green-600/20',
+  'Perdido': 'bg-red-500/10 text-red-700 dark:text-red-400 border-red-500/20',
+  'Curioso': 'bg-gray-500/10 text-gray-700 dark:text-gray-400 border-gray-500/20'
+};
+
+const origemIcons: Record<string, React.ReactNode> = {
+  'Instagram': <Instagram className="w-4 h-4" />,
+  'Facebook': <Facebook className="w-4 h-4" />,
+  'QR Code': <QrCode className="w-4 h-4" />,
+  'Placa': <MapPin className="w-4 h-4" />,
+  'Google': <Globe className="w-4 h-4" />,
+  'Indicação': <Users className="w-4 h-4" />,
+  'Site': <Globe className="w-4 h-4" />,
+  'Outro': <FileText className="w-4 h-4" />
 };
 
 export const LeadsManager = ({ userId }: LeadsManagerProps) => {
@@ -44,6 +59,8 @@ export const LeadsManager = ({ userId }: LeadsManagerProps) => {
   const [loading, setLoading] = useState(true);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingLead, setEditingLead] = useState<Lead | null>(null);
+  const [whatsappModalOpen, setWhatsappModalOpen] = useState(false);
+  const [selectedLead, setSelectedLead] = useState<Lead | null>(null);
   const [formData, setFormData] = useState({
     nome: "",
     telefone: "",
@@ -202,19 +219,53 @@ export const LeadsManager = ({ userId }: LeadsManagerProps) => {
     );
   }
 
+  // Calculate summary counts
+  const statusCounts = {
+    'Novo': leads.filter(l => l.status === 'Novo').length,
+    'Prospect': leads.filter(l => l.status === 'Prospect').length,
+    'Em contato': leads.filter(l => l.status === 'Em contato').length,
+    'Agendado': leads.filter(l => l.status === 'Agendado').length,
+    'Vendido': leads.filter(l => l.status === 'Vendido').length,
+    'Perdido': leads.filter(l => l.status === 'Perdido').length,
+    'Curioso': leads.filter(l => l.status === 'Curioso').length
+  };
+
+  const handleOpenWhatsAppModal = (lead: Lead) => {
+    setSelectedLead(lead);
+    setWhatsappModalOpen(true);
+  };
+
+  const handleCallLead = (phone: string) => {
+    window.location.href = `tel:${phone}`;
+    toast.success("📞 Abrindo discador...");
+  };
+
+  const isLeadDisabled = (status: string) => {
+    return status === 'Vendido' || status === 'Perdido';
+  };
+
   return (
-    <Card>
-      <CardHeader>
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div>
-            <CardTitle className="flex items-center gap-2">
-              📇 Meus Leads
-            </CardTitle>
-            <CardDescription>
-              Gerencie seus clientes e acompanhe o status de cada lead
-            </CardDescription>
-          </div>
-          <Dialog open={isDialogOpen} onOpenChange={handleDialogOpenChange}>
+    <>
+      <WhatsAppModal
+        isOpen={whatsappModalOpen}
+        onClose={() => setWhatsappModalOpen(false)}
+        phoneNumber={selectedLead?.telefone || ""}
+        leadName={selectedLead?.nome || ""}
+      />
+
+      <Card className="shadow-sm rounded-xl">
+        <CardHeader>
+          <div className="flex flex-col gap-4">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+              <div>
+                <CardTitle className="flex items-center gap-2">
+                  📇 Meus Leads
+                </CardTitle>
+                <CardDescription>
+                  Gerencie seus clientes e acompanhe o status de cada lead
+                </CardDescription>
+              </div>
+              <Dialog open={isDialogOpen} onOpenChange={handleDialogOpenChange}>
             <DialogTrigger asChild>
               <Button className="w-full sm:w-auto">
                 <Plus className="w-4 h-4 mr-2" />
@@ -283,10 +334,13 @@ export const LeadsManager = ({ userId }: LeadsManagerProps) => {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="Novo">🟩 Novo</SelectItem>
-                      <SelectItem value="Em andamento">🟨 Em andamento</SelectItem>
-                      <SelectItem value="Fechado">🟦 Fechado</SelectItem>
-                      <SelectItem value="Perdido">🟥 Perdido</SelectItem>
+                      <SelectItem value="Novo">🟢 Novo</SelectItem>
+                      <SelectItem value="Prospect">🔵 Prospect</SelectItem>
+                      <SelectItem value="Em contato">🟡 Em contato</SelectItem>
+                      <SelectItem value="Agendado">🟣 Agendado</SelectItem>
+                      <SelectItem value="Vendido">🟢 Vendido</SelectItem>
+                      <SelectItem value="Perdido">🔴 Perdido</SelectItem>
+                      <SelectItem value="Curioso">⚪ Curioso</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -367,10 +421,39 @@ export const LeadsManager = ({ userId }: LeadsManagerProps) => {
               </form>
             </DialogContent>
           </Dialog>
-        </div>
-      </CardHeader>
-      <CardContent>
-        {leads.length === 0 ? (
+            </div>
+
+            {/* Summary Bar */}
+            {leads.length > 0 && (
+              <div className="flex flex-wrap gap-2 p-4 bg-muted/30 rounded-lg">
+                <div className="text-sm font-medium text-muted-foreground mr-2">📊 Resumo:</div>
+                <Badge variant="outline" className={statusCounts['Novo'] > 0 ? statusColors['Novo'] : ''}>
+                  {statusCounts['Novo']} Novos
+                </Badge>
+                <Badge variant="outline" className={statusCounts['Prospect'] > 0 ? statusColors['Prospect'] : ''}>
+                  {statusCounts['Prospect']} Prospect
+                </Badge>
+                <Badge variant="outline" className={statusCounts['Em contato'] > 0 ? statusColors['Em contato'] : ''}>
+                  {statusCounts['Em contato']} Em contato
+                </Badge>
+                <Badge variant="outline" className={statusCounts['Agendado'] > 0 ? statusColors['Agendado'] : ''}>
+                  {statusCounts['Agendado']} Agendado
+                </Badge>
+                <Badge variant="outline" className={statusCounts['Vendido'] > 0 ? statusColors['Vendido'] : ''}>
+                  {statusCounts['Vendido']} Vendido
+                </Badge>
+                <Badge variant="outline" className={statusCounts['Perdido'] > 0 ? statusColors['Perdido'] : ''}>
+                  {statusCounts['Perdido']} Perdido
+                </Badge>
+                <Badge variant="outline" className={statusCounts['Curioso'] > 0 ? statusColors['Curioso'] : ''}>
+                  {statusCounts['Curioso']} Curioso
+                </Badge>
+              </div>
+            )}
+          </div>
+        </CardHeader>
+        <CardContent>
+          {leads.length === 0 ? (
           <div className="text-center py-12">
             <p className="text-muted-foreground mb-4">
               Você ainda não tem nenhum lead cadastrado
@@ -390,50 +473,76 @@ export const LeadsManager = ({ userId }: LeadsManagerProps) => {
                     <TableHead className="min-w-[120px]">Status</TableHead>
                     <TableHead className="min-w-[120px]">Origem</TableHead>
                     <TableHead className="min-w-[120px]">Criado em</TableHead>
-                    <TableHead className="w-[100px] text-right">Ações</TableHead>
+                    <TableHead className="w-[150px] text-right">Ações</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {leads.map((lead) => (
-                    <TableRow key={lead.id}>
-                      <TableCell className="font-medium">{lead.nome}</TableCell>
-                      <TableCell className="text-sm">{lead.telefone}</TableCell>
-                      <TableCell>
-                        <Badge 
-                          variant="outline" 
-                          className={statusColors[lead.status as keyof typeof statusColors] || ''}
-                        >
-                          {lead.status}
-                        </Badge>
-                      </TableCell>
-                      <TableCell className="text-sm text-muted-foreground">
-                        {lead.origem || "-"}
-                      </TableCell>
-                      <TableCell className="text-sm text-muted-foreground">
-                        {format(new Date(lead.created_at), "dd/MM/yyyy", { locale: ptBR })}
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <div className="flex gap-1 justify-end">
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            onClick={() => handleEdit(lead)}
-                            className="h-8 w-8"
+                  {leads.map((lead) => {
+                    const disabled = isLeadDisabled(lead.status);
+                    return (
+                      <TableRow key={lead.id} className={disabled ? 'opacity-60' : ''}>
+                        <TableCell className="font-medium">{lead.nome}</TableCell>
+                        <TableCell className="text-sm">{lead.telefone}</TableCell>
+                        <TableCell>
+                          <Badge 
+                            variant="outline" 
+                            className={statusColors[lead.status as keyof typeof statusColors] || ''}
                           >
-                            <Pencil className="w-4 h-4" />
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            onClick={() => handleDelete(lead.id)}
-                            className="h-8 w-8 text-destructive hover:text-destructive"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </Button>
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  ))}
+                            {lead.status}
+                          </Badge>
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                            {lead.origem && origemIcons[lead.origem]}
+                            <span>{lead.origem || "-"}</span>
+                          </div>
+                        </TableCell>
+                        <TableCell className="text-sm text-muted-foreground">
+                          {format(new Date(lead.created_at), "dd/MM/yyyy", { locale: ptBR })}
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <div className="flex gap-1 justify-end">
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              onClick={() => handleCallLead(lead.telefone)}
+                              className="h-8 w-8"
+                              disabled={disabled}
+                              title={disabled ? "Lead finalizado" : "Ligar"}
+                            >
+                              <Phone className="w-4 h-4" />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              onClick={() => handleOpenWhatsAppModal(lead)}
+                              className="h-8 w-8 text-[#25D366] hover:text-[#25D366]"
+                              disabled={disabled}
+                              title={disabled ? "Lead finalizado" : "WhatsApp"}
+                            >
+                              <MessageCircle className="w-4 h-4" />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              onClick={() => handleEdit(lead)}
+                              className="h-8 w-8"
+                            >
+                              <Pencil className="w-4 h-4" />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              onClick={() => handleDelete(lead.id)}
+                              className="h-8 w-8 text-destructive hover:text-destructive"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </Button>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
                 </TableBody>
               </Table>
             </div>
@@ -441,5 +550,6 @@ export const LeadsManager = ({ userId }: LeadsManagerProps) => {
         )}
       </CardContent>
     </Card>
+    </>
   );
 };
