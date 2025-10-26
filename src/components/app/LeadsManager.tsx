@@ -141,7 +141,8 @@ export const LeadsManager = ({ userId }: LeadsManagerProps) => {
           });
 
         if (error) throw error;
-        toast.success("Lead criado com sucesso!");
+        
+        toast.success("✅ Lead criado com sucesso!");
       }
 
       setIsDialogOpen(false);

@@ -19,6 +19,7 @@ import { ImoveisManager } from "@/components/app/ImoveisManager";
 import { OnboardingChecklist } from "@/components/app/OnboardingChecklist";
 import { LeadsManagerTab } from "@/components/app/LeadsManagerTab";
 import { MetricsTab } from "@/components/app/MetricsTab";
+import { AnalyticsWidget } from "@/components/app/AnalyticsWidget";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import BetaFeedbackButton from "@/components/app/BetaFeedbackButton";
 
@@ -872,6 +873,11 @@ const AppPage = () => {
       />
         
       <main className="max-w-6xl mx-auto px-4 md:px-6 py-24 space-y-6">
+        {/* Analytics Widget */}
+        {user && primaryLink && (
+          <AnalyticsWidget userId={user.id} linkId={primaryLink.id} />
+        )}
+
         {/* Onboarding Checklist */}
         <OnboardingChecklist
           hasBioCompleted={hasBioCompleted}
