@@ -8,7 +8,7 @@ const corsHeaders = {
 
 interface CreateLinkRequest {
   slug: string;
-  phone_number?: string;
+  whatsapp_number?: string;
   message?: string;
   email_profissional?: string;
   type?: 'primary' | 'alias' | 'vanity';
@@ -42,7 +42,7 @@ Deno.serve(async (req) => {
     console.log('✅ User authenticated:', user.id);
 
     // Parse request body
-    const { slug, phone_number, message, email_profissional, type }: CreateLinkRequest = await req.json();
+    const { slug, whatsapp_number, message, email_profissional, type }: CreateLinkRequest = await req.json();
 
     if (!slug) {
       return new Response(
@@ -51,9 +51,41 @@ Deno.serve(async (req) => {
       );
     }
 
+    if (!whatsapp_number) {
+      return new Response(
+        JSON.stringify({ error: 'WhatsApp é obrigatório' }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    // Check if slug is already taken
+    const { data: existingLink } = await supabase
+      .from('links')
+      .select('slug')
+      .eq('slug', slug)
+      .maybeSingle();
+
+    if (existingLink) {
+      return new Response(
+        JSON.stringify({ error: 'Este link já está em uso.' }),
+        { status: 409, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    // Get user email if email_profissional is not provided
+    let finalEmail = email_profissional;
+    if (!finalEmail) {
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('email')
+        .eq('id', user.id)
+        .single();
+      
+      finalEmail = profile?.email || null;
+    }
+
     // Default values
     const linkType = type || 'primary';
-    const linkPhone = phone_number || '';
     const linkMessage = message || 'Olá! Vi seu anúncio e gostaria de mais informações.';
 
     // Create the new link
@@ -62,9 +94,9 @@ Deno.serve(async (req) => {
       .insert({
         user_id: user.id,
         slug,
-        phone_number: linkPhone,
+        whatsapp_number,
         message: linkMessage,
-        email_profissional: email_profissional || null,
+        email_profissional: finalEmail,
         is_primary: linkType === 'primary',
         type: linkType,
       })
@@ -73,6 +105,15 @@ Deno.serve(async (req) => {
 
     if (insertError) {
       console.error('❌ Error creating link:', insertError);
+      
+      // Handle duplicate slug error
+      if (insertError.code === '23505') {
+        return new Response(
+          JSON.stringify({ error: 'Este link já está em uso.' }),
+          { status: 409, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+      
       throw insertError;
     }
 
