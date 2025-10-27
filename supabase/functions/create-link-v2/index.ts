@@ -11,7 +11,9 @@ interface CreateLinkRequest {
   whatsapp_number?: string;
   message?: string;
   email_profissional?: string;
+  email?: string;
   type?: 'primary' | 'alias' | 'vanity';
+  user_id?: string; // ignored - derived from auth token
 }
 
 Deno.serve(async (req) => {
@@ -42,7 +44,7 @@ Deno.serve(async (req) => {
     console.log('✅ User authenticated:', user.id);
 
     // Parse request body
-    const { slug, whatsapp_number, message, email_profissional, type }: CreateLinkRequest = await req.json();
+    const { slug, whatsapp_number, message, email_profissional, email, type }: CreateLinkRequest = await req.json();
 
     if (!slug) {
       return new Response(
@@ -67,13 +69,13 @@ Deno.serve(async (req) => {
 
     if (existingLink) {
       return new Response(
-        JSON.stringify({ error: 'Este link já está em uso.' }),
+        JSON.stringify({ error: 'Slug já em uso' }),
         { status: 409, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
-    // Get user email if email_profissional is not provided
-    let finalEmail = email_profissional;
+    // Get email, prioritizing explicit param
+    let finalEmail = email_profissional || email || null;
     if (!finalEmail) {
       const { data: profile } = await supabase
         .from('profiles')
@@ -109,7 +111,7 @@ Deno.serve(async (req) => {
       // Handle duplicate slug error
       if (insertError.code === '23505') {
         return new Response(
-          JSON.stringify({ error: 'Este link já está em uso.' }),
+          JSON.stringify({ error: 'Slug já em uso' }),
           { status: 409, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
         );
       }
@@ -120,7 +122,7 @@ Deno.serve(async (req) => {
     console.log('✅ Novo link criado:', newLink.slug);
 
     return new Response(
-      JSON.stringify({ data: newLink }),
+      JSON.stringify({ slug: newLink.slug, link_id: newLink.id, whatsapp_number: newLink.whatsapp_number }),
       { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
 

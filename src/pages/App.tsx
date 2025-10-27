@@ -361,59 +361,47 @@ const AppPage = () => {
       // Prepara o número com código do país
       const fullPhone = `${countryCode}${formData.whatsapp.replace(/\D/g, "")}`;
 
-      // Cria link primário direto no banco
-      const { data: newLink, error: insertError } = await supabase
-        .from('links')
-        .insert({
+      // Chama a função de backend para criar o link (usa o usuário autenticado no token)
+      const { data, error: fnError } = await supabase.functions.invoke('create-link-v2', {
+        body: {
           slug: normalizedSlug,
           whatsapp_number: fullPhone,
-          message: formData.message || null,
-          email_profissional: formData.email_profissional || null,
-          user_id: user.id,
+          message: formData.message || undefined,
+          email: formData.email_profissional || undefined,
           type: 'primary',
-          is_primary: true
-        })
-        .select()
-        .single();
-
-      if (insertError) throw insertError;
-
-      // Cria registro de analytics automaticamente
-      await supabase.from('analytics').insert({
-        link_id: newLink.id,
-        total_page_views: 0,
-        whatsapp_clicks: 0,
-        vcard_downloads: 0
+          user_id: user.id // enviado apenas para logging; backend usa o token
+        }
       });
 
-      const createdLink = `imobizap.app/${normalizedSlug}`;
-      
-      setPrimaryLink(newLink);
-      setPrimarySlug(newLink.slug);
-      
-      toast.success(
-        <div className="flex flex-col gap-1">
-          <p className="font-semibold">🎉 Link criado com sucesso!</p>
-          <a 
-            href={`https://${createdLink}`} 
-            target="_blank" 
-            rel="noopener noreferrer"
-            className="text-sm underline"
-          >
-            {createdLink}
-          </a>
-        </div>,
-        { duration: 5000 }
-      );
+      if (fnError) {
+        if ((fnError.message || '').includes('Slug já em uso') || fnError.status === 409) {
+          toast.error('⚠️ Este link já está em uso. Tente outro nome.');
+          setErrors({ slug: 'Este link já está em uso' });
+          throw fnError;
+        }
+        toast.error('❌ Erro ao criar link. Por favor, tente novamente em instantes.');
+        throw fnError;
+      }
+
+      // Busca o link completo para atualizar o estado do painel
+      const { data: created, error: fetchErr } = await supabase
+        .from('links')
+        .select('*')
+        .eq('id', data.link_id)
+        .single();
+
+      if (fetchErr || !created) {
+        toast.error('❌ Erro ao carregar o link recém-criado. Tente atualizar a página.');
+        throw fetchErr || new Error('Falha ao recuperar link');
+      }
+
+      setPrimaryLink(created);
+      setPrimarySlug(created.slug);
+
+      toast.success(`✅ Link criado com sucesso! Seu link está ativo em imobizap.app/${created.slug}`);
+    
     } catch (error: any) {
       console.error("Erro ao criar link:", error);
-      
-      if (error.code === '23505') {
-        toast.error("⚠️ Este link já está em uso. Tente outro nome.");
-        setErrors({ slug: "Este link já está em uso" });
-      } else {
-        toast.error("❌ Erro ao criar link. Por favor, tente novamente em instantes.");
-      }
     } finally {
       setSubmitting(false);
     }
