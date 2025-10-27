@@ -45,6 +45,7 @@ Deno.serve(async (req) => {
 
     // Parse request body
     const { slug, whatsapp_number, message, email_profissional, email, type }: CreateLinkRequest = await req.json();
+    console.log('create-link-v2 payload:', { slug, whatsapp_number, message, email_profissional, email, type });
 
     if (!slug) {
       return new Response(
@@ -128,9 +129,10 @@ Deno.serve(async (req) => {
 
   } catch (error: any) {
     console.error('❌ Error in create-link-v2:', error);
+    console.error('Erro ao criar link:', error?.message);
     return new Response(
-      JSON.stringify({ error: error.message || 'Erro ao criar link' }),
-      { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      JSON.stringify({ error: error?.message || 'Erro ao criar link' }),
+      { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
   }
 });

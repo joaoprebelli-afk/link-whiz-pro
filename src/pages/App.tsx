@@ -318,11 +318,9 @@ const AppPage = () => {
       return;
     }
 
-    // Validação: user.id deve existir
-    if (!user?.id) {
-      toast.error("Aguarde alguns segundos até a conta ser carregada...");
-      return;
-    }
+    // Recupera user atual (fallback seguro mesmo se state não estiver pronto)
+    const { data: { user: authUser } } = await supabase.auth.getUser();
+    const safeUserId = authUser?.id || user?.id || null;
 
     // Validações amigáveis
     if (!formData.slug.trim()) {
@@ -361,6 +359,16 @@ const AppPage = () => {
       // Prepara o número com código do país
       const fullNumber = `${countryCode}${formData.whatsapp.replace(/\D/g, "")}`;
 
+      // Logs de diagnóstico
+      console.log("Payload enviado:", {
+        slug: normalizedSlug,
+        fullNumber,
+        message: formData.message || undefined,
+        email: formData.email_profissional || undefined,
+        type: 'primary',
+        user_id: safeUserId
+      });
+
       // Chama a função de backend para criar o link (usa o usuário autenticado no token)
       const { data, error: fnError } = await supabase.functions.invoke('create-link-v2', {
         body: {
@@ -368,9 +376,12 @@ const AppPage = () => {
           whatsapp_number: fullNumber,
           message: formData.message || undefined,
           email: formData.email_profissional || undefined,
-          type: 'primary'
+          type: 'primary',
+          user_id: safeUserId
         }
       });
+
+      console.log("Erro Supabase:", fnError || null);
 
       if (fnError) {
         if ((fnError.message || '').includes('Slug já em uso') || fnError.status === 409) {
