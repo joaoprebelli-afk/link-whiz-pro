@@ -359,17 +359,16 @@ const AppPage = () => {
 
     try {
       // Prepara o número com código do país
-      const fullPhone = `${countryCode}${formData.whatsapp.replace(/\D/g, "")}`;
+      const fullNumber = `${countryCode}${formData.whatsapp.replace(/\D/g, "")}`;
 
       // Chama a função de backend para criar o link (usa o usuário autenticado no token)
       const { data, error: fnError } = await supabase.functions.invoke('create-link-v2', {
         body: {
           slug: normalizedSlug,
-          whatsapp_number: fullPhone,
+          whatsapp_number: fullNumber,
           message: formData.message || undefined,
           email: formData.email_profissional || undefined,
-          type: 'primary',
-          user_id: user.id // enviado apenas para logging; backend usa o token
+          type: 'primary'
         }
       });
 
