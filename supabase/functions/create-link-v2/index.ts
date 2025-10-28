@@ -23,18 +23,23 @@ Deno.serve(async (req) => {
   }
 
   try {
-    // ✅ Forçar o Supabase a usar o domínio da ImobiZap
-    const supabaseUrl = "https://auth.imobizap.app";
+    // Get Supabase client
+    const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const supabase = createClient(supabaseUrl, supabaseKey);
 
     // Get user from JWT token
     const authHeader = req.headers.get('Authorization');
-    if (!authHeader) throw new Error('Autorização não fornecida');
+    if (!authHeader) {
+      throw new Error('Autorização não fornecida');
+    }
 
     const token = authHeader.replace('Bearer ', '');
     const { data: { user }, error: authError } = await supabase.auth.getUser(token);
-    if (authError || !user) throw new Error('Não autorizado');
+
+    if (authError || !user) {
+      throw new Error('Não autorizado');
+    }
 
     console.log('✅ User authenticated:', user.id);
 
@@ -42,17 +47,19 @@ Deno.serve(async (req) => {
     const { slug, whatsapp_number, message, email_profissional, email, type }: CreateLinkRequest = await req.json();
     console.log('create-link-v2 payload:', { slug, whatsapp_number, message, email_profissional, email, type });
 
-    if (!slug)
-      return new Response(JSON.stringify({ error: 'Slug é obrigatório' }), {
-        status: 400,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
+    if (!slug) {
+      return new Response(
+        JSON.stringify({ error: 'Slug é obrigatório' }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
 
-    if (!whatsapp_number)
-      return new Response(JSON.stringify({ error: 'WhatsApp é obrigatório' }), {
-        status: 400,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
+    if (!whatsapp_number) {
+      return new Response(
+        JSON.stringify({ error: 'WhatsApp é obrigatório' }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
 
     // Check if slug is already taken
     const { data: existingLink } = await supabase
@@ -61,11 +68,12 @@ Deno.serve(async (req) => {
       .eq('slug', slug)
       .maybeSingle();
 
-    if (existingLink)
-      return new Response(JSON.stringify({ error: 'Slug já em uso' }), {
-        status: 409,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
+    if (existingLink) {
+      return new Response(
+        JSON.stringify({ error: 'Slug já em uso' }),
+        { status: 409, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
 
     // Get email, prioritizing explicit param
     let finalEmail = email_profissional || email || null;
@@ -75,6 +83,7 @@ Deno.serve(async (req) => {
         .select('email')
         .eq('id', user.id)
         .single();
+      
       finalEmail = profile?.email || null;
     }
 
@@ -99,27 +108,28 @@ Deno.serve(async (req) => {
 
     if (insertError) {
       console.error('❌ Error creating link:', insertError);
+      
+      // Handle duplicate slug error
       if (insertError.code === '23505') {
-        return new Response(JSON.stringify({ error: 'Slug já em uso' }), {
-          status: 409,
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        });
+        return new Response(
+          JSON.stringify({ error: 'Slug já em uso' }),
+          { status: 409, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
       }
+      
       throw insertError;
     }
 
     console.log('✅ Novo link criado:', newLink.slug);
 
     return new Response(
-      JSON.stringify({
-        slug: newLink.slug,
-        link_id: newLink.id,
-        whatsapp_number: newLink.whatsapp_number,
-      }),
+      JSON.stringify({ slug: newLink.slug, link_id: newLink.id, whatsapp_number: newLink.whatsapp_number }),
       { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
+
   } catch (error: any) {
     console.error('❌ Error in create-link-v2:', error);
+    console.error('Erro ao criar link:', error?.message);
     return new Response(
       JSON.stringify({ error: error?.message || 'Erro ao criar link' }),
       { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
