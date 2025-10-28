@@ -19,7 +19,6 @@ interface Lead {
   id: string;
   nome: string;
   telefone: string;
-  mensagem_inicial: string | null;
   origem: string | null;
   status: string;
   observacoes: string | null;
@@ -64,7 +63,6 @@ export const LeadsManager = ({ userId }: LeadsManagerProps) => {
   const [formData, setFormData] = useState({
     nome: "",
     telefone: "",
-    mensagem_inicial: "",
     origem: "",
     status: "Novo",
     observacoes: "",
@@ -111,7 +109,6 @@ export const LeadsManager = ({ userId }: LeadsManagerProps) => {
           .update({
             nome: formData.nome,
             telefone: formData.telefone,
-            mensagem_inicial: formData.mensagem_inicial || null,
             origem: formData.origem || null,
             status: formData.status,
             observacoes: formData.observacoes || null,
@@ -131,7 +128,6 @@ export const LeadsManager = ({ userId }: LeadsManagerProps) => {
             corretor_id: userId,
             nome: formData.nome,
             telefone: formData.telefone,
-            mensagem_inicial: formData.mensagem_inicial || null,
             origem: formData.origem || null,
             status: formData.status,
             observacoes: formData.observacoes || null,
@@ -159,7 +155,6 @@ export const LeadsManager = ({ userId }: LeadsManagerProps) => {
     setFormData({
       nome: lead.nome,
       telefone: lead.telefone,
-      mensagem_inicial: lead.mensagem_inicial || "",
       origem: lead.origem || "",
       status: lead.status,
       observacoes: lead.observacoes || "",
@@ -192,7 +187,6 @@ export const LeadsManager = ({ userId }: LeadsManagerProps) => {
     setFormData({
       nome: "",
       telefone: "",
-      mensagem_inicial: "",
       origem: "",
       status: "Novo",
       observacoes: "",
@@ -344,17 +338,6 @@ export const LeadsManager = ({ userId }: LeadsManagerProps) => {
                       <SelectItem value="Curioso">⚪ Curioso</SelectItem>
                     </SelectContent>
                   </Select>
-                </div>
-
-                <div>
-                  <Label htmlFor="mensagem_inicial">Mensagem Inicial</Label>
-                  <Textarea
-                    id="mensagem_inicial"
-                    value={formData.mensagem_inicial}
-                    onChange={(e) => setFormData({ ...formData, mensagem_inicial: e.target.value })}
-                    placeholder="Primeira mensagem do cliente"
-                    rows={3}
-                  />
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">

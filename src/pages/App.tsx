@@ -15,6 +15,7 @@ import { ImoveisManager } from "@/components/app/ImoveisManager";
 import { LeadsManager } from "@/components/app/LeadsManager";
 import { MetricsTab } from "@/components/app/MetricsTab";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { FirstLinkForm } from "@/components/app/FirstLinkForm";
 
 interface Profile {
   full_name: string | null;
@@ -176,19 +177,11 @@ const AppPage = () => {
   if (!primaryLink) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center p-4">
-        <Card className="max-w-md w-full">
-          <CardHeader>
-            <CardTitle>Bem-vindo ao ImobiZap! 🏡</CardTitle>
-            <CardDescription>
-              Você ainda não tem um link profissional. Crie seu primeiro link para começar.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Button onClick={() => navigate('/app?view=new_user')} className="w-full">
-              Criar Meu Link Profissional
-            </Button>
-          </CardContent>
-        </Card>
+        <FirstLinkForm 
+          userId={user?.id || ''} 
+          userEmail={user?.email || ''} 
+          onSuccess={checkAuth}
+        />
       </div>
     );
   }
