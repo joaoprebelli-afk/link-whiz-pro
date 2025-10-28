@@ -1,9 +1,9 @@
 // create-link-v2 — Nova versão simplificada para criação de links
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.75.0";
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.75.0';
 
 const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
 interface CreateLinkRequest {
@@ -12,121 +12,117 @@ interface CreateLinkRequest {
   message?: string;
   email_profissional?: string;
   email?: string;
-  type?: "primary" | "alias" | "vanity";
+  type?: 'primary' | 'alias' | 'vanity';
   user_id?: string; // ignored - derived from auth token
 }
 
 Deno.serve(async (req) => {
   // Handle CORS preflight requests
-  if (req.method === "OPTIONS") {
+  if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }
 
   try {
-    // Get Supabase client
-    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-    const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    // ✅ Forçar o Supabase a usar o domínio da ImobiZap
+    const supabaseUrl = "https://auth.imobizap.app";
+    const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const supabase = createClient(supabaseUrl, supabaseKey);
 
     // Get user from JWT token
-    const authHeader = req.headers.get("Authorization");
-    if (!authHeader) {
-      throw new Error("Autorização não fornecida");
-    }
+    const authHeader = req.headers.get('Authorization');
+    if (!authHeader) throw new Error('Autorização não fornecida');
 
-    const token = authHeader.replace("Bearer ", "");
-    const {
-      data: { user },
-      error: authError,
-    } = await supabase.auth.getUser(token);
+    const token = authHeader.replace('Bearer ', '');
+    const { data: { user }, error: authError } = await supabase.auth.getUser(token);
+    if (authError || !user) throw new Error('Não autorizado');
 
-    if (authError || !user) {
-      throw new Error("Não autorizado");
-    }
-
-    console.log("✅ User authenticated:", user.id);
+    console.log('✅ User authenticated:', user.id);
 
     // Parse request body
     const { slug, whatsapp_number, message, email_profissional, email, type }: CreateLinkRequest = await req.json();
-    console.log("create-link-v2 payload:", { slug, whatsapp_number, message, email_profissional, email, type });
+    console.log('create-link-v2 payload:', { slug, whatsapp_number, message, email_profissional, email, type });
 
-    if (!slug) {
-      return new Response(JSON.stringify({ error: "Slug é obrigatório" }), {
+    if (!slug)
+      return new Response(JSON.stringify({ error: 'Slug é obrigatório' }), {
         status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
-    }
 
-    if (!whatsapp_number) {
-      return new Response(JSON.stringify({ error: "WhatsApp é obrigatório" }), {
+    if (!whatsapp_number)
+      return new Response(JSON.stringify({ error: 'WhatsApp é obrigatório' }), {
         status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
-    }
 
     // Check if slug is already taken
-    const { data: existingLink } = await supabase.from("links").select("slug").eq("slug", slug).maybeSingle();
+    const { data: existingLink } = await supabase
+      .from('links')
+      .select('slug')
+      .eq('slug', slug)
+      .maybeSingle();
 
-    if (existingLink) {
-      return new Response(JSON.stringify({ error: "Slug já em uso" }), {
+    if (existingLink)
+      return new Response(JSON.stringify({ error: 'Slug já em uso' }), {
         status: 409,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
-    }
 
     // Get email, prioritizing explicit param
     let finalEmail = email_profissional || email || null;
     if (!finalEmail) {
-      const { data: profile } = await supabase.from("profiles").select("email").eq("id", user.id).single();
-
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('email')
+        .eq('id', user.id)
+        .single();
       finalEmail = profile?.email || null;
     }
 
     // Default values
-    const linkType = type || "primary";
-    const linkMessage = message || "Olá! Vi seu anúncio e gostaria de mais informações.";
+    const linkType = type || 'primary';
+    const linkMessage = message || 'Olá! Vi seu anúncio e gostaria de mais informações.';
 
     // Create the new link
     const { data: newLink, error: insertError } = await supabase
-      .from("links")
+      .from('links')
       .insert({
         user_id: user.id,
         slug,
         whatsapp_number,
         message: linkMessage,
         email_profissional: finalEmail,
-        is_primary: linkType === "primary",
+        is_primary: linkType === 'primary',
         type: linkType,
       })
       .select()
       .single();
 
     if (insertError) {
-      console.error("❌ Error creating link:", insertError);
-
-      // Handle duplicate slug error
-      if (insertError.code === "23505") {
-        return new Response(JSON.stringify({ error: "Slug já em uso" }), {
+      console.error('❌ Error creating link:', insertError);
+      if (insertError.code === '23505') {
+        return new Response(JSON.stringify({ error: 'Slug já em uso' }), {
           status: 409,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
         });
       }
-
       throw insertError;
     }
 
-    console.log("✅ Novo link criado:", newLink.slug);
+    console.log('✅ Novo link criado:', newLink.slug);
 
     return new Response(
-      JSON.stringify({ slug: newLink.slug, link_id: newLink.id, whatsapp_number: newLink.whatsapp_number }),
-      { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      JSON.stringify({
+        slug: newLink.slug,
+        link_id: newLink.id,
+        whatsapp_number: newLink.whatsapp_number,
+      }),
+      { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
   } catch (error: any) {
-    console.error("❌ Error in create-link-v2:", error);
-    console.error("Erro ao criar link:", error?.message);
-    return new Response(JSON.stringify({ error: error?.message || "Erro ao criar link" }), {
-      status: 400,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    console.error('❌ Error in create-link-v2:', error);
+    return new Response(
+      JSON.stringify({ error: error?.message || 'Erro ao criar link' }),
+      { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+    );
   }
 });
