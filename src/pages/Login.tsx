@@ -35,32 +35,36 @@ const Login = () => {
   }, [navigate]);
 
   const handleGoogleLogin = async () => {
-    try {
-      setIsLoading(true);
-      console.log("🔵 Login iniciado com Google");
-      
-      const { error } = await supabase.auth.signInWithOAuth({
-        provider: 'google',
-        options: {
-          redirectTo: 'https://imobizap.app/auth/callback',
-          queryParams: {
-            access_type: 'offline',
-            prompt: 'consent',
-          }
-        }
-      });
+  try {
+    setIsLoading(true);
+    console.log("🔵 Login iniciado com Google");
 
-      if (error) {
-        console.error("❌ Erro ao iniciar OAuth:", error);
-        toast.error("Erro ao conectar com Google. Tente novamente.");
-      }
-    } catch (error) {
-      console.error("❌ Erro inesperado no login:", error);
-      toast.error("Erro inesperado. Tente novamente.");
-    } finally {
-      setIsLoading(false);
+    // Redireciona automaticamente para o domínio atual (imobizap.app OU link-whiz-pro.lovable.app)
+    const redirectUrl = `${window.location.origin}/auth/callback`;
+    console.log("🔁 redirectTo:", redirectUrl);
+
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: redirectUrl,
+        queryParams: {
+          access_type: 'offline',
+          prompt: 'consent',
+        },
+      },
+    });
+
+    if (error) {
+      console.error("❌ Erro ao iniciar OAuth:", error);
+      toast.error("Erro ao conectar com Google. Tente novamente.");
     }
-  };
+  } catch (error) {
+    console.error("❌ Erro inesperado no login:", error);
+    toast.error("Erro inesperado. Tente novamente.");
+  } finally {
+    setIsLoading(false);
+  }
+};
 
   return (
     <div className="min-h-screen bg-background">
