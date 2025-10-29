@@ -10,11 +10,11 @@ const Login = () => {
   const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState(false);
 
-  // Check if user is already logged in
+  // Verifica se o usuário já está logado
   useEffect(() => {
     const checkSession = async () => {
       const { data: { session } } = await supabase.auth.getSession();
-      
+
       if (session) {
         console.log("✅ Sessão ativa detectada, redirecionando para /app");
         navigate("/app");
@@ -23,9 +23,9 @@ const Login = () => {
 
     checkSession();
 
-    // Listen for auth changes
+    // Escuta mudanças de autenticação
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
-      if (event === 'SIGNED_IN' && session) {
+      if (event === "SIGNED_IN" && session) {
         console.log("✅ SIGNED_IN event, redirecionando para /app");
         navigate("/app");
       }
@@ -34,42 +34,46 @@ const Login = () => {
     return () => subscription.unsubscribe();
   }, [navigate]);
 
+  // Função principal de login com Google
   const handleGoogleLogin = async () => {
-  try {
-    setIsLoading(true);
-    console.log("🔵 Login iniciado com Google");
+    try {
+      setIsLoading(true);
+      console.log("🔵 Login iniciado com Google");
 
-    // Redireciona automaticamente para o domínio atual (imobizap.app OU link-whiz-pro.lovable.app)
-    const redirectUrl = `${window.location.origin}/auth/callback`;
-    console.log("🔁 redirectTo:", redirectUrl);
+      // Gera automaticamente o redirect para o domínio atual
+      const redirectUrl = `${window.location.origin}/auth/callback`;
+      console.log("🔁 redirectTo:", redirectUrl);
 
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: {
-        redirectTo: redirectUrl,
-        queryParams: {
-          access_type: 'offline',
-          prompt: 'consent',
+      const { data, error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: redirectUrl,
+          queryParams: {
+            access_type: "offline",
+            prompt: "consent",
+          },
         },
-      },
-    });
+      });
 
-    if (error) {
-      console.error("❌ Erro ao iniciar OAuth:", error);
-      toast.error("Erro ao conectar com Google. Tente novamente.");
+      if (error) {
+        console.error("❌ Erro ao iniciar OAuth:", error);
+        toast.error("Erro ao conectar com Google. Tente novamente.");
+      } else if (data?.url) {
+        // Redireciona manualmente se o Supabase retornar a URL de login
+        window.location.href = data.url;
+      }
+    } catch (error) {
+      console.error("❌ Erro inesperado no login:", error);
+      toast.error("Erro inesperado. Tente novamente.");
+    } finally {
+      setIsLoading(false);
     }
-  } catch (error) {
-    console.error("❌ Erro inesperado no login:", error);
-    toast.error("Erro inesperado. Tente novamente.");
-  } finally {
-    setIsLoading(false);
-  }
-};
+  };
 
   return (
     <div className="min-h-screen bg-background">
       <Header />
-      
+
       <div className="flex items-center justify-center min-h-screen px-4">
         <div className="w-full max-w-md">
           <div className="text-center mb-8">
@@ -83,9 +87,9 @@ const Login = () => {
           </div>
 
           <div className="bg-card p-8 rounded-2xl border border-border">
-            <Button 
-              variant="hero" 
-              size="lg" 
+            <Button
+              variant="hero"
+              size="lg"
               className="w-full"
               onClick={handleGoogleLogin}
               disabled={isLoading}
