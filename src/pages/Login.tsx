@@ -12,19 +12,21 @@ const Login = () => {
 
   // Check if user is already logged in
   useEffect(() => {
-    // Listen first to avoid missing initial SIGNED_IN event
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
-      if (event === 'SIGNED_IN' && session) {
+    const checkSession = async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      
+      if (session) {
+        console.log("✅ Sessão ativa detectada, redirecionando para /app");
         navigate("/app");
       }
-      if (event === 'SIGNED_OUT') {
-        // stay on /login
-      }
-    });
+    };
 
-    // Then check for existing session
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      if (session) {
+    checkSession();
+
+    // Listen for auth changes
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'SIGNED_IN' && session) {
+        console.log("✅ SIGNED_IN event, redirecionando para /app");
         navigate("/app");
       }
     });
