@@ -63,6 +63,7 @@ export const LeadsManager = ({ userId }: LeadsManagerProps) => {
   const [formData, setFormData] = useState({
     nome: "",
     telefone: "",
+    country_code: "+55",
     origem: "",
     status: "Novo",
     observacoes: "",
@@ -102,13 +103,16 @@ export const LeadsManager = ({ userId }: LeadsManagerProps) => {
     }
 
     try {
+      // Normalize phone number
+      const fullPhone = `${formData.country_code}${formData.telefone.replace(/\D/g, '')}`;
+
       if (editingLead) {
         // Update existing lead
         const { error } = await supabase
           .from('leads')
           .update({
             nome: formData.nome,
-            telefone: formData.telefone,
+            telefone: fullPhone,
             origem: formData.origem || null,
             status: formData.status,
             observacoes: formData.observacoes || null,
@@ -127,7 +131,7 @@ export const LeadsManager = ({ userId }: LeadsManagerProps) => {
           .insert({
             corretor_id: userId,
             nome: formData.nome,
-            telefone: formData.telefone,
+            telefone: fullPhone,
             origem: formData.origem || null,
             status: formData.status,
             observacoes: formData.observacoes || null,
@@ -152,9 +156,23 @@ export const LeadsManager = ({ userId }: LeadsManagerProps) => {
 
   const handleEdit = (lead: Lead) => {
     setEditingLead(lead);
+    
+    // Extract country code from phone number
+    let countryCode = "+55";
+    let phoneNumber = lead.telefone;
+    
+    if (lead.telefone.startsWith("+")) {
+      const match = lead.telefone.match(/^(\+\d{1,3})(.*)/);
+      if (match) {
+        countryCode = match[1];
+        phoneNumber = match[2];
+      }
+    }
+
     setFormData({
       nome: lead.nome,
-      telefone: lead.telefone,
+      telefone: phoneNumber,
+      country_code: countryCode,
       origem: lead.origem || "",
       status: lead.status,
       observacoes: lead.observacoes || "",
@@ -187,6 +205,7 @@ export const LeadsManager = ({ userId }: LeadsManagerProps) => {
     setFormData({
       nome: "",
       telefone: "",
+      country_code: "+55",
       origem: "",
       status: "Novo",
       observacoes: "",
@@ -288,13 +307,33 @@ export const LeadsManager = ({ userId }: LeadsManagerProps) => {
 
                 <div>
                   <Label htmlFor="telefone">Telefone *</Label>
-                  <Input
-                    id="telefone"
-                    value={formData.telefone}
-                    onChange={(e) => setFormData({ ...formData, telefone: e.target.value })}
-                    placeholder="+55 11 99999-9999"
-                    required
-                  />
+                  <div className="flex gap-2 mt-1">
+                    <Select
+                      value={formData.country_code}
+                      onValueChange={(value) => setFormData({ ...formData, country_code: value })}
+                    >
+                      <SelectTrigger className="w-32">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="+55">🇧🇷 +55</SelectItem>
+                        <SelectItem value="+1">🇺🇸 +1</SelectItem>
+                        <SelectItem value="+351">🇵🇹 +351</SelectItem>
+                        <SelectItem value="+34">🇪🇸 +34</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <Input
+                      id="telefone"
+                      value={formData.telefone}
+                      onChange={(e) => setFormData({ ...formData, telefone: e.target.value })}
+                      placeholder="11999999999"
+                      required
+                      className="flex-1"
+                    />
+                  </div>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    Apenas números, sem espaços ou caracteres especiais
+                  </p>
                 </div>
 
                 <div>

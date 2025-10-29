@@ -8,7 +8,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, HelpCircle } from "lucide-react";
+import { Loader2, HelpCircle, Upload, X } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { normalizeSocialLinks } from "@/lib/socialUtils";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
@@ -72,6 +72,7 @@ export const BioEditor = ({ userId, userPlan }: BioEditorProps) => {
   const [saving, setSaving] = useState(false);
   
   const [formData, setFormData] = useState({
+    full_name: "",
     creci: "",
     cidade: "",
     estado: "",
@@ -83,6 +84,10 @@ export const BioEditor = ({ userId, userPlan }: BioEditorProps) => {
       website: ""
     }
   });
+
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [photoPreview, setPhotoPreview] = useState<string>("");
+  const [currentPhoto, setCurrentPhoto] = useState<string>("");
 
   const [outroArea, setOutroArea] = useState("");
   const [outroSegmento, setOutroSegmento] = useState("");
@@ -102,7 +107,7 @@ export const BioEditor = ({ userId, userPlan }: BioEditorProps) => {
     try {
       const { data, error } = await supabase
         .from('profiles')
-        .select('creci, cidade, bio_text, areas_atuacao, segmentos, redes')
+        .select('full_name, creci, cidade, bio_text, areas_atuacao, segmentos, redes, profile_photo')
         .eq('id', userId)
         .single();
 
@@ -120,6 +125,7 @@ export const BioEditor = ({ userId, userPlan }: BioEditorProps) => {
         }
 
         setFormData({
+          full_name: data.full_name || "",
           creci: data.creci || "",
           cidade: cidade,
           estado: estado,
@@ -131,6 +137,9 @@ export const BioEditor = ({ userId, userPlan }: BioEditorProps) => {
             website: redesData.website || ""
           } : { instagram: "", website: "" }
         });
+
+        setCurrentPhoto(data.profile_photo || "");
+        setPhotoPreview(data.profile_photo || "");
 
         // Check if there are custom areas or segmentos
         const hasCustomArea = data.areas_atuacao?.some((a: string) => !AREAS_OPCOES.includes(a));
@@ -157,6 +166,27 @@ export const BioEditor = ({ userId, userPlan }: BioEditorProps) => {
     }
   };
 
+  const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      if (file.size > 5 * 1024 * 1024) {
+        sonnerToast.error("Foto muito grande! Máximo 5MB");
+        return;
+      }
+      setPhotoFile(file);
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setPhotoPreview(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const removePhoto = () => {
+    setPhotoFile(null);
+    setPhotoPreview(currentPhoto);
+  };
+
   const handleSave = async () => {
     if (isPlanFree) {
       toast({
@@ -169,6 +199,28 @@ export const BioEditor = ({ userId, userPlan }: BioEditorProps) => {
 
     setSaving(true);
     try {
+      let photoUrl = currentPhoto;
+
+      // Upload new photo if provided
+      if (photoFile) {
+        const fileExt = photoFile.name.split('.').pop();
+        const fileName = `${userId}-${Date.now()}.${fileExt}`;
+        const filePath = `${fileName}`;
+
+        const { error: uploadError } = await supabase.storage
+          .from('avatars')
+          .upload(filePath, photoFile);
+
+        if (uploadError) {
+          console.error("Error uploading photo:", uploadError);
+          sonnerToast.error("Erro ao fazer upload da foto");
+        } else {
+          const { data: { publicUrl } } = supabase.storage
+            .from('avatars')
+            .getPublicUrl(filePath);
+          photoUrl = publicUrl;
+        }
+      }
       // Normalizar URLs de redes sociais antes de salvar
       const normalizedRedes = normalizeSocialLinks(formData.redes);
       
@@ -197,27 +249,40 @@ export const BioEditor = ({ userId, userPlan }: BioEditorProps) => {
         ? `${formData.cidade} - ${formData.estado}` 
         : formData.cidade;
       
+      const updateData: any = {
+        full_name: formData.full_name.trim(),
+        creci: formData.creci,
+        cidade: cidadeCompleta,
+        bio_text: formData.bio_text,
+        areas_atuacao: finalAreas,
+        segmentos: finalSegmentos,
+        redes: normalizedRedes
+      };
+
+      if (photoUrl && photoUrl !== currentPhoto) {
+        updateData.profile_photo = photoUrl;
+        updateData.avatar_url = photoUrl;
+      }
+
       const { error } = await supabase
         .from('profiles')
-        .update({
-          creci: formData.creci,
-          cidade: cidadeCompleta,
-          bio_text: formData.bio_text,
-          areas_atuacao: finalAreas,
-          segmentos: finalSegmentos,
-          redes: normalizedRedes
-        })
+        .update(updateData)
         .eq('id', userId);
 
       if (error) throw error;
 
-      // Atualizar formData com URLs normalizadas
+      // Atualizar estados locais
       setFormData(prev => ({ ...prev, redes: normalizedRedes }));
+      setCurrentPhoto(photoUrl);
+      setPhotoFile(null);
 
-      toast({
-        title: "Bio atualizada!",
-        description: "Suas informações foram salvas e sua página pública foi atualizada."
-      });
+      sonnerToast.success("🪄 Perfil atualizado com sucesso!");
+
+      if (photoUrl !== currentPhoto) {
+        setTimeout(() => {
+          sonnerToast.success("📸 Foto profissional alterada!");
+        }, 500);
+      }
 
       // Toast adicional para recursos premium no Beta
       if (userPlan === 'free' || userPlan === 'gratuito') {
@@ -291,12 +356,76 @@ export const BioEditor = ({ userId, userPlan }: BioEditorProps) => {
                   <HelpCircle className="w-4 h-4 text-muted-foreground" />
                 </TooltipTrigger>
                 <TooltipContent>
-                  <p className="text-xs max-w-xs">Preencha seu CRECI e cidade para ser encontrado por clientes na sua região</p>
+                  <p className="text-xs max-w-xs">Atualize seu nome e foto profissional</p>
                 </TooltipContent>
               </Tooltip>
             </div>
           </CardHeader>
-          <CardContent className="space-y-3">
+          <CardContent className="space-y-4">
+            {/* Nome Completo */}
+            <div>
+              <Label htmlFor="full_name" className="text-sm">Nome Completo</Label>
+              <Input
+                id="full_name"
+                value={formData.full_name}
+                onChange={(e) => setFormData(prev => ({ ...prev, full_name: e.target.value }))}
+                disabled={isPlanFree}
+                placeholder="João Silva Imóveis"
+                className="mt-1"
+              />
+              <p className="text-xs text-muted-foreground mt-1">
+                Este nome será exibido no seu perfil público
+              </p>
+            </div>
+
+            {/* Foto Profissional */}
+            <div>
+              <Label className="text-sm">Foto Profissional</Label>
+              <div className="mt-2 flex items-center gap-4">
+                {photoPreview ? (
+                  <div className="relative">
+                    <img 
+                      src={photoPreview} 
+                      alt="Preview" 
+                      className="w-20 h-20 rounded-full object-cover border-2 border-primary"
+                    />
+                    {photoFile && (
+                      <button
+                        type="button"
+                        onClick={removePhoto}
+                        className="absolute -top-1 -right-1 bg-destructive text-destructive-foreground rounded-full p-1 hover:bg-destructive/90"
+                      >
+                        <X className="w-3 h-3" />
+                      </button>
+                    )}
+                  </div>
+                ) : (
+                  <div className="w-20 h-20 rounded-full bg-muted border-2 border-dashed border-primary/30 flex items-center justify-center">
+                    <Upload className="w-6 h-6 text-muted-foreground" />
+                  </div>
+                )}
+                <div className="flex-1">
+                  <Input
+                    type="file"
+                    accept="image/*"
+                    onChange={handlePhotoChange}
+                    disabled={isPlanFree}
+                    className="hidden"
+                    id="photo-upload-bio"
+                  />
+                  <Label 
+                    htmlFor="photo-upload-bio"
+                    className={`cursor-pointer inline-flex items-center justify-center rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${isPlanFree ? 'pointer-events-none opacity-50' : ''} border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 px-3`}
+                  >
+                    {photoFile ? "Trocar foto" : currentPhoto ? "Alterar foto" : "Adicionar foto"}
+                  </Label>
+                  <p className="text-xs text-muted-foreground mt-2">
+                    Esta foto será exibida no seu perfil público
+                  </p>
+                </div>
+              </div>
+            </div>
+
             <div>
               <Label htmlFor="creci" className="text-sm">CRECI</Label>
               <Input
