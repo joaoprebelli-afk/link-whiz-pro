@@ -37,11 +37,12 @@ const Login = () => {
   const handleGoogleLogin = async () => {
     try {
       setIsLoading(true);
+      console.log("🔵 Login iniciado com Google");
       
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {
-          redirectTo: `${window.location.origin}/auth/callback`,
+          redirectTo: 'https://imobizap.app/auth/callback',
           queryParams: {
             access_type: 'offline',
             prompt: 'consent',
@@ -50,9 +51,11 @@ const Login = () => {
       });
 
       if (error) {
+        console.error("❌ Erro ao iniciar OAuth:", error);
         toast.error("Erro ao conectar com Google. Tente novamente.");
       }
     } catch (error) {
+      console.error("❌ Erro inesperado no login:", error);
       toast.error("Erro inesperado. Tente novamente.");
     } finally {
       setIsLoading(false);
