@@ -457,6 +457,7 @@ export type Database = {
           id: string
           plan: string | null
           profile_photo: string | null
+          profissao: string | null
           redes: Json | null
           redirect_url: string | null
           response_time: string | null
@@ -485,6 +486,7 @@ export type Database = {
           id: string
           plan?: string | null
           profile_photo?: string | null
+          profissao?: string | null
           redes?: Json | null
           redirect_url?: string | null
           response_time?: string | null
@@ -513,6 +515,7 @@ export type Database = {
           id?: string
           plan?: string | null
           profile_photo?: string | null
+          profissao?: string | null
           redes?: Json | null
           redirect_url?: string | null
           response_time?: string | null
