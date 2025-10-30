@@ -173,7 +173,10 @@ export const FirstLinkForm = ({ userId, userEmail, userName, onSuccess }: FirstL
           message: formData.message,
           email: formData.email,
           type: "primary",
-          user_id: userId
+          user_id: userId,
+          full_name: formData.full_name.trim(),
+          profissao: formData.profissao === "Outro" ? formData.outra_profissao : formData.profissao,
+          photo_url: photoUrl
         }
       });
 
@@ -183,31 +186,7 @@ export const FirstLinkForm = ({ userId, userEmail, userName, onSuccess }: FirstL
         throw new Error(linkError.message || "Erro ao criar link");
       }
 
-      // Update profile with the name from form, photo and profession
-      const finalProfession = formData.profissao === "Outro" ? formData.outra_profissao : formData.profissao;
-      
-      const updateData: any = {
-        full_name: formData.full_name.trim(),
-        email: formData.email,
-        whatsapp_number: fullNumber,
-        profissao: finalProfession
-      };
-
-      if (photoUrl) {
-        updateData.profile_photo = photoUrl;
-        updateData.avatar_url = photoUrl;
-      }
-
-      const { error: profileError } = await supabase
-        .from('profiles')
-        .update(updateData)
-        .eq('id', userId);
-
-      if (profileError) {
-        console.error("Error updating profile:", profileError);
-        // Don't throw - link was created successfully
-      }
-
+      // No need to update profile here as the edge function already does it
       toast.success(`✅ Link criado com sucesso! Seu perfil está pronto para receber clientes.`);
       onSuccess();
     } catch (error: any) {

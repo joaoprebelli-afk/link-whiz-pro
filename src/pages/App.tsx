@@ -9,7 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
-import { LogOut, Eye, Edit, ChevronDown, ChevronUp, Star, Upload, Home, TrendingUp, Users, Award } from "lucide-react";
+import { LogOut, Eye, Edit, ChevronDown, ChevronUp, Star, Upload, Home, TrendingUp, Users, Award, Copy, Download, Share2, QrCode } from "lucide-react";
 import { BioEditor } from "@/components/app/BioEditor";
 import { ImoveisManager } from "@/components/app/ImoveisManager";
 import { LeadsManager } from "@/components/app/LeadsManager";
@@ -45,6 +45,7 @@ const AppPage = () => {
   const [isBioCollapsed, setIsBioCollapsed] = useState(false);
   const [bioDialogOpen, setBioDialogOpen] = useState(false);
   const [profileProgress, setProfileProgress] = useState(0);
+  const [showQrCode, setShowQrCode] = useState(false);
 
   // Preview mode detection
   const isPreviewMode = window.location.hostname.includes('lovable.app') || import.meta.env.DEV;
@@ -150,7 +151,7 @@ const AppPage = () => {
     }
   };
 
-  const getPlanBadge = (plan: string | null) => {
+  const getPlanBadgeInfo = (plan: string | null) => {
     switch (plan) {
       case 'autonomo':
         return { label: 'Autônomo', variant: 'default' as const };
@@ -160,6 +161,41 @@ const AppPage = () => {
         return { label: 'Premium', variant: 'default' as const };
       default:
         return { label: 'Free', variant: 'secondary' as const };
+    }
+  };
+
+  const handleCopyLink = () => {
+    const publicUrl = `https://imobizap.app/${primaryLink?.slug || ''}`;
+    navigator.clipboard.writeText(publicUrl);
+    toast.success("Link copiado para a área de transferência!");
+  };
+
+  const handleShareLink = async () => {
+    const publicUrl = `https://imobizap.app/${primaryLink?.slug || ''}`;
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: `Perfil de ${profile?.full_name || 'ImobiZap'}`,
+          text: 'Confira meu perfil profissional no ImobiZap',
+          url: publicUrl
+        });
+      } catch (err) {
+        console.log('Share cancelled');
+      }
+    } else {
+      handleCopyLink();
+    }
+  };
+
+  const handleDownloadQR = () => {
+    const canvas = document.getElementById('qr-code-canvas') as HTMLCanvasElement;
+    if (canvas) {
+      const url = canvas.toDataURL('image/png');
+      const link = document.createElement('a');
+      link.download = `qr-code-${primaryLink?.slug}.png`;
+      link.href = url;
+      link.click();
+      toast.success("QR Code baixado com sucesso!");
     }
   };
 
@@ -187,8 +223,8 @@ const AppPage = () => {
     );
   }
 
-  const planBadge = getPlanBadge(profile?.plan);
-  const publicUrl = `https://imobizap.app/${primaryLink.slug}`;
+  const planBadge = getPlanBadgeInfo(profile?.plan);
+  const publicUrl = `https://imobizap.app/${primaryLink?.slug || ''}`;
 
   return (
     <div className="min-h-screen bg-background">
@@ -317,24 +353,95 @@ const AppPage = () => {
           </TabsList>
 
           <TabsContent value="resumo" className="space-y-4">
-            <div className="grid gap-4 md:grid-cols-3">
-              <Card>
-                <CardHeader className="pb-3">
-                  <CardDescription className="text-xs">Link Profissional</CardDescription>
-                  <CardTitle className="text-lg">{primaryLink.slug}</CardTitle>
-                </CardHeader>
-                <CardContent>
+            {/* Card do Link Profissional com botões */}
+            <Card className="border-primary/20">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  🔗 Seu Link Profissional
+                </CardTitle>
+                <CardDescription>Compartilhe seu perfil com clientes</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="p-3 bg-muted/30 rounded-lg border border-border">
+                  <p className="text-xs text-muted-foreground mb-1">Seu link público:</p>
                   <a 
                     href={publicUrl} 
                     target="_blank" 
                     rel="noopener noreferrer"
-                    className="text-xs text-primary hover:underline"
+                    className="text-sm font-medium text-primary hover:underline break-all"
                   >
                     {publicUrl}
                   </a>
-                </CardContent>
-              </Card>
-              
+                </div>
+                
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    onClick={handleCopyLink}
+                    className="w-full"
+                  >
+                    <Copy className="w-4 h-4 mr-2" />
+                    Copiar
+                  </Button>
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    onClick={() => setShowQrCode(!showQrCode)}
+                    className="w-full"
+                  >
+                    <QrCode className="w-4 h-4 mr-2" />
+                    QR Code
+                  </Button>
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    onClick={handleDownloadQR}
+                    className="w-full"
+                    disabled={!showQrCode}
+                  >
+                    <Download className="w-4 h-4 mr-2" />
+                    Baixar
+                  </Button>
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    onClick={handleShareLink}
+                    className="w-full"
+                  >
+                    <Share2 className="w-4 h-4 mr-2" />
+                    Compartilhar
+                  </Button>
+                </div>
+
+                {showQrCode && (
+                  <div className="flex flex-col items-center gap-4 p-4 bg-white rounded-lg">
+                    <div id="qr-code-wrapper">
+                      <canvas id="qr-code-canvas" style={{ display: 'none' }} />
+                      <img 
+                        src={`https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(publicUrl)}`}
+                        alt="QR Code"
+                        className="w-48 h-48"
+                        onLoad={(e) => {
+                          const canvas = document.getElementById('qr-code-canvas') as HTMLCanvasElement;
+                          const ctx = canvas.getContext('2d');
+                          if (ctx) {
+                            canvas.width = 200;
+                            canvas.height = 200;
+                            ctx.drawImage(e.target as HTMLImageElement, 0, 0);
+                          }
+                        }}
+                      />
+                    </div>
+                    <p className="text-xs text-center text-muted-foreground">
+                      Escaneie este QR Code para acessar seu perfil
+                    </p>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+            
+            <div className="grid gap-4 md:grid-cols-2">
               <Card>
                 <CardHeader className="pb-3">
                   <CardDescription className="text-xs">WhatsApp</CardDescription>
