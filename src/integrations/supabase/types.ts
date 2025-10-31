@@ -468,6 +468,7 @@ export type Database = {
           updated_at: string
           verified: boolean | null
           video_url: string | null
+          whatsapp_message: string | null
           whatsapp_number: string | null
         }
         Insert: {
@@ -497,6 +498,7 @@ export type Database = {
           updated_at?: string
           verified?: boolean | null
           video_url?: string | null
+          whatsapp_message?: string | null
           whatsapp_number?: string | null
         }
         Update: {
@@ -526,6 +528,7 @@ export type Database = {
           updated_at?: string
           verified?: boolean | null
           video_url?: string | null
+          whatsapp_message?: string | null
           whatsapp_number?: string | null
         }
         Relationships: []
