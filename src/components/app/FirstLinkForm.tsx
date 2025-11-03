@@ -23,6 +23,7 @@ export const FirstLinkForm = ({ userId, userEmail, userName, onSuccess }: FirstL
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState<string>("");
   const [showOtherProfession, setShowOtherProfession] = useState(false);
+  const [photoUploadError, setPhotoUploadError] = useState(false);
   const [formData, setFormData] = useState({
     full_name: userName || "",
     slug: "",
@@ -33,6 +34,20 @@ export const FirstLinkForm = ({ userId, userEmail, userName, onSuccess }: FirstL
     outra_profissao: "",
     message: "Olá! Estou interessado em saber mais sobre seus imóveis."
   });
+
+  // Auto-generate slug from full_name
+  useEffect(() => {
+    if (formData.full_name && !formData.slug) {
+      const generatedSlug = formData.full_name
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/\s+/g, "-")
+        .replace(/[^a-z0-9\-_.]/g, "")
+        .trim();
+      setFormData(prev => ({ ...prev, slug: generatedSlug }));
+    }
+  }, [formData.full_name]);
 
   // Check if slug exists with debounce
 
@@ -64,19 +79,72 @@ export const FirstLinkForm = ({ userId, userEmail, userName, onSuccess }: FirstL
     return () => clearTimeout(timeoutId);
   }, [formData.slug]);
 
-  const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const resizeImage = (file: File): Promise<Blob> => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const ctx = canvas.getContext('2d');
+          if (!ctx) {
+            reject(new Error('Canvas context not available'));
+            return;
+          }
+
+          // Resize to 500x500
+          canvas.width = 500;
+          canvas.height = 500;
+
+          // Draw image centered and cropped
+          const size = Math.min(img.width, img.height);
+          const x = (img.width - size) / 2;
+          const y = (img.height - size) / 2;
+          ctx.drawImage(img, x, y, size, size, 0, 0, 500, 500);
+
+          canvas.toBlob((blob) => {
+            if (blob) {
+              resolve(blob);
+            } else {
+              reject(new Error('Failed to create blob'));
+            }
+          }, 'image/jpeg', 0.85);
+        };
+        img.onerror = () => reject(new Error('Failed to load image'));
+        img.src = e.target?.result as string;
+      };
+      reader.onerror = () => reject(new Error('Failed to read file'));
+      reader.readAsDataURL(file);
+    });
+  };
+
+  const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      if (file.size > 5 * 1024 * 1024) {
-        toast.error("Foto muito grande! Máximo 5MB");
+      if (file.size > 10 * 1024 * 1024) {
+        toast.error("Foto muito grande! Máximo 10MB");
         return;
       }
-      setPhotoFile(file);
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setPhotoPreview(reader.result as string);
-      };
-      reader.readAsDataURL(file);
+
+      try {
+        setPhotoUploadError(false);
+        // Resize image before preview
+        const resizedBlob = await resizeImage(file);
+        const resizedFile = new File([resizedBlob], file.name, { type: 'image/jpeg' });
+        
+        setPhotoFile(resizedFile);
+        
+        // Create preview
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          setPhotoPreview(reader.result as string);
+        };
+        reader.readAsDataURL(resizedFile);
+      } catch (error) {
+        console.error('Error processing image:', error);
+        toast.error("Erro ao processar imagem. Tente outra foto.");
+        setPhotoUploadError(true);
+      }
     }
   };
 
@@ -125,22 +193,29 @@ export const FirstLinkForm = ({ userId, userEmail, userName, onSuccess }: FirstL
 
       // Upload photo if provided
       if (photoFile) {
-        const fileExt = photoFile.name.split('.').pop();
-        const fileName = `${userId}-${Date.now()}.${fileExt}`;
-        const filePath = `${fileName}`;
+        try {
+          const fileExt = photoFile.name.split('.').pop();
+          const fileName = `${userId}-${Date.now()}.${fileExt}`;
+          const filePath = `${fileName}`;
 
-        const { error: uploadError } = await supabase.storage
-          .from('avatars')
-          .upload(filePath, photoFile);
-
-        if (uploadError) {
-          console.error("Error uploading photo:", uploadError);
-          toast.error("Erro ao fazer upload da foto");
-        } else {
-          const { data: { publicUrl } } = supabase.storage
+          const { error: uploadError } = await supabase.storage
             .from('avatars')
-            .getPublicUrl(filePath);
-          photoUrl = publicUrl;
+            .upload(filePath, photoFile);
+
+          if (uploadError) {
+            console.error("Error uploading photo:", uploadError);
+            toast.warning("⚠️ Foto não carregou. Usamos uma padrão. Você pode alterar depois no painel.");
+            photoUrl = ""; // Use default/empty - backend will handle
+          } else {
+            const { data: { publicUrl } } = supabase.storage
+              .from('avatars')
+              .getPublicUrl(filePath);
+            photoUrl = publicUrl;
+          }
+        } catch (error) {
+          console.error("Error processing photo upload:", error);
+          toast.warning("⚠️ Foto não carregou. Usamos uma padrão. Você pode alterar depois no painel.");
+          photoUrl = "";
         }
       }
 
@@ -236,26 +311,32 @@ export const FirstLinkForm = ({ userId, userEmail, userName, onSuccess }: FirstL
               required
               className="mt-1.5 bg-input border-primary/20 focus:border-primary text-foreground"
             />
-            <div className="mt-2 p-2 bg-muted/30 rounded border border-border">
-              <p className="text-xs text-muted-foreground mb-0.5">📎 Seu link será:</p>
-              <p className="text-sm font-medium text-foreground break-all">
-                imobizap.app/{formData.slug || "seu-link"}
-              </p>
-              {checkingSlug && (
-                <p className="text-xs text-muted-foreground mt-1">
-                  ⏳ Verificando disponibilidade...
-                </p>
-              )}
-              {slugExists && formData.slug && (
-                <p className="text-xs text-destructive mt-1">
-                  ⚠️ Esse link já está em uso. Escolha outro.
-                </p>
-              )}
-              {!slugExists && formData.slug && formData.slug.length >= 3 && !checkingSlug && (
-                <p className="text-xs text-primary mt-1">
-                  ✅ Link disponível!
-                </p>
-              )}
+            <div className="mt-2 p-3 bg-muted/30 rounded-lg border border-border">
+              <div className="flex items-start gap-2">
+                <span className="text-lg">🔗</span>
+                <div className="flex-1">
+                  <p className="text-xs text-muted-foreground mb-1">Seu link será:</p>
+                  <p className="text-base font-semibold text-foreground break-all">
+                    imobizap.app/{formData.slug || "seu-link"}
+                  </p>
+                  {checkingSlug && (
+                    <p className="text-xs text-muted-foreground mt-2 flex items-center gap-1">
+                      <Loader2 className="w-3 h-3 animate-spin" />
+                      Verificando disponibilidade...
+                    </p>
+                  )}
+                  {slugExists && formData.slug && (
+                    <p className="text-xs text-destructive mt-2 font-medium">
+                      ❌ Esse link já está em uso. Escolha outro.
+                    </p>
+                  )}
+                  {!slugExists && formData.slug && formData.slug.length >= 3 && !checkingSlug && (
+                    <p className="text-xs text-green-600 dark:text-green-400 mt-2 font-medium flex items-center gap-1">
+                      ✅ Link disponível!
+                    </p>
+                  )}
+                </div>
+              </div>
             </div>
           </div>
 
@@ -409,7 +490,15 @@ export const FirstLinkForm = ({ userId, userEmail, userName, onSuccess }: FirstL
 
           <Button 
             type="submit" 
-            disabled={loading || slugExists || checkingSlug} 
+            disabled={
+              loading || 
+              slugExists || 
+              checkingSlug || 
+              !formData.full_name.trim() || 
+              !formData.whatsapp_number.trim() || 
+              !formData.profissao.trim() ||
+              (formData.profissao === "Outro" && !formData.outra_profissao.trim())
+            }
             className="w-full bg-primary text-primary-foreground hover:bg-primary/90 transition-all shadow-[var(--shadow-glow)]" 
             size="lg"
           >
