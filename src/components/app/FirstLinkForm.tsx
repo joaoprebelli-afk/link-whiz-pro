@@ -6,8 +6,23 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Loader2, Upload, X } from "lucide-react";
+import { Loader2, Upload, X, CheckCircle2, XCircle } from "lucide-react";
 import { toast } from "sonner";
+import { z } from "zod";
+
+// Zod validation schema
+const linkFormSchema = z.object({
+  full_name: z.string().min(3, "Nome deve ter no mínimo 3 caracteres").max(100, "Nome muito longo"),
+  slug: z.string()
+    .min(3, "Link muito curto")
+    .max(50, "Link muito longo")
+    .regex(/^[a-z0-9-_.]+$/, "Use apenas letras minúsculas, números, hífen, ponto e sublinhado"),
+  whatsapp_number: z.string()
+    .regex(/^\+55\d{10,11}$/, "WhatsApp deve estar no formato +55DDNNNNNNNNN"),
+  profissao: z.string().min(3, "Profissão deve ter no mínimo 3 caracteres").max(100, "Profissão muito longa"),
+  email_profissional: z.string().email("Email inválido").optional().or(z.literal("")),
+  message: z.string().max(500, "Mensagem muito longa").optional()
+});
 
 interface FirstLinkFormProps {
   userId: string;
@@ -50,8 +65,6 @@ export const FirstLinkForm = ({ userId, userEmail, userName, onSuccess }: FirstL
   }, [formData.full_name]);
 
   // Check if slug exists with debounce
-
-  // Check if slug exists
   useEffect(() => {
     const checkSlug = async () => {
       if (formData.slug.length < 3) {
@@ -69,7 +82,7 @@ export const FirstLinkForm = ({ userId, userEmail, userName, onSuccess }: FirstL
         
         setSlugExists(!!data);
       } catch (error) {
-        console.error("Error checking slug:", error);
+        // Error checking slug
       } finally {
         setCheckingSlug(false);
       }
@@ -141,7 +154,6 @@ export const FirstLinkForm = ({ userId, userEmail, userName, onSuccess }: FirstL
         };
         reader.readAsDataURL(resizedFile);
       } catch (error) {
-        console.error('Error processing image:', error);
         toast.error("Erro ao processar imagem. Tente outra foto.");
         setPhotoUploadError(true);
       }
@@ -155,34 +167,35 @@ export const FirstLinkForm = ({ userId, userEmail, userName, onSuccess }: FirstL
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
-    if (!formData.full_name.trim()) {
-      toast.error("Por favor, informe seu nome completo");
-      return;
-    }
-    
-    if (!formData.slug.trim()) {
-      toast.error("Por favor, informe seu link personalizado");
-      return;
+
+    // Prepare data for validation
+    const finalProfissao = formData.profissao === 'Outro' 
+      ? formData.outra_profissao 
+      : formData.profissao;
+
+    const fullNumber = `${formData.country_code}${formData.whatsapp_number.replace(/\D/g, '')}`;
+
+    const validationData = {
+      full_name: formData.full_name.trim(),
+      slug: formData.slug.trim(),
+      whatsapp_number: fullNumber,
+      profissao: finalProfissao?.trim() || "",
+      email_profissional: formData.email?.trim() || "",
+      message: formData.message?.trim() || ""
+    };
+
+    // Zod validation
+    try {
+      linkFormSchema.parse(validationData);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        toast.error(error.issues[0].message);
+        return;
+      }
     }
 
     if (slugExists) {
       toast.error("⚠️ Esse link já está em uso. Escolha outro.");
-      return;
-    }
-    
-    if (!formData.whatsapp_number.trim()) {
-      toast.error("Por favor, informe seu WhatsApp");
-      return;
-    }
-
-    if (!formData.profissao.trim()) {
-      toast.error("Por favor, selecione sua profissão");
-      return;
-    }
-
-    if (formData.profissao === "Outro" && !formData.outra_profissao.trim()) {
-      toast.error("Por favor, informe sua profissão");
       return;
     }
 
@@ -194,35 +207,31 @@ export const FirstLinkForm = ({ userId, userEmail, userName, onSuccess }: FirstL
       // Upload photo if provided
       if (photoFile) {
         try {
-          const fileExt = photoFile.name.split('.').pop();
-          const fileName = `${userId}-${Date.now()}.${fileExt}`;
-          const filePath = `${fileName}`;
-
-          const { error: uploadError } = await supabase.storage
+          const resizedBlob = await resizeImage(photoFile);
+          const fileExt = 'jpg';
+          const fileName = `${userId}/${Date.now()}.${fileExt}`;
+          
+          const { data: uploadData, error: uploadError } = await supabase.storage
             .from('avatars')
-            .upload(filePath, photoFile);
+            .upload(fileName, resizedBlob, {
+              contentType: 'image/jpeg',
+              upsert: true
+            });
 
           if (uploadError) {
-            console.error("Error uploading photo:", uploadError);
-            toast.warning("⚠️ Foto não carregou. Usamos uma padrão. Você pode alterar depois no painel.");
-            photoUrl = ""; // Use default/empty - backend will handle
-          } else {
+            toast.warning("⚠️ Foto não carregou. Usamos uma padrão.");
+          } else if (uploadData) {
             const { data: { publicUrl } } = supabase.storage
               .from('avatars')
-              .getPublicUrl(filePath);
+              .getPublicUrl(uploadData.path);
             photoUrl = publicUrl;
           }
-        } catch (error) {
-          console.error("Error processing photo upload:", error);
-          toast.warning("⚠️ Foto não carregou. Usamos uma padrão. Você pode alterar depois no painel.");
-          photoUrl = "";
+        } catch (photoError) {
+          toast.warning("⚠️ Foto não carregou. Usamos uma padrão.");
         }
       }
 
-      // Normalize WhatsApp number
-      const fullNumber = `${formData.country_code}${formData.whatsapp_number.replace(/\D/g, '')}`;
-      
-      // Normalize slug (convert spaces to hyphens)
+      // Normalize slug
       const normalizedSlug = formData.slug
         .toLowerCase()
         .normalize("NFD")
@@ -231,195 +240,150 @@ export const FirstLinkForm = ({ userId, userEmail, userName, onSuccess }: FirstL
         .replace(/[^a-z0-9\-_.]/g, "")
         .trim();
 
-      console.log("🔄 Payload enviado:", {
-        slug: normalizedSlug,
-        fullNumber,
-        message: formData.message,
-        email: formData.email,
-        user_id: userId,
-        photo_url: photoUrl
-      });
-
       // Call edge function to create link
       const { data: linkData, error: linkError } = await supabase.functions.invoke("create-link-v2", {
         body: {
           slug: normalizedSlug,
           whatsapp_number: fullNumber,
           message: formData.message,
+          email_profissional: formData.email,
           email: formData.email,
           type: "primary",
-          user_id: userId,
-          full_name: formData.full_name.trim(),
-          profissao: formData.profissao === "Outro" ? formData.outra_profissao : formData.profissao,
+          full_name: formData.full_name,
+          profissao: finalProfissao,
           photo_url: photoUrl
-        }
+        },
       });
 
-      console.log("📡 Resposta Supabase:", { linkData, linkError });
-
       if (linkError) {
-        throw new Error(linkError.message || "Erro ao criar link");
+        if (linkError.message?.includes("slug_exists")) {
+          toast.error("Este link já está em uso. Tente outro.");
+        } else {
+          toast.error(`Erro: ${linkError.message || "Erro ao criar link"}`);
+        }
+        return;
       }
 
-      // No need to update profile here as the edge function already does it
-      toast.success(`✅ Link criado com sucesso! Seu perfil está pronto para receber clientes.`);
+      toast.success("✅ Link criado com sucesso!");
       onSuccess();
-    } catch (error: any) {
-      console.error("Error creating link:", error);
-      toast.error(error.message || "Erro ao criar seu link profissional");
+    } catch (err: any) {
+      toast.error(`Erro inesperado: ${err.message || "Tente novamente"}`);
     } finally {
       setLoading(false);
     }
   };
 
+  const slugAvailable = !slugExists && formData.slug.length >= 3;
+
   return (
-    <Card className="max-w-2xl w-full mx-auto bg-card border-border shadow-lg">
+    <Card>
       <CardHeader>
-        <CardTitle className="text-foreground">🏡 Crie seu Link Profissional</CardTitle>
+        <CardTitle>Crie seu Link Profissional</CardTitle>
         <CardDescription>
-          Configure seu perfil profissional ImobiZap em poucos passos
+          Preencha os dados abaixo para criar seu perfil no ImobiZap
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <form onSubmit={handleSubmit} className="space-y-5">
+        <form onSubmit={handleSubmit} className="space-y-4">
           {/* Nome Completo */}
-          <div>
-            <Label htmlFor="full_name" className="text-foreground">Nome Completo *</Label>
+          <div className="space-y-2">
+            <Label htmlFor="full_name">Nome Completo *</Label>
             <Input
               id="full_name"
               value={formData.full_name}
               onChange={(e) => setFormData({ ...formData, full_name: e.target.value })}
-              placeholder="João Silva"
+              placeholder="João da Silva"
               required
-              className="mt-1.5 bg-input border-primary/20 focus:border-primary text-foreground"
             />
-            <p className="text-xs text-muted-foreground mt-1.5">
-              Seu nome foi preenchido automaticamente com o do Google.<br />
-              Recomendamos usar apenas nome e sobrenome inicial para parecer mais profissional.<br />
-              Exemplo: João Vitor Silva ou Marquinhos Silva.
-            </p>
           </div>
 
-          {/* Slug Editável */}
-          <div>
-            <Label htmlFor="slug" className="text-foreground">Seu Link Personalizado (Slug) *</Label>
-            <Input
-              id="slug"
-              value={formData.slug}
-              onChange={(e) => setFormData({ ...formData, slug: e.target.value })}
-              placeholder="joao-silva"
-              required
-              className="mt-1.5 bg-input border-primary/20 focus:border-primary text-foreground"
-            />
-            <div className="mt-2 p-3 bg-muted/30 rounded-lg border border-border">
-              <div className="flex items-start gap-2">
-                <span className="text-lg">🔗</span>
-                <div className="flex-1">
-                  <p className="text-xs text-muted-foreground mb-1">Seu link será:</p>
-                  <p className="text-base font-semibold text-foreground break-all">
-                    imobizap.app/{formData.slug || "seu-link"}
-                  </p>
-                  {checkingSlug && (
-                    <p className="text-xs text-muted-foreground mt-2 flex items-center gap-1">
-                      <Loader2 className="w-3 h-3 animate-spin" />
-                      Verificando disponibilidade...
-                    </p>
-                  )}
-                  {slugExists && formData.slug && (
-                    <p className="text-xs text-destructive mt-2 font-medium">
-                      ❌ Esse link já está em uso. Escolha outro.
-                    </p>
-                  )}
-                  {!slugExists && formData.slug && formData.slug.length >= 3 && !checkingSlug && (
-                    <p className="text-xs text-green-600 dark:text-green-400 mt-2 font-medium flex items-center gap-1">
-                      ✅ Link disponível!
-                    </p>
-                  )}
-                </div>
-              </div>
+          {/* Link Personalizado */}
+          <div className="space-y-2">
+            <Label htmlFor="slug">Seu Link Personalizado *</Label>
+            <div className="flex items-center gap-2">
+              <span className="text-sm text-muted-foreground">imobizap.app/</span>
+              <Input
+                id="slug"
+                value={formData.slug}
+                onChange={(e) => setFormData({ ...formData, slug: e.target.value.toLowerCase() })}
+                placeholder="joao-silva-imoveis"
+                required
+              />
+              {checkingSlug && <Loader2 className="h-4 w-4 animate-spin" />}
+              {!checkingSlug && formData.slug.length >= 3 && (
+                slugAvailable ? (
+                  <CheckCircle2 className="h-4 w-4 text-green-500" />
+                ) : (
+                  <XCircle className="h-4 w-4 text-red-500" />
+                )
+              )}
             </div>
+            {formData.slug.length >= 3 && (
+              <p className={`text-sm ${slugAvailable ? 'text-green-600' : 'text-red-600'}`}>
+                {slugAvailable ? '✓ Link disponível!' : '✗ Link já está em uso'}
+              </p>
+            )}
           </div>
 
           {/* Foto Profissional */}
-          <div>
-            <Label className="text-foreground">📸 Foto Profissional (opcional)</Label>
-            <div className="mt-2 flex items-center gap-4">
+          <div className="space-y-2">
+            <Label>Foto Profissional</Label>
+            <div className="flex items-center gap-4">
               {photoPreview ? (
                 <div className="relative">
-                  <img 
-                    src={photoPreview} 
-                    alt="Preview" 
-                    className="w-20 h-20 rounded-full object-cover border-2 border-primary"
-                  />
-                  <button
+                  <img src={photoPreview} alt="Preview" className="h-20 w-20 rounded-full object-cover" />
+                  <Button
                     type="button"
+                    variant="destructive"
+                    size="icon"
+                    className="absolute -top-2 -right-2 h-6 w-6 rounded-full"
                     onClick={removePhoto}
-                    className="absolute -top-1 -right-1 bg-destructive text-destructive-foreground rounded-full p-1 hover:bg-destructive/90"
                   >
-                    <X className="w-3 h-3" />
-                  </button>
+                    <X className="h-4 w-4" />
+                  </Button>
                 </div>
               ) : (
-                <div className="w-20 h-20 rounded-full bg-muted border-2 border-dashed border-primary/30 flex items-center justify-center">
-                  <Upload className="w-6 h-6 text-muted-foreground" />
+                <div className="h-20 w-20 rounded-full bg-muted flex items-center justify-center">
+                  <Upload className="h-8 w-8 text-muted-foreground" />
                 </div>
               )}
-              <div className="flex-1">
-                <Input
-                  type="file"
-                  accept="image/*"
-                  onChange={handlePhotoChange}
-                  className="hidden"
-                  id="photo-upload"
-                />
-                <Label 
-                  htmlFor="photo-upload"
-                  className="cursor-pointer inline-flex items-center justify-center rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-10 px-4 py-2"
-                >
-                  {photoPreview ? "Trocar foto" : "Escolher foto"}
-                </Label>
-                <p className="text-xs text-muted-foreground mt-2">
-                  Esta foto será exibida no seu perfil público e no QR Code
-                </p>
-              </div>
+              <Input
+                type="file"
+                accept="image/*"
+                onChange={handlePhotoChange}
+                className="flex-1"
+              />
             </div>
+            <p className="text-xs text-muted-foreground">
+              Recomendado: foto quadrada, máximo 10MB
+            </p>
           </div>
 
           {/* WhatsApp */}
-          <div>
-            <Label htmlFor="whatsapp" className="text-foreground">WhatsApp *</Label>
-            <div className="flex gap-2 mt-1.5">
-              <Select
+          <div className="space-y-2">
+            <Label htmlFor="whatsapp">WhatsApp *</Label>
+            <div className="flex gap-2">
+              <Input
+                className="w-20"
                 value={formData.country_code}
-                onValueChange={(value) => setFormData({ ...formData, country_code: value })}
-              >
-                <SelectTrigger className="w-32 bg-input border-primary/20">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="+55">🇧🇷 +55</SelectItem>
-                  <SelectItem value="+1">🇺🇸 +1</SelectItem>
-                  <SelectItem value="+351">🇵🇹 +351</SelectItem>
-                  <SelectItem value="+34">🇪🇸 +34</SelectItem>
-                </SelectContent>
-              </Select>
+                disabled
+              />
               <Input
                 id="whatsapp"
                 value={formData.whatsapp_number}
                 onChange={(e) => setFormData({ ...formData, whatsapp_number: e.target.value })}
                 placeholder="11999999999"
                 required
-                className="flex-1 bg-input border-primary/20 focus:border-primary text-foreground"
               />
             </div>
-            <p className="text-xs text-muted-foreground mt-1">
-              Apenas números, sem espaços ou caracteres especiais
+            <p className="text-xs text-muted-foreground">
+              Formato: DDD + número (sem espaços ou caracteres especiais)
             </p>
           </div>
 
           {/* Profissão */}
-          <div>
-            <Label htmlFor="profissao" className="text-foreground">Profissão *</Label>
+          <div className="space-y-2">
+            <Label htmlFor="profissao">Profissão *</Label>
             <Select
               value={formData.profissao}
               onValueChange={(value) => {
@@ -427,90 +391,67 @@ export const FirstLinkForm = ({ userId, userEmail, userName, onSuccess }: FirstL
                 setShowOtherProfession(value === "Outro");
               }}
             >
-              <SelectTrigger className="mt-1.5 bg-input border-primary/20">
+              <SelectTrigger>
                 <SelectValue placeholder="Selecione sua profissão" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="Corretor(a) de Imóveis">Corretor(a) de Imóveis</SelectItem>
-                <SelectItem value="Gerente de Imobiliária">Gerente de Imobiliária</SelectItem>
-                <SelectItem value="Consultor(a)">Consultor(a)</SelectItem>
+                <SelectItem value="Corretor de Imóveis">Corretor de Imóveis</SelectItem>
+                <SelectItem value="Imobiliária">Imobiliária</SelectItem>
+                <SelectItem value="Construtora">Construtora</SelectItem>
                 <SelectItem value="Outro">Outro</SelectItem>
               </SelectContent>
             </Select>
-            {showOtherProfession && (
+          </div>
+
+          {showOtherProfession && (
+            <div className="space-y-2">
+              <Label htmlFor="outra_profissao">Especifique sua profissão *</Label>
               <Input
+                id="outra_profissao"
                 value={formData.outra_profissao}
                 onChange={(e) => setFormData({ ...formData, outra_profissao: e.target.value })}
                 placeholder="Digite sua profissão"
-                className="mt-2 bg-input border-primary/20 focus:border-primary text-foreground"
+                required
               />
-            )}
-          </div>
+            </div>
+          )}
 
-          {/* Email Profissional */}
-          <div>
-            <Label htmlFor="email" className="text-foreground">E-mail Profissional (opcional)</Label>
+          {/* Email (opcional) */}
+          <div className="space-y-2">
+            <Label htmlFor="email">Email Profissional (opcional)</Label>
             <Input
               id="email"
               type="email"
               value={formData.email}
               onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-              placeholder="ex: atendimento@seuimovel.com.br"
-              className="mt-1.5 bg-input border-primary/20 focus:border-primary text-foreground"
+              placeholder="seu@email.com"
             />
-            <p className="text-xs text-muted-foreground mt-1.5">
-              Se você não informar um e-mail profissional, usaremos o e-mail da sua conta Google automaticamente.
-            </p>
           </div>
 
-          {/* Mensagem Padrão do WhatsApp */}
-          <div>
-            <Label htmlFor="message" className="text-foreground">Mensagem Padrão do WhatsApp (opcional)</Label>
+          {/* Mensagem WhatsApp */}
+          <div className="space-y-2">
+            <Label htmlFor="message">Mensagem Padrão do WhatsApp</Label>
             <Textarea
               id="message"
               value={formData.message}
-              onChange={(e) => {
-                const value = e.target.value.slice(0, 120);
-                setFormData({ ...formData, message: value });
-              }}
-              placeholder="Olá! Estou interessado em saber mais sobre seus imóveis."
+              onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+              placeholder="Mensagem que aparecerá ao clicar no botão WhatsApp"
               rows={3}
-              maxLength={120}
-              className="mt-1.5 bg-input border-primary/20 focus:border-primary text-foreground resize-none"
             />
-            <div className="flex justify-between items-center mt-1.5">
-              <p className="text-xs text-muted-foreground">
-                💬 Mensagem que aparecerá automaticamente quando um cliente clicar no seu link
-              </p>
-              <span className="text-xs text-muted-foreground">
-                {formData.message.length}/120
-              </span>
-            </div>
           </div>
 
           <Button 
             type="submit" 
-            disabled={
-              loading || 
-              slugExists || 
-              checkingSlug || 
-              !formData.full_name.trim() || 
-              !formData.whatsapp_number.trim() || 
-              !formData.profissao.trim() ||
-              (formData.profissao === "Outro" && !formData.outra_profissao.trim())
-            }
-            className="w-full bg-primary text-primary-foreground hover:bg-primary/90 transition-all shadow-[var(--shadow-glow)]" 
-            size="lg"
+            className="w-full" 
+            disabled={loading || !slugAvailable || !formData.full_name || !formData.whatsapp_number || !formData.profissao || (formData.profissao === 'Outro' && !formData.outra_profissao)}
           >
             {loading ? (
               <>
-                <Loader2 className="w-5 h-5 mr-2 animate-spin" />
-                Criando seu link...
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                Criando...
               </>
             ) : (
-              <>
-                🚀 Criar Meu Link Profissional
-              </>
+              'Criar Meu Link Profissional'
             )}
           </Button>
         </form>

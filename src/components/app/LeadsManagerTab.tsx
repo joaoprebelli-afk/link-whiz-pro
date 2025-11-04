@@ -12,6 +12,17 @@ import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import { z } from "zod";
+
+// Zod validation schema
+const leadSchema = z.object({
+  nome: z.string().min(2, "Nome deve ter no mínimo 2 caracteres").max(100, "Nome muito longo"),
+  telefone: z.string().regex(/^\+?[0-9]{10,15}$/, "Telefone inválido (use +55DDNNNNNNNNN)"),
+  mensagem_inicial: z.string().max(500, "Mensagem muito longa").optional().or(z.literal("")),
+  observacoes: z.string().max(1000, "Observações muito longas").optional().or(z.literal("")),
+  budget: z.number().min(0, "Orçamento inválido").max(1e9, "Orçamento muito alto").optional().nullable(),
+  status: z.enum(["Novo", "Prospect", "Em contato", "Agendado", "Vendido", "Perdido", "Curioso"])
+});
 
 interface Lead {
   id: string;
@@ -121,12 +132,24 @@ export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!formData.nome.trim() || !formData.telefone.trim()) {
-      toast.error("Nome e telefone são obrigatórios");
-      return;
-    }
-
+    // Zod validation
     const normalizedPhone = normalizePhone(formData.telefone);
+    
+    try {
+      leadSchema.parse({
+        nome: formData.nome.trim(),
+        telefone: normalizedPhone,
+        mensagem_inicial: formData.mensagem_inicial?.trim() || "",
+        observacoes: formData.observacoes?.trim() || "",
+        budget: formData.budget ? parseFloat(formData.budget) : null,
+        status: formData.status as any
+      });
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        toast.error(error.issues[0].message);
+        return;
+      }
+    }
 
     try {
       if (editingLead) {

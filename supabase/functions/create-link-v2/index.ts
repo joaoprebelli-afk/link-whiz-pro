@@ -1,5 +1,16 @@
 // create-link-v2 — Nova versão simplificada para criação de links
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.75.0";
+import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
+
+// Zod validation schema
+const createLinkSchema = z.object({
+  full_name: z.string().min(3).max(100),
+  slug: z.string().min(3).max(50).regex(/^[a-z0-9-_.]+$/),
+  whatsapp_number: z.string().regex(/^\+55\d{10,11}$/),
+  profissao: z.string().min(3).max(100),
+  email_profissional: z.string().email().optional().or(z.literal("")),
+  message: z.string().max(500).optional()
+});
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -47,9 +58,30 @@ Deno.serve(async (req) => {
       throw new Error("Não autorizado");
     }
 
-    console.log("✅ User authenticated:", user.id);
+    // Parse and validate request body with Zod
+    const body: CreateLinkRequest = await req.json();
+    
+    try {
+      createLinkSchema.parse({
+        full_name: body.full_name?.trim(),
+        slug: body.slug?.trim(),
+        whatsapp_number: body.whatsapp_number?.trim(),
+        profissao: body.profissao?.trim(),
+        email_profissional: body.email_profissional?.trim() || "",
+        message: body.message?.trim() || ""
+      });
+    } catch (validationError) {
+      if (validationError instanceof z.ZodError) {
+        return new Response(JSON.stringify({ 
+          error: "Dados inválidos", 
+          details: validationError.errors 
+        }), {
+          status: 400,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+    }
 
-    // Parse request body
     const { 
       slug, 
       whatsapp_number, 
@@ -60,48 +92,7 @@ Deno.serve(async (req) => {
       full_name,
       profissao,
       photo_url 
-    }: CreateLinkRequest = await req.json();
-    
-    console.log("create-link-v2 payload:", { 
-      slug, 
-      whatsapp_number, 
-      message, 
-      email_profissional, 
-      email, 
-      type,
-      full_name,
-      profissao,
-      photo_url
-    });
-
-    // Validate required fields
-    if (!full_name || full_name.trim() === "") {
-      return new Response(JSON.stringify({ error: "Nome completo é obrigatório" }), {
-        status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-
-    if (!slug || slug.trim() === "") {
-      return new Response(JSON.stringify({ error: "Slug é obrigatório" }), {
-        status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-
-    if (!whatsapp_number || whatsapp_number.trim() === "") {
-      return new Response(JSON.stringify({ error: "WhatsApp é obrigatório" }), {
-        status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-
-    if (!profissao || profissao.trim() === "") {
-      return new Response(JSON.stringify({ error: "Profissão é obrigatória" }), {
-        status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
+    } = body;
 
     // Normalize slug (convert spaces to hyphens)
     const normalizedSlug = slug
@@ -111,8 +102,6 @@ Deno.serve(async (req) => {
       .replace(/\s+/g, "-")
       .replace(/[^a-z0-9\-_.]/g, "")
       .trim();
-
-    console.log("Normalized slug:", normalizedSlug);
 
     // Check if slug is already taken
     const { data: existingLink } = await supabase
@@ -141,10 +130,10 @@ Deno.serve(async (req) => {
 
     // Update or create profile data
     const profileUpdateData: any = {
-      full_name: full_name.trim(),
+      full_name: full_name!.trim(),
       email: finalEmail,
       whatsapp_number,
-      profissao: profissao.trim()
+      profissao: profissao!.trim()
     };
 
     if (photo_url) {
@@ -162,11 +151,8 @@ Deno.serve(async (req) => {
       .eq("id", user.id);
 
     if (profileError) {
-      console.error("❌ Error updating profile:", profileError);
       throw new Error("Erro ao atualizar perfil");
     }
-
-    console.log("✅ Profile updated successfully");
 
     // Create the new link
     const { data: newLink, error: insertError } = await supabase
@@ -184,8 +170,6 @@ Deno.serve(async (req) => {
       .single();
 
     if (insertError) {
-      console.error("❌ Error creating link:", insertError);
-
       // Handle duplicate slug error
       if (insertError.code === "23505") {
         return new Response(JSON.stringify({ error: "slug_exists" }), {
@@ -196,8 +180,6 @@ Deno.serve(async (req) => {
 
       throw insertError;
     }
-
-    console.log("✅ Novo link criado:", newLink.slug);
 
     return new Response(
       JSON.stringify({ 
@@ -210,8 +192,6 @@ Deno.serve(async (req) => {
       { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } },
     );
   } catch (error: any) {
-    console.error("❌ Error in create-link-v2:", error);
-    console.error("Erro ao criar link:", error?.message);
     return new Response(JSON.stringify({ error: error?.message || "Erro ao criar link" }), {
       status: 400,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
