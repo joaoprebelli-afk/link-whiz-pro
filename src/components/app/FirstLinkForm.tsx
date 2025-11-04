@@ -225,15 +225,18 @@ export const FirstLinkForm = ({ userId, userEmail, userName, onSuccess }: FirstL
             });
 
           if (uploadError) {
-            toast.warning("⚠️ Foto não carregou. Usamos uma padrão.");
+            console.error('Upload error:', uploadError);
+            toast.warning(`⚠️ Foto não carregou: ${uploadError.message}. Usamos uma padrão.`);
           } else if (uploadData) {
             const { data: { publicUrl } } = supabase.storage
               .from('avatars')
               .getPublicUrl(uploadData.path);
             photoUrl = publicUrl;
+            console.log('Photo uploaded successfully:', photoUrl);
           }
-        } catch (photoError) {
-          toast.warning("⚠️ Foto não carregou. Usamos uma padrão.");
+        } catch (photoError: any) {
+          console.error('Photo processing error:', photoError);
+          toast.warning(`⚠️ Erro ao processar foto: ${photoError?.message || 'Erro desconhecido'}. Usamos uma padrão.`);
         }
       }
 
@@ -247,6 +250,14 @@ export const FirstLinkForm = ({ userId, userEmail, userName, onSuccess }: FirstL
         .trim();
 
       // Call edge function to create link
+      console.log('Calling create-link-v2 with data:', {
+        slug: normalizedSlug,
+        whatsapp_number: fullNumber,
+        full_name: formData.full_name,
+        profissao: finalProfissao,
+        has_photo: !!photoUrl
+      });
+
       const { data: linkData, error: linkError } = await supabase.functions.invoke("create-link-v2", {
         body: {
           slug: normalizedSlug,
@@ -262,6 +273,7 @@ export const FirstLinkForm = ({ userId, userEmail, userName, onSuccess }: FirstL
       });
 
       if (linkError) {
+        console.error('Edge function error:', linkError);
         if (linkError.message?.includes("slug_exists")) {
           toast.error("Este link já está em uso. Tente outro.");
         } else {
@@ -270,9 +282,11 @@ export const FirstLinkForm = ({ userId, userEmail, userName, onSuccess }: FirstL
         return;
       }
 
+      console.log('Link created successfully:', linkData);
       toast.success("✅ Link criado com sucesso!");
       onSuccess();
     } catch (err: any) {
+      console.error('Unexpected error:', err);
       toast.error(`Erro inesperado: ${err.message || "Tente novamente"}`);
     } finally {
       setLoading(false);

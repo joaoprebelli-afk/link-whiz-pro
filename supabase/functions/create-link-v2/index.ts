@@ -61,6 +61,15 @@ Deno.serve(async (req) => {
     // Parse and validate request body with Zod
     const body: CreateLinkRequest = await req.json();
     
+    console.log('Received request body:', {
+      has_full_name: !!body.full_name,
+      has_slug: !!body.slug,
+      has_whatsapp: !!body.whatsapp_number,
+      has_profissao: !!body.profissao,
+      has_photo_url: !!body.photo_url,
+      user_id: user.id
+    });
+    
     try {
       createLinkSchema.parse({
         full_name: body.full_name?.trim(),
@@ -72,6 +81,7 @@ Deno.serve(async (req) => {
       });
     } catch (validationError) {
       if (validationError instanceof z.ZodError) {
+        console.error('Validation error:', validationError.errors);
         return new Response(JSON.stringify({ 
           error: "Dados inválidos", 
           details: validationError.errors 
@@ -130,20 +140,23 @@ Deno.serve(async (req) => {
 
     // Update or create profile data
     const profileUpdateData: any = {
-      full_name: full_name!.trim(),
+      full_name: (full_name || "").trim(),
       email: finalEmail,
       whatsapp_number,
-      profissao: profissao!.trim()
+      profissao: (profissao || "").trim()
     };
 
     if (photo_url) {
       profileUpdateData.profile_photo = photo_url;
       profileUpdateData.avatar_url = photo_url;
+      console.log('Setting profile photo:', photo_url);
     }
 
     if (message) {
       profileUpdateData.whatsapp_message = message;
     }
+
+    console.log('Updating profile with data:', profileUpdateData);
 
     const { error: profileError } = await supabase
       .from("profiles")
@@ -151,10 +164,13 @@ Deno.serve(async (req) => {
       .eq("id", user.id);
 
     if (profileError) {
+      console.error('Profile update error:', profileError);
       throw new Error("Erro ao atualizar perfil");
     }
 
     // Create the new link
+    console.log('Creating link with slug:', normalizedSlug);
+    
     const { data: newLink, error: insertError } = await supabase
       .from("links")
       .insert({
@@ -170,6 +186,7 @@ Deno.serve(async (req) => {
       .single();
 
     if (insertError) {
+      console.error('Link insert error:', insertError);
       // Handle duplicate slug error
       if (insertError.code === "23505") {
         return new Response(JSON.stringify({ error: "slug_exists" }), {
@@ -180,6 +197,8 @@ Deno.serve(async (req) => {
 
       throw insertError;
     }
+
+    console.log('Link created successfully:', newLink.id);
 
     return new Response(
       JSON.stringify({ 
@@ -192,6 +211,7 @@ Deno.serve(async (req) => {
       { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } },
     );
   } catch (error: any) {
+    console.error('Edge function error:', error);
     return new Response(JSON.stringify({ error: error?.message || "Erro ao criar link" }), {
       status: 400,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
