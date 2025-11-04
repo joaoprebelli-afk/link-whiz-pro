@@ -15,6 +15,7 @@ import { ImoveisManager } from "@/components/app/ImoveisManager";
 import { LeadsManager } from "@/components/app/LeadsManager";
 import { MetricsTab } from "@/components/app/MetricsTab";
 import { RealTimeMetrics } from "@/components/app/RealTimeMetrics";
+import { QRCodeDownload } from "@/components/app/QRCodeDownload";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { FirstLinkForm } from "@/components/app/FirstLinkForm";
 
@@ -198,17 +199,6 @@ const AppPage = () => {
     }
   };
 
-  const handleDownloadQR = () => {
-    const canvas = document.getElementById('qr-code-canvas') as HTMLCanvasElement;
-    if (canvas) {
-      const url = canvas.toDataURL('image/png');
-      const link = document.createElement('a');
-      link.download = `qr-code-${primaryLink?.slug}.png`;
-      link.href = url;
-      link.click();
-      toast.success("QR Code baixado com sucesso!");
-    }
-  };
 
   if (loading) {
     return (
@@ -388,7 +378,7 @@ const AppPage = () => {
                   </a>
                 </div>
                 
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
                   <Button 
                     variant="outline" 
                     size="sm" 
@@ -405,17 +395,7 @@ const AppPage = () => {
                     className="w-full"
                   >
                     <QrCode className="w-4 h-4 mr-2" />
-                    QR Code
-                  </Button>
-                  <Button 
-                    variant="outline" 
-                    size="sm" 
-                    onClick={handleDownloadQR}
-                    className="w-full"
-                    disabled={!showQrCode}
-                  >
-                    <Download className="w-4 h-4 mr-2" />
-                    Baixar
+                    {showQrCode ? 'Ocultar QR' : 'Ver QR Code'}
                   </Button>
                   <Button 
                     variant="outline" 
@@ -429,28 +409,10 @@ const AppPage = () => {
                 </div>
 
                 {showQrCode && (
-                  <div className="flex flex-col items-center gap-4 p-4 bg-white rounded-lg">
-                    <div id="qr-code-wrapper">
-                      <canvas id="qr-code-canvas" style={{ display: 'none' }} />
-                      <img 
-                        src={`https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(publicUrl)}`}
-                        alt="QR Code"
-                        className="w-48 h-48"
-                        onLoad={(e) => {
-                          const canvas = document.getElementById('qr-code-canvas') as HTMLCanvasElement;
-                          const ctx = canvas.getContext('2d');
-                          if (ctx) {
-                            canvas.width = 200;
-                            canvas.height = 200;
-                            ctx.drawImage(e.target as HTMLImageElement, 0, 0);
-                          }
-                        }}
-                      />
-                    </div>
-                    <p className="text-xs text-center text-muted-foreground">
-                      Escaneie este QR Code para acessar seu perfil
-                    </p>
-                  </div>
+                  <QRCodeDownload 
+                    slug={primaryLink?.slug || ''} 
+                    fullName={profile?.full_name || undefined}
+                  />
                 )}
               </CardContent>
             </Card>

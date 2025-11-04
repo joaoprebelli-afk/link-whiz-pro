@@ -79,7 +79,7 @@ const Dashboard = () => {
           id,
           slug,
           analytics (
-            page_views,
+            total_page_views,
             whatsapp_clicks,
             vcard_downloads,
             last_view_at
@@ -90,7 +90,7 @@ const Dashboard = () => {
 
       const formattedData: AnalyticsData[] = linksData.map((link: any) => ({
         slug: link.slug,
-        page_views: link.analytics?.page_views || 0,
+        page_views: link.analytics?.total_page_views || 0,
         whatsapp_clicks: link.analytics?.whatsapp_clicks || 0,
         vcard_downloads: link.analytics?.vcard_downloads || 0,
         last_view_at: link.analytics?.last_view_at || null,

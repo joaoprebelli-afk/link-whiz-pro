@@ -43,6 +43,9 @@ export const OnboardingChecklist = ({
 
   const completedSteps = steps.filter(step => step.completed).length;
   const progress = (completedSteps / steps.length) * 100;
+  
+  // Perfil completo = bio completa OU pelo menos 1 imóvel
+  const profileComplete = hasBioCompleted || hasImoveis;
   const allCompleted = completedSteps === steps.length;
 
   // Show success message if all completed
@@ -70,14 +73,14 @@ export const OnboardingChecklist = ({
     );
   }
 
-  // Show success message if bio is completed (intermediate state)
-  if (hasBioCompleted && primarySlug && !allCompleted) {
+  // Show success message if profile is complete (bio OR imóvel) (intermediate state)
+  if (profileComplete && primarySlug && !allCompleted) {
     return (
       <Card className="border-primary/30 bg-gradient-to-br from-card to-primary/5 mb-6">
         <CardHeader className="pb-4">
           <CardTitle className="text-lg flex items-center gap-2">
             <CheckCircle2 className="w-6 h-6 text-primary" />
-            <span>✅ Sua bio foi publicada com sucesso!</span>
+            <span>✅ Perfil completo! Adicione leads para mais features</span>
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-2">
@@ -94,13 +97,20 @@ export const OnboardingChecklist = ({
             </Button>
             <Button
               onClick={() => {
-                document.getElementById('bio-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                const leadsTab = document.querySelector('button[value="leads"]') as HTMLButtonElement;
+                if (leadsTab) {
+                  leadsTab.click();
+                  setTimeout(() => {
+                    const tabsSection = document.querySelector('[role="tablist"]');
+                    tabsSection?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                  }, 150);
+                }
               }}
               variant="outline"
               className="flex-1"
             >
-              <Pencil className="w-4 h-4 mr-2" />
-              Editar Bio
+              <ClipboardList className="w-4 h-4 mr-2" />
+              Adicionar Leads
             </Button>
           </div>
         </CardContent>
