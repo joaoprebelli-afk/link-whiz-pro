@@ -9,6 +9,7 @@ import { useEffect, useState } from "react";
 const Login = () => {
   const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState(false);
+  const [isTestLogin, setIsTestLogin] = useState(false);
 
   // Verifica se o usuário já está logado
   useEffect(() => {
@@ -33,6 +34,47 @@ const Login = () => {
 
     return () => subscription.unsubscribe();
   }, [navigate]);
+
+  // Função de login de teste
+  const handleTestLogin = async () => {
+    try {
+      setIsTestLogin(true);
+      const testEmail = `teste${Date.now()}@demo.imobizap.com`;
+      const testPassword = "TesteSenha123!";
+      
+      console.log("🧪 Criando conta de teste:", testEmail);
+      
+      // Cria conta de teste
+      const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
+        email: testEmail,
+        password: testPassword,
+        options: {
+          data: {
+            full_name: "Usuário Teste",
+          }
+        }
+      });
+
+      if (signUpError) {
+        console.error("❌ Erro ao criar conta:", signUpError);
+        toast.error("Erro ao criar conta de teste");
+        return;
+      }
+
+      console.log("✅ Conta criada, fazendo login automático");
+      
+      // Com auto_confirm habilitado, já vai estar logado
+      if (signUpData.session) {
+        toast.success("Login de teste realizado!");
+        navigate("/app");
+      }
+    } catch (error) {
+      console.error("❌ Erro no login de teste:", error);
+      toast.error("Erro ao fazer login de teste");
+    } finally {
+      setIsTestLogin(false);
+    }
+  };
 
   // Função principal de login com Google
   const handleGoogleLogin = async () => {
@@ -113,6 +155,25 @@ const Login = () => {
                 />
               </svg>
               {isLoading ? "Conectando..." : "Entrar com Google"}
+            </Button>
+
+            <div className="relative my-6">
+              <div className="absolute inset-0 flex items-center">
+                <div className="w-full border-t border-border"></div>
+              </div>
+              <div className="relative flex justify-center text-xs uppercase">
+                <span className="bg-card px-2 text-muted-foreground">ou</span>
+              </div>
+            </div>
+
+            <Button
+              variant="outline"
+              size="lg"
+              className="w-full"
+              onClick={handleTestLogin}
+              disabled={isTestLogin}
+            >
+              {isTestLogin ? "Criando conta..." : "🧪 Login de Teste Rápido"}
             </Button>
 
             <p className="text-xs text-center text-muted-foreground mt-6">
