@@ -50,16 +50,22 @@ export const FirstLinkForm = ({ userId, userEmail, userName, onSuccess }: FirstL
     message: "Olá! Estou interessado em saber mais sobre seus imóveis."
   });
 
+  // Function to normalize slug
+  const normalizeSlug = (text: string): string => {
+    return text
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "") // Remove acentos
+      .replace(/\s+/g, "-") // Substitui espaços por hífen
+      .replace(/[^a-z0-9\-_.]/g, "") // Remove caracteres inválidos, mantém - _ .
+      .replace(/-+/g, "-") // Remove hífens duplicados
+      .trim();
+  };
+
   // Auto-generate slug from full_name
   useEffect(() => {
     if (formData.full_name && !formData.slug) {
-      const generatedSlug = formData.full_name
-        .toLowerCase()
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .replace(/\s+/g, "-")
-        .replace(/[^a-z0-9\-_.]/g, "")
-        .trim();
+      const generatedSlug = normalizeSlug(formData.full_name);
       setFormData(prev => ({ ...prev, slug: generatedSlug }));
     }
   }, [formData.full_name]);
@@ -305,7 +311,10 @@ export const FirstLinkForm = ({ userId, userEmail, userName, onSuccess }: FirstL
               <Input
                 id="slug"
                 value={formData.slug}
-                onChange={(e) => setFormData({ ...formData, slug: e.target.value.toLowerCase() })}
+                onChange={(e) => {
+                  const normalized = normalizeSlug(e.target.value);
+                  setFormData({ ...formData, slug: normalized });
+                }}
                 placeholder="joao-silva-imoveis"
                 required
               />
@@ -318,11 +327,26 @@ export const FirstLinkForm = ({ userId, userEmail, userName, onSuccess }: FirstL
                 )
               )}
             </div>
+            
+            {/* Preview do link formatado */}
+            {formData.slug && (
+              <div className="rounded-md bg-muted/50 p-3 border border-border">
+                <p className="text-xs text-muted-foreground mb-1">Preview do seu link:</p>
+                <p className="text-sm font-mono font-medium text-foreground">
+                  imobizap.app/{formData.slug}
+                </p>
+              </div>
+            )}
+            
             {formData.slug.length >= 3 && (
               <p className={`text-sm ${slugAvailable ? 'text-green-600' : 'text-red-600'}`}>
                 {slugAvailable ? '✓ Link disponível!' : '✗ Link já está em uso'}
               </p>
             )}
+            
+            <p className="text-xs text-muted-foreground">
+              Permitido: letras, números, hífen (-), ponto (.) e sublinhado (_). Espaços e acentos serão removidos automaticamente.
+            </p>
           </div>
 
           {/* Foto Profissional */}
