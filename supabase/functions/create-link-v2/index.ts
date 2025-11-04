@@ -6,7 +6,7 @@ import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 const createLinkSchema = z.object({
   full_name: z.string().min(3).max(100),
   slug: z.string().min(3).max(50).regex(/^[a-z0-9-_.]+$/),
-  whatsapp_number: z.string().regex(/^\+55\d{10,11}$/),
+  whatsapp_number: z.string().regex(/^\+\d{1,4}\d{10,11}$/),
   profissao: z.string().min(3).max(100),
   email_profissional: z.string().email().optional().or(z.literal("")),
   message: z.string().max(500).optional()

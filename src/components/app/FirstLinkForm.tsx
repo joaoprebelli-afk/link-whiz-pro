@@ -18,7 +18,7 @@ const linkFormSchema = z.object({
     .max(50, "Link muito longo")
     .regex(/^[a-z0-9-_.]+$/, "Use apenas letras minúsculas, números, hífen, ponto e sublinhado"),
   whatsapp_number: z.string()
-    .regex(/^\+55\d{10,11}$/, "WhatsApp deve estar no formato +55DDNNNNNNNNN"),
+    .regex(/^\+\d{1,4}\d{10,11}$/, "WhatsApp deve estar no formato +DDIDDDNNNNNNNNN"),
   profissao: z.string().min(3, "Profissão deve ter no mínimo 3 caracteres").max(100, "Profissão muito longa"),
   email_profissional: z.string().email("Email inválido").optional().or(z.literal("")),
   message: z.string().max(500, "Mensagem muito longa").optional()
@@ -49,6 +49,12 @@ export const FirstLinkForm = ({ userId, userEmail, userName, onSuccess }: FirstL
     outra_profissao: "",
     message: "Olá! Estou interessado em saber mais sobre seus imóveis."
   });
+
+  const countryOptions = [
+    { code: "+55", country: "Brasil", flag: "🇧🇷" },
+    { code: "+1", country: "EUA", flag: "🇺🇸" },
+    { code: "+351", country: "Portugal", flag: "🇵🇹" },
+  ];
 
   // Function to normalize slug
   const normalizeSlug = (text: string): string => {
@@ -401,16 +407,30 @@ export const FirstLinkForm = ({ userId, userEmail, userName, onSuccess }: FirstL
           <div className="space-y-2">
             <Label htmlFor="whatsapp">WhatsApp *</Label>
             <div className="flex gap-2">
-              <Input
-                className="w-20"
+              <Select
                 value={formData.country_code}
-                disabled
-              />
+                onValueChange={(value) => setFormData({ ...formData, country_code: value })}
+              >
+                <SelectTrigger className="w-32">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {countryOptions.map((option) => (
+                    <SelectItem key={option.code} value={option.code}>
+                      <span className="flex items-center gap-2">
+                        <span className="text-lg">{option.flag}</span>
+                        <span>{option.code}</span>
+                      </span>
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
               <Input
                 id="whatsapp"
                 value={formData.whatsapp_number}
                 onChange={(e) => setFormData({ ...formData, whatsapp_number: e.target.value })}
                 placeholder="11999999999"
+                className="flex-1"
                 required
               />
             </div>
