@@ -276,13 +276,18 @@ export const BioEditor = ({ userId, userPlan }: BioEditorProps) => {
       setCurrentPhoto(photoUrl);
       setPhotoFile(null);
 
-      sonnerToast.success("🪄 Perfil atualizado com sucesso!");
+      sonnerToast.success("Perfil atualizado com sucesso!");
 
       if (photoUrl !== currentPhoto) {
         setTimeout(() => {
           sonnerToast.success("📸 Foto profissional alterada!");
         }, 500);
       }
+
+      // Close modal after save
+      setTimeout(() => {
+        window.location.reload(); // Reload to update all data
+      }, 1000);
 
       // Toast adicional para recursos premium no Beta
       if (userPlan === 'free' || userPlan === 'gratuito') {

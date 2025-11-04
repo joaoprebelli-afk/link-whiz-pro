@@ -96,12 +96,26 @@ export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
     }
   };
 
+  const formatCurrency = (value: number | null): string => {
+    if (!value) return "—";
+    return new Intl.NumberFormat('pt-BR', {
+      style: 'currency',
+      currency: 'BRL',
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0
+    }).format(value);
+  };
+
   const normalizePhone = (phone: string): string => {
     let cleaned = phone.replace(/\D/g, '');
     if (!cleaned.startsWith('55') && cleaned.length >= 10) {
       cleaned = '55' + cleaned;
     }
     return '+' + cleaned;
+  };
+
+  const setBudgetQuickValue = (value: string) => {
+    setFormData({ ...formData, budget: value });
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -316,19 +330,24 @@ export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
           filteredLeads.map((lead) => (
             <Card key={lead.id} className="p-4">
               <div className="flex justify-between items-start mb-3">
-                <div className="flex-1">
-                  <h3 className="font-semibold text-base">{lead.nome}</h3>
-                  <div className="flex items-center gap-2 mt-1 text-sm text-muted-foreground">
-                    <Phone className="w-3 h-3" />
-                    <span>{lead.telefone}</span>
-                  </div>
-                  {lead.origem && (
-                    <div className="flex items-center gap-2 mt-1 text-sm text-muted-foreground">
-                      <MapPin className="w-3 h-3" />
-                      <span>{lead.origem}</span>
-                    </div>
-                  )}
+              <div className="flex-1">
+                <h3 className="font-semibold text-base">{lead.nome}</h3>
+                <div className="flex items-center gap-2 mt-1 text-sm text-muted-foreground">
+                  <Phone className="w-3 h-3" />
+                  <span>{lead.telefone}</span>
                 </div>
+                {lead.budget && (
+                  <div className="text-sm font-medium text-primary mt-1">
+                    {formatCurrency(lead.budget)}
+                  </div>
+                )}
+                {lead.origem && (
+                  <div className="flex items-center gap-2 mt-1 text-sm text-muted-foreground">
+                    <MapPin className="w-3 h-3" />
+                    <span>{lead.origem}</span>
+                  </div>
+                )}
+              </div>
                 <Badge 
                   variant="outline" 
                   className={statusColors[lead.status as keyof typeof statusColors] || ''}
@@ -479,6 +498,51 @@ export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
                 placeholder="Primeira mensagem do cliente"
                 rows={3}
               />
+            </div>
+
+            <div>
+              <Label htmlFor="budget">Orçamento (R$)</Label>
+              <Input
+                id="budget"
+                type="number"
+                value={formData.budget}
+                onChange={(e) => setFormData({ ...formData, budget: e.target.value })}
+                placeholder="1000000"
+              />
+              <div className="flex gap-2 mt-2 flex-wrap">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setBudgetQuickValue("250000")}
+                >
+                  R$ 250k
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setBudgetQuickValue("500000")}
+                >
+                  R$ 500k
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setBudgetQuickValue("1000000")}
+                >
+                  R$ 1M
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setBudgetQuickValue("2000000")}
+                >
+                  R$ 2M+
+                </Button>
+              </div>
             </div>
 
             <div>

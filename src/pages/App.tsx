@@ -14,6 +14,7 @@ import { BioEditor } from "@/components/app/BioEditor";
 import { ImoveisManager } from "@/components/app/ImoveisManager";
 import { LeadsManager } from "@/components/app/LeadsManager";
 import { MetricsTab } from "@/components/app/MetricsTab";
+import { RealTimeMetrics } from "@/components/app/RealTimeMetrics";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { FirstLinkForm } from "@/components/app/FirstLinkForm";
 
@@ -107,8 +108,8 @@ const AppPage = () => {
       
       setProfile(profileData);
 
-      // Calculate profile progress
-      const progress = calculateProgress(profileData);
+      // Calculate profile progress (async now)
+      const progress = await calculateProgress(profileData);
       setProfileProgress(progress);
 
       const { data: linkData } = await supabase
@@ -124,8 +125,17 @@ const AppPage = () => {
     setLoading(false);
   };
 
-  const calculateProgress = (profile: Profile | null) => {
+  const calculateProgress = async (profile: Profile | null) => {
     if (!profile) return 0;
+    
+    // Check if user has at least 1 property
+    const { data: imoveis } = await supabase
+      .from('imoveis')
+      .select('id')
+      .eq('corretor_id', user?.id || '')
+      .limit(1);
+    
+    const hasImovel = imoveis && imoveis.length > 0;
     
     let completed = 0;
     const fields = [
@@ -134,7 +144,8 @@ const AppPage = () => {
       profile.cidade,
       profile.bio_text,
       profile.areas_atuacao && profile.areas_atuacao.length > 0,
-      profile.segmentos && profile.segmentos.length > 0
+      profile.segmentos && profile.segmentos.length > 0,
+      hasImovel
     ];
 
     completed = fields.filter(Boolean).length;
@@ -154,13 +165,13 @@ const AppPage = () => {
   const getPlanBadgeInfo = (plan: string | null) => {
     switch (plan) {
       case 'autonomo':
-        return { label: 'Autônomo', variant: 'default' as const };
+        return { label: 'Beta - R$49/mês após teste', variant: 'default' as const };
       case 'profissional':
-        return { label: 'Profissional', variant: 'default' as const };
+        return { label: 'Beta - R$49/mês após teste', variant: 'default' as const };
       case 'premium':
-        return { label: 'Premium', variant: 'default' as const };
+        return { label: 'Beta - R$49/mês após teste', variant: 'default' as const };
       default:
-        return { label: 'Free', variant: 'secondary' as const };
+        return { label: 'Beta - R$49/mês após teste', variant: 'secondary' as const };
     }
   };
 
@@ -254,9 +265,9 @@ const AppPage = () => {
 
           <div className="flex items-center gap-2">
             <Badge variant={planBadge.variant}>{planBadge.label}</Badge>
-            <Button variant="ghost" size="sm" onClick={() => window.open(publicUrl, '_blank')}>
+            <Button variant="ghost" size="sm" onClick={() => window.open(publicUrl, '_blank')} title="Ver meu perfil público">
               <Eye className="w-4 h-4 mr-2" />
-              <span className="hidden sm:inline">Ver Perfil</span>
+              <span className="hidden sm:inline">Ver Perfil Público</span>
             </Button>
             <Button variant="ghost" size="sm" onClick={() => setBioDialogOpen(true)}>
               <Edit className="w-4 h-4 mr-2" />
@@ -313,6 +324,9 @@ const AppPage = () => {
                 </div>
                 <div className={profile?.segmentos && profile.segmentos.length > 0 ? 'text-primary' : 'text-muted-foreground'}>
                   {profile?.segmentos && profile.segmentos.length > 0 ? '✅' : '⭕'} Especialidades
+                </div>
+                <div className="text-muted-foreground">
+                  ⭕ Pelo menos 1 imóvel
                 </div>
               </div>
               <Button 
@@ -463,6 +477,16 @@ const AppPage = () => {
               </Card>
             </div>
 
+            <Card>
+              <CardHeader>
+                <CardTitle>📈 Métricas em Tempo Real</CardTitle>
+                <CardDescription>Atualização automática das suas estatísticas</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <RealTimeMetrics userId={user?.id || ''} linkId={primaryLink.id} />
+              </CardContent>
+            </Card>
+            
             <Card>
               <CardHeader>
                 <CardTitle>Visão Geral</CardTitle>

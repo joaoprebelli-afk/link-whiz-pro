@@ -198,7 +198,7 @@ export const ImoveisManager = ({ userId, userPlan = 'gratuito' }: ImoveisManager
           .eq('id', editingImovel.id);
 
         if (error) throw error;
-        toast.success("✅ Imóvel atualizado! Aparece instantaneamente em /r/:slug");
+        toast.success("Imóvel atualizado com sucesso!");
       } else {
         const { data: newImovel, error } = await supabase
           .from('imoveis')
@@ -211,14 +211,7 @@ export const ImoveisManager = ({ userId, userPlan = 'gratuito' }: ImoveisManager
 
         if (error) throw error;
         
-        // Tutorial de primeira vez
-        if (imoveis.length === 0 && previewUrls.length > 0) {
-          toast.success("🏡 Dica: A primeira foto será a capa do seu imóvel!", {
-            duration: 3000
-          });
-        }
-        
-        toast.success("✅ Imóvel cadastrado com sucesso!");
+        toast.success("Imóvel publicado com sucesso!");
 
         // Toast adicional para recursos premium no Beta
         if (userPlan === 'free' || userPlan === 'gratuito') {
@@ -364,6 +357,9 @@ export const ImoveisManager = ({ userId, userPlan = 'gratuito' }: ImoveisManager
             <CardDescription>
               Gerencie os imóveis disponíveis no seu portfólio
             </CardDescription>
+            <p className="text-xs text-amber-600 dark:text-amber-500 mt-2">
+              ⚠️ <strong>Beta:</strong> Limite de 1 imóvel. No lançamento: até 5 imóveis.
+            </p>
           </div>
           <Dialog open={isDialogOpen} onOpenChange={handleDialogOpenChange}>
             <TooltipProvider>
@@ -379,7 +375,7 @@ export const ImoveisManager = ({ userId, userPlan = 'gratuito' }: ImoveisManager
                 <TooltipContent>
                   <p className="text-xs max-w-xs">
                     {imoveis.length >= 1 
-                      ? "Limite de 1 imóvel atingido nesta fase. Edite o existente ou exclua-o para adicionar outro." 
+                      ? "🚧 Beta: 1 imóvel por corretor. Edite o existente ou exclua para adicionar outro. No lançamento: até 5 imóveis!" 
                       : "Adicione um imóvel para exibir na sua página pública e receber contatos diretos pelo WhatsApp."}
                   </p>
                 </TooltipContent>
@@ -431,18 +427,21 @@ export const ImoveisManager = ({ userId, userPlan = 'gratuito' }: ImoveisManager
                         </Select>
                       </div>
 
-                      <div>
-                        <Label htmlFor="preco">Preço (R$) *</Label>
-                        <Input
-                          id="preco"
-                          type="number"
-                          step="0.01"
-                          value={formData.preco}
-                          onChange={(e) => setFormData({ ...formData, preco: e.target.value })}
-                          placeholder="0.00"
-                          required
-                        />
-                      </div>
+            <div>
+              <Label htmlFor="preco">Preço (R$) *</Label>
+              <Input
+                id="preco"
+                type="number"
+                step="1"
+                value={formData.preco}
+                onChange={(e) => setFormData({ ...formData, preco: e.target.value })}
+                placeholder="1200000"
+                required
+              />
+              <p className="text-xs text-muted-foreground mt-1">
+                Ex: 1200000 = {formatPrice(1200000)}
+              </p>
+            </div>
                     </div>
 
                     <div>
