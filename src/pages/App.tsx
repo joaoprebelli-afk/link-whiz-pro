@@ -441,25 +441,6 @@ const AppPage = () => {
               </Card>
             </div>
 
-            <Card>
-              <CardHeader>
-                <CardTitle>📈 Métricas em Tempo Real</CardTitle>
-                <CardDescription>Atualização automática das suas estatísticas</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <RealTimeMetrics userId={user?.id || ''} linkId={primaryLink.id} />
-              </CardContent>
-            </Card>
-            
-            <Card>
-              <CardHeader>
-                <CardTitle>Visão Geral</CardTitle>
-                <CardDescription>Resumo das suas métricas e atividades</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <MetricsTab userId={user?.id || ''} linkId={primaryLink.id} />
-              </CardContent>
-            </Card>
           </TabsContent>
 
           <TabsContent value="leads">
