@@ -248,81 +248,38 @@ const Dashboard = () => {
           </div>
         </div>
 
-        {/* Resumo - Métricas em Tempo Real */}
+        {/* Resumo - Welcome/Overview */}
         <div className="mb-6">
           <h2 className="text-2xl font-bold mb-6">📊 Resumo</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {/* Card Visualizações */}
-            <Card className="border-l-4 border-l-blue-500">
-              <CardHeader className="pb-3">
-                <div className="flex items-center justify-between">
-                  <CardTitle className="text-sm font-medium text-muted-foreground">
-                    Visualizações de Página
-                  </CardTitle>
-                  <Eye className="w-5 h-5 text-blue-500" />
-                </div>
-              </CardHeader>
-              <CardContent>
-                <div className="text-4xl font-bold text-blue-500 mb-2">
-                  {totalPageViews}
-                </div>
-                <p className="text-xs text-muted-foreground">
-                  visitas no seu perfil
+          <Card>
+            <CardContent className="pt-6">
+              <div className="text-center space-y-4">
+                <h3 className="text-xl font-semibold">Bem-vindo ao seu Dashboard, {userName}!</h3>
+                <p className="text-muted-foreground">
+                  Acompanhe suas métricas na aba "Métricas Detalhadas" abaixo.
                 </p>
-              </CardContent>
-            </Card>
-
-            {/* Card WhatsApp */}
-            <Card className="border-l-4 border-l-green-500">
-              <CardHeader className="pb-3">
-                <div className="flex items-center justify-between">
-                  <CardTitle className="text-sm font-medium text-muted-foreground">
-                    Cliques no WhatsApp
-                  </CardTitle>
-                  <MessageCircle className="w-5 h-5 text-green-500" />
+                <div className="flex gap-2 justify-center">
+                  <Button 
+                    variant="outline" 
+                    onClick={() => navigate('/app')}
+                    className="gap-2"
+                  >
+                    🏠 Voltar para o App
+                  </Button>
+                  {userSlug && (
+                    <Button
+                      variant="default"
+                      onClick={() => window.open(`/${userSlug}`, '_blank')}
+                      className="gap-2"
+                    >
+                      <ExternalLink className="w-4 h-4" />
+                      Ver Perfil Público
+                    </Button>
+                  )}
                 </div>
-              </CardHeader>
-              <CardContent>
-                <div className="text-4xl font-bold text-green-500 mb-2">
-                  {totalWhatsappClicks}
-                </div>
-                <p className="text-xs text-muted-foreground">
-                  pessoas clicaram para falar com você
-                </p>
-              </CardContent>
-            </Card>
-
-            {/* Card Leads */}
-            <Card className="border-l-4 border-l-cyan-500">
-              <CardHeader className="pb-3">
-                <div className="flex items-center justify-between">
-                  <CardTitle className="text-sm font-medium text-muted-foreground">
-                    Leads Cadastrados
-                  </CardTitle>
-                  <Users className="w-5 h-5 text-cyan-500" />
-                </div>
-              </CardHeader>
-              <CardContent>
-                <div className="text-4xl font-bold text-cyan-500 mb-2">
-                  {totalLeads}
-                </div>
-                <p className="text-xs text-muted-foreground">
-                  total de clientes no CRM
-                </p>
-              </CardContent>
-            </Card>
-          </div>
-
-          {/* Observação de Transparência */}
-          <div className="mt-6 px-4 py-3 bg-muted/30 rounded-lg border border-border">
-            <p className="text-xs text-muted-foreground flex items-start gap-2">
-              <span className="text-yellow-600 dark:text-yellow-500">⚠️</span>
-              <span>
-                <strong>Observação:</strong> pessoas direcionadas ao WhatsApp ≠ conversas iniciadas.
-                O cliente pode abrir o WhatsApp sem necessariamente enviar a mensagem automática.
-              </span>
-            </p>
-          </div>
+              </div>
+            </CardContent>
+          </Card>
         </div>
 
         {/* Aba Métricas - Gráficos Detalhados */}
