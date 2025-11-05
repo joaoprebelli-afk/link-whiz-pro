@@ -734,6 +734,9 @@ export const BioEditor = ({ userId, userPlan }: BioEditorProps) => {
                 placeholder="@usuario ou instagram.com/usuario"
                 className="mt-1"
               />
+              <p className="text-xs text-muted-foreground mt-1">
+                ✅ Pode usar apenas o username (ex: @seunome)
+              </p>
             </div>
 
             <div>
@@ -748,9 +751,12 @@ export const BioEditor = ({ userId, userPlan }: BioEditorProps) => {
                   redes: { ...prev.redes, linkedin: e.target.value }
                 }))}
                 disabled={isPlanFree}
-                placeholder="linkedin.com/in/usuario"
+                placeholder="Cole o link completo do seu perfil"
                 className="mt-1"
               />
+              <p className="text-xs text-muted-foreground mt-1">
+                📋 Copie e cole o link completo do LinkedIn (ex: linkedin.com/in/seunome)
+              </p>
             </div>
 
             <div>
@@ -765,9 +771,12 @@ export const BioEditor = ({ userId, userPlan }: BioEditorProps) => {
                   redes: { ...prev.redes, facebook: e.target.value }
                 }))}
                 disabled={isPlanFree}
-                placeholder="facebook.com/usuario"
+                placeholder="Cole o link completo do seu perfil"
                 className="mt-1"
               />
+              <p className="text-xs text-muted-foreground mt-1">
+                📋 Copie e cole o link completo do Facebook
+              </p>
             </div>
 
             <div>
@@ -780,9 +789,12 @@ export const BioEditor = ({ userId, userPlan }: BioEditorProps) => {
                   redes: { ...prev.redes, tiktok: e.target.value }
                 }))}
                 disabled={isPlanFree}
-                placeholder="@usuario ou tiktok.com/@usuario"
+                placeholder="Cole o link completo do seu perfil"
                 className="mt-1"
               />
+              <p className="text-xs text-muted-foreground mt-1">
+                📋 Copie e cole o link completo do TikTok
+              </p>
             </div>
 
             <div>
