@@ -4,7 +4,7 @@
  * Se inserir apenas username/perfil, converte para URL completa
  */
 
-export const normalizeSocialUrl = (platform: 'instagram' | 'website', input: string): string => {
+export const normalizeSocialUrl = (platform: 'instagram' | 'website' | 'linkedin' | 'facebook' | 'tiktok', input: string): string => {
   if (!input || input.trim() === '') return '';
   
   const trimmed = input.trim();
@@ -20,15 +20,34 @@ export const normalizeSocialUrl = (platform: 'instagram' | 'website', input: str
   // Detecta e remove domínios já presentes no input para evitar duplicação
   switch (platform) {
     case 'instagram':
-      // Remove instagram.com se já estiver presente
       if (username.includes('instagram.com/')) {
         username = username.replace(/^(https?:\/\/)?(www\.)?instagram\.com\//, '');
         return `https://instagram.com/${username}`;
       }
       return `https://instagram.com/${username}`;
       
+    case 'linkedin':
+      if (username.includes('linkedin.com/')) {
+        username = username.replace(/^(https?:\/\/)?(www\.)?linkedin\.com\/in\//, '');
+        return `https://linkedin.com/in/${username}`;
+      }
+      return `https://linkedin.com/in/${username}`;
+      
+    case 'facebook':
+      if (username.includes('facebook.com/')) {
+        username = username.replace(/^(https?:\/\/)?(www\.)?facebook\.com\//, '');
+        return `https://facebook.com/${username}`;
+      }
+      return `https://facebook.com/${username}`;
+      
+    case 'tiktok':
+      if (username.includes('tiktok.com/')) {
+        username = username.replace(/^(https?:\/\/)?(www\.)?tiktok\.com\/@?/, '');
+        return `https://tiktok.com/@${username}`;
+      }
+      return `https://tiktok.com/@${username}`;
+      
     case 'website':
-      // Para websites, adiciona https:// se não tiver protocolo
       return `https://${username}`;
       
     default:
@@ -42,9 +61,15 @@ export const normalizeSocialUrl = (platform: 'instagram' | 'website', input: str
 export const normalizeSocialLinks = (redes: {
   instagram?: string;
   website?: string;
+  linkedin?: string;
+  facebook?: string;
+  tiktok?: string;
 }) => {
   return {
     instagram: redes.instagram ? normalizeSocialUrl('instagram', redes.instagram) : '',
-    website: redes.website ? normalizeSocialUrl('website', redes.website) : ''
+    website: redes.website ? normalizeSocialUrl('website', redes.website) : '',
+    linkedin: redes.linkedin ? normalizeSocialUrl('linkedin', redes.linkedin) : '',
+    facebook: redes.facebook ? normalizeSocialUrl('facebook', redes.facebook) : '',
+    tiktok: redes.tiktok ? normalizeSocialUrl('tiktok', redes.tiktok) : ''
   };
 };

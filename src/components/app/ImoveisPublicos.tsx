@@ -79,27 +79,51 @@ export const ImoveisPublicos = ({ imoveis, corretorPhone, slug, alias, utmSource
 
       {imoveis.length > 0 && (
         <div className="grid grid-cols-1 gap-4">
-          {imoveis.map((imovel) => (
+          {imoveis.map((imovel) => {
+            const fotoCapa = imovel.fotos && imovel.fotos.length > 0 ? imovel.fotos[0] : null;
+            const galeriaFotos = imovel.fotos && imovel.fotos.length > 1 ? imovel.fotos.slice(1, 5) : [];
+            
+            return (
           <Card key={imovel.id} className="overflow-hidden hover:shadow-lg transition-shadow">
             <CardContent className="p-0">
-              <div className="flex flex-col sm:flex-row">
-                {/* Foto */}
-                <div className="sm:w-40 h-40 sm:h-auto bg-gray-100 flex-shrink-0">
-                  {imovel.fotos && imovel.fotos.length > 0 ? (
-                    <img
-                      src={imovel.fotos[0]}
-                      alt={imovel.titulo}
-                      className="w-full h-full object-cover"
-                    />
+              <div className="flex flex-col">
+                {/* Foto Capa Grande */}
+                <div className="w-full h-64 bg-gray-100 relative">
+                  {fotoCapa ? (
+                    <>
+                      <img
+                        src={fotoCapa}
+                        alt={imovel.titulo}
+                        className="w-full h-full object-cover"
+                      />
+                      <div className="absolute top-3 left-3 bg-yellow-500 text-white text-xs px-2 py-1 rounded font-semibold">
+                        ⭐ FOTO PRINCIPAL
+                      </div>
+                    </>
                   ) : (
                     <div className="w-full h-full flex items-center justify-center">
-                      <Home className="w-12 h-12 text-gray-400" />
+                      <Home className="w-16 h-16 text-gray-400" />
                     </div>
                   )}
                 </div>
 
+                {/* Galeria Miniatura */}
+                {galeriaFotos.length > 0 && (
+                  <div className="grid grid-cols-4 gap-1 p-2 bg-gray-50">
+                    {galeriaFotos.map((foto, idx) => (
+                      <div key={idx} className="aspect-square bg-gray-100 rounded overflow-hidden">
+                        <img
+                          src={foto}
+                          alt={`Foto ${idx + 2}`}
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                    ))}
+                  </div>
+                )}
+
                 {/* Informações */}
-                <div className="flex-1 p-4 space-y-3">
+                <div className="p-6 space-y-4">
                   <div>
                     <h3 className="font-bold text-gray-900 text-lg line-clamp-2">
                       {imovel.titulo}
@@ -112,27 +136,31 @@ export const ImoveisPublicos = ({ imoveis, corretorPhone, slug, alias, utmSource
                     )}
                   </div>
 
-                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                    <div>
-                      <p className="text-xs text-gray-500 uppercase">{imovel.tipo}</p>
-                      <p className="text-2xl font-bold text-green-600">
-                        {formatPrice(imovel.preco)}
-                      </p>
+                  <div className="flex flex-col gap-3">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="text-xs text-gray-500 uppercase tracking-wide">{imovel.tipo}</p>
+                        <p className="text-3xl font-bold text-green-600">
+                          {formatPrice(imovel.preco)}
+                        </p>
+                      </div>
                     </div>
 
                     <Button
                       onClick={() => handleWhatsAppClick(imovel)}
-                      className="bg-[#25D366] hover:bg-[#20BA5A] text-white w-full sm:w-auto"
+                      size="lg"
+                      className="bg-[#25D366] hover:bg-[#20BA5A] text-white w-full h-14 text-lg"
                     >
-                      <MessageSquare className="w-4 h-4 mr-2" />
-                      Ver no WhatsApp
+                      <MessageSquare className="w-5 h-5 mr-2" />
+                      📲 Tenho interesse - WhatsApp
                     </Button>
                   </div>
                 </div>
               </div>
             </CardContent>
           </Card>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>

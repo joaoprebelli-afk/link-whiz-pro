@@ -8,7 +8,7 @@ import { ImoveisPublicos } from "@/components/app/ImoveisPublicos";
 import { ImovelPatrocinado } from "@/components/app/ImovelPatrocinado";
 import { ReviewsSection } from "@/components/app/ReviewsSection";
 import { VideoModal } from "@/components/app/VideoModal";
-import { MessageSquare, Download, CheckCircle2, Video, Eye, Instagram, Facebook, Linkedin, Globe } from "lucide-react";
+import { MessageSquare, Download, CheckCircle2, Video, Eye, Instagram, Facebook, Linkedin, Globe, Music } from "lucide-react";
 import { Helmet } from "react-helmet";
 
 const Redirect = () => {
@@ -497,28 +497,18 @@ const Redirect = () => {
             )}
 
             {/* Rodapé com Redes Sociais */}
-            {profile?.redes && Object.keys(profile.redes).length > 0 && (
+            {profile?.redes && Object.values(profile.redes).some(v => v) && (
               <div className="bg-white rounded-2xl shadow-sm p-6 text-center space-y-4">
                 <p className="text-sm font-medium text-slate-700">Conecte-se comigo</p>
-                <div className="flex items-center justify-center gap-4">
+                <div className="flex items-center justify-center gap-4 flex-wrap">
                   {profile.redes.instagram && (
                     <a
                       href={profile.redes.instagram}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="w-10 h-10 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-white hover:scale-110 transition-transform"
+                      className="w-12 h-12 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-white hover:scale-110 transition-transform shadow-lg"
                     >
-                      <Instagram className="w-5 h-5" />
-                    </a>
-                  )}
-                  {profile.redes.facebook && (
-                    <a
-                      href={profile.redes.facebook}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="w-10 h-10 rounded-full bg-blue-600 flex items-center justify-center text-white hover:scale-110 transition-transform"
-                    >
-                      <Facebook className="w-5 h-5" />
+                      <Instagram className="w-6 h-6" />
                     </a>
                   )}
                   {profile.redes.linkedin && (
@@ -526,9 +516,29 @@ const Redirect = () => {
                       href={profile.redes.linkedin}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="w-10 h-10 rounded-full bg-blue-700 flex items-center justify-center text-white hover:scale-110 transition-transform"
+                      className="w-12 h-12 rounded-full bg-blue-700 flex items-center justify-center text-white hover:scale-110 transition-transform shadow-lg"
                     >
-                      <Linkedin className="w-5 h-5" />
+                      <Linkedin className="w-6 h-6" />
+                    </a>
+                  )}
+                  {profile.redes.facebook && (
+                    <a
+                      href={profile.redes.facebook}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="w-12 h-12 rounded-full bg-blue-600 flex items-center justify-center text-white hover:scale-110 transition-transform shadow-lg"
+                    >
+                      <Facebook className="w-6 h-6" />
+                    </a>
+                  )}
+                  {profile.redes.tiktok && (
+                    <a
+                      href={profile.redes.tiktok}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="w-12 h-12 rounded-full bg-black flex items-center justify-center text-white hover:scale-110 transition-transform shadow-lg"
+                    >
+                      <Music className="w-6 h-6" />
                     </a>
                   )}
                   {profile.redes.website && (
@@ -536,9 +546,9 @@ const Redirect = () => {
                       href={profile.redes.website}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="w-10 h-10 rounded-full bg-slate-700 flex items-center justify-center text-white hover:scale-110 transition-transform"
+                      className="w-12 h-12 rounded-full bg-slate-700 flex items-center justify-center text-white hover:scale-110 transition-transform shadow-lg"
                     >
-                      <Globe className="w-5 h-5" />
+                      <Globe className="w-6 h-6" />
                     </a>
                   )}
                 </div>

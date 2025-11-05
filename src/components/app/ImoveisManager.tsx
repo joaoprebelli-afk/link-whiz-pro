@@ -106,8 +106,9 @@ export const ImoveisManager = ({ userId, userPlan = 'gratuito' }: ImoveisManager
   const handlePhotoUpload = async (files: FileList) => {
     if (files.length === 0) return;
     
-    if (previewUrls.length + files.length > 5) {
-      toast.error("Máximo de 5 fotos por imóvel");
+    const remaining = 5 - previewUrls.length;
+    if (files.length > remaining) {
+      toast.error(`Você pode adicionar apenas ${remaining} foto(s). Máximo de 5 fotos por imóvel.`);
       return;
     }
 
@@ -462,6 +463,7 @@ export const ImoveisManager = ({ userId, userPlan = 'gratuito' }: ImoveisManager
                         💡 A primeira foto é a capa — escolha a mais atrativa
                       </p>
                       <div className="mt-2 space-y-4">
+                     <div className="space-y-2">
                         <div className="flex items-center gap-2">
                           <Input
                             type="file"
@@ -473,30 +475,34 @@ export const ImoveisManager = ({ userId, userPlan = 'gratuito' }: ImoveisManager
                           />
                           {uploadingPhotos && <Loader2 className="w-5 h-5 animate-spin" />}
                         </div>
+                        <p className="text-xs text-muted-foreground">
+                          {previewUrls.length}/5 fotos • Clique na ⭐ para definir a capa
+                        </p>
+                      </div>
                         
                         {previewUrls.length > 0 && (
-                          <div className="grid grid-cols-3 gap-2">
+                          <div className="grid grid-cols-5 gap-2">
                             {previewUrls.map((url, index) => (
                               <div 
                                 key={index} 
                                 className="relative group"
                               >
                                 {index === 0 && (
-                                  <div className="absolute top-1 left-1 bg-primary text-primary-foreground text-xs px-1.5 py-0.5 rounded z-10">
-                                    ⭐ Capa
+                                  <div className="absolute top-1 left-1 bg-yellow-500 text-white text-xs px-1.5 py-0.5 rounded z-10 font-semibold">
+                                    ⭐
                                   </div>
                                 )}
                                 <img
                                   src={url}
                                   alt={`Foto ${index + 1}`}
-                                  className="w-full h-24 object-cover rounded-lg border"
+                                  className="w-full h-20 object-cover rounded-lg border-2 border-border"
                                 />
-                                <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-all rounded-lg flex items-center justify-center">
+                                <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-all rounded-lg flex items-center justify-center gap-1">
                                   <Button
                                     type="button"
                                     variant="destructive"
                                     size="icon"
-                                    className="h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity"
+                                    className="h-7 w-7 opacity-0 group-hover:opacity-100 transition-opacity"
                                     onClick={() => handleRemovePhoto(index)}
                                   >
                                     <X className="w-3 h-3" />

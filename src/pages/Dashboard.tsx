@@ -3,8 +3,9 @@ import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Loader2, ArrowLeft, MessageCircle, Eye, Download, FileDown, Users, UserCheck, UserX } from "lucide-react";
+import { Loader2, ArrowLeft, MessageCircle, Eye, Download, FileDown, Users, UserCheck, UserX, ExternalLink } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
+import { ImovelListItem } from "@/components/app/ImovelListItem";
 
 interface AnalyticsData {
   slug: string;
@@ -31,6 +32,8 @@ const Dashboard = () => {
   const [activeLeads, setActiveLeads] = useState<number>(0);
   const [closedLeads, setClosedLeads] = useState<number>(0);
   const [leadsStatusData, setLeadsStatusData] = useState<any[]>([]);
+  const [imoveis, setImoveis] = useState<any[]>([]);
+  const [userSlug, setUserSlug] = useState<string>("");
 
   useEffect(() => {
     const checkAuth = async () => {
@@ -51,6 +54,28 @@ const Dashboard = () => {
         setUserName(profile.full_name || session.user.email || "Usuário");
         setUserPlan(profile.plan || "Gratuito");
       }
+
+      // Buscar slug do usuário
+      const { data: linkData } = await supabase
+        .from('links')
+        .select('slug')
+        .eq('user_id', session.user.id)
+        .eq('type', 'primary')
+        .maybeSingle();
+      
+      if (linkData) {
+        setUserSlug(linkData.slug);
+      }
+
+      // Buscar imóveis
+      const { data: imoveisData } = await supabase
+        .from('imoveis')
+        .select('id, titulo, tipo, preco, bairro, cidade, fotos, quartos, banheiros, vagas, ativo')
+        .eq('corretor_id', session.user.id)
+        .order('created_at', { ascending: false })
+        .limit(5);
+      
+      setImoveis(imoveisData || []);
 
       fetchAnalytics();
     };
@@ -460,6 +485,33 @@ const Dashboard = () => {
             )}
           </CardContent>
         </Card>
+
+        {/* Imóveis */}
+        {imoveis.length > 0 && (
+          <Card className="mb-8">
+            <CardHeader>
+              <div className="flex items-center justify-between">
+                <CardTitle>🏠 Meus Imóveis ({imoveis.length})</CardTitle>
+                {userSlug && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => window.open(`/${userSlug}`, '_blank')}
+                    className="gap-2"
+                  >
+                    <ExternalLink className="w-4 h-4" />
+                    Ver perfil público
+                  </Button>
+                )}
+              </div>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              {imoveis.map((imovel) => (
+                <ImovelListItem key={imovel.id} imovel={imovel} />
+              ))}
+            </CardContent>
+          </Card>
+        )}
 
         {/* Tabela Detalhada */}
         <Card>

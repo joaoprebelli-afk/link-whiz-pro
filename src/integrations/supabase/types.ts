@@ -211,6 +211,7 @@ export type Database = {
           created_at: string
           descricao: string | null
           featured_until: string | null
+          foto_capa: string | null
           fotos: string[] | null
           id: string
           iptu: number | null
@@ -242,6 +243,7 @@ export type Database = {
           created_at?: string
           descricao?: string | null
           featured_until?: string | null
+          foto_capa?: string | null
           fotos?: string[] | null
           id?: string
           iptu?: number | null
@@ -273,6 +275,7 @@ export type Database = {
           created_at?: string
           descricao?: string | null
           featured_until?: string | null
+          foto_capa?: string | null
           fotos?: string[] | null
           id?: string
           iptu?: number | null

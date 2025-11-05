@@ -8,7 +8,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, HelpCircle, Upload, X } from "lucide-react";
+import { Loader2, HelpCircle, Upload, X, Instagram, Linkedin, Facebook } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { normalizeSocialLinks } from "@/lib/socialUtils";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
@@ -81,9 +81,14 @@ export const BioEditor = ({ userId, userPlan }: BioEditorProps) => {
     segmentos: [] as string[],
     redes: {
       instagram: "",
-      website: ""
+      website: "",
+      linkedin: "",
+      facebook: "",
+      tiktok: ""
     }
   });
+
+  const [refiningBio, setRefiningBio] = useState(false);
 
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState<string>("");
@@ -134,8 +139,11 @@ export const BioEditor = ({ userId, userPlan }: BioEditorProps) => {
           segmentos: data.segmentos || [],
           redes: redesData && typeof redesData === 'object' ? {
             instagram: redesData.instagram || "",
-            website: redesData.website || ""
-          } : { instagram: "", website: "" }
+            website: redesData.website || "",
+            linkedin: redesData.linkedin || "",
+            facebook: redesData.facebook || "",
+            tiktok: redesData.tiktok || ""
+          } : { instagram: "", website: "", linkedin: "", facebook: "", tiktok: "" }
         });
 
         setCurrentPhoto(data.profile_photo || "");
@@ -330,6 +338,32 @@ export const BioEditor = ({ userId, userPlan }: BioEditorProps) => {
         ? prev.segmentos.filter(s => s !== segmento)
         : [...prev.segmentos, segmento]
     }));
+  };
+
+  const handleRefineBio = async () => {
+    if (!formData.bio_text.trim()) {
+      sonnerToast.error("Escreva uma bio primeiro para melhorar");
+      return;
+    }
+
+    setRefiningBio(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('refine-bio', {
+        body: { bioText: formData.bio_text }
+      });
+
+      if (error) throw error;
+
+      if (data?.refinedBio) {
+        setFormData(prev => ({ ...prev, bio_text: data.refinedBio }));
+        sonnerToast.success("✨ Bio refinada com IA!");
+      }
+    } catch (error: any) {
+      console.error("Erro ao refinar bio:", error);
+      sonnerToast.error(error.message || "Erro ao refinar bio");
+    } finally {
+      setRefiningBio(false);
+    }
   };
 
   if (loading) {
@@ -621,16 +655,37 @@ export const BioEditor = ({ userId, userPlan }: BioEditorProps) => {
         {/* Sobre Mim */}
         <Card className="shadow-sm rounded-xl">
           <CardHeader className="pb-4">
-            <div className="flex items-center gap-2">
-              <CardTitle className="text-lg font-semibold">Sobre Mim</CardTitle>
-              <Tooltip>
-                <TooltipTrigger>
-                  <HelpCircle className="w-4 h-4 text-muted-foreground" />
-                </TooltipTrigger>
-                <TooltipContent>
-                  <p className="text-xs max-w-xs">Compartilhe sua experiência e o que te motiva como corretor</p>
-                </TooltipContent>
-              </Tooltip>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <CardTitle className="text-lg font-semibold">Sobre Mim</CardTitle>
+                <Tooltip>
+                  <TooltipTrigger>
+                    <HelpCircle className="w-4 h-4 text-muted-foreground" />
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p className="text-xs max-w-xs">Compartilhe sua experiência e o que te motiva como corretor</p>
+                  </TooltipContent>
+                </Tooltip>
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handleRefineBio}
+                disabled={isPlanFree || refiningBio || !formData.bio_text.trim()}
+                className="gap-2"
+              >
+                {refiningBio ? (
+                  <>
+                    <Loader2 className="w-3 h-3 animate-spin" />
+                    Refinando...
+                  </>
+                ) : (
+                  <>
+                    ✨ Melhorar com IA
+                  </>
+                )}
+              </Button>
             </div>
           </CardHeader>
           <CardContent>
@@ -642,6 +697,9 @@ export const BioEditor = ({ userId, userPlan }: BioEditorProps) => {
               rows={5}
               className="resize-none"
             />
+            <p className="text-xs text-muted-foreground mt-2">
+              💡 Escreva sua bio e clique em "Melhorar com IA" para deixá-la mais profissional
+            </p>
           </CardContent>
         </Card>
 
@@ -660,9 +718,11 @@ export const BioEditor = ({ userId, userPlan }: BioEditorProps) => {
               </Tooltip>
             </div>
           </CardHeader>
-          <CardContent className="space-y-3">
+          <CardContent className="space-y-4">
             <div>
-              <Label htmlFor="instagram" className="text-sm">Instagram</Label>
+              <Label htmlFor="instagram" className="text-sm flex items-center gap-1">
+                <Instagram className="w-3 h-3" /> Instagram
+              </Label>
               <Input
                 id="instagram"
                 value={formData.redes.instagram}
@@ -674,9 +734,55 @@ export const BioEditor = ({ userId, userPlan }: BioEditorProps) => {
                 placeholder="@usuario ou instagram.com/usuario"
                 className="mt-1"
               />
-              <p className="text-xs text-muted-foreground mt-1">
-                Digite apenas o @usuario ou o link completo
-              </p>
+            </div>
+
+            <div>
+              <Label htmlFor="linkedin" className="text-sm flex items-center gap-1">
+                <Linkedin className="w-3 h-3" /> LinkedIn
+              </Label>
+              <Input
+                id="linkedin"
+                value={formData.redes.linkedin}
+                onChange={(e) => setFormData(prev => ({ 
+                  ...prev, 
+                  redes: { ...prev.redes, linkedin: e.target.value }
+                }))}
+                disabled={isPlanFree}
+                placeholder="linkedin.com/in/usuario"
+                className="mt-1"
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="facebook" className="text-sm flex items-center gap-1">
+                <Facebook className="w-3 h-3" /> Facebook
+              </Label>
+              <Input
+                id="facebook"
+                value={formData.redes.facebook}
+                onChange={(e) => setFormData(prev => ({ 
+                  ...prev, 
+                  redes: { ...prev.redes, facebook: e.target.value }
+                }))}
+                disabled={isPlanFree}
+                placeholder="facebook.com/usuario"
+                className="mt-1"
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="tiktok" className="text-sm">TikTok</Label>
+              <Input
+                id="tiktok"
+                value={formData.redes.tiktok}
+                onChange={(e) => setFormData(prev => ({ 
+                  ...prev, 
+                  redes: { ...prev.redes, tiktok: e.target.value }
+                }))}
+                disabled={isPlanFree}
+                placeholder="@usuario ou tiktok.com/@usuario"
+                className="mt-1"
+              />
             </div>
 
             <div>
