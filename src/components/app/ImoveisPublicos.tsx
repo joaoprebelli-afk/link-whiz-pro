@@ -92,7 +92,7 @@ export const ImoveisPublicos = ({ imoveis, corretorPhone, slug, alias, utmSource
             const galeriaFotos = imovel.fotos && imovel.fotos.length > 1 ? imovel.fotos.slice(1, 5) : [];
             
             return (
-          <Card key={imovel.id} className="overflow-hidden hover:shadow-lg transition-shadow relative">
+          <Card key={imovel.id} className="overflow-hidden hover:shadow-lg transition-shadow relative bg-white border-0">
             {imovel.is_featured && (
               <div className="absolute top-4 right-4 bg-yellow-500 text-white text-xs px-3 py-1.5 rounded-full z-10 font-semibold flex items-center gap-1">
                 <Star className="w-3 h-3 fill-white" />
@@ -121,7 +121,7 @@ export const ImoveisPublicos = ({ imoveis, corretorPhone, slug, alias, utmSource
                   <div className="overflow-x-auto bg-gray-50 p-2">
                     <div className="flex gap-2" style={{ minWidth: 'max-content' }}>
                       {galeriaFotos.map((foto, idx) => (
-                        <div key={idx} className="flex-shrink-0 w-24 h-24 bg-gray-100 rounded overflow-hidden">
+                        <div key={idx} className="flex-shrink-0 w-24 h-24 bg-gray-100 rounded overflow-hidden border border-gray-300">
                           <img
                             src={foto}
                             alt={`Foto ${idx + 2}`}

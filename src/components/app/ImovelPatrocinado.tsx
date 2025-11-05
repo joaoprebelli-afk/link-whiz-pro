@@ -108,9 +108,9 @@ export const ImovelPatrocinado = ({ imovel, corretorPhone, slug, alias, utmSourc
         </p>
       </div>
 
-      <Card className="w-full overflow-hidden hover:shadow-2xl transition-all border-2 border-[#00ff7f] rounded-2xl">
+      <Card className="w-full overflow-hidden hover:shadow-2xl transition-all border-2 border-[#FFD700] bg-white rounded-2xl">
         <div className="absolute top-4 left-4 z-10">
-          <span className="bg-[#00ff7f] text-white px-3 py-1 rounded-full text-xs font-bold shadow-lg">
+          <span className="bg-[#FFD700] text-gray-900 px-3 py-1 rounded-full text-xs font-bold shadow-lg">
             ⭐ DESTAQUE
           </span>
         </div>
