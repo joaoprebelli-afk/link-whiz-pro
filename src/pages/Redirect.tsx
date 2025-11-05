@@ -442,11 +442,24 @@ const Redirect = () => {
               </div>
             )}
 
-            {/* Seção "Imóveis em Destaque" */}
-            {imoveis.length > 0 && (
+            {/* Seção "Imóvel em Destaque" (primeiro) */}
+            {imovelPatrocinado && (
+              <div className="bg-white rounded-2xl shadow-sm p-6 md:p-8">
+                <ImovelPatrocinado
+                  imovel={imovelPatrocinado}
+                  corretorPhone={whatsappNumber}
+                  slug={currentSlug}
+                  alias={currentAlias}
+                  utmSource={utmSource}
+                />
+              </div>
+            )}
+
+            {/* Seção "Outros Imóveis" */}
+            {imoveis.length > 1 && (
               <div className="bg-white rounded-2xl shadow-sm p-6 md:p-8">
                 <ImoveisPublicos
-                  imoveis={imoveis}
+                  imoveis={imoveis.slice(1)}
                   corretorPhone={whatsappNumber}
                   slug={currentSlug}
                   alias={currentAlias}

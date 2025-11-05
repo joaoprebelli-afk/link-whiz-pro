@@ -83,7 +83,7 @@ export const ImovelPatrocinado = ({ imovel, corretorPhone, slug, alias, utmSourc
       <div className="space-y-4 w-full">
         <div className="text-center">
           <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mb-2 flex items-center justify-center gap-2">
-            ⭐ Imóvel Patrocinado
+            ⭐ Imóvel em Destaque
           </h2>
           <p className="text-sm sm:text-base text-gray-600">
             Nenhum imóvel em destaque no momento
@@ -101,7 +101,7 @@ export const ImovelPatrocinado = ({ imovel, corretorPhone, slug, alias, utmSourc
     <div className="space-y-6 w-full">
       <div className="text-center">
         <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mb-2 flex items-center justify-center gap-2">
-          ⭐ Imóvel Patrocinado
+          ⭐ Imóvel em Destaque
         </h2>
         <p className="text-sm sm:text-base text-gray-600">
           Oportunidade em destaque

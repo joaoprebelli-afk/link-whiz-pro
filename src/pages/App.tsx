@@ -58,6 +58,23 @@ const AppPage = () => {
     checkAuth();
   }, [navigate, isPreviewMode, viewMode]);
 
+  // Recalculate progress when returning to app (to catch new imoveis)
+  useEffect(() => {
+    const recalculateProgress = async () => {
+      if (profile && user?.id) {
+        const progress = await calculateProgress(profile);
+        setProfileProgress(progress);
+      }
+    };
+
+    // Add event listener for focus
+    window.addEventListener('focus', recalculateProgress);
+    
+    return () => {
+      window.removeEventListener('focus', recalculateProgress);
+    };
+  }, [profile, user?.id]);
+
   const checkAuth = async () => {
     const { data: { session } } = await supabase.auth.getSession();
     

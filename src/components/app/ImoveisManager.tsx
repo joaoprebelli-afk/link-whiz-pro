@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Plus, Loader2, Pencil, Trash2, Home, X, Upload, Eye, EyeOff } from "lucide-react";
+import { Plus, Loader2, Pencil, Trash2, Home, X, Upload, Eye, EyeOff, Star } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
@@ -35,6 +35,7 @@ interface Imovel {
   mobilia?: string | null;
   walk_score?: number | null;
   transporte_proximo?: string | null;
+  is_featured?: boolean;
 }
 
 interface ImoveisManagerProps {
@@ -91,6 +92,7 @@ export const ImoveisManager = ({ userId, userPlan = 'gratuito' }: ImoveisManager
         .from('imoveis')
         .select('*')
         .eq('corretor_id', userId)
+        .order('is_featured', { ascending: false })
         .order('created_at', { ascending: false });
 
       if (error) throw error;
@@ -278,6 +280,22 @@ export const ImoveisManager = ({ userId, userPlan = 'gratuito' }: ImoveisManager
       fetchImoveis();
     } catch (error: any) {
       toast.error("Erro ao atualizar status");
+      console.error(error);
+    }
+  };
+
+  const toggleFeatured = async (imovel: Imovel) => {
+    try {
+      const { error } = await supabase
+        .from('imoveis')
+        .update({ is_featured: !imovel.is_featured })
+        .eq('id', imovel.id);
+
+      if (error) throw error;
+      toast.success(imovel.is_featured ? "Removido dos destaques" : "Marcado como destaque");
+      fetchImoveis();
+    } catch (error: any) {
+      toast.error("Erro ao atualizar destaque");
       console.error(error);
     }
   };
@@ -735,6 +753,7 @@ export const ImoveisManager = ({ userId, userPlan = 'gratuito' }: ImoveisManager
                     <TableHead className="min-w-[100px]">Tipo</TableHead>
                     <TableHead className="min-w-[120px]">Preço</TableHead>
                     <TableHead className="min-w-[100px]">Status</TableHead>
+                    <TableHead className="w-[100px]">Destaque</TableHead>
                     <TableHead className="w-[120px] text-right">Ações</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -783,6 +802,27 @@ export const ImoveisManager = ({ userId, userPlan = 'gratuito' }: ImoveisManager
                             </>
                           )}
                         </Button>
+                      </TableCell>
+                      <TableCell>
+                        <TooltipProvider>
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                onClick={() => toggleFeatured(imovel)}
+                                className={`h-8 w-8 ${imovel.is_featured ? 'text-yellow-500' : 'text-muted-foreground'}`}
+                              >
+                                <Star className={`w-5 h-5 ${imovel.is_featured ? 'fill-yellow-500' : ''}`} />
+                              </Button>
+                            </TooltipTrigger>
+                            <TooltipContent>
+                              <p className="text-xs">
+                                {imovel.is_featured ? 'Remover destaque' : 'Marcar como destaque'}
+                              </p>
+                            </TooltipContent>
+                          </Tooltip>
+                        </TooltipProvider>
                       </TableCell>
                       <TableCell className="text-right">
                         <div className="flex gap-1 justify-end">

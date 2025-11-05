@@ -68,12 +68,12 @@ export const ImoveisPublicos = ({ imoveis, corretorPhone, slug, alias, utmSource
     <div className="space-y-6">
       <div className="text-center">
         <h2 className="text-2xl font-bold text-gray-900 mb-2 flex items-center justify-center gap-2">
-          🏘️ Imóveis em Destaque
+          🏘️ Outros Imóveis
         </h2>
         <p className="text-base text-gray-600">
           {sortedImoveis.length > 0 
-            ? 'Confira as melhores oportunidades disponíveis' 
-            : 'Nenhum imóvel ativo cadastrado ainda'}
+            ? 'Confira mais oportunidades disponíveis' 
+            : 'Nenhum outro imóvel ativo no momento'}
         </p>
       </div>
 
