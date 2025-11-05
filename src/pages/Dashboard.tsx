@@ -248,76 +248,147 @@ const Dashboard = () => {
           </div>
         </div>
 
-        {/* Cards de Métricas de Links */}
+        {/* Resumo - Métricas em Tempo Real */}
         <div className="mb-6">
-          <h2 className="text-xl font-semibold mb-4">📊 Métricas de Links</h2>
+          <h2 className="text-2xl font-bold mb-6">📊 Resumo</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {/* Card WhatsApp */}
-          <Card className="border-l-4 border-l-green-500">
-            <CardHeader className="pb-3">
-              <div className="flex items-center justify-between">
-                <CardTitle className="text-sm font-medium text-muted-foreground">
-                  Cliques no WhatsApp
-                </CardTitle>
-                <MessageCircle className="w-5 h-5 text-green-500" />
-              </div>
-            </CardHeader>
-            <CardContent>
-              <div className="text-4xl font-bold text-green-500 mb-2">
-                {totalWhatsappClicks}
-              </div>
-              <p className="text-xs text-muted-foreground">
-                pessoas clicaram para falar com você
-              </p>
-            </CardContent>
-          </Card>
+            {/* Card Visualizações */}
+            <Card className="border-l-4 border-l-blue-500">
+              <CardHeader className="pb-3">
+                <div className="flex items-center justify-between">
+                  <CardTitle className="text-sm font-medium text-muted-foreground">
+                    Visualizações de Página
+                  </CardTitle>
+                  <Eye className="w-5 h-5 text-blue-500" />
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className="text-4xl font-bold text-blue-500 mb-2">
+                  {totalPageViews}
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  visitas no seu perfil
+                </p>
+              </CardContent>
+            </Card>
 
-          {/* Card Visualizações */}
-          <Card className="border-l-4 border-l-blue-500">
-            <CardHeader className="pb-3">
-              <div className="flex items-center justify-between">
-                <CardTitle className="text-sm font-medium text-muted-foreground">
-                  Visualizações de Página
-                </CardTitle>
-                <Eye className="w-5 h-5 text-blue-500" />
-              </div>
-            </CardHeader>
-            <CardContent>
-              <div className="text-4xl font-bold text-blue-500 mb-2">
-                {totalPageViews}
-              </div>
-              <p className="text-xs text-muted-foreground">
-                visitas no seu perfil
-              </p>
-            </CardContent>
-          </Card>
+            {/* Card WhatsApp */}
+            <Card className="border-l-4 border-l-green-500">
+              <CardHeader className="pb-3">
+                <div className="flex items-center justify-between">
+                  <CardTitle className="text-sm font-medium text-muted-foreground">
+                    Cliques no WhatsApp
+                  </CardTitle>
+                  <MessageCircle className="w-5 h-5 text-green-500" />
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className="text-4xl font-bold text-green-500 mb-2">
+                  {totalWhatsappClicks}
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  pessoas clicaram para falar com você
+                </p>
+              </CardContent>
+            </Card>
 
-          {/* Card Downloads vCard */}
-          <Card className="border-l-4 border-l-purple-500">
-            <CardHeader className="pb-3">
-              <div className="flex items-center justify-between">
-                <CardTitle className="text-sm font-medium text-muted-foreground">
-                  Downloads vCard
-                </CardTitle>
-                <Download className="w-5 h-5 text-purple-500" />
-              </div>
-            </CardHeader>
-            <CardContent>
-              <div className="text-4xl font-bold text-purple-500 mb-2">
-                {totalVcardDownloads}
-              </div>
-              <p className="text-xs text-muted-foreground">
-                salvaram seu contato
-              </p>
-            </CardContent>
-          </Card>
+            {/* Card Leads */}
+            <Card className="border-l-4 border-l-cyan-500">
+              <CardHeader className="pb-3">
+                <div className="flex items-center justify-between">
+                  <CardTitle className="text-sm font-medium text-muted-foreground">
+                    Leads Cadastrados
+                  </CardTitle>
+                  <Users className="w-5 h-5 text-cyan-500" />
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className="text-4xl font-bold text-cyan-500 mb-2">
+                  {totalLeads}
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  total de clientes no CRM
+                </p>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Observação de Transparência */}
+          <div className="mt-6 px-4 py-3 bg-muted/30 rounded-lg border border-border">
+            <p className="text-xs text-muted-foreground flex items-start gap-2">
+              <span className="text-yellow-600 dark:text-yellow-500">⚠️</span>
+              <span>
+                <strong>Observação:</strong> pessoas direcionadas ao WhatsApp ≠ conversas iniciadas.
+                O cliente pode abrir o WhatsApp sem necessariamente enviar a mensagem automática.
+              </span>
+            </p>
           </div>
         </div>
 
-        {/* Cards de Métricas de Leads */}
+        {/* Aba Métricas - Gráficos Detalhados */}
         <div className="mb-6">
-          <h2 className="text-xl font-semibold mb-4">👥 Métricas de Leads</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <h2 className="text-2xl font-bold mb-6">📈 Métricas Detalhadas</h2>
+          
+          {/* Gráfico Evolução */}
+          <Card className="mb-6">
+            <CardHeader>
+              <div className="flex items-center justify-between">
+                <CardTitle>Evolução dos últimos 7 dias</CardTitle>
+                <span className="text-xs text-muted-foreground bg-muted px-3 py-1 rounded-full">
+                  🔄 Atualização em tempo real
+                </span>
+              </div>
+            </CardHeader>
+            <CardContent>
+              {chartData.length === 0 ? (
+                <div className="h-[300px] w-full flex items-center justify-center">
+                  <p className="text-muted-foreground text-sm text-center max-w-md">
+                    Nenhum dado disponível ainda. Seu gráfico aparecerá aqui quando houver cliques reais no seu link.
+                  </p>
+                </div>
+              ) : (
+                <div className="h-[300px] w-full">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={chartData}>
+                      <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
+                      <XAxis 
+                        dataKey="date" 
+                        className="text-xs"
+                        tick={{ fill: 'hsl(var(--muted-foreground))' }}
+                      />
+                      <YAxis 
+                        className="text-xs"
+                        tick={{ fill: 'hsl(var(--muted-foreground))' }}
+                      />
+                      <Tooltip 
+                        contentStyle={{ 
+                          backgroundColor: 'hsl(var(--card))',
+                          border: '1px solid hsl(var(--border))',
+                          borderRadius: '8px'
+                        }}
+                      />
+                      <Legend />
+                      <Bar 
+                        dataKey="visualizacoes" 
+                        name="Visualizações"
+                        fill="#3b82f6" 
+                        radius={[8, 8, 0, 0]}
+                      />
+                      <Bar 
+                        dataKey="cliques" 
+                        name="Cliques WhatsApp" 
+                        fill="#22c55e" 
+                        radius={[8, 8, 0, 0]}
+                      />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
+          {/* Cards de Métricas de Leads */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
             {/* Card Total de Leads */}
             <Card className="border-l-4 border-l-cyan-500">
               <CardHeader className="pb-3">
@@ -378,113 +449,39 @@ const Dashboard = () => {
               </CardContent>
             </Card>
           </div>
-        </div>
 
-        {/* Gráfico de Pizza - Status dos Leads */}
-        {totalLeads > 0 && (
-          <Card className="mb-8">
-            <CardHeader>
-              <CardTitle>Distribuição de Leads por Status</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="h-[300px] w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                  <PieChart>
-                    <Pie
-                      data={leadsStatusData}
-                      cx="50%"
-                      cy="50%"
-                      labelLine={false}
-                      label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
-                      outerRadius={100}
-                      fill="#8884d8"
-                      dataKey="value"
-                    >
-                      {leadsStatusData.map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={entry.color} />
-                      ))}
-                    </Pie>
-                    <Tooltip />
-                  </PieChart>
-                </ResponsiveContainer>
-              </div>
-            </CardContent>
-          </Card>
-        )}
-
-        {/* Observação de Transparência */}
-        <div className="mb-8 px-4 py-3 bg-muted/30 rounded-lg border border-border">
-          <p className="text-xs text-muted-foreground flex items-start gap-2">
-            <span className="text-yellow-600 dark:text-yellow-500">⚠️</span>
-            <span>
-              <strong>Observação:</strong> pessoas direcionadas ao WhatsApp ≠ conversas iniciadas.
-              O cliente pode abrir o WhatsApp sem necessariamente enviar a mensagem automática.
-            </span>
-          </p>
-        </div>
-
-        {/* Gráfico */}
-        <Card className="mb-8">
-          <CardHeader>
-            <div className="flex items-center justify-between">
-              <CardTitle>Evolução dos últimos 7 dias</CardTitle>
-              <span className="text-xs text-muted-foreground bg-muted px-3 py-1 rounded-full">
-                🔄 Atualização em tempo real
-              </span>
-            </div>
-          </CardHeader>
-          <CardContent>
-            {chartData.length === 0 ? (
-              <div className="h-[300px] w-full flex items-center justify-center">
-                <p className="text-muted-foreground text-sm text-center max-w-md">
-                  Nenhum dado disponível ainda. Seu gráfico aparecerá aqui quando houver cliques reais no seu link.
-                </p>
-              </div>
-            ) : (
-              <>
+          {/* Gráfico de Pizza - Status dos Leads */}
+          {totalLeads > 0 && (
+            <Card className="mb-6">
+              <CardHeader>
+                <CardTitle>Distribuição de Leads por Status</CardTitle>
+              </CardHeader>
+              <CardContent>
                 <div className="h-[300px] w-full">
                   <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={chartData}>
-                      <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
-                      <XAxis 
-                        dataKey="date" 
-                        className="text-xs"
-                        tick={{ fill: 'hsl(var(--muted-foreground))' }}
-                      />
-                      <YAxis 
-                        className="text-xs"
-                        tick={{ fill: 'hsl(var(--muted-foreground))' }}
-                      />
-                      <Tooltip 
-                        contentStyle={{ 
-                          backgroundColor: 'hsl(var(--card))',
-                          border: '1px solid hsl(var(--border))',
-                          borderRadius: '8px'
-                        }}
-                      />
-                      <Legend />
-                      <Bar 
-                        dataKey="visualizacoes" 
-                        name="Visualizações" 
-                        fill="#3b82f6" 
-                        radius={[8, 8, 0, 0]}
-                      />
-                      <Bar 
-                        dataKey="cliques" 
-                        name="Cliques WhatsApp" 
-                        fill="#22c55e" 
-                        radius={[8, 8, 0, 0]}
-                      />
-                    </BarChart>
+                    <PieChart>
+                      <Pie
+                        data={leadsStatusData}
+                        cx="50%"
+                        cy="50%"
+                        labelLine={false}
+                        label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
+                        outerRadius={100}
+                        fill="#8884d8"
+                        dataKey="value"
+                      >
+                        {leadsStatusData.map((entry, index) => (
+                          <Cell key={`cell-${index}`} fill={entry.color} />
+                        ))}
+                      </Pie>
+                      <Tooltip />
+                    </PieChart>
                   </ResponsiveContainer>
                 </div>
-                <p className="text-xs text-muted-foreground text-center mt-4">
-                  ⚠️ Visualizações ≠ mensagens enviadas — o cliente pode abrir o WhatsApp sem enviar.
-                </p>
-              </>
-            )}
-          </CardContent>
-        </Card>
+              </CardContent>
+            </Card>
+          )}
+        </div>
 
         {/* Imóveis */}
         {imoveis.length > 0 && (

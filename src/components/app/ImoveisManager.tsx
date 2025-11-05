@@ -167,9 +167,9 @@ export const ImoveisManager = ({ userId, userPlan = 'gratuito' }: ImoveisManager
       return;
     }
 
-    // Limite de 1 imóvel nesta fase (não se aplica ao editar)
-    if (!editingImovel && imoveis.length >= 1) {
-      toast.error("Limite de 1 imóvel atingido nesta fase");
+    // Limite de 5 imóveis (Plano Corretor Autônomo)
+    if (!editingImovel && imoveis.length >= 5) {
+      toast.error("Limite de 5 imóveis atingido no Plano Corretor Autônomo");
       return;
     }
 
@@ -213,20 +213,6 @@ export const ImoveisManager = ({ userId, userPlan = 'gratuito' }: ImoveisManager
         if (error) throw error;
         
         toast.success("Imóvel publicado com sucesso!");
-
-        // Toast adicional para recursos premium no Beta
-        if (userPlan === 'free' || userPlan === 'gratuito') {
-          setTimeout(() => {
-            toast.success("Você acabou de usar um recurso do plano Corretor Autônomo — aproveite o acesso gratuito durante o Beta!", {
-              duration: 4000,
-              style: {
-                background: 'rgba(0, 0, 0, 0.9)',
-                color: 'hsl(var(--primary))',
-                border: '1px solid hsl(var(--primary))'
-              }
-            });
-          }, 500);
-        }
       }
 
       setIsDialogOpen(false);
@@ -345,9 +331,6 @@ export const ImoveisManager = ({ userId, userPlan = 'gratuito' }: ImoveisManager
 
   return (
     <>
-      {/* Premium Feature Reminder */}
-      <PremiumFeatureReminder feature="imoveis" userPlan={userPlan} />
-      
       <Card className="shadow-sm rounded-xl">
       <CardHeader>
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -356,18 +339,15 @@ export const ImoveisManager = ({ userId, userPlan = 'gratuito' }: ImoveisManager
               🏠 Meus Imóveis
             </CardTitle>
             <CardDescription>
-              Gerencie os imóveis disponíveis no seu portfólio
+              Gerencie até 5 imóveis no seu portfólio (Plano Corretor Autônomo)
             </CardDescription>
-            <p className="text-xs text-amber-600 dark:text-amber-500 mt-2">
-              ⚠️ <strong>Beta:</strong> Limite de 1 imóvel. No lançamento: até 5 imóveis.
-            </p>
           </div>
           <Dialog open={isDialogOpen} onOpenChange={handleDialogOpenChange}>
             <TooltipProvider>
               <Tooltip>
                 <TooltipTrigger asChild>
                   <DialogTrigger asChild>
-                    <Button className="w-full sm:w-auto" disabled={imoveis.length >= 1}>
+                    <Button className="w-full sm:w-auto" disabled={imoveis.length >= 5}>
                       <Plus className="w-4 h-4 mr-2" />
                       Novo Imóvel
                     </Button>
@@ -375,8 +355,8 @@ export const ImoveisManager = ({ userId, userPlan = 'gratuito' }: ImoveisManager
                 </TooltipTrigger>
                 <TooltipContent>
                   <p className="text-xs max-w-xs">
-                    {imoveis.length >= 1 
-                      ? "🚧 Beta: 1 imóvel por corretor. Edite o existente ou exclua para adicionar outro. No lançamento: até 5 imóveis!" 
+                    {imoveis.length >= 5 
+                      ? "Limite de 5 imóveis atingido no Plano Corretor Autônomo. Edite ou exclua um imóvel existente para adicionar outro." 
                       : "Adicione um imóvel para exibir na sua página pública e receber contatos diretos pelo WhatsApp."}
                   </p>
                 </TooltipContent>
@@ -432,15 +412,18 @@ export const ImoveisManager = ({ userId, userPlan = 'gratuito' }: ImoveisManager
               <Label htmlFor="preco">Preço (R$) *</Label>
               <Input
                 id="preco"
-                type="number"
-                step="1"
+                type="text"
                 value={formData.preco}
-                onChange={(e) => setFormData({ ...formData, preco: e.target.value })}
+                onChange={(e) => {
+                  // Remove tudo exceto números
+                  const numbers = e.target.value.replace(/\D/g, '');
+                  setFormData({ ...formData, preco: numbers });
+                }}
                 placeholder="1200000"
                 required
               />
               <p className="text-xs text-muted-foreground mt-1">
-                Ex: 1200000 = {formatPrice(1200000)}
+                {formData.preco && `Será exibido como: ${formatPrice(parseFloat(formData.preco) || 0)}`}
               </p>
             </div>
                     </div>
@@ -458,52 +441,93 @@ export const ImoveisManager = ({ userId, userPlan = 'gratuito' }: ImoveisManager
 
                     {/* Photo Upload with Preview */}
                     <div>
-                      <Label>Fotos (até 5)</Label>
-                      <p className="text-xs text-muted-foreground mt-1 mb-3">
-                        💡 A primeira foto é a capa — escolha a mais atrativa
-                      </p>
-                      <div className="mt-2 space-y-4">
-                     <div className="space-y-2">
-                        <div className="flex items-center gap-2">
-                          <Input
-                            type="file"
-                            accept="image/*"
-                            multiple
-                            onChange={(e) => e.target.files && handlePhotoUpload(e.target.files)}
-                            disabled={uploadingPhotos || previewUrls.length >= 5}
-                            className="cursor-pointer"
-                          />
-                          {uploadingPhotos && <Loader2 className="w-5 h-5 animate-spin" />}
-                        </div>
-                        <p className="text-xs text-muted-foreground">
-                          {previewUrls.length}/5 fotos • Clique na ⭐ para definir a capa
-                        </p>
-                      </div>
-                        
-                        {previewUrls.length > 0 && (
-                          <div className="grid grid-cols-5 gap-2">
-                            {previewUrls.map((url, index) => (
-                              <div 
-                                key={index} 
-                                className="relative group"
-                              >
-                                {index === 0 && (
-                                  <div className="absolute top-1 left-1 bg-yellow-500 text-white text-xs px-1.5 py-0.5 rounded z-10 font-semibold">
-                                    ⭐
-                                  </div>
-                                )}
+                      <Label>Fotos do Imóvel</Label>
+                      <div className="mt-3 space-y-6">
+                        {/* Foto de Capa */}
+                        <div className="space-y-2">
+                          <Label className="text-sm font-semibold">Foto de Capa *</Label>
+                          <p className="text-xs text-muted-foreground mb-2">
+                            Primeira foto que aparece no anúncio — escolha a mais atrativa
+                          </p>
+                          <div className="flex items-center gap-2">
+                            <Input
+                              type="file"
+                              accept="image/*"
+                              onChange={(e) => {
+                                if (e.target.files && e.target.files[0]) {
+                                  handlePhotoUpload(e.target.files);
+                                }
+                              }}
+                              disabled={uploadingPhotos || previewUrls.length >= 1}
+                              className="cursor-pointer"
+                            />
+                            {uploadingPhotos && <Loader2 className="w-5 h-5 animate-spin" />}
+                          </div>
+                          {previewUrls.length > 0 && (
+                            <div className="mt-2">
+                              <div className="relative group w-32 h-32">
                                 <img
-                                  src={url}
-                                  alt={`Foto ${index + 1}`}
-                                  className="w-full h-20 object-cover rounded-lg border-2 border-border"
+                                  src={previewUrls[0]}
+                                  alt="Foto de Capa"
+                                  className="w-full h-full object-cover rounded-lg border-2 border-primary"
                                 />
-                                <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-all rounded-lg flex items-center justify-center gap-1">
+                                <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-all rounded-lg flex items-center justify-center">
                                   <Button
                                     type="button"
                                     variant="destructive"
                                     size="icon"
                                     className="h-7 w-7 opacity-0 group-hover:opacity-100 transition-opacity"
-                                    onClick={() => handleRemovePhoto(index)}
+                                    onClick={() => handleRemovePhoto(0)}
+                                  >
+                                    <X className="w-3 h-3" />
+                                  </Button>
+                                </div>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+
+                        {/* Galeria (até 4 fotos) */}
+                        <div className="space-y-2">
+                          <Label className="text-sm font-semibold">Galeria (até 4 fotos)</Label>
+                          <p className="text-xs text-muted-foreground mb-2">
+                            Fotos adicionais do imóvel para a galeria
+                          </p>
+                          <div className="flex items-center gap-2">
+                            <Input
+                              type="file"
+                              accept="image/*"
+                              multiple
+                              onChange={(e) => e.target.files && handlePhotoUpload(e.target.files)}
+                              disabled={uploadingPhotos || previewUrls.length >= 5}
+                              className="cursor-pointer"
+                            />
+                            {uploadingPhotos && <Loader2 className="w-5 h-5 animate-spin" />}
+                          </div>
+                          <p className="text-xs text-muted-foreground">
+                            {Math.max(0, previewUrls.length - 1)}/4 fotos na galeria
+                          </p>
+                        </div>
+                        
+                        {previewUrls.length > 1 && (
+                          <div className="grid grid-cols-4 gap-2 mt-2">
+                            {previewUrls.slice(1).map((url, index) => (
+                              <div 
+                                key={index} 
+                                className="relative group"
+                              >
+                                <img
+                                  src={url}
+                                  alt={`Galeria ${index + 1}`}
+                                  className="w-full h-20 object-cover rounded-lg border-2 border-border"
+                                />
+                                <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-all rounded-lg flex items-center justify-center">
+                                  <Button
+                                    type="button"
+                                    variant="destructive"
+                                    size="icon"
+                                    className="h-7 w-7 opacity-0 group-hover:opacity-100 transition-opacity"
+                                    onClick={() => handleRemovePhoto(index + 1)}
                                   >
                                     <X className="w-3 h-3" />
                                   </Button>

@@ -128,36 +128,21 @@ const Redirect = () => {
         if (linkUserData) {
           const userId = linkUserData.user_id;
           
-          // Fetch imóvel patrocinado (1 imóvel) for Starter plan (temporarily Free during beta)
-          const planLower = linkInfo.plan?.toLowerCase() || '';
-          const canShowPatrocinado = ['starter', 'pro', 'master', 'free', 'gratuito'].includes(planLower);
+          // Fetch all active properties (featured first)
+          const { data: imoveisData } = await supabase
+            .from('imoveis')
+            .select('id, titulo, tipo, preco, bairro, cidade, descricao, fotos, quartos, banheiros, metragem, andar, vagas, mobilia, transporte_proximo, is_featured, condominio, iptu')
+            .eq('corretor_id', userId)
+            .eq('ativo', true)
+            .order('is_featured', { ascending: false })
+            .order('created_at', { ascending: false })
+            .limit(5);
+
+          setImoveis(imoveisData || []);
           
-          if (canShowPatrocinado) {
-            const { data: patrocinado } = await supabase
-              .from('imoveis')
-              .select('id, titulo, tipo, preco, bairro, cidade, descricao, fotos, quartos, banheiros, metragem, andar, vagas, mobilia, transporte_proximo, is_featured, condominio, iptu')
-              .eq('corretor_id', userId)
-              .eq('ativo', true)
-              .order('is_featured', { ascending: false })
-              .order('created_at', { ascending: false })
-              .limit(1)
-              .maybeSingle();
-
-            setImovelPatrocinado(patrocinado);
-          }
-
-          // Fetch additional imoveis if Pro or Master plan
-          if (['pro', 'master'].includes(planLower)) {
-            const { data: imoveisData } = await supabase
-              .from('imoveis')
-              .select('id, titulo, tipo, preco, bairro, cidade, fotos, is_featured, quartos, banheiros, vagas')
-              .eq('corretor_id', userId)
-              .eq('ativo', true)
-              .order('is_featured', { ascending: false })
-              .order('updated_at', { ascending: false })
-              .limit(5);
-
-            setImoveis(imoveisData || []);
+          // Set primeiro imóvel como patrocinado se houver algum
+          if (imoveisData && imoveisData.length > 0) {
+            setImovelPatrocinado(imoveisData[0]);
           }
 
           // Fetch reviews (approved only)
@@ -457,25 +442,9 @@ const Redirect = () => {
               </div>
             )}
 
-            {/* Seção "Imóvel Patrocinado" - Starter plan (temporariamente Free) */}
-            {profile?.plan && ['starter', 'pro', 'master', 'free', 'gratuito'].includes(profile.plan.toLowerCase()) && (
-              <div className="bg-white rounded-2xl shadow-sm p-4 md:p-8">
-                <ImovelPatrocinado
-                  imovel={imovelPatrocinado}
-                  corretorPhone={whatsappNumber}
-                  slug={currentSlug}
-                  alias={currentAlias}
-                  utmSource={utmSource}
-                />
-              </div>
-            )}
-
-            {/* Seção "Imóveis em Destaque" - Pro e Master */}
-            {profile?.plan && ['pro', 'master'].includes(profile.plan.toLowerCase()) && imoveis.length > 0 && (
+            {/* Seção "Imóveis em Destaque" */}
+            {imoveis.length > 0 && (
               <div className="bg-white rounded-2xl shadow-sm p-6 md:p-8">
-                <h2 className="text-2xl font-bold text-slate-900 mb-6 flex items-center gap-2">
-                  🏠 Imóveis em Destaque
-                </h2>
                 <ImoveisPublicos
                   imoveis={imoveis}
                   corretorPhone={whatsappNumber}

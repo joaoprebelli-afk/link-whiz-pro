@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { MessageSquare, MapPin, Home } from "lucide-react";
+import { MessageSquare, MapPin, Home, Star } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
 interface Imovel {
@@ -11,6 +11,7 @@ interface Imovel {
   bairro: string | null;
   cidade: string | null;
   fotos: string[];
+  is_featured?: boolean;
 }
 
 interface ImoveisPublicosProps {
@@ -56,6 +57,13 @@ export const ImoveisPublicos = ({ imoveis, corretorPhone, slug, alias, utmSource
     });
   };
 
+  // Sort: featured first, then by creation
+  const sortedImoveis = [...imoveis].sort((a, b) => {
+    if (a.is_featured && !b.is_featured) return -1;
+    if (!a.is_featured && b.is_featured) return 1;
+    return 0;
+  });
+
   return (
     <div className="space-y-6">
       <div className="text-center">
@@ -63,13 +71,13 @@ export const ImoveisPublicos = ({ imoveis, corretorPhone, slug, alias, utmSource
           🏘️ Imóveis em Destaque
         </h2>
         <p className="text-base text-gray-600">
-          {imoveis.length > 0 
+          {sortedImoveis.length > 0 
             ? 'Confira as melhores oportunidades disponíveis' 
             : 'Nenhum imóvel ativo cadastrado ainda'}
         </p>
       </div>
 
-      {imoveis.length === 0 && (
+      {sortedImoveis.length === 0 && (
         <div className="text-center py-8 text-gray-500">
           <Home className="w-16 h-16 mx-auto mb-4 text-gray-300" />
           <p className="text-lg">Este corretor ainda não cadastrou imóveis.</p>
@@ -77,29 +85,30 @@ export const ImoveisPublicos = ({ imoveis, corretorPhone, slug, alias, utmSource
         </div>
       )}
 
-      {imoveis.length > 0 && (
+      {sortedImoveis.length > 0 && (
         <div className="grid grid-cols-1 gap-4">
-          {imoveis.map((imovel) => {
+          {sortedImoveis.map((imovel) => {
             const fotoCapa = imovel.fotos && imovel.fotos.length > 0 ? imovel.fotos[0] : null;
             const galeriaFotos = imovel.fotos && imovel.fotos.length > 1 ? imovel.fotos.slice(1, 5) : [];
             
             return (
-          <Card key={imovel.id} className="overflow-hidden hover:shadow-lg transition-shadow">
+          <Card key={imovel.id} className="overflow-hidden hover:shadow-lg transition-shadow relative">
+            {imovel.is_featured && (
+              <div className="absolute top-4 right-4 bg-yellow-500 text-white text-xs px-3 py-1.5 rounded-full z-10 font-semibold flex items-center gap-1">
+                <Star className="w-3 h-3 fill-white" />
+                EM DESTAQUE
+              </div>
+            )}
             <CardContent className="p-0">
               <div className="flex flex-col">
                 {/* Foto Capa Grande */}
                 <div className="w-full h-64 bg-gray-100 relative">
                   {fotoCapa ? (
-                    <>
-                      <img
-                        src={fotoCapa}
-                        alt={imovel.titulo}
-                        className="w-full h-full object-cover"
-                      />
-                      <div className="absolute top-3 left-3 bg-yellow-500 text-white text-xs px-2 py-1 rounded font-semibold">
-                        ⭐ FOTO PRINCIPAL
-                      </div>
-                    </>
+                    <img
+                      src={fotoCapa}
+                      alt={imovel.titulo}
+                      className="w-full h-full object-cover"
+                    />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center">
                       <Home className="w-16 h-16 text-gray-400" />
@@ -107,18 +116,20 @@ export const ImoveisPublicos = ({ imoveis, corretorPhone, slug, alias, utmSource
                   )}
                 </div>
 
-                {/* Galeria Miniatura */}
+                {/* Galeria Miniatura com Scroll */}
                 {galeriaFotos.length > 0 && (
-                  <div className="grid grid-cols-4 gap-1 p-2 bg-gray-50">
-                    {galeriaFotos.map((foto, idx) => (
-                      <div key={idx} className="aspect-square bg-gray-100 rounded overflow-hidden">
-                        <img
-                          src={foto}
-                          alt={`Foto ${idx + 2}`}
-                          className="w-full h-full object-cover"
-                        />
-                      </div>
-                    ))}
+                  <div className="overflow-x-auto bg-gray-50 p-2">
+                    <div className="flex gap-2" style={{ minWidth: 'max-content' }}>
+                      {galeriaFotos.map((foto, idx) => (
+                        <div key={idx} className="flex-shrink-0 w-24 h-24 bg-gray-100 rounded overflow-hidden">
+                          <img
+                            src={foto}
+                            alt={`Foto ${idx + 2}`}
+                            className="w-full h-full object-cover"
+                          />
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 )}
 
