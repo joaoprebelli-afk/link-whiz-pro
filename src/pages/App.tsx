@@ -48,6 +48,7 @@ const AppPage = () => {
   const [bioDialogOpen, setBioDialogOpen] = useState(false);
   const [profileProgress, setProfileProgress] = useState(0);
   const [showQrCode, setShowQrCode] = useState(false);
+  const [hasImovel, setHasImovel] = useState(false);
 
   // Preview mode detection
   const isPreviewMode = window.location.hostname.includes('lovable.app') || import.meta.env.DEV;
@@ -136,7 +137,8 @@ const AppPage = () => {
       .eq('corretor_id', user?.id || '')
       .limit(1);
     
-    const hasImovel = imoveis && imoveis.length > 0;
+    const hasImovelCheck = imoveis && imoveis.length > 0;
+    setHasImovel(hasImovelCheck);
     
     let completed = 0;
     const fields = [
@@ -146,7 +148,7 @@ const AppPage = () => {
       profile.bio_text,
       profile.areas_atuacao && profile.areas_atuacao.length > 0,
       profile.segmentos && profile.segmentos.length > 0,
-      hasImovel
+      hasImovelCheck
     ];
 
     completed = fields.filter(Boolean).length;
@@ -315,8 +317,8 @@ const AppPage = () => {
                 <div className={profile?.segmentos && profile.segmentos.length > 0 ? 'text-primary' : 'text-muted-foreground'}>
                   {profile?.segmentos && profile.segmentos.length > 0 ? '✅' : '⭕'} Especialidades
                 </div>
-                <div className="text-muted-foreground">
-                  ⭕ Pelo menos 1 imóvel
+                <div className={hasImovel ? 'text-primary' : 'text-muted-foreground'}>
+                  {hasImovel ? '✅' : '⭕'} Pelo menos 1 imóvel
                 </div>
               </div>
               <Button 

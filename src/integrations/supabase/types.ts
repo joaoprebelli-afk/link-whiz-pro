@@ -588,15 +588,15 @@ export type Database = {
       increment_page_views:
         | { Args: { link_slug: string }; Returns: undefined }
         | {
-            Args: { link_alias?: string; link_slug: string }
-            Returns: undefined
-          }
-        | {
             Args: {
               link_alias?: string
               link_slug: string
               utm_source_param?: string
             }
+            Returns: undefined
+          }
+        | {
+            Args: { link_alias?: string; link_slug: string }
             Returns: undefined
           }
       increment_vcard_downloads:
