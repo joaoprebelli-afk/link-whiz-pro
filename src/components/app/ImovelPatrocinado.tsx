@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { MessageSquare, MapPin, Home, Bed, Bath, Maximize2, Building2, Car, Armchair, TrendingUp, Train } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { trackWhatsAppClick, openExternalLink } from "@/lib/analyticsUtils";
 import {
   Carousel,
   CarouselContent,
@@ -54,28 +54,14 @@ export const ImovelPatrocinado = ({ imovel, corretorPhone, slug, alias, utmSourc
     const mensagem = `Olá, vi o imóvel "${imovel.titulo}" no seu perfil do ImobiZap!`;
     const whatsappUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(mensagem)}`;
     
-    // Track analytics BEFORE redirect
-    await supabase.rpc('increment_whatsapp_clicks', { 
-      link_slug: slug,
-      link_alias: alias,
-      utm_source_param: utmSource
+    // Track and open with cross-browser compatible method
+    await openExternalLink(whatsappUrl, async () => {
+      await trackWhatsAppClick({ 
+        link_slug: slug,
+        link_alias: alias,
+        utm_source_param: utmSource
+      });
     });
-
-    // Wait 200ms to ensure tracking is recorded
-    await new Promise(resolve => setTimeout(resolve, 200));
-
-    const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
-    
-    // Open after tracking
-    if (isIOS) {
-      try {
-        window.location.href = whatsappUrl;
-      } catch {
-        window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
-      }
-    } else {
-      window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
-    }
   };
 
   if (!imovel) {

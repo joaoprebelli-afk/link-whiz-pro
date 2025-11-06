@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { MessageSquare, MapPin, Home, Star } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { trackWhatsAppClick, getUtmSource, openExternalLink } from "@/lib/analyticsUtils";
 
 interface Imovel {
   id: string;
@@ -32,28 +32,18 @@ export const ImoveisPublicos = ({ imoveis, corretorPhone, slug, alias, utmSource
     }).format(price);
   };
 
-  const handleWhatsAppClick = (imovel: Imovel) => {
+  const handleWhatsAppClick = async (imovel: Imovel) => {
     const cleanPhone = corretorPhone.replace(/\D/g, '');
     const mensagem = `Olá! Estou interessado no imóvel "${imovel.titulo}"${imovel.bairro ? ` em ${imovel.bairro}` : ''}.`;
     const whatsappUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(mensagem)}`;
     
-    const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
-    
-    if (isIOS) {
-      try {
-        window.location.href = whatsappUrl;
-      } catch {
-        window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
-      }
-    } else {
-      window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
-    }
-
-    // Track analytics
-    supabase.rpc('increment_whatsapp_clicks', { 
-      link_slug: slug,
-      link_alias: alias,
-      utm_source_param: utmSource
+    // Track and open with cross-browser compatible method
+    await openExternalLink(whatsappUrl, async () => {
+      await trackWhatsAppClick({ 
+        link_slug: slug,
+        link_alias: alias,
+        utm_source_param: utmSource
+      });
     });
   };
 

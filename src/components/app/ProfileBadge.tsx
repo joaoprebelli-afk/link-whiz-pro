@@ -1,6 +1,6 @@
 import { Star, CheckCircle, Diamond } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { supabase } from "@/integrations/supabase/client";
+import { trackBadgeClick } from "@/lib/analyticsUtils";
 
 interface ProfileBadgeProps {
   badgeType: "destaque" | "verificado" | "vip" | null;
@@ -22,15 +22,15 @@ export const ProfileBadge = ({
   const handleBadgeClick = async () => {
     if (!clickable || !slug) return;
 
-    // Track badge click
+    // Track badge click with cross-browser compatible method
     try {
-      await supabase.rpc("increment_badge_clicks", {
+      await trackBadgeClick({
         link_slug: slug,
         link_alias: alias || null,
         utm_source_param: utmSource || null,
       });
     } catch (error) {
-      console.error("Error tracking badge click:", error);
+      console.warn("Error tracking badge click:", error);
     }
   };
 

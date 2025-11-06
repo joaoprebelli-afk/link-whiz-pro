@@ -12,6 +12,13 @@ import { VideoModal } from "@/components/app/VideoModal";
 import { ProfileBadge } from "@/components/app/ProfileBadge";
 import { MessageSquare, Download, CheckCircle2, Video, Eye, Instagram, Facebook, Linkedin, Globe, Music, Star } from "lucide-react";
 import { Helmet } from "react-helmet";
+import { 
+  trackPageView, 
+  trackWhatsAppClick, 
+  trackVCardDownload, 
+  getUtmSource, 
+  openExternalLink 
+} from "@/lib/analyticsUtils";
 
 const Redirect = () => {
   const { slug } = useParams();
@@ -32,8 +39,7 @@ const Redirect = () => {
   const currentAlias = null;
 
   // Capture UTM source from URL query parameters
-  const urlParams = new URLSearchParams(window.location.search);
-  const utmSource = urlParams.get('utm_source');
+  const utmSource = getUtmSource();
 
   useEffect(() => {
     fetchLinkData();
@@ -116,12 +122,12 @@ const Redirect = () => {
           badge_type: linkInfo.badge_type
         });
 
-        // Increment page views with UTM tracking
-        await supabase.rpc('increment_page_views', { 
+        // Increment page views with UTM tracking (non-blocking, cross-browser compatible)
+        trackPageView({ 
           link_slug: currentSlug,
           link_alias: currentAlias,
           utm_source_param: utmSource
-        });
+        }).catch(console.warn);
 
         // Use profile_id directly from RPC result
         if (linkInfo.profile_id) {
@@ -196,52 +202,27 @@ const Redirect = () => {
       whatsappUrl += `?text=${encodeURIComponent(linkData.message)}`;
     }
 
-    // Track analytics BEFORE redirect with UTM tracking
-    await supabase.rpc('increment_whatsapp_clicks', { 
-      link_slug: currentSlug || '',
-      link_alias: currentAlias,
-      utm_source_param: utmSource
+    // Track and open with cross-browser compatible method
+    await openExternalLink(whatsappUrl, async () => {
+      await trackWhatsAppClick({ 
+        link_slug: currentSlug || '',
+        link_alias: currentAlias,
+        utm_source_param: utmSource
+      });
     });
-
-    // Wait 200ms to ensure tracking is recorded
-    await new Promise(resolve => setTimeout(resolve, 200));
-
-    // Detect iOS for better compatibility
-    const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
-    
-    // Open after tracking
-    if (isIOS) {
-      try {
-        window.location.href = whatsappUrl;
-      } catch {
-        window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
-      }
-    } else {
-      window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
-    }
   };
 
   const handleDownloadVCard = async () => {
     if (!linkData?.vcard_url) return;
 
-    // Track analytics BEFORE redirect with UTM tracking
-    await supabase.rpc('increment_vcard_downloads', { 
-      link_slug: currentSlug || '',
-      link_alias: currentAlias,
-      utm_source_param: utmSource
+    // Track and open with cross-browser compatible method
+    await openExternalLink(linkData.vcard_url, async () => {
+      await trackVCardDownload({ 
+        link_slug: currentSlug || '',
+        link_alias: currentAlias,
+        utm_source_param: utmSource
+      });
     });
-
-    // Wait 200ms to ensure tracking is recorded
-    await new Promise(resolve => setTimeout(resolve, 200));
-
-    const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
-    
-    // Open after tracking
-    if (isIOS) {
-      window.open(linkData.vcard_url, '_blank', 'noopener,noreferrer');
-    } else {
-      window.open(linkData.vcard_url, '_blank', 'noopener,noreferrer');
-    }
   };
 
   const scrollToReviews = () => {
