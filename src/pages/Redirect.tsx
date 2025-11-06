@@ -315,34 +315,6 @@ const Redirect = () => {
                     />
                   </div>
                 )}
-                {/* Reviews centralizados, acima do nome */}
-                {reviewsAverage !== null && reviewsCount > 0 && (
-                  <div className="absolute inset-0 flex items-end justify-center pb-6 z-20">
-                    <div className="text-center space-y-2 text-white drop-shadow-lg px-4">
-                      <div className="flex items-center justify-center gap-2">
-                        <span className="text-3xl md:text-4xl font-bold drop-shadow-lg">{reviewsAverage.toFixed(1)}</span>
-                        <div className="flex items-center gap-1">
-                          {[...Array(5)].map((_, i) => (
-                            <Star
-                              key={i}
-                              className={`w-5 h-5 md:w-6 md:h-6 drop-shadow-lg ${
-                                i < Math.round(reviewsAverage)
-                                  ? "fill-yellow-400 text-yellow-400"
-                                  : "fill-white/30 text-white/30"
-                              }`}
-                            />
-                          ))}
-                        </div>
-                      </div>
-                      <p className="text-xs md:text-sm drop-shadow-lg">Baseado em {reviewsCount} {reviewsCount === 1 ? 'avaliação' : 'avaliações'}</p>
-                      <div className="pt-1">
-                        <Button onClick={scrollToReviews} size="sm" variant="secondary" className="bg-black/30 hover:bg-black/40 text-white border-white/30 h-8 md:h-9 text-xs md:text-sm px-3 md:px-4">
-                          Ver reviews
-                        </Button>
-                      </div>
-                    </div>
-                  </div>
-                )}
               </div>
             ) : (
               <div className="relative w-full h-48 md:h-64 bg-gradient-to-r from-emerald-500 to-emerald-600 shadow-lg">
@@ -358,70 +330,71 @@ const Redirect = () => {
                     />
                   </div>
                 )}
+              </div>
+            )}
+
+            {/* Profile Photo Overlay + Reviews à direita */}
+            <div className="absolute -bottom-16 left-0 right-0 px-4">
+              <div className="max-w-4xl mx-auto flex items-end justify-center md:justify-between">
+                {/* Espaçador invisível no mobile para centralizar foto */}
+                <div className="hidden md:block flex-1"></div>
                 
-                {/* Reviews no centro, acima do nome */}
+                {/* Foto de Perfil */}
+                <div className="relative flex-shrink-0">
+                  <div className="w-32 h-32 rounded-full overflow-hidden border-4 border-white bg-slate-100 flex items-center justify-center shadow-xl">
+                    {profilePhoto ? (
+                      <img 
+                        src={profilePhoto} 
+                        alt={profile?.full_name || 'Perfil'} 
+                        className="w-full h-full object-cover"
+                        onError={(e) => {
+                          e.currentTarget.style.display = 'none';
+                          const parent = e.currentTarget.parentElement;
+                          if (parent) {
+                            parent.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-16 h-16 text-slate-400"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`;
+                          }
+                        }}
+                      />
+                    ) : (
+                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-16 h-16 text-slate-400">
+                        <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>
+                        <circle cx="12" cy="7" r="4"/>
+                      </svg>
+                    )}
+                  </div>
+                  {profile?.verified && (
+                    <div className="absolute -bottom-1 -right-1 bg-emerald-500 rounded-full p-1.5 shadow-lg">
+                      <CheckCircle2 className="w-5 h-5 text-white" />
+                    </div>
+                  )}
+                </div>
+
+                {/* Reviews à direita (desktop) */}
                 {reviewsAverage !== null && reviewsCount > 0 && (
-                  <div className="absolute inset-0 flex items-end justify-center pb-6 z-20">
-                    <div className="text-center space-y-2 text-white drop-shadow-lg px-4">
-                      <div className="flex items-center justify-center gap-2">
-                        <span className="text-3xl md:text-4xl font-bold drop-shadow-lg">
-                          {reviewsAverage.toFixed(1)}
-                        </span>
-                        <div className="flex items-center gap-1">
+                  <div className="hidden md:flex flex-1 items-end justify-start pl-6 pb-2">
+                    <div className="bg-white rounded-xl shadow-lg p-4 space-y-2">
+                      <div className="flex items-center gap-2">
+                        <span className="text-3xl font-bold text-slate-900">{reviewsAverage.toFixed(1)}</span>
+                        <div className="flex items-center gap-0.5">
                           {[...Array(5)].map((_, i) => (
                             <Star
                               key={i}
-                              className={`w-5 h-5 md:w-6 md:h-6 drop-shadow-lg ${
+                              className={`w-5 h-5 ${
                                 i < Math.round(reviewsAverage)
                                   ? "fill-yellow-400 text-yellow-400"
-                                  : "fill-white/30 text-white/30"
+                                  : "fill-slate-300 text-slate-300"
                               }`}
                             />
                           ))}
                         </div>
                       </div>
-                      <p className="text-xs md:text-sm drop-shadow-lg">
+                      <p className="text-xs text-slate-600">
                         Baseado em {reviewsCount} {reviewsCount === 1 ? 'avaliação' : 'avaliações'}
                       </p>
-                      <div className="pt-1">
-                        <Button onClick={scrollToReviews} size="sm" variant="secondary" className="bg-white/15 hover:bg-white/25 text-white border-white/30 h-8 md:h-9 text-xs md:text-sm px-3 md:px-4">
-                          Ver reviews
-                        </Button>
-                      </div>
+                      <Button onClick={scrollToReviews} size="sm" className="w-full bg-emerald-600 hover:bg-emerald-700 text-white h-8 text-xs">
+                        Ver reviews
+                      </Button>
                     </div>
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* Profile Photo Overlay */}
-            <div className="absolute -bottom-16 left-1/2 transform -translate-x-1/2">
-              <div className="relative">
-                <div className="w-32 h-32 rounded-full overflow-hidden border-4 border-white bg-slate-100 flex items-center justify-center shadow-xl">
-                  {profilePhoto ? (
-                    <img 
-                      src={profilePhoto} 
-                      alt={profile?.full_name || 'Perfil'} 
-                      className="w-full h-full object-cover"
-                      onError={(e) => {
-                        // Fallback to default silhouette
-                        e.currentTarget.style.display = 'none';
-                        const parent = e.currentTarget.parentElement;
-                        if (parent) {
-                          parent.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-16 h-16 text-slate-400"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`;
-                        }
-                      }}
-                    />
-                  ) : (
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-16 h-16 text-slate-400">
-                      <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>
-                      <circle cx="12" cy="7" r="4"/>
-                    </svg>
-                  )}
-                </div>
-                {profile?.verified && (
-                  <div className="absolute -bottom-1 -right-1 bg-emerald-500 rounded-full p-1.5 shadow-lg">
-                    <CheckCircle2 className="w-5 h-5 text-white" />
                   </div>
                 )}
               </div>
@@ -430,8 +403,37 @@ const Redirect = () => {
 
           {/* Main Content */}
           <div className="px-4 md:px-6 space-y-6 pb-12">
+            {/* Reviews Card Mobile - Logo abaixo da foto */}
+            {reviewsAverage !== null && reviewsCount > 0 && (
+              <div className="md:hidden pt-20 flex justify-center">
+                <div className="bg-white rounded-xl shadow-lg p-4 space-y-2 w-full max-w-xs">
+                  <div className="flex items-center justify-center gap-2">
+                    <span className="text-3xl font-bold text-slate-900">{reviewsAverage.toFixed(1)}</span>
+                    <div className="flex items-center gap-0.5">
+                      {[...Array(5)].map((_, i) => (
+                        <Star
+                          key={i}
+                          className={`w-5 h-5 ${
+                            i < Math.round(reviewsAverage)
+                              ? "fill-yellow-400 text-yellow-400"
+                              : "fill-slate-300 text-slate-300"
+                          }`}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                  <p className="text-xs text-slate-600 text-center">
+                    Baseado em {reviewsCount} {reviewsCount === 1 ? 'avaliação' : 'avaliações'}
+                  </p>
+                  <Button onClick={scrollToReviews} size="sm" className="w-full bg-emerald-600 hover:bg-emerald-700 text-white h-8 text-xs">
+                    Ver reviews
+                  </Button>
+                </div>
+              </div>
+            )}
+
             {/* Name, Headline, Badges */}
-            <div className="pt-24 md:pt-20 text-center space-y-4">
+            <div className={`${reviewsAverage !== null && reviewsCount > 0 ? 'pt-6 md:pt-24 md:pt-20' : 'pt-24 md:pt-20'} text-center space-y-4`}>
               <div className="space-y-2">
                 <h1 className="text-3xl md:text-4xl font-bold text-slate-900">
                   {profile?.full_name || 'Corretor(a)'}
