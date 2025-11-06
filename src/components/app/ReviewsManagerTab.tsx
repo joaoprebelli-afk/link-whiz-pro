@@ -5,7 +5,7 @@ import { Card } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
-import { Copy, Check, X, Star, Calendar, Link as LinkIcon, MessageSquare, Bell } from "lucide-react";
+import { Copy, Check, X, Star, Calendar, Link as LinkIcon, MessageSquare, Bell, Share2 } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -129,6 +129,23 @@ export const ReviewsManagerTab = () => {
     setTimeout(() => setCopiedLink(null), 2000);
   };
 
+  const shareLink = async (token: string) => {
+    const link = `${window.location.origin}/review/${token}`;
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: 'Deixe seu depoimento',
+          text: 'Gostaria de ouvir sua opinião sobre meu trabalho!',
+          url: link
+        });
+      } catch (err) {
+        console.log('Share cancelled');
+      }
+    } else {
+      copyLink(token);
+    }
+  };
+
   const approveReview = async (reviewId: string, approved: boolean) => {
     const { error } = await supabase
       .from("reviews")
@@ -234,18 +251,30 @@ export const ReviewsManagerTab = () => {
                     {window.location.origin}/review/{link.token}
                   </p>
                 </div>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => copyLink(link.token)}
-                  disabled={link.used || isExpired}
-                >
-                  {copiedLink === link.token ? (
-                    <Check className="w-4 h-4 text-green-600" />
-                  ) : (
-                    <Copy className="w-4 h-4" />
-                  )}
-                </Button>
+                <div className="flex gap-2">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => copyLink(link.token)}
+                    disabled={link.used || isExpired}
+                    title="Copiar link"
+                  >
+                    {copiedLink === link.token ? (
+                      <Check className="w-4 h-4 text-green-600" />
+                    ) : (
+                      <Copy className="w-4 h-4" />
+                    )}
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => shareLink(link.token)}
+                    disabled={link.used || isExpired}
+                    title="Compartilhar"
+                  >
+                    <Share2 className="w-4 h-4" />
+                  </Button>
+                </div>
               </div>
             );
           })}

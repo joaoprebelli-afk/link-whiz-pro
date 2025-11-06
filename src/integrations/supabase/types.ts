@@ -693,6 +693,7 @@ export type Database = {
         Returns: {
           areas_atuacao: string[]
           avatar_url: string
+          badge_type: string
           badges: Json
           banner_photo: string
           bio_text: string

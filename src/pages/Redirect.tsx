@@ -110,7 +110,8 @@ const Redirect = () => {
           response_time: linkInfo.response_time,
           video_url: linkInfo.video_url,
           badges: linkInfo.badges,
-          whatsapp_number: linkInfo.whatsapp_number
+          whatsapp_number: linkInfo.whatsapp_number,
+          badge_type: linkInfo.badge_type
         });
 
         // Increment page views with UTM tracking
