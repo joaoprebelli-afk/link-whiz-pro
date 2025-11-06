@@ -303,9 +303,9 @@ const Redirect = () => {
                   alt="Banner" 
                   className="w-full h-full object-cover"
                 />
-                {/* Badge - Sempre visível em todos os dispositivos */}
+                {/* Badge - À esquerda dentro do banner */}
                 {effectiveBadgeType && (
-                  <div className="absolute top-2 left-2 sm:top-3 sm:left-3 md:top-4 md:left-4 z-30">
+                  <div className="absolute top-4 left-4 md:top-6 md:left-6 z-30">
                     <ProfileBadge
                       badgeType={effectiveBadgeType}
                       slug={currentSlug}
@@ -315,41 +315,40 @@ const Redirect = () => {
                     />
                   </div>
                 )}
+                {/* Reviews centralizados, acima do nome */}
                 {reviewsAverage !== null && reviewsCount > 0 && (
-                  <div className="absolute inset-0 z-20">
-                    <div className="absolute top-2 right-2 sm:top-3 sm:right-3 md:static md:flex md:items-end md:justify-center md:h-full md:pb-6">
-                      <div className="text-right md:text-center space-y-1 text-white drop-shadow-lg">
-                        <div className="flex items-center justify-end md:justify-center gap-2">
-                          <span className="text-3xl md:text-4xl font-bold">{reviewsAverage.toFixed(1)}</span>
-                          <div className="flex items-center gap-1">
-                            {[...Array(5)].map((_, i) => (
-                              <Star
-                                key={i}
-                                className={`w-5 h-5 md:w-6 md:h-6 ${
-                                  i < Math.round(reviewsAverage)
-                                    ? "fill-yellow-400 text-yellow-400"
-                                    : "fill-white/30 text-white/30"
-                                }`}
-                              />
-                            ))}
-                          </div>
+                  <div className="absolute inset-0 flex items-end justify-center pb-6 z-20">
+                    <div className="text-center space-y-2 text-white drop-shadow-lg px-4">
+                      <div className="flex items-center justify-center gap-2">
+                        <span className="text-3xl md:text-4xl font-bold drop-shadow-lg">{reviewsAverage.toFixed(1)}</span>
+                        <div className="flex items-center gap-1">
+                          {[...Array(5)].map((_, i) => (
+                            <Star
+                              key={i}
+                              className={`w-5 h-5 md:w-6 md:h-6 drop-shadow-lg ${
+                                i < Math.round(reviewsAverage)
+                                  ? "fill-yellow-400 text-yellow-400"
+                                  : "fill-white/30 text-white/30"
+                              }`}
+                            />
+                          ))}
                         </div>
-                        <p className="text-xs md:text-sm">Baseado em {reviewsCount} {reviewsCount === 1 ? 'avaliação' : 'avaliações'}</p>
-                        <div className="pt-1">
-                          <Button onClick={scrollToReviews} size="sm" variant="secondary" className="bg-black/30 hover:bg-black/40 text-white border-white/30 h-8 md:h-9 text-xs md:text-sm px-3 md:px-4">
-                            Ver reviews
-                          </Button>
-                        </div>
+                      </div>
+                      <p className="text-xs md:text-sm drop-shadow-lg">Baseado em {reviewsCount} {reviewsCount === 1 ? 'avaliação' : 'avaliações'}</p>
+                      <div className="pt-1">
+                        <Button onClick={scrollToReviews} size="sm" variant="secondary" className="bg-black/30 hover:bg-black/40 text-white border-white/30 h-8 md:h-9 text-xs md:text-sm px-3 md:px-4">
+                          Ver reviews
+                        </Button>
                       </div>
                     </div>
                   </div>
                 )}
               </div>
             ) : (
-              <div className="relative w-full h-48 md:h-64 bg-gradient-to-r from-emerald-500 to-emerald-600 shadow-lg flex items-end justify-center pb-6">
-                {/* Badge - Banner Verde Padrão */}
+              <div className="relative w-full h-48 md:h-64 bg-gradient-to-r from-emerald-500 to-emerald-600 shadow-lg">
+                {/* Badge - Banner Verde Padrão - À esquerda */}
                 {effectiveBadgeType && (
-                  <div className="absolute top-2 left-2 sm:top-3 sm:left-3 md:top-4 md:left-4 z-30 drop-shadow-2xl">
+                  <div className="absolute top-4 left-4 md:top-6 md:left-6 z-30 drop-shadow-2xl">
                     <ProfileBadge
                       badgeType={effectiveBadgeType}
                       slug={currentSlug}
@@ -360,35 +359,34 @@ const Redirect = () => {
                   </div>
                 )}
                 
+                {/* Reviews no centro, acima do nome */}
                 {reviewsAverage !== null && reviewsCount > 0 && (
-                  <div className="absolute inset-0 z-20">
-                    <div className="absolute top-2 right-2 sm:top-3 sm:right-3 md:static md:flex md:items-end md:justify-center md:h-full md:pb-6">
-                      <div className="text-right md:text-center space-y-1 text-white drop-shadow-lg">
-                        <div className="flex items-center justify-end md:justify-center gap-2">
-                          <span className="text-3xl md:text-4xl font-bold drop-shadow-lg">
-                            {reviewsAverage.toFixed(1)}
-                          </span>
-                          <div className="flex items-center gap-1">
-                            {[...Array(5)].map((_, i) => (
-                              <Star
-                                key={i}
-                                className={`w-5 h-5 md:w-6 md:h-6 drop-shadow-lg ${
-                                  i < Math.round(reviewsAverage)
-                                    ? "fill-yellow-400 text-yellow-400"
-                                    : "fill-white/30 text-white/30"
-                                }`}
-                              />
-                            ))}
-                          </div>
+                  <div className="absolute inset-0 flex items-end justify-center pb-6 z-20">
+                    <div className="text-center space-y-2 text-white drop-shadow-lg px-4">
+                      <div className="flex items-center justify-center gap-2">
+                        <span className="text-3xl md:text-4xl font-bold drop-shadow-lg">
+                          {reviewsAverage.toFixed(1)}
+                        </span>
+                        <div className="flex items-center gap-1">
+                          {[...Array(5)].map((_, i) => (
+                            <Star
+                              key={i}
+                              className={`w-5 h-5 md:w-6 md:h-6 drop-shadow-lg ${
+                                i < Math.round(reviewsAverage)
+                                  ? "fill-yellow-400 text-yellow-400"
+                                  : "fill-white/30 text-white/30"
+                              }`}
+                            />
+                          ))}
                         </div>
-                        <p className="text-xs md:text-sm drop-shadow-lg">
-                          Baseado em {reviewsCount} {reviewsCount === 1 ? 'avaliação' : 'avaliações'}
-                        </p>
-                        <div className="pt-1">
-                          <Button onClick={scrollToReviews} size="sm" variant="secondary" className="bg-white/15 hover:bg-white/25 text-white border-white/30 h-8 md:h-9 text-xs md:text-sm px-3 md:px-4">
-                            Ver reviews
-                          </Button>
-                        </div>
+                      </div>
+                      <p className="text-xs md:text-sm drop-shadow-lg">
+                        Baseado em {reviewsCount} {reviewsCount === 1 ? 'avaliação' : 'avaliações'}
+                      </p>
+                      <div className="pt-1">
+                        <Button onClick={scrollToReviews} size="sm" variant="secondary" className="bg-white/15 hover:bg-white/25 text-white border-white/30 h-8 md:h-9 text-xs md:text-sm px-3 md:px-4">
+                          Ver reviews
+                        </Button>
                       </div>
                     </div>
                   </div>
@@ -576,7 +574,7 @@ const Redirect = () => {
               </div>
             )}
 
-            {/* Seção "Avaliações de Clientes" com fundo verde */}
+            {/* Seção "Avaliações de Clientes" */}
             {profile?.show_reviews !== false && (
               <ReviewsPublicSection slug={currentSlug} />
             )}
