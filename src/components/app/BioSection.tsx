@@ -1,6 +1,7 @@
 import { Badge } from "@/components/ui/badge";
-import { Globe, Instagram } from "lucide-react";
+import { Globe, Instagram, Linkedin, Facebook } from "lucide-react";
 import { normalizeSocialUrl } from "@/lib/socialUtils";
+import { Music2 } from "lucide-react";
 
 interface BioSectionProps {
   creci?: string;
@@ -10,6 +11,9 @@ interface BioSectionProps {
   redes?: {
     instagram?: string;
     website?: string;
+    linkedin?: string;
+    facebook?: string;
+    tiktok?: string;
   };
 }
 
@@ -17,7 +21,10 @@ export const BioSection = ({ creci, areas_atuacao, segmentos, bio_text, redes }:
   // Normalize social links to ensure they have proper protocols
   const normalizedRedes = redes ? {
     instagram: redes.instagram ? normalizeSocialUrl('instagram', redes.instagram) : '',
-    website: redes.website ? normalizeSocialUrl('website', redes.website) : ''
+    website: redes.website ? normalizeSocialUrl('website', redes.website) : '',
+    linkedin: redes.linkedin ? normalizeSocialUrl('linkedin', redes.linkedin) : '',
+    facebook: redes.facebook ? normalizeSocialUrl('facebook', redes.facebook) : '',
+    tiktok: redes.tiktok ? normalizeSocialUrl('tiktok', redes.tiktok) : ''
   } : null;
 
   return (
@@ -81,7 +88,7 @@ export const BioSection = ({ creci, areas_atuacao, segmentos, bio_text, redes }:
           <h3 className="text-base font-bold text-gray-900 uppercase tracking-wide">
             🌐 Conecte-se
           </h3>
-          <div className="flex gap-4">
+          <div className="flex flex-wrap gap-4">
             {normalizedRedes.instagram && (
               <a
                 href={normalizedRedes.instagram}
@@ -91,6 +98,39 @@ export const BioSection = ({ creci, areas_atuacao, segmentos, bio_text, redes }:
                 title="Instagram"
               >
                 <Instagram className="w-7 h-7 text-white" />
+              </a>
+            )}
+            {normalizedRedes.facebook && (
+              <a
+                href={normalizedRedes.facebook}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-14 h-14 rounded-full bg-[#1877F2] hover:scale-110 flex items-center justify-center transition-all shadow-lg"
+                title="Facebook"
+              >
+                <Facebook className="w-7 h-7 text-white" />
+              </a>
+            )}
+            {normalizedRedes.linkedin && (
+              <a
+                href={normalizedRedes.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-14 h-14 rounded-full bg-[#0A66C2] hover:scale-110 flex items-center justify-center transition-all shadow-lg"
+                title="LinkedIn"
+              >
+                <Linkedin className="w-7 h-7 text-white" />
+              </a>
+            )}
+            {normalizedRedes.tiktok && (
+              <a
+                href={normalizedRedes.tiktok}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-14 h-14 rounded-full bg-black hover:scale-110 flex items-center justify-center transition-all shadow-lg"
+                title="TikTok"
+              >
+                <Music2 className="w-7 h-7 text-white" />
               </a>
             )}
             {normalizedRedes.website && (
