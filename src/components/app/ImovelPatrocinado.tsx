@@ -239,10 +239,11 @@ export const ImovelPatrocinado = ({ imovel, corretorPhone, slug, alias, utmSourc
 
                 <Button
                   onClick={handleWhatsAppClick}
-                  className="w-full bg-[#25D366] hover:bg-[#20BA5A] text-white h-12 text-sm sm:text-base rounded-xl shadow-md transition-all hover:scale-105"
+                  className="w-full bg-[#25D366] hover:bg-[#20BA5A] text-white h-11 md:h-12 text-sm md:text-base rounded-xl shadow-md transition-all hover:scale-105"
                 >
-                  <MessageSquare className="w-4 h-4 sm:w-5 sm:h-5 mr-2" />
-                  💬 Falar sobre este imóvel
+                  <MessageSquare className="w-4 h-4 md:w-5 md:h-5 mr-2" />
+                  <span className="hidden sm:inline">💬 Falar sobre este imóvel</span>
+                  <span className="sm:hidden">💬 Falar sobre</span>
                 </Button>
 
                 <p className="text-xs text-center text-gray-500">

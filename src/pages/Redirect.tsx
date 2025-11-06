@@ -336,7 +336,7 @@ const Redirect = () => {
                         </div>
                         <p className="text-xs md:text-sm">Baseado em {reviewsCount} {reviewsCount === 1 ? 'avaliação' : 'avaliações'}</p>
                         <div className="pt-1">
-                          <Button onClick={scrollToReviews} size="sm" variant="secondary" className="bg-black/30 hover:bg-black/40 text-white border-white/30">
+                          <Button onClick={scrollToReviews} size="sm" variant="secondary" className="bg-black/30 hover:bg-black/40 text-white border-white/30 h-8 md:h-9 text-xs md:text-sm px-3 md:px-4">
                             Ver reviews
                           </Button>
                         </div>
@@ -385,7 +385,7 @@ const Redirect = () => {
                           Baseado em {reviewsCount} {reviewsCount === 1 ? 'avaliação' : 'avaliações'}
                         </p>
                         <div className="pt-1">
-                          <Button onClick={scrollToReviews} size="sm" variant="secondary" className="bg-white/15 hover:bg-white/25 text-white border-white/30">
+                          <Button onClick={scrollToReviews} size="sm" variant="secondary" className="bg-white/15 hover:bg-white/25 text-white border-white/30 h-8 md:h-9 text-xs md:text-sm px-3 md:px-4">
                             Ver reviews
                           </Button>
                         </div>
@@ -471,40 +471,39 @@ const Redirect = () => {
             </div>
 
             {/* Action Buttons */}
-            <div className="space-y-3 max-w-md mx-auto">
+            <div className="space-y-2 md:space-y-3 max-w-md mx-auto">
               {whatsappNumber && (
                 <Button
                   onClick={handleWhatsAppClick}
-                  size="lg"
-                  className="w-full h-14 text-lg bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl shadow-md transition-all hover:scale-[1.02]"
+                  className="w-full h-11 md:h-14 text-base md:text-lg bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl shadow-md transition-all hover:scale-[1.02]"
                 >
-                  <MessageSquare className="w-6 h-6 mr-2" />
+                  <MessageSquare className="w-4 h-4 md:w-6 md:h-6 mr-2" />
                   📲 Falar no WhatsApp
                 </Button>
               )}
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-2 md:gap-3">
                 {linkData?.vcard_url && (
                   <Button
                     onClick={handleDownloadVCard}
-                    size="lg"
                     variant="outline"
-                    className="h-12 border-2 border-slate-300 text-slate-700 hover:bg-slate-50 rounded-xl shadow-sm transition-all"
+                    className="h-10 md:h-12 text-xs md:text-sm border-2 border-slate-300 text-slate-700 hover:bg-slate-50 rounded-xl shadow-sm transition-all"
                   >
-                    <Download className="w-5 h-5 mr-2" />
-                    Salvar Contato
+                    <Download className="w-4 h-4 md:w-5 md:h-5 mr-1 md:mr-2" />
+                    <span className="hidden sm:inline">Salvar Contato</span>
+                    <span className="sm:hidden">Contato</span>
                   </Button>
                 )}
 
                 {profile?.video_url && (
                   <Button
                     onClick={() => setShowVideoModal(true)}
-                    size="lg"
                     variant="outline"
-                    className="h-12 border-2 border-slate-300 text-slate-700 hover:bg-slate-50 rounded-xl shadow-sm transition-all"
+                    className="h-10 md:h-12 text-xs md:text-sm border-2 border-slate-300 text-slate-700 hover:bg-slate-50 rounded-xl shadow-sm transition-all"
                   >
-                    <Video className="w-5 h-5 mr-2" />
-                    📸 Vídeo
+                    <Video className="w-4 h-4 md:w-5 md:h-5 mr-1 md:mr-2" />
+                    <span className="hidden sm:inline">📸 Vídeo</span>
+                    <span className="sm:hidden">📸</span>
                   </Button>
                 )}
               </div>

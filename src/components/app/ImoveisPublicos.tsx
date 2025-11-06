@@ -159,11 +159,11 @@ export const ImoveisPublicos = ({ imoveis, corretorPhone, slug, alias, utmSource
 
                     <Button
                       onClick={() => handleWhatsAppClick(imovel)}
-                      size="lg"
-                      className="bg-[#25D366] hover:bg-[#20BA5A] text-white w-full h-14 text-lg"
+                      className="bg-[#25D366] hover:bg-[#20BA5A] text-white w-full h-11 md:h-14 text-sm md:text-lg"
                     >
-                      <MessageSquare className="w-5 h-5 mr-2" />
-                      📲 Tenho interesse - WhatsApp
+                      <MessageSquare className="w-4 h-4 md:w-5 md:h-5 mr-2" />
+                      <span className="hidden sm:inline">📲 Tenho interesse - WhatsApp</span>
+                      <span className="sm:hidden">📲 Tenho interesse</span>
                     </Button>
                   </div>
                 </div>
