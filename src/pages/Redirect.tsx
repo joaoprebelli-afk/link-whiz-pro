@@ -284,7 +284,8 @@ const Redirect = () => {
 
   const profilePhoto = profile?.profile_photo || profile?.avatar_url;
   const whatsappNumber = profile?.whatsapp_number || linkData?.phone_number;
-  const effectiveBadgeType = profile?.badge_type || (profile?.plan === 'autonomo' ? 'destaque' : null);
+  const planNormalized = profile?.plan ? profile.plan.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase() : null;
+  const effectiveBadgeType = profile?.badge_type || (planNormalized === 'autonomo' ? 'destaque' : null);
 
   return (
     <>
@@ -322,28 +323,30 @@ const Redirect = () => {
                   </div>
                 )}
                 {reviewsAverage !== null && reviewsCount > 0 && (
-                  <div className="absolute inset-0 flex items-end justify-center pb-6 z-20">
-                    <div className="text-center space-y-1 text-white drop-shadow-lg">
-                      <div className="flex items-center justify-center gap-2">
-                        <span className="text-3xl md:text-4xl font-bold">{reviewsAverage.toFixed(1)}</span>
-                        <div className="flex items-center gap-1">
-                          {[...Array(5)].map((_, i) => (
-                            <Star
-                              key={i}
-                              className={`w-5 h-5 md:w-6 md:h-6 ${
-                                i < Math.round(reviewsAverage)
-                                  ? "fill-yellow-400 text-yellow-400"
-                                  : "fill-white/30 text-white/30"
-                              }`}
-                            />
-                          ))}
+                  <div className="absolute inset-0 z-20">
+                    <div className="absolute top-2 right-2 sm:top-3 sm:right-3 md:static md:flex md:items-end md:justify-center md:h-full md:pb-6">
+                      <div className="text-right md:text-center space-y-1 text-white drop-shadow-lg">
+                        <div className="flex items-center justify-end md:justify-center gap-2">
+                          <span className="text-3xl md:text-4xl font-bold">{reviewsAverage.toFixed(1)}</span>
+                          <div className="flex items-center gap-1">
+                            {[...Array(5)].map((_, i) => (
+                              <Star
+                                key={i}
+                                className={`w-5 h-5 md:w-6 md:h-6 ${
+                                  i < Math.round(reviewsAverage)
+                                    ? "fill-yellow-400 text-yellow-400"
+                                    : "fill-white/30 text-white/30"
+                                }`}
+                              />
+                            ))}
+                          </div>
                         </div>
-                      </div>
-                      <p className="text-xs md:text-sm">Baseado em {reviewsCount} {reviewsCount === 1 ? 'avaliação' : 'avaliações'}</p>
-                      <div className="pt-1">
-                        <Button onClick={scrollToReviews} size="sm" variant="secondary" className="bg-black/30 hover:bg-black/40 text-white border-white/30">
-                          Ver reviews
-                        </Button>
+                        <p className="text-xs md:text-sm">Baseado em {reviewsCount} {reviewsCount === 1 ? 'avaliação' : 'avaliações'}</p>
+                        <div className="pt-1">
+                          <Button onClick={scrollToReviews} size="sm" variant="secondary" className="bg-black/30 hover:bg-black/40 text-white border-white/30">
+                            Ver reviews
+                          </Button>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -364,33 +367,36 @@ const Redirect = () => {
                   </div>
                 )}
                 
-                {/* Reviews Rating inside Banner */}
                 {reviewsAverage !== null && reviewsCount > 0 && (
-                  <div className="text-center space-y-1 text-white z-20">
-                    <div className="flex items-center justify-center gap-2">
-                      <span className="text-3xl md:text-4xl font-bold drop-shadow-lg">
-                        {reviewsAverage.toFixed(1)}
-                      </span>
-                      <div className="flex items-center gap-1">
-                        {[...Array(5)].map((_, i) => (
-                          <Star
-                            key={i}
-                            className={`w-5 h-5 md:w-6 md:h-6 drop-shadow-lg ${
-                              i < Math.round(reviewsAverage)
-                                ? "fill-yellow-400 text-yellow-400"
-                                : "fill-white/30 text-white/30"
-                            }`}
-                          />
-                        ))}
+                  <div className="absolute inset-0 z-20">
+                    <div className="absolute top-2 right-2 sm:top-3 sm:right-3 md:static md:flex md:items-end md:justify-center md:h-full md:pb-6">
+                      <div className="text-right md:text-center space-y-1 text-white drop-shadow-lg">
+                        <div className="flex items-center justify-end md:justify-center gap-2">
+                          <span className="text-3xl md:text-4xl font-bold drop-shadow-lg">
+                            {reviewsAverage.toFixed(1)}
+                          </span>
+                          <div className="flex items-center gap-1">
+                            {[...Array(5)].map((_, i) => (
+                              <Star
+                                key={i}
+                                className={`w-5 h-5 md:w-6 md:h-6 drop-shadow-lg ${
+                                  i < Math.round(reviewsAverage)
+                                    ? "fill-yellow-400 text-yellow-400"
+                                    : "fill-white/30 text-white/30"
+                                }`}
+                              />
+                            ))}
+                          </div>
+                        </div>
+                        <p className="text-xs md:text-sm drop-shadow-lg">
+                          Baseado em {reviewsCount} {reviewsCount === 1 ? 'avaliação' : 'avaliações'}
+                        </p>
+                        <div className="pt-1">
+                          <Button onClick={scrollToReviews} size="sm" variant="secondary" className="bg-white/15 hover:bg-white/25 text-white border-white/30">
+                            Ver reviews
+                          </Button>
+                        </div>
                       </div>
-                    </div>
-                    <p className="text-xs md:text-sm drop-shadow-lg">
-                      Baseado em {reviewsCount} {reviewsCount === 1 ? 'avaliação' : 'avaliações'}
-                    </p>
-                    <div className="pt-1">
-                      <Button onClick={scrollToReviews} size="sm" variant="secondary" className="bg-white/15 hover:bg-white/25 text-white border-white/30">
-                        Ver reviews
-                      </Button>
                     </div>
                   </div>
                 )}
