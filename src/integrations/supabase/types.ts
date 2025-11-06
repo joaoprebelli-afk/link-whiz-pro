@@ -717,6 +717,10 @@ export type Database = {
           whatsapp_number: string
         }[]
       }
+      get_user_id_by_slug: {
+        Args: { alias_text?: string; slug_text: string }
+        Returns: string
+      }
       increment_badge_clicks: {
         Args: {
           link_alias?: string
