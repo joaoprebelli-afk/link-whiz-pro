@@ -92,9 +92,9 @@ export const ImoveisPublicos = ({ imoveis, corretorPhone, slug, alias, utmSource
             const galeriaFotos = imovel.fotos && imovel.fotos.length > 1 ? imovel.fotos.slice(1, 5) : [];
             
             return (
-          <Card key={imovel.id} className="overflow-hidden hover:shadow-lg transition-shadow relative bg-white border-0">
+          <Card key={imovel.id} className="overflow-hidden shadow-md hover:shadow-lg transition-all duration-300 relative bg-white border-0">
             {imovel.is_featured && (
-              <div className="absolute top-4 right-4 bg-yellow-500 text-white text-xs px-3 py-1.5 rounded-full z-10 font-semibold flex items-center gap-1">
+              <div className="absolute top-4 right-4 bg-yellow-400 text-white text-xs px-3 py-1.5 rounded-full z-10 font-semibold flex items-center gap-1 shadow-md">
                 <Star className="w-3 h-3 fill-white" />
                 EM DESTAQUE
               </div>
@@ -102,18 +102,22 @@ export const ImoveisPublicos = ({ imoveis, corretorPhone, slug, alias, utmSource
             <CardContent className="p-0">
               <div className="flex flex-col">
                 {/* Foto Capa Grande */}
-                <div className="w-full h-64 bg-gray-100 relative">
+                <div className="w-full h-64 bg-gray-100 relative overflow-hidden group">
                   {fotoCapa ? (
                     <img
                       src={fotoCapa}
                       alt={imovel.titulo}
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105 rounded-t-xl"
                     />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center">
                       <Home className="w-16 h-16 text-gray-400" />
                     </div>
                   )}
+                  {/* Tag de destaque */}
+                  <div className="absolute top-2 left-2 bg-yellow-400 text-xs text-white font-semibold px-2 py-1 rounded-full shadow-md">
+                    Destaque
+                  </div>
                 </div>
 
                 {/* Galeria Miniatura com Scroll */}
@@ -159,7 +163,7 @@ export const ImoveisPublicos = ({ imoveis, corretorPhone, slug, alias, utmSource
 
                     <Button
                       onClick={() => handleWhatsAppClick(imovel)}
-                      className="bg-[#25D366] hover:bg-[#20BA5A] text-white w-full h-11 md:h-14 text-sm md:text-lg"
+                      className="bg-[#00b37e] hover:bg-[#008a67] text-white w-full h-11 md:h-14 text-sm md:text-lg transition-all shadow-md hover:shadow-lg"
                     >
                       <MessageSquare className="w-4 h-4 md:w-5 md:h-5 mr-2" />
                       <span className="hidden sm:inline">📲 Tenho interesse - WhatsApp</span>

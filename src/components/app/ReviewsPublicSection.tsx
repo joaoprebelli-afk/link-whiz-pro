@@ -78,43 +78,51 @@ export const ReviewsPublicSection = ({ slug }: ReviewsPublicSectionProps) => {
   if (loading || (reviews.length === 0 && clientPhotos.length === 0)) return null;
 
   return (
-    <div id="reviews" className="space-y-8 bg-[#E9FFF1] rounded-2xl shadow-md p-6 md:p-8">
-      {/* Average Rating - Moved to Banner */}
-
+    <div id="reviews" className="space-y-8 bg-[#E9FFF1] rounded-2xl shadow-inner p-6 md:p-8 mt-10">
       {/* Reviews List */}
       {reviews.length > 0 && (
         <div className="bg-white rounded-2xl shadow-sm p-6 md:p-8 space-y-4">
           <h2 className="text-2xl font-bold text-slate-900 text-center mb-6">
-            Depoimentos de Clientes
+            ⭐ Depoimentos de Clientes
           </h2>
           {reviews.slice(0, 5).map((review) => (
             <Card
               key={review.id}
-              className="p-6 bg-white space-y-3 shadow-sm hover:shadow-md transition-shadow"
+              className="p-6 bg-white space-y-3 shadow-md hover:shadow-lg transition-all duration-300 rounded-xl border border-gray-100"
             >
               <div className="flex items-start justify-between">
-                <div className="space-y-1">
-                  <p className="font-semibold text-slate-900">
-                    {review.anonymous ? "Cliente Anônimo" : review.reviewer_name}
-                  </p>
-                  <div className="flex items-center gap-1">
-                    {[...Array(5)].map((_, i) => (
-                      <Star
-                        key={i}
-                        className={`w-4 h-4 ${
-                          i < review.rating
-                            ? "fill-yellow-400 text-yellow-400"
-                            : "text-slate-300"
-                        }`}
-                      />
-                    ))}
+                <div className="flex items-start gap-3">
+                  {/* Avatar placeholder */}
+                  <div className="w-10 h-10 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-600 font-semibold text-sm flex-shrink-0">
+                    {review.anonymous ? "?" : (review.reviewer_name?.charAt(0) || "C")}
+                  </div>
+                  <div className="space-y-1">
+                    <p className="font-semibold text-slate-900">
+                      {review.anonymous ? "Cliente Anônimo" : review.reviewer_name}
+                    </p>
+                    <div className="flex items-center gap-1">
+                      {[...Array(5)].map((_, i) => (
+                        <Star
+                          key={i}
+                          className={`w-4 h-4 ${
+                            i < review.rating
+                              ? "fill-yellow-400 text-yellow-400"
+                              : "text-slate-300"
+                          }`}
+                        />
+                      ))}
+                    </div>
                   </div>
                 </div>
-                <span className="text-xs text-slate-500">
+                <span className="text-xs text-gray-400">
                   {new Date(review.submitted_at).toLocaleDateString("pt-BR")}
                 </span>
               </div>
-              <p className="text-slate-700 leading-relaxed">{review.comment}</p>
+              <p className="text-slate-700 leading-relaxed">
+                <span className="text-gray-400 mr-1">"</span>
+                {review.comment}
+                <span className="text-gray-400 ml-1">"</span>
+              </p>
               {review.photo_url && (
                 <img
                   src={review.photo_url}
@@ -139,9 +147,9 @@ export const ReviewsPublicSection = ({ slug }: ReviewsPublicSectionProps) => {
 
       {/* Photo Gallery - Fotos com Clientes (Direct Uploads) */}
       {clientPhotos.length > 0 && (
-        <div className="bg-white rounded-2xl shadow-sm p-6 md:p-8 space-y-4">
+        <div className="bg-white rounded-2xl shadow-md p-6 md:p-8 space-y-4 border border-gray-100">
           <h3 className="text-xl font-bold text-slate-900 text-center">
-            Fotos com Clientes 📸
+            📸 Fotos com Clientes
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {clientPhotos.map((photo) => (

@@ -297,7 +297,7 @@ const Redirect = () => {
           <div className="relative">
             {/* Banner Photo */}
             {profile?.banner_photo ? (
-              <div className="relative w-full h-48 md:h-64 overflow-hidden">
+              <div className="relative w-full h-48 md:h-64 overflow-hidden shadow-lg">
                 <img 
                   src={profile.banner_photo} 
                   alt="Banner" 
@@ -317,7 +317,7 @@ const Redirect = () => {
                 )}
               </div>
             ) : (
-              <div className="relative w-full h-48 md:h-64 bg-gradient-to-r from-emerald-500 to-emerald-600 shadow-lg">
+              <div className="relative w-full h-48 md:h-64 bg-gradient-to-r from-[#009a63] to-[#00b37e] shadow-lg">
                 {/* Badge - Banner Verde Padrão - À esquerda */}
                 {effectiveBadgeType && (
                   <div className="absolute top-4 left-4 md:top-6 md:left-6 z-30 drop-shadow-2xl">
@@ -372,7 +372,7 @@ const Redirect = () => {
                 {/* Reviews à direita (desktop) */}
                 {reviewsAverage !== null && reviewsCount > 0 && (
                   <div className="hidden md:flex flex-1 items-end justify-start pl-6 pb-2">
-                    <div className="bg-white rounded-xl shadow-lg p-4 space-y-2">
+                    <div className="bg-gradient-to-b from-white to-gray-50 rounded-xl shadow-lg p-4 space-y-2 border border-gray-100">
                       <div className="flex items-center gap-2">
                         <span className="text-3xl font-bold text-slate-900">{reviewsAverage.toFixed(1)}</span>
                         <div className="flex items-center gap-0.5">
@@ -391,7 +391,7 @@ const Redirect = () => {
                       <p className="text-xs text-slate-600">
                         Baseado em {reviewsCount} {reviewsCount === 1 ? 'avaliação' : 'avaliações'}
                       </p>
-                      <Button onClick={scrollToReviews} size="sm" className="w-full bg-emerald-600 hover:bg-emerald-700 text-white h-8 text-xs">
+                      <Button onClick={scrollToReviews} size="sm" className="w-full bg-[#00b37e] hover:bg-[#008a67] text-white h-8 text-xs transition-all shadow-md hover:shadow-lg">
                         Ver reviews
                       </Button>
                     </div>
@@ -406,7 +406,7 @@ const Redirect = () => {
             {/* Reviews Card Mobile - Logo abaixo da foto */}
             {reviewsAverage !== null && reviewsCount > 0 && (
               <div className="md:hidden pt-20 flex justify-center">
-                <div className="bg-white rounded-xl shadow-lg p-4 space-y-2 w-full max-w-xs">
+                <div className="bg-gradient-to-b from-white to-gray-50 rounded-xl shadow-lg p-4 space-y-2 w-full max-w-xs border border-gray-100">
                   <div className="flex items-center justify-center gap-2">
                     <span className="text-3xl font-bold text-slate-900">{reviewsAverage.toFixed(1)}</span>
                     <div className="flex items-center gap-0.5">
@@ -425,7 +425,7 @@ const Redirect = () => {
                   <p className="text-xs text-slate-600 text-center">
                     Baseado em {reviewsCount} {reviewsCount === 1 ? 'avaliação' : 'avaliações'}
                   </p>
-                  <Button onClick={scrollToReviews} size="sm" className="w-full bg-emerald-600 hover:bg-emerald-700 text-white h-8 text-xs">
+                  <Button onClick={scrollToReviews} size="sm" className="w-full bg-[#00b37e] hover:bg-[#008a67] text-white h-8 text-xs transition-all shadow-md hover:shadow-lg">
                     Ver reviews
                   </Button>
                 </div>
@@ -511,41 +511,88 @@ const Redirect = () => {
 
             {/* Seção "Sobre o Corretor" */}
             {profile && (
-              <div className="bg-white rounded-2xl shadow-sm p-6 md:p-8">
-                <h2 className="text-2xl font-bold text-slate-900 mb-6 flex items-center gap-2">
+              <div className="bg-white rounded-2xl shadow-md p-5 md:p-8 border border-gray-100">
+                <h2 className="text-2xl font-semibold text-slate-900 mb-6 flex items-center gap-2">
                   🧭 Sobre o Corretor
                 </h2>
                 
-                <div className="space-y-4">
-                  {/* Quick Info */}
-                  <div className="grid grid-cols-2 md:grid-cols-3 gap-4 pb-4 border-b border-slate-200">
-                    {profile.creci && (
-                      <div>
-                        <p className="text-xs text-slate-500 uppercase tracking-wide">CRECI</p>
-                        <p className="text-sm font-semibold text-slate-900">{profile.creci}</p>
-                      </div>
-                    )}
-                    {profile.response_time && (
-                      <div>
-                        <p className="text-xs text-slate-500 uppercase tracking-wide">Tempo de Resposta</p>
-                        <p className="text-sm font-semibold text-slate-900">{profile.response_time}</p>
-                      </div>
-                    )}
+                <div className="space-y-5">
+                  {/* Location & Areas com badges */}
+                  <div className="pb-5 border-b border-gray-100">
                     {profile.cidade && (
+                      <div className="mb-4">
+                        <h3 className="text-sm font-semibold text-slate-900 mb-2">📍 Localização</h3>
+                        <span className="inline-block bg-emerald-50 text-emerald-700 text-xs font-medium px-3 py-1 rounded-full">
+                          {profile.cidade}
+                        </span>
+                      </div>
+                    )}
+                    {profile.areas_atuacao && profile.areas_atuacao.length > 0 && (
+                      <div className="mb-4">
+                        <h3 className="text-sm font-semibold text-slate-900 mb-2">🏘️ Áreas de Atuação</h3>
+                        <div className="flex flex-wrap gap-2">
+                          {profile.areas_atuacao.map((area: string, idx: number) => (
+                            <span key={idx} className="inline-block bg-emerald-50 text-emerald-700 text-xs font-medium px-3 py-1 rounded-full">
+                              {area}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                    {profile.segmentos && profile.segmentos.length > 0 && (
                       <div>
-                        <p className="text-xs text-slate-500 uppercase tracking-wide">Localização</p>
-                        <p className="text-sm font-semibold text-slate-900">{profile.cidade}</p>
+                        <h3 className="text-sm font-semibold text-slate-900 mb-2">🎯 Especialidades</h3>
+                        <div className="flex flex-wrap gap-2">
+                          {profile.segmentos.map((seg: string, idx: number) => (
+                            <span key={idx} className="inline-block bg-blue-50 text-blue-700 text-xs font-medium px-3 py-1 rounded-full">
+                              {seg}
+                            </span>
+                          ))}
+                        </div>
                       </div>
                     )}
                   </div>
 
-                  <BioSection
-                    creci={profile.creci}
-                    areas_atuacao={profile.areas_atuacao}
-                    segmentos={profile.segmentos}
-                    bio_text={profile.bio_text}
-                    redes={profile.redes}
-                  />
+                  {/* Quick Info */}
+                  {(profile.creci || profile.response_time) && (
+                    <div className="grid grid-cols-2 gap-4 pb-5 border-b border-gray-100">
+                      {profile.creci && (
+                        <div>
+                          <p className="text-xs text-slate-500 uppercase tracking-wide font-semibold">CRECI</p>
+                          <p className="text-sm font-semibold text-slate-900">{profile.creci}</p>
+                        </div>
+                      )}
+                      {profile.response_time && (
+                        <div>
+                          <p className="text-xs text-slate-500 uppercase tracking-wide font-semibold">Tempo de Resposta</p>
+                          <p className="text-sm font-semibold text-slate-900">{profile.response_time}</p>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Bio Text */}
+                  {profile.bio_text && (
+                    <div>
+                      <h3 className="text-lg font-semibold text-slate-900 mb-3">📝 Sobre mim</h3>
+                      <p className="text-gray-700 leading-relaxed whitespace-pre-wrap">
+                        {profile.bio_text}
+                      </p>
+                    </div>
+                  )}
+
+                  {/* Redes Sociais */}
+                  {profile.redes && Object.keys(profile.redes).length > 0 && (
+                    <div className="pt-4 border-t border-gray-100">
+                      <BioSection
+                        creci={null}
+                        areas_atuacao={null}
+                        segmentos={null}
+                        bio_text={null}
+                        redes={profile.redes}
+                      />
+                    </div>
+                  )}
                 </div>
               </div>
             )}
@@ -582,8 +629,8 @@ const Redirect = () => {
             )}
 
             {/* Footer */}
-            <p className="text-center text-sm text-slate-500 pt-4">
-              Contato criado via <span className="font-semibold text-emerald-600">ImobiZap</span> 💚
+            <p className="text-center text-gray-500 text-sm mt-8">
+              Feito com 💚 pela <a href="https://imobizap.app" target="_blank" rel="noopener noreferrer" className="text-emerald-600 hover:underline">ImobiZap</a> — Plataforma para Corretores Modernos
             </p>
           </div>
         </div>
