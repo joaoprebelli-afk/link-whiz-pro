@@ -39,30 +39,44 @@ export default function ReviewForm() {
 
     const { data, error } = await supabase
       .from("review_links")
-      .select("*, profiles!corretor_id(full_name)")
+      .select("*")
       .eq("token", token)
       .single();
 
     if (error || !data) {
+      console.error("Error fetching review link:", error);
       toast.error("Link não encontrado");
       navigate("/");
       return;
     }
 
-    if (data.used) {
+    // Fetch corretor profile separately
+    const { data: profileData } = await supabase
+      .from("profiles")
+      .select("full_name")
+      .eq("id", data.corretor_id)
+      .single();
+
+    // Create enhanced link data object
+    const enhancedData = {
+      ...data,
+      corretor_name: profileData?.full_name || null
+    };
+
+    if (enhancedData.used) {
       toast.error("Este link já foi utilizado");
       setSubmitted(true);
       setLoading(false);
       return;
     }
 
-    if (new Date(data.expires_at) < new Date()) {
+    if (new Date(enhancedData.expires_at) < new Date()) {
       toast.error("Este link expirou");
       navigate("/");
       return;
     }
 
-    setLinkData(data);
+    setLinkData(enhancedData);
     setLoading(false);
   };
 
@@ -182,7 +196,7 @@ export default function ReviewForm() {
             </h1>
             <p className="text-slate-600">
               Sua opinião é muito importante para{" "}
-              {linkData?.profiles?.full_name || "nós"}!
+              {linkData?.corretor_name || "nós"}!
             </p>
           </div>
 
