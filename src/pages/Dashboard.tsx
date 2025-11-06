@@ -3,16 +3,18 @@ import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Loader2, ArrowLeft, MessageCircle, Eye, Download, FileDown, Users, UserCheck, UserX, ExternalLink } from "lucide-react";
+import { Loader2, ArrowLeft, MessageCircle, Eye, Download, FileDown, Users, UserCheck, UserX, ExternalLink, Star, CheckCircle, Diamond } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 import { ImovelListItem } from "@/components/app/ImovelListItem";
 import { ReviewsManagerTab } from "@/components/app/ReviewsManagerTab";
+import { BadgeUpgradeCard } from "@/components/app/BadgeUpgradeCard";
 
 interface AnalyticsData {
   slug: string;
   page_views: number;
   whatsapp_clicks: number;
   vcard_downloads: number;
+  badge_clicks: number;
   last_view_at: string | null;
 }
 
@@ -28,6 +30,7 @@ const Dashboard = () => {
   const [loading, setLoading] = useState(true);
   const [userName, setUserName] = useState<string>("");
   const [userPlan, setUserPlan] = useState<string>("Gratuito");
+  const [userBadge, setUserBadge] = useState<"destaque" | "verificado" | "vip" | null>(null);
   const [chartData, setChartData] = useState<ChartDataPoint[]>([]);
   const [totalLeads, setTotalLeads] = useState<number>(0);
   const [activeLeads, setActiveLeads] = useState<number>(0);
@@ -47,13 +50,14 @@ const Dashboard = () => {
       // Busca dados do perfil
       const { data: profile } = await supabase
         .from('profiles')
-        .select('full_name, plan')
+        .select('full_name, plan, badge_type')
         .eq('id', session.user.id)
         .maybeSingle();
       
       if (profile) {
         setUserName(profile.full_name || session.user.email || "Usuário");
         setUserPlan(profile.plan || "Gratuito");
+        setUserBadge(profile.badge_type || null);
       }
 
       // Buscar slug do usuário
@@ -108,6 +112,7 @@ const Dashboard = () => {
             total_page_views,
             whatsapp_clicks,
             vcard_downloads,
+            badge_clicks,
             last_view_at
           )
         `);
@@ -119,6 +124,7 @@ const Dashboard = () => {
         page_views: link.analytics?.total_page_views || 0,
         whatsapp_clicks: link.analytics?.whatsapp_clicks || 0,
         vcard_downloads: link.analytics?.vcard_downloads || 0,
+        badge_clicks: link.analytics?.badge_clicks || 0,
         last_view_at: link.analytics?.last_view_at || null,
       }));
 
@@ -203,6 +209,7 @@ const Dashboard = () => {
   const totalPageViews = analytics.reduce((sum, item) => sum + item.page_views, 0);
   const totalWhatsappClicks = analytics.reduce((sum, item) => sum + item.whatsapp_clicks, 0);
   const totalVcardDownloads = analytics.reduce((sum, item) => sum + item.vcard_downloads, 0);
+  const totalBadgeClicks = analytics.reduce((sum, item) => sum + item.badge_clicks, 0);
 
   if (loading) {
     return (
@@ -252,35 +259,40 @@ const Dashboard = () => {
         {/* Resumo - Welcome/Overview */}
         <div className="mb-6">
           <h2 className="text-2xl font-bold mb-6">📊 Resumo</h2>
-          <Card>
-            <CardContent className="pt-6">
-              <div className="text-center space-y-4">
-                <h3 className="text-xl font-semibold">Bem-vindo ao seu Dashboard, {userName}!</h3>
-                <p className="text-muted-foreground">
-                  Acompanhe suas métricas na aba "Métricas Detalhadas" abaixo.
-                </p>
-                <div className="flex gap-2 justify-center">
-                  <Button 
-                    variant="outline" 
-                    onClick={() => navigate('/app')}
-                    className="gap-2"
-                  >
-                    🏠 Voltar para o App
-                  </Button>
-                  {userSlug && (
-                    <Button
-                      variant="default"
-                      onClick={() => window.open(`/${userSlug}`, '_blank')}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <Card>
+              <CardContent className="pt-6">
+                <div className="text-center space-y-4">
+                  <h3 className="text-xl font-semibold">Bem-vindo ao seu Dashboard, {userName}!</h3>
+                  <p className="text-muted-foreground">
+                    Acompanhe suas métricas na aba "Métricas Detalhadas" abaixo.
+                  </p>
+                  <div className="flex gap-2 justify-center">
+                    <Button 
+                      variant="outline" 
+                      onClick={() => navigate('/app')}
                       className="gap-2"
                     >
-                      <ExternalLink className="w-4 h-4" />
-                      Ver Perfil Público
+                      🏠 Voltar para o App
                     </Button>
-                  )}
+                    {userSlug && (
+                      <Button
+                        variant="default"
+                        onClick={() => window.open(`/${userSlug}`, '_blank')}
+                        className="gap-2"
+                      >
+                        <ExternalLink className="w-4 h-4" />
+                        Ver Perfil Público
+                      </Button>
+                    )}
+                  </div>
                 </div>
-              </div>
-            </CardContent>
-          </Card>
+              </CardContent>
+            </Card>
+
+            {/* Badge Status Card */}
+            <BadgeUpgradeCard currentPlan={userPlan} currentBadge={userBadge} />
+          </div>
         </div>
 
         {/* Aba Métricas - Gráficos Detalhados */}
@@ -346,7 +358,7 @@ const Dashboard = () => {
           </Card>
 
           {/* Cards de Métricas de Leads */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
             {/* Card Total de Leads */}
             <Card className="border-l-4 border-l-cyan-500">
               <CardHeader className="pb-3">
@@ -406,6 +418,34 @@ const Dashboard = () => {
                 </p>
               </CardContent>
             </Card>
+
+            {/* Card Badge Clicks */}
+            {userBadge && (
+              <Card className="border-l-4 border-l-purple-500">
+                <CardHeader className="pb-3">
+                  <div className="flex items-center justify-between">
+                    <CardTitle className="text-sm font-medium text-muted-foreground">
+                      Cliques no Badge
+                    </CardTitle>
+                    {userBadge === 'vip' ? (
+                      <Diamond className="w-5 h-5 text-purple-500" />
+                    ) : userBadge === 'verificado' ? (
+                      <CheckCircle className="w-5 h-5 text-purple-500" />
+                    ) : (
+                      <Star className="w-5 h-5 text-purple-500" />
+                    )}
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  <div className="text-4xl font-bold text-purple-500 mb-2">
+                    {totalBadgeClicks}
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    interesse no seu selo
+                  </p>
+                </CardContent>
+              </Card>
+            )}
           </div>
 
           {/* Gráfico de Pizza - Status dos Leads */}

@@ -9,6 +9,7 @@ import { ImovelPatrocinado } from "@/components/app/ImovelPatrocinado";
 import { ReviewsSection } from "@/components/app/ReviewsSection";
 import { ReviewsPublicSection } from "@/components/app/ReviewsPublicSection";
 import { VideoModal } from "@/components/app/VideoModal";
+import { ProfileBadge } from "@/components/app/ProfileBadge";
 import { MessageSquare, Download, CheckCircle2, Video, Eye, Instagram, Facebook, Linkedin, Globe, Music } from "lucide-react";
 import { Helmet } from "react-helmet";
 
@@ -343,15 +344,29 @@ const Redirect = () => {
               </div>
 
               {/* Badges */}
-              {profile?.badges && profile.badges.length > 0 && (
-                <div className="flex flex-wrap gap-2 justify-center">
-                  {profile.badges.map((badge: string, idx: number) => (
-                    <Badge key={idx} variant="secondary" className="px-3 py-1">
-                      {badge}
-                    </Badge>
-                  ))}
-                </div>
-              )}
+              <div className="flex flex-wrap gap-2 justify-center items-center">
+                {/* Profile Badge (Plano) */}
+                {profile?.badge_type && (
+                  <ProfileBadge
+                    badgeType={profile.badge_type}
+                    slug={currentSlug}
+                    alias={currentAlias}
+                    utmSource={utmSource}
+                    clickable={true}
+                  />
+                )}
+                
+                {/* Custom Badges */}
+                {profile?.badges && profile.badges.length > 0 && (
+                  <>
+                    {profile.badges.map((badge: string, idx: number) => (
+                      <Badge key={idx} variant="secondary" className="px-3 py-1">
+                        {badge}
+                      </Badge>
+                    ))}
+                  </>
+                )}
+              </div>
 
               {/* Analytics - Page Views */}
               {analytics?.total_page_views > 0 && (

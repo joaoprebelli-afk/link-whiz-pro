@@ -17,6 +17,7 @@ export type Database = {
       analytics: {
         Row: {
           alias: string | null
+          badge_clicks: number
           created_at: string
           id: string
           last_utm_source: string | null
@@ -35,6 +36,7 @@ export type Database = {
         }
         Insert: {
           alias?: string | null
+          badge_clicks?: number
           created_at?: string
           id?: string
           last_utm_source?: string | null
@@ -53,6 +55,7 @@ export type Database = {
         }
         Update: {
           alias?: string | null
+          badge_clicks?: number
           created_at?: string
           id?: string
           last_utm_source?: string | null
@@ -447,6 +450,7 @@ export type Database = {
         Row: {
           areas_atuacao: string[] | null
           avatar_url: string | null
+          badge_type: Database["public"]["Enums"]["badge_type"] | null
           badges: Json | null
           banner_photo: string | null
           bio_text: string | null
@@ -477,6 +481,7 @@ export type Database = {
         Insert: {
           areas_atuacao?: string[] | null
           avatar_url?: string | null
+          badge_type?: Database["public"]["Enums"]["badge_type"] | null
           badges?: Json | null
           banner_photo?: string | null
           bio_text?: string | null
@@ -507,6 +512,7 @@ export type Database = {
         Update: {
           areas_atuacao?: string[] | null
           avatar_url?: string | null
+          badge_type?: Database["public"]["Enums"]["badge_type"] | null
           badges?: Json | null
           banner_photo?: string | null
           bio_text?: string | null
@@ -671,6 +677,14 @@ export type Database = {
           whatsapp_number: string
         }[]
       }
+      increment_badge_clicks: {
+        Args: {
+          link_alias?: string
+          link_slug: string
+          utm_source_param?: string
+        }
+        Returns: undefined
+      }
       increment_link_clicks: { Args: { link_slug: string }; Returns: undefined }
       increment_page_views:
         | { Args: { link_slug: string }; Returns: undefined }
@@ -724,6 +738,7 @@ export type Database = {
       }
     }
     Enums: {
+      badge_type: "destaque" | "verificado" | "vip"
       imovel_status: "disponivel" | "vendido" | "em_negociacao"
       lead_priority: "baixa" | "media" | "alta"
       link_type: "primary" | "alias" | "vanity"
@@ -854,6 +869,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      badge_type: ["destaque", "verificado", "vip"],
       imovel_status: ["disponivel", "vendido", "em_negociacao"],
       lead_priority: ["baixa", "media", "alta"],
       link_type: ["primary", "alias", "vanity"],
