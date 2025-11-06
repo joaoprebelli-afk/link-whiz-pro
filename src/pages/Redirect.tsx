@@ -278,27 +278,37 @@ const Redirect = () => {
           <div className="relative">
             {/* Banner Photo */}
             {profile?.banner_photo ? (
-              <div className="w-full h-48 md:h-64 overflow-hidden">
+              <div className="relative w-full h-48 md:h-64 overflow-hidden">
                 <img 
                   src={profile.banner_photo} 
                   alt="Banner" 
                   className="w-full h-full object-cover"
                 />
+                {profile?.badge_type && (
+                  <div className="absolute top-3 left-3 md:top-4 md:left-4 z-20">
+                    <ProfileBadge
+                      badgeType={profile.badge_type}
+                      slug={currentSlug}
+                      alias={currentAlias}
+                      utmSource={utmSource}
+                      clickable={true}
+                    />
+                  </div>
+                )}
               </div>
             ) : (
-              <div className="w-full h-48 md:h-64 bg-gradient-to-r from-emerald-500 to-emerald-600" />
-            )}
-
-            {/* Badge do Plano - Posicionada no banner */}
-            {profile?.badge_type && (
-              <div className="absolute top-4 left-4 z-10">
-                <ProfileBadge
-                  badgeType={profile.badge_type}
-                  slug={currentSlug}
-                  alias={currentAlias}
-                  utmSource={utmSource}
-                  clickable={true}
-                />
+              <div className="relative w-full h-48 md:h-64 bg-gradient-to-r from-emerald-500 to-emerald-600">
+                {profile?.badge_type && (
+                  <div className="absolute top-3 left-3 md:top-4 md:left-4 z-20">
+                    <ProfileBadge
+                      badgeType={profile.badge_type}
+                      slug={currentSlug}
+                      alias={currentAlias}
+                      utmSource={utmSource}
+                      clickable={true}
+                    />
+                  </div>
+                )}
               </div>
             )}
 
