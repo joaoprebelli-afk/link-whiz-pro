@@ -16,6 +16,7 @@ import { LeadsManager } from "@/components/app/LeadsManager";
 import { MetricsTab } from "@/components/app/MetricsTab";
 import { RealTimeMetrics } from "@/components/app/RealTimeMetrics";
 import { QRCodeDownload } from "@/components/app/QRCodeDownload";
+import { ReviewsManagerTab } from "@/components/app/ReviewsManagerTab";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { FirstLinkForm } from "@/components/app/FirstLinkForm";
 
@@ -487,14 +488,7 @@ const AppPage = () => {
                 <CardDescription>Mostre a opinião de quem já fechou negócio com você</CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="text-center py-12 text-muted-foreground">
-                  <Star className="w-12 h-12 mx-auto mb-4 opacity-50" />
-                  <p className="mb-4">Você ainda não tem depoimentos cadastrados</p>
-                  <Button variant="outline" disabled>
-                    <Star className="w-4 h-4 mr-2" />
-                    Adicionar Depoimento (Em breve)
-                  </Button>
-                </div>
+                <ReviewsManagerTab />
               </CardContent>
             </Card>
 
