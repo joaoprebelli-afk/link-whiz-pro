@@ -65,12 +65,18 @@ export const ProfileBadge = ({
   return (
     <Badge
       onClick={handleBadgeClick}
-      className={`${config.className} shadow-lg transition-all cursor-pointer ${
-        clickable ? "hover:scale-105" : ""
-      } flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold`}
+      className={`${config.className} shadow-xl transition-all ${
+        clickable ? "cursor-pointer hover:scale-105 active:scale-95" : ""
+      } flex items-center gap-1.5 sm:gap-2 px-2 sm:px-3 py-1 sm:py-1.5 text-[10px] sm:text-xs font-semibold whitespace-nowrap animate-pulse`}
+      style={{
+        animation: "pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite",
+      }}
     >
       {config.icon}
-      {config.text}
+      <span className="hidden sm:inline">{config.text}</span>
+      <span className="inline sm:hidden">
+        {badgeType === "destaque" ? "⭐" : badgeType === "verificado" ? "✓" : "💎"}
+      </span>
     </Badge>
   );
 };

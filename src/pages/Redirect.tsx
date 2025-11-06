@@ -284,8 +284,9 @@ const Redirect = () => {
                   alt="Banner" 
                   className="w-full h-full object-cover"
                 />
+                {/* Badge - Sempre visível em todos os dispositivos */}
                 {profile?.badge_type && (
-                  <div className="absolute top-3 left-3 md:top-4 md:left-4 z-20">
+                  <div className="absolute top-2 left-2 sm:top-3 sm:left-3 md:top-4 md:left-4 z-30">
                     <ProfileBadge
                       badgeType={profile.badge_type}
                       slug={currentSlug}
@@ -297,9 +298,10 @@ const Redirect = () => {
                 )}
               </div>
             ) : (
-              <div className="relative w-full h-48 md:h-64 bg-gradient-to-r from-emerald-500 to-emerald-600">
+              <div className="relative w-full h-48 md:h-64 bg-gradient-to-r from-emerald-500 to-emerald-600 shadow-lg">
+                {/* Badge - Banner Verde Padrão */}
                 {profile?.badge_type && (
-                  <div className="absolute top-3 left-3 md:top-4 md:left-4 z-20">
+                  <div className="absolute top-2 left-2 sm:top-3 sm:left-3 md:top-4 md:left-4 z-30 drop-shadow-2xl">
                     <ProfileBadge
                       badgeType={profile.badge_type}
                       slug={currentSlug}
