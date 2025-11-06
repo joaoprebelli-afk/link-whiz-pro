@@ -78,7 +78,7 @@ export const ReviewsPublicSection = ({ slug }: ReviewsPublicSectionProps) => {
   if (loading || (reviews.length === 0 && clientPhotos.length === 0)) return null;
 
   return (
-    <div className="space-y-8">
+    <div id="reviews" className="space-y-8">
       {/* Average Rating - Moved to Banner */}
 
       {/* Reviews List */}
