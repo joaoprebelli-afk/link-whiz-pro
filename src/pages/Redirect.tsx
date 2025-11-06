@@ -7,6 +7,7 @@ import { BioSection } from "@/components/app/BioSection";
 import { ImoveisPublicos } from "@/components/app/ImoveisPublicos";
 import { ImovelPatrocinado } from "@/components/app/ImovelPatrocinado";
 import { ReviewsSection } from "@/components/app/ReviewsSection";
+import { ReviewsPublicSection } from "@/components/app/ReviewsPublicSection";
 import { VideoModal } from "@/components/app/VideoModal";
 import { MessageSquare, Download, CheckCircle2, Video, Eye, Instagram, Facebook, Linkedin, Globe, Music } from "lucide-react";
 import { Helmet } from "react-helmet";
@@ -468,14 +469,9 @@ const Redirect = () => {
               </div>
             )}
 
-            {/* Seção "Avaliações de Clientes" */}
-            {profile?.show_reviews !== false && reviews.length > 0 && (
-              <div className="bg-white rounded-2xl shadow-sm p-6 md:p-8">
-                <h2 className="text-2xl font-bold text-slate-900 mb-6 flex items-center gap-2">
-                  ⭐ Avaliações de Clientes
-                </h2>
-                <ReviewsSection reviews={reviews} />
-              </div>
+            {/* Seção "Avaliações de Clientes" com fundo verde */}
+            {profile?.show_reviews !== false && (
+              <ReviewsPublicSection slug={currentSlug} />
             )}
 
             {/* Footer */}

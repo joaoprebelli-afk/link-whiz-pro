@@ -536,6 +536,89 @@ export type Database = {
         }
         Relationships: []
       }
+      review_links: {
+        Row: {
+          corretor_id: string
+          created_at: string
+          expires_at: string
+          id: string
+          token: string
+          used: boolean
+        }
+        Insert: {
+          corretor_id: string
+          created_at?: string
+          expires_at?: string
+          id?: string
+          token?: string
+          used?: boolean
+        }
+        Update: {
+          corretor_id?: string
+          created_at?: string
+          expires_at?: string
+          id?: string
+          token?: string
+          used?: boolean
+        }
+        Relationships: []
+      }
+      reviews: {
+        Row: {
+          anonymous: boolean
+          approved: boolean
+          comment: string
+          corretor_id: string
+          created_at: string
+          id: string
+          photo_url: string | null
+          rating: number
+          review_link_id: string | null
+          reviewer_email: string | null
+          reviewer_name: string
+          reviewer_phone: string | null
+          submitted_at: string
+        }
+        Insert: {
+          anonymous?: boolean
+          approved?: boolean
+          comment: string
+          corretor_id: string
+          created_at?: string
+          id?: string
+          photo_url?: string | null
+          rating: number
+          review_link_id?: string | null
+          reviewer_email?: string | null
+          reviewer_name: string
+          reviewer_phone?: string | null
+          submitted_at?: string
+        }
+        Update: {
+          anonymous?: boolean
+          approved?: boolean
+          comment?: string
+          corretor_id?: string
+          created_at?: string
+          id?: string
+          photo_url?: string | null
+          rating?: number
+          review_link_id?: string | null
+          reviewer_email?: string | null
+          reviewer_name?: string
+          reviewer_phone?: string | null
+          submitted_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reviews_review_link_id_fkey"
+            columns: ["review_link_id"]
+            isOneToOne: false
+            referencedRelation: "review_links"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -546,6 +629,10 @@ export type Database = {
           p_type: Database["public"]["Enums"]["link_type"]
           p_user_id: string
         }
+        Returns: boolean
+      }
+      check_review_link_rate_limit: {
+        Args: { p_corretor_id: string }
         Returns: boolean
       }
       get_link_by_slug: {

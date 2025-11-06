@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Loader2, ArrowLeft, MessageCircle, Eye, Download, FileDown, Users, UserCheck, UserX, ExternalLink } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 import { ImovelListItem } from "@/components/app/ImovelListItem";
+import { ReviewsManagerTab } from "@/components/app/ReviewsManagerTab";
 
 interface AnalyticsData {
   slug: string;
@@ -466,6 +467,12 @@ const Dashboard = () => {
             </CardContent>
           </Card>
         )}
+
+        {/* Depoimentos */}
+        <div className="mb-8">
+          <h2 className="text-2xl font-bold mb-6">⭐ Depoimentos</h2>
+          <ReviewsManagerTab />
+        </div>
 
         {/* Tabela Detalhada */}
         <Card>
