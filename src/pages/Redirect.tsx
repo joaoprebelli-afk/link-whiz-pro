@@ -10,7 +10,7 @@ import { ReviewsSection } from "@/components/app/ReviewsSection";
 import { ReviewsPublicSection } from "@/components/app/ReviewsPublicSection";
 import { VideoModal } from "@/components/app/VideoModal";
 import { ProfileBadge } from "@/components/app/ProfileBadge";
-import { MessageSquare, Download, CheckCircle2, Video, Eye, Instagram, Facebook, Linkedin, Globe, Music } from "lucide-react";
+import { MessageSquare, Download, CheckCircle2, Video, Eye, Instagram, Facebook, Linkedin, Globe, Music, Star } from "lucide-react";
 import { Helmet } from "react-helmet";
 
 const Redirect = () => {
@@ -24,6 +24,8 @@ const Redirect = () => {
   const [analytics, setAnalytics] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [showVideoModal, setShowVideoModal] = useState(false);
+  const [reviewsAverage, setReviewsAverage] = useState<number | null>(null);
+  const [reviewsCount, setReviewsCount] = useState(0);
 
   // Parse slug and alias from URL
   const pathParts = window.location.pathname.split('/').filter(Boolean);
@@ -168,6 +170,22 @@ const Redirect = () => {
 
           setAnalytics(analyticsData);
         }
+
+        // Fetch reviews average and count for banner
+        if (linkUserData) {
+          const userId = linkUserData.user_id;
+          const { data: reviewsData } = await supabase
+            .from('reviews')
+            .select('rating')
+            .eq('corretor_id', userId)
+            .eq('approved', true);
+
+          if (reviewsData && reviewsData.length > 0) {
+            const avg = reviewsData.reduce((acc, r) => acc + r.rating, 0) / reviewsData.length;
+            setReviewsAverage(avg);
+            setReviewsCount(reviewsData.length);
+          }
+        }
     } catch (err) {
       console.error('Error:', err);
     } finally {
@@ -299,7 +317,7 @@ const Redirect = () => {
                 )}
               </div>
             ) : (
-              <div className="relative w-full h-48 md:h-64 bg-gradient-to-r from-emerald-500 to-emerald-600 shadow-lg">
+              <div className="relative w-full h-48 md:h-64 bg-gradient-to-r from-emerald-500 to-emerald-600 shadow-lg flex items-end justify-center pb-6">
                 {/* Badge - Banner Verde Padrão */}
                 {profile?.badge_type && (
                   <div className="absolute top-2 left-2 sm:top-3 sm:left-3 md:top-4 md:left-4 z-30 drop-shadow-2xl">
@@ -310,6 +328,35 @@ const Redirect = () => {
                       utmSource={utmSource}
                       clickable={true}
                     />
+                  </div>
+                )}
+                
+                {/* Reviews Rating inside Banner */}
+                {reviewsAverage !== null && reviewsCount > 0 && (
+                  <div className="text-center space-y-1 text-white z-20">
+                    <h2 className="text-xl md:text-2xl font-bold drop-shadow-lg">
+                      Depoimentos de Clientes
+                    </h2>
+                    <div className="flex items-center justify-center gap-2">
+                      <span className="text-3xl md:text-4xl font-bold drop-shadow-lg">
+                        {reviewsAverage.toFixed(1)}
+                      </span>
+                      <div className="flex items-center gap-1">
+                        {[...Array(5)].map((_, i) => (
+                          <Star
+                            key={i}
+                            className={`w-5 h-5 md:w-6 md:h-6 drop-shadow-lg ${
+                              i < Math.round(reviewsAverage)
+                                ? "fill-yellow-400 text-yellow-400"
+                                : "fill-white/30 text-white/30"
+                            }`}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                    <p className="text-xs md:text-sm drop-shadow-lg">
+                      Baseado em {reviewsCount} {reviewsCount === 1 ? 'avaliação' : 'avaliações'}
+                    </p>
                   </div>
                 )}
               </div>

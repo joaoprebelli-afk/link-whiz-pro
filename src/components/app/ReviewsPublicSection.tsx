@@ -78,39 +78,15 @@ export const ReviewsPublicSection = ({ slug }: ReviewsPublicSectionProps) => {
   if (loading || (reviews.length === 0 && clientPhotos.length === 0)) return null;
 
   return (
-    <div className="bg-gradient-to-br from-emerald-50 to-emerald-100 rounded-2xl p-8 space-y-8">
-      {/* Average Rating */}
-      {reviews.length > 0 && (
-        <div className="text-center space-y-2">
-          <h2 className="text-2xl font-bold text-slate-900">
-            Depoimentos de Clientes
-          </h2>
-          <div className="flex items-center justify-center gap-2">
-            <span className="text-4xl font-bold text-emerald-700">
-              {averageRating.toFixed(1)}
-            </span>
-            <div className="flex items-center gap-1">
-              {[...Array(5)].map((_, i) => (
-                <Star
-                  key={i}
-                  className={`w-6 h-6 ${
-                    i < Math.round(averageRating)
-                      ? "fill-yellow-400 text-yellow-400"
-                      : "text-slate-300"
-                  }`}
-                />
-              ))}
-            </div>
-          </div>
-          <p className="text-sm text-slate-600">
-            Baseado em {reviews.length} avaliações
-          </p>
-        </div>
-      )}
+    <div className="space-y-8">
+      {/* Average Rating - Moved to Banner */}
 
       {/* Reviews List */}
       {reviews.length > 0 && (
-        <div className="space-y-4">
+        <div className="bg-white rounded-2xl shadow-sm p-6 md:p-8 space-y-4">
+          <h2 className="text-2xl font-bold text-slate-900 text-center mb-6">
+            Depoimentos de Clientes
+          </h2>
           {reviews.slice(0, 5).map((review) => (
             <Card
               key={review.id}
@@ -163,7 +139,7 @@ export const ReviewsPublicSection = ({ slug }: ReviewsPublicSectionProps) => {
 
       {/* Photo Gallery - Fotos com Clientes (Direct Uploads) */}
       {clientPhotos.length > 0 && (
-        <div className="space-y-4">
+        <div className="bg-white rounded-2xl shadow-sm p-6 md:p-8 space-y-4">
           <h3 className="text-xl font-bold text-slate-900 text-center">
             Fotos com Clientes 📸
           </h3>
