@@ -24,7 +24,6 @@ export const ReviewsPublicSection = ({ slug }: ReviewsPublicSectionProps) => {
       .from("links")
       .select("user_id")
       .eq("slug", slug)
-      .eq("type", "primary")
       .single();
 
     if (!linkData) {
@@ -56,7 +55,6 @@ export const ReviewsPublicSection = ({ slug }: ReviewsPublicSectionProps) => {
       .from("links")
       .select("user_id")
       .eq("slug", slug)
-      .eq("type", "primary")
       .single();
 
     if (!linkData) return;

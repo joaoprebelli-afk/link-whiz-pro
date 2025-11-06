@@ -27,10 +27,9 @@ const Redirect = () => {
   const [reviewsAverage, setReviewsAverage] = useState<number | null>(null);
   const [reviewsCount, setReviewsCount] = useState(0);
 
-  // Parse slug and alias from URL
-  const pathParts = window.location.pathname.split('/').filter(Boolean);
-  const currentSlug = pathParts[0];
-  const currentAlias = pathParts[1] || null;
+  // Slug from router params (alias not used here)
+  const currentSlug = slug || null;
+  const currentAlias = null;
 
   // Capture UTM source from URL query parameters
   const urlParams = new URLSearchParams(window.location.search);
@@ -440,7 +439,7 @@ const Redirect = () => {
           {/* Main Content */}
           <div className="px-4 md:px-6 space-y-6 pb-12">
             {/* Name, Headline, Badges */}
-            <div className="pt-20 text-center space-y-4">
+            <div className="pt-24 md:pt-20 text-center space-y-4">
               <div className="space-y-2">
                 <h1 className="text-3xl md:text-4xl font-bold text-slate-900">
                   {profile?.full_name || 'Corretor(a)'}
