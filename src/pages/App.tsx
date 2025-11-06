@@ -17,6 +17,7 @@ import { MetricsTab } from "@/components/app/MetricsTab";
 import { RealTimeMetrics } from "@/components/app/RealTimeMetrics";
 import { QRCodeDownload } from "@/components/app/QRCodeDownload";
 import { ReviewsManagerTab } from "@/components/app/ReviewsManagerTab";
+import { ClientPhotosManager } from "@/components/app/ClientPhotosManager";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { FirstLinkForm } from "@/components/app/FirstLinkForm";
 

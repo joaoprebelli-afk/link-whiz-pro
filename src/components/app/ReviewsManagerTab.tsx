@@ -2,8 +2,10 @@ import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Textarea } from "@/components/ui/textarea";
+import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
-import { Copy, Check, X, Star, Calendar, Link as LinkIcon } from "lucide-react";
+import { Copy, Check, X, Star, Calendar, Link as LinkIcon, MessageSquare, Bell } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -22,10 +24,42 @@ export const ReviewsManagerTab = () => {
   const [generating, setGenerating] = useState(false);
   const [copiedLink, setCopiedLink] = useState<string | null>(null);
   const [reviewToApprove, setReviewToApprove] = useState<any>(null);
+  const [respondingTo, setRespondingTo] = useState<string | null>(null);
+  const [responseText, setResponseText] = useState("");
+  const [pendingCount, setPendingCount] = useState(0);
 
   useEffect(() => {
     loadData();
+    setupRealtimeSubscription();
   }, []);
+
+  const setupRealtimeSubscription = () => {
+    const channel = supabase
+      .channel("reviews-realtime")
+      .on(
+        "postgres_changes",
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "reviews",
+        },
+        (payload) => {
+          toast.success("Novo depoimento recebido! 🎉", {
+            description: `De ${payload.new.reviewer_name}`,
+            action: {
+              label: "Ver agora",
+              onClick: () => loadData(),
+            },
+          });
+          loadData();
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  };
 
   const loadData = async () => {
     const { data: { user } } = await supabase.auth.getUser();
@@ -47,6 +81,7 @@ export const ReviewsManagerTab = () => {
 
     setLinks(linksData || []);
     setReviews(reviewsData || []);
+    setPendingCount(reviewsData?.filter((r) => !r.approved).length || 0);
     setLoading(false);
   };
 
@@ -109,6 +144,27 @@ export const ReviewsManagerTab = () => {
     setReviewToApprove(null);
   };
 
+  const submitResponse = async (reviewId: string) => {
+    if (!responseText.trim()) {
+      toast.error("Digite uma resposta");
+      return;
+    }
+
+    const { error } = await supabase
+      .from("reviews")
+      .update({ corretor_response: responseText })
+      .eq("id", reviewId);
+
+    if (error) {
+      toast.error("Erro ao enviar resposta");
+    } else {
+      toast.success("Resposta enviada!");
+      setRespondingTo(null);
+      setResponseText("");
+      loadData();
+    }
+  };
+
   if (loading) {
     return <div className="text-center py-8">Carregando...</div>;
   }
@@ -118,6 +174,19 @@ export const ReviewsManagerTab = () => {
 
   return (
     <div className="space-y-6">
+      {/* Notification Badge */}
+      {pendingCount > 0 && (
+        <Card className="p-4 bg-emerald-50 dark:bg-emerald-950 border-emerald-200">
+          <div className="flex items-center gap-2">
+            <Bell className="h-5 w-5 text-emerald-600 animate-pulse" />
+            <p className="text-sm font-medium">
+              Você tem {pendingCount} depoimento{pendingCount > 1 ? "s" : ""} pendente
+              {pendingCount > 1 ? "s" : ""} de aprovação
+            </p>
+          </div>
+        </Card>
+      )}
+
       {/* Generate Link Section */}
       <Card className="p-6 space-y-4">
         <div className="flex items-center justify-between">
@@ -294,6 +363,65 @@ export const ReviewsManagerTab = () => {
                     alt="Review photo"
                     className="w-full h-48 object-cover rounded-lg"
                   />
+                )}
+
+                {/* Response Section */}
+                {review.corretor_response ? (
+                  <div className="mt-3 p-3 bg-muted rounded-md">
+                    <p className="text-sm font-medium flex items-center gap-2">
+                      <MessageSquare className="h-4 w-4" />
+                      Sua resposta:
+                    </p>
+                    <p className="text-sm mt-1">{review.corretor_response}</p>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="mt-2"
+                      onClick={() => {
+                        setRespondingTo(review.id);
+                        setResponseText(review.corretor_response);
+                      }}
+                    >
+                      Editar resposta
+                    </Button>
+                  </div>
+                ) : respondingTo === review.id ? (
+                  <div className="mt-3 space-y-2">
+                    <Textarea
+                      placeholder="Digite sua resposta..."
+                      value={responseText}
+                      onChange={(e) => setResponseText(e.target.value)}
+                      className="min-h-[80px]"
+                    />
+                    <div className="flex gap-2">
+                      <Button
+                        size="sm"
+                        onClick={() => submitResponse(review.id)}
+                      >
+                        Enviar Resposta
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => {
+                          setRespondingTo(null);
+                          setResponseText("");
+                        }}
+                      >
+                        Cancelar
+                      </Button>
+                    </div>
+                  </div>
+                ) : (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="mt-3"
+                    onClick={() => setRespondingTo(review.id)}
+                  >
+                    <MessageSquare className="h-4 w-4 mr-2" />
+                    Responder
+                  </Button>
                 )}
               </div>
             ))}

@@ -148,6 +148,42 @@ export type Database = {
           },
         ]
       }
+      client_photos: {
+        Row: {
+          client_name: string | null
+          corretor_id: string
+          created_at: string
+          description: string | null
+          display_order: number
+          id: string
+          is_active: boolean
+          photo_url: string
+          updated_at: string
+        }
+        Insert: {
+          client_name?: string | null
+          corretor_id: string
+          created_at?: string
+          description?: string | null
+          display_order?: number
+          id?: string
+          is_active?: boolean
+          photo_url: string
+          updated_at?: string
+        }
+        Update: {
+          client_name?: string | null
+          corretor_id?: string
+          created_at?: string
+          description?: string | null
+          display_order?: number
+          id?: string
+          is_active?: boolean
+          photo_url?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       feedbacks: {
         Row: {
           approved: boolean | null
@@ -575,6 +611,7 @@ export type Database = {
           approved: boolean
           comment: string
           corretor_id: string
+          corretor_response: string | null
           created_at: string
           id: string
           photo_url: string | null
@@ -590,6 +627,7 @@ export type Database = {
           approved?: boolean
           comment: string
           corretor_id: string
+          corretor_response?: string | null
           created_at?: string
           id?: string
           photo_url?: string | null
@@ -605,6 +643,7 @@ export type Database = {
           approved?: boolean
           comment?: string
           corretor_id?: string
+          corretor_response?: string | null
           created_at?: string
           id?: string
           photo_url?: string | null
