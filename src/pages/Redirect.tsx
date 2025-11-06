@@ -175,12 +175,12 @@ const Redirect = () => {
   };
 
   const handleWhatsAppClick = async () => {
-    if (!linkData?.phone_number) return;
+    if (!whatsappNumber) return;
 
-    const cleanPhone = linkData.phone_number.replace(/\D/g, '');
+    const cleanPhone = whatsappNumber.replace(/\D/g, '');
     let whatsappUrl = `https://wa.me/${cleanPhone}`;
     
-    if (linkData.message) {
+    if (linkData?.message) {
       whatsappUrl += `?text=${encodeURIComponent(linkData.message)}`;
     }
 
