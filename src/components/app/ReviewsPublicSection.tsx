@@ -19,23 +19,24 @@ export const ReviewsPublicSection = ({ slug }: ReviewsPublicSectionProps) => {
   }, [slug]);
 
   const loadReviews = async () => {
-    // Get profile from slug
-    const { data: linkData } = await supabase
-      .from("links")
-      .select("user_id")
-      .eq("slug", slug)
-      .single();
+    // Get profile_id from RPC
+    const { data: linkData } = await supabase.rpc('get_public_link_and_profile', {
+      slug_text: slug,
+      alias_text: null
+    });
 
-    if (!linkData) {
+    if (!linkData || linkData.length === 0) {
       setLoading(false);
       return;
     }
+
+    const profileId = linkData[0].profile_id;
 
     // Get approved reviews
     const { data: reviewsData } = await supabase
       .from("reviews")
       .select("*")
-      .eq("corretor_id", linkData.user_id)
+      .eq("corretor_id", profileId)
       .eq("approved", true)
       .order("submitted_at", { ascending: false });
 
@@ -50,20 +51,21 @@ export const ReviewsPublicSection = ({ slug }: ReviewsPublicSectionProps) => {
   };
 
   const loadClientPhotos = async () => {
-    // Get profile from slug
-    const { data: linkData } = await supabase
-      .from("links")
-      .select("user_id")
-      .eq("slug", slug)
-      .single();
+    // Get profile_id from RPC
+    const { data: linkData } = await supabase.rpc('get_public_link_and_profile', {
+      slug_text: slug,
+      alias_text: null
+    });
 
-    if (!linkData) return;
+    if (!linkData || linkData.length === 0) return;
+
+    const profileId = linkData[0].profile_id;
 
     // Get active client photos
     const { data: photosData } = await supabase
       .from("client_photos")
       .select("*")
-      .eq("corretor_id", linkData.user_id)
+      .eq("corretor_id", profileId)
       .eq("is_active", true)
       .order("display_order", { ascending: true })
       .limit(3);

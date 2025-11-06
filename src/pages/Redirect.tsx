@@ -93,8 +93,9 @@ const Redirect = () => {
           slug: linkInfo.slug
         });
 
-        // Set profile data with new fields
+        // Set profile data with new fields including profile_id
         setProfile({
+          id: linkInfo.profile_id,
           full_name: linkInfo.full_name,
           avatar_url: linkInfo.avatar_url,
           cidade: linkInfo.cidade,
@@ -122,15 +123,9 @@ const Redirect = () => {
           utm_source_param: utmSource
         });
 
-        // Get user_id from link for properties
-        const { data: linkUserData } = await supabase
-          .from('links')
-          .select('user_id')
-          .eq('slug', currentSlug)
-          .maybeSingle();
-
-        if (linkUserData) {
-          const userId = linkUserData.user_id;
+        // Use profile_id directly from RPC result
+        if (linkInfo.profile_id) {
+          const userId = linkInfo.profile_id;
           
           // Fetch all active properties (featured first)
           const { data: imoveisData } = await supabase
@@ -171,12 +166,11 @@ const Redirect = () => {
         }
 
         // Fetch reviews average and count for banner
-        if (linkUserData) {
-          const userId = linkUserData.user_id;
+        if (linkInfo.profile_id) {
           const { data: reviewsData } = await supabase
             .from('reviews')
             .select('rating')
-            .eq('corretor_id', userId)
+            .eq('corretor_id', linkInfo.profile_id)
             .eq('approved', true);
 
           if (reviewsData && reviewsData.length > 0) {

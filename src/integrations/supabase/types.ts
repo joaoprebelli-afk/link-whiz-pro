@@ -704,6 +704,7 @@ export type Database = {
           message: string
           phone_number: string
           plan: string
+          profile_id: string
           profile_photo: string
           redes: Json
           response_time: string
