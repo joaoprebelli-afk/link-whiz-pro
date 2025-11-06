@@ -289,6 +289,19 @@ const Redirect = () => {
               <div className="w-full h-48 md:h-64 bg-gradient-to-r from-emerald-500 to-emerald-600" />
             )}
 
+            {/* Badge do Plano - Posicionada no banner */}
+            {profile?.badge_type && (
+              <div className="absolute top-4 left-4 z-10">
+                <ProfileBadge
+                  badgeType={profile.badge_type}
+                  slug={currentSlug}
+                  alias={currentAlias}
+                  utmSource={utmSource}
+                  clickable={true}
+                />
+              </div>
+            )}
+
             {/* Profile Photo Overlay */}
             <div className="absolute -bottom-16 left-1/2 transform -translate-x-1/2">
               <div className="relative">
@@ -343,30 +356,16 @@ const Redirect = () => {
                 )}
               </div>
 
-              {/* Badges */}
-              <div className="flex flex-wrap gap-2 justify-center items-center">
-                {/* Profile Badge (Plano) */}
-                {profile?.badge_type && (
-                  <ProfileBadge
-                    badgeType={profile.badge_type}
-                    slug={currentSlug}
-                    alias={currentAlias}
-                    utmSource={utmSource}
-                    clickable={true}
-                  />
-                )}
-                
-                {/* Custom Badges */}
-                {profile?.badges && profile.badges.length > 0 && (
-                  <>
-                    {profile.badges.map((badge: string, idx: number) => (
-                      <Badge key={idx} variant="secondary" className="px-3 py-1">
-                        {badge}
-                      </Badge>
-                    ))}
-                  </>
-                )}
-              </div>
+              {/* Custom Badges */}
+              {profile?.badges && profile.badges.length > 0 && (
+                <div className="flex flex-wrap gap-2 justify-center items-center">
+                  {profile.badges.map((badge: string, idx: number) => (
+                    <Badge key={idx} variant="secondary" className="px-3 py-1">
+                      {badge}
+                    </Badge>
+                  ))}
+                </div>
+              )}
 
               {/* Analytics - Page Views */}
               {analytics?.total_page_views > 0 && (
