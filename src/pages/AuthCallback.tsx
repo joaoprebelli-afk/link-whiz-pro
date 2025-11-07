@@ -80,7 +80,9 @@ const AuthCallback = () => {
 
           // Redirecionar para /app
           console.log("🚀 Redirecionando para /app");
-          navigate("/app");
+          setTimeout(() => {
+            navigate("/app", { replace: true });
+          }, 100);
           
         } else {
           // Sem code, tentar obter sessão existente
@@ -96,7 +98,9 @@ const AuthCallback = () => {
           }
           
           console.log("✅ Sessão ativa encontrada → /app");
-          navigate("/app");
+          setTimeout(() => {
+            navigate("/app", { replace: true });
+          }, 100);
         }
 
       } catch (error: any) {

@@ -338,11 +338,23 @@ const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
         } else {
           toast.error(`Erro: ${linkError.message || "Erro ao criar link"}`);
         }
+        setLoading(false);
+        return;
+      }
+      
+      if (!linkData || !linkData.success) {
+        console.error('Invalid response from edge function:', linkData);
+        toast.error("Erro ao criar link. Resposta inválida do servidor.");
+        setLoading(false);
         return;
       }
 
       console.log('Link created successfully:', linkData);
-      toast.success("✅ Link criado com sucesso!");
+      toast.success("✅ Link criado com sucesso! Redirecionando...");
+      
+      // Wait a moment for the database to update
+      await new Promise(resolve => setTimeout(resolve, 500));
+      
       onSuccess();
     } catch (err: any) {
       console.error('Unexpected error:', err);

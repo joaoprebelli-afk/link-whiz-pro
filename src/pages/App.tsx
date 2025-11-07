@@ -57,6 +57,7 @@ const AppPage = () => {
   const viewMode = searchParams.get('view');
 
   useEffect(() => {
+    console.log("🔄 App.tsx: useEffect triggered, checking auth...");
     checkAuth();
   }, [navigate, isPreviewMode, viewMode]);
 
@@ -81,9 +82,12 @@ const AppPage = () => {
     const { data: { session } } = await supabase.auth.getSession();
     
     if (!session && !isPreviewMode) {
+      console.log("❌ No session found, redirecting to login");
       navigate("/login");
       return;
     }
+    
+    console.log("✅ Session found:", session?.user?.id);
 
     if (isPreviewMode && viewMode) {
       // Mock data for preview
@@ -140,7 +144,23 @@ const AppPage = () => {
         .eq('is_primary', true)
         .maybeSingle();
 
+      console.log("🔗 Primary link found:", linkData?.slug || 'none');
       setPrimaryLink(linkData);
+      
+      // If we just created a link and it's not showing up, try one more time
+      if (!linkData) {
+        console.log("⚠️ No link found, retrying in 500ms...");
+        await new Promise(resolve => setTimeout(resolve, 500));
+        const { data: retryLinkData } = await supabase
+          .from('links')
+          .select('*')
+          .eq('user_id', session.user.id)
+          .eq('is_primary', true)
+          .maybeSingle();
+        
+        console.log("🔗 Retry result:", retryLinkData?.slug || 'still none');
+        setPrimaryLink(retryLinkData);
+      }
     }
     
     setLoading(false);
@@ -233,18 +253,23 @@ const AppPage = () => {
   }
 
   if (!primaryLink) {
+    console.log("⚠️ No primary link found, showing FirstLinkForm");
     return (
       <div className="min-h-screen bg-background flex items-center justify-center p-4">
         <FirstLinkForm 
           userId={user?.id || ''} 
           userEmail={user?.email || ''} 
           userName={user?.user_metadata?.full_name || user?.user_metadata?.name || ''}
-          onSuccess={checkAuth}
+          onSuccess={() => {
+            console.log("✅ Link created successfully, reloading auth...");
+            checkAuth();
+          }}
         />
       </div>
     );
   }
 
+  console.log("✅ App.tsx: Rendering main app with primary link:", primaryLink.slug);
   const planBadge = getPlanBadgeInfo(profile?.plan);
   const publicUrl = `https://imobizap.app/${primaryLink?.slug || ''}`;
 

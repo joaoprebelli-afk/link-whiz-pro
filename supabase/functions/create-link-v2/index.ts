@@ -200,6 +200,15 @@ Deno.serve(async (req) => {
 
     console.log('Link created successfully:', newLink.id);
 
+    // Verify the link was created by querying it back
+    const { data: verifyLink } = await supabase
+      .from("links")
+      .select("*")
+      .eq("id", newLink.id)
+      .single();
+    
+    console.log('Link verification:', verifyLink);
+
     return new Response(
       JSON.stringify({ 
         success: true,
