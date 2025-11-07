@@ -104,17 +104,20 @@ export const ImovelPatrocinado = ({ imovel, corretorPhone, slug, alias, utmSourc
         <CardContent className="p-0">
           <div className="flex flex-col w-full">
             {/* Carrossel de fotos */}
-            <div className="w-full h-56 sm:h-80 bg-gray-100 flex-shrink-0 relative overflow-hidden group">
+            <div className="w-full bg-gray-100 flex-shrink-0 relative overflow-hidden group mb-3">
               {imovel.fotos && imovel.fotos.length > 0 ? (
-                <Carousel className="w-full h-full">
+                <Carousel className="w-full">
                   <CarouselContent>
                     {imovel.fotos.map((foto, index) => (
                       <CarouselItem key={index}>
-                        <img
-                          src={foto}
-                          alt={`${imovel.titulo} - Foto ${index + 1}`}
-                          className="w-full h-56 sm:h-80 object-cover transition-transform duration-300 group-hover:scale-105"
-                        />
+                        <div className="w-full" style={{ aspectRatio: '16/9' }}>
+                          <img
+                            src={foto}
+                            alt={`${imovel.titulo} - Foto ${index + 1}`}
+                            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                            loading="lazy"
+                          />
+                        </div>
                       </CarouselItem>
                     ))}
                   </CarouselContent>
@@ -126,7 +129,7 @@ export const ImovelPatrocinado = ({ imovel, corretorPhone, slug, alias, utmSourc
                   )}
                 </Carousel>
               ) : (
-                <div className="w-full h-full flex items-center justify-center">
+                <div className="w-full flex items-center justify-center" style={{ aspectRatio: '16/9' }}>
                   <Home className="w-16 h-16 text-gray-400" />
                 </div>
               )}

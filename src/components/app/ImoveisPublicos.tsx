@@ -2,6 +2,13 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { MessageSquare, MapPin, Home, Star } from "lucide-react";
 import { trackWhatsAppClick, getUtmSource, openExternalLink } from "@/lib/analyticsUtils";
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from "@/components/ui/carousel";
 
 interface Imovel {
   id: string;
@@ -78,9 +85,6 @@ export const ImoveisPublicos = ({ imoveis, corretorPhone, slug, alias, utmSource
       {sortedImoveis.length > 0 && (
         <div className="grid grid-cols-1 gap-4">
           {sortedImoveis.map((imovel) => {
-            const fotoCapa = imovel.fotos && imovel.fotos.length > 0 ? imovel.fotos[0] : null;
-            const galeriaFotos = imovel.fotos && imovel.fotos.length > 1 ? imovel.fotos.slice(1, 5) : [];
-            
             return (
           <Card key={imovel.id} className="overflow-hidden shadow-md hover:shadow-lg transition-all duration-300 relative bg-white border-0">
             {imovel.is_featured && (
@@ -91,41 +95,37 @@ export const ImoveisPublicos = ({ imoveis, corretorPhone, slug, alias, utmSource
             )}
             <CardContent className="p-0">
               <div className="flex flex-col">
-                {/* Foto Capa Grande */}
-                <div className="w-full h-64 bg-gray-100 relative overflow-hidden group">
-                  {fotoCapa ? (
-                    <img
-                      src={fotoCapa}
-                      alt={imovel.titulo}
-                      className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105 rounded-t-xl"
-                    />
+                {/* Carrossel de fotos com proporção 16:9 */}
+                <div className="w-full bg-gray-100 relative overflow-hidden group mb-3">
+                  {imovel.fotos && imovel.fotos.length > 0 ? (
+                    <Carousel className="w-full">
+                      <CarouselContent>
+                        {imovel.fotos.map((foto, index) => (
+                          <CarouselItem key={index}>
+                            <div className="w-full" style={{ aspectRatio: '16/9' }}>
+                              <img
+                                src={foto}
+                                alt={`${imovel.titulo} - Foto ${index + 1}`}
+                                className="w-full h-full object-cover rounded-t-xl transition-transform duration-300 group-hover:scale-105"
+                                loading="lazy"
+                              />
+                            </div>
+                          </CarouselItem>
+                        ))}
+                      </CarouselContent>
+                      {imovel.fotos.length > 1 && (
+                        <>
+                          <CarouselPrevious className="left-2" />
+                          <CarouselNext className="right-2" />
+                        </>
+                      )}
+                    </Carousel>
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center">
+                    <div className="w-full flex items-center justify-center" style={{ aspectRatio: '16/9' }}>
                       <Home className="w-16 h-16 text-gray-400" />
                     </div>
                   )}
-                  {/* Tag de destaque */}
-                  <div className="absolute top-2 left-2 bg-yellow-400 text-xs text-white font-semibold px-2 py-1 rounded-full shadow-md">
-                    Destaque
-                  </div>
                 </div>
-
-                {/* Galeria Miniatura com Scroll */}
-                {galeriaFotos.length > 0 && (
-                  <div className="overflow-x-auto bg-gray-50 p-2">
-                    <div className="flex gap-2" style={{ minWidth: 'max-content' }}>
-                      {galeriaFotos.map((foto, idx) => (
-                        <div key={idx} className="flex-shrink-0 w-24 h-24 bg-gray-100 rounded overflow-hidden border border-gray-300">
-                          <img
-                            src={foto}
-                            alt={`Foto ${idx + 2}`}
-                            className="w-full h-full object-cover"
-                          />
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
 
                 {/* Informações */}
                 <div className="p-6 space-y-4">
