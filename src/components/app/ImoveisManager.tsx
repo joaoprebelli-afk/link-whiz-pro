@@ -105,57 +105,121 @@ export const ImoveisManager = ({ userId, userPlan = 'gratuito' }: ImoveisManager
     }
   };
 
-  const handlePhotoUpload = async (files: FileList) => {
-    if (files.length === 0) return;
-    
-    const remaining = 5 - previewUrls.length;
-    if (files.length > remaining) {
-      toast.error(`Você pode adicionar apenas ${remaining} foto(s). Máximo de 5 fotos por imóvel.`);
-      return;
-    }
+// Helpers para compatibilidade mobile (iOS/Android) e redução de tamanho
+const handlePhotoUpload = async (files: FileList) => {
+  if (files.length === 0) return;
+  const remaining = 5 - previewUrls.length;
+  if (files.length > remaining) {
+    toast.error(`Você pode adicionar apenas ${remaining} foto(s). Máximo de 5 fotos por imóvel.`);
+    return;
+  }
 
-    setUploadingPhotos(true);
-    const uploadedUrls: string[] = [];
-
+  // conversão HEIC/HEIF para JPEG
+  const convertHeicIfNeeded = async (file: File): Promise<File> => {
+    const isHeic = /heic|heif/i.test(file.type) || /\.(heic|heif)$/i.test(file.name);
+    if (!isHeic) return file;
     try {
-      for (let i = 0; i < files.length; i++) {
-        const file = files[i];
-        
-        if (!file.type.startsWith('image/')) {
-          toast.error(`${file.name} não é uma imagem válida`);
-          continue;
-        }
-
-        if (file.size > 5 * 1024 * 1024) {
-          toast.error(`${file.name} é muito grande (máx 5MB)`);
-          continue;
-        }
-
-        const fileExt = file.name.split('.').pop();
-        const fileName = `${userId}/${Date.now()}-${i}.${fileExt}`;
-        
-        const { error: uploadError } = await supabase.storage
-          .from('imoveis')
-          .upload(fileName, file);
-
-        if (uploadError) throw uploadError;
-
-        const { data: { publicUrl } } = supabase.storage
-          .from('imoveis')
-          .getPublicUrl(fileName);
-
-        uploadedUrls.push(publicUrl);
-      }
-
-      setPreviewUrls([...previewUrls, ...uploadedUrls]);
-      toast.success(`${uploadedUrls.length} foto(s) enviada(s)`);
-    } catch (error: any) {
-      console.error('Erro ao fazer upload:', error);
-      toast.error('Erro ao enviar fotos');
-    } finally {
-      setUploadingPhotos(false);
+      const mod: any = await import('heic2any');
+      const heic2any = mod?.default || mod;
+      const converted = await heic2any({ blob: file, toType: 'image/jpeg', quality: 0.9 });
+      const blob: Blob = Array.isArray(converted) ? converted[0] : converted;
+      const newName = file.name.replace(/\.(heic|heif)$/i, '.jpg');
+      return new File([blob], newName, { type: 'image/jpeg' });
+    } catch (e) {
+      console.warn('HEIC conversion failed, using original file', e);
+      return file;
     }
   };
+
+  // Redimensiona mantendo proporção com lado máximo (1600px) e exporta como JPEG
+  const resizeToMax = (file: File, maxSide = 1600, quality = 0.85): Promise<Blob> => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          try {
+            let { width, height } = img;
+            // calcula novo tamanho mantendo proporção
+            const ratio = Math.min(maxSide / width, maxSide / height, 1);
+            const targetW = Math.round(width * ratio);
+            const targetH = Math.round(height * ratio);
+
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            if (!ctx) {
+              reject(new Error('Canvas context not available'));
+              return;
+            }
+            canvas.width = targetW;
+            canvas.height = targetH;
+            ctx.drawImage(img, 0, 0, targetW, targetH);
+
+            const dataUrl = canvas.toDataURL('image/jpeg', quality);
+            const byteString = atob(dataUrl.split(',')[1]);
+            const mimeString = dataUrl.split(',')[0].split(':')[1].split(';')[0];
+            const ab = new ArrayBuffer(byteString.length);
+            const ia = new Uint8Array(ab);
+            for (let i = 0; i < byteString.length; i++) ia[i] = byteString.charCodeAt(i);
+            resolve(new Blob([ab], { type: mimeString }));
+          } catch (err) {
+            reject(err);
+          }
+        };
+        img.onerror = () => reject(new Error('Failed to load image'));
+        img.src = e.target?.result as string;
+      };
+      reader.onerror = () => reject(new Error('Failed to read file'));
+      reader.readAsDataURL(file);
+    });
+  };
+
+  setUploadingPhotos(true);
+  const uploadedUrls: string[] = [];
+
+  try {
+    for (let i = 0; i < files.length; i++) {
+      const original = files[i];
+      if (!original.type.startsWith('image/')) {
+        toast.error(`${original.name} não é uma imagem válida`);
+        continue;
+      }
+
+      // Converte HEIC/HEIF se necessário e redimensiona antes de enviar
+      const ensuredJpeg = await convertHeicIfNeeded(original);
+      const resizedBlob = await resizeToMax(ensuredJpeg, 1600, 0.85);
+
+      // valida tamanho final (máx 5MB)
+      if (resizedBlob.size > 5 * 1024 * 1024) {
+        toast.error(`${original.name} ficou acima de 5MB mesmo após otimização`);
+        continue;
+      }
+
+      const fileName = `${userId}/${Date.now()}-${i}.jpg`;
+      const { error: uploadError } = await supabase.storage
+        .from('imoveis')
+        .upload(fileName, resizedBlob, { contentType: 'image/jpeg', upsert: true });
+
+      if (uploadError) throw uploadError;
+
+      const { data: { publicUrl } } = supabase.storage
+        .from('imoveis')
+        .getPublicUrl(fileName);
+
+      uploadedUrls.push(publicUrl);
+    }
+
+    if (uploadedUrls.length) {
+      setPreviewUrls([...previewUrls, ...uploadedUrls]);
+      toast.success(`${uploadedUrls.length} foto(s) enviada(s)`);
+    }
+  } catch (error: any) {
+    console.error('Erro ao fazer upload:', error);
+    toast.error('Erro ao enviar fotos');
+  } finally {
+    setUploadingPhotos(false);
+  }
+};
 
   const handleRemovePhoto = (index: number) => {
     setPreviewUrls(previewUrls.filter((_, i) => i !== index));
@@ -470,7 +534,7 @@ export const ImoveisManager = ({ userId, userPlan = 'gratuito' }: ImoveisManager
                           <div className="flex items-center gap-2">
                             <Input
                               type="file"
-                              accept="image/*"
+                              accept="image/*,image/heic,image/heif"
                               onChange={(e) => {
                                 if (e.target.files && e.target.files[0]) {
                                   handlePhotoUpload(e.target.files);
@@ -514,7 +578,7 @@ export const ImoveisManager = ({ userId, userPlan = 'gratuito' }: ImoveisManager
                           <div className="flex items-center gap-2">
                             <Input
                               type="file"
-                              accept="image/*"
+                              accept="image/*,image/heic,image/heif"
                               multiple
                               onChange={(e) => e.target.files && handlePhotoUpload(e.target.files)}
                               disabled={uploadingPhotos || previewUrls.length >= 5}
