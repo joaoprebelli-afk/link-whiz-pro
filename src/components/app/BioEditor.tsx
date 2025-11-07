@@ -174,56 +174,73 @@ export const BioEditor = ({ userId, userPlan }: BioEditorProps) => {
     }
   };
 
-  const resizeImage = (file: File): Promise<Blob> => {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const img = new Image();
-        img.onload = () => {
-          try {
-            const canvas = document.createElement('canvas');
-            const ctx = canvas.getContext('2d');
-            if (!ctx) {
-              reject(new Error('Canvas context not available'));
-              return;
-            }
+// Convert HEIC/HEIF to JPEG on-the-fly (iOS Safari compatibility)
+const convertHeicIfNeeded = async (file: File): Promise<File> => {
+  const isHeic = /heic|heif/i.test(file.type) || /\.(heic|heif)$/i.test(file.name);
+  if (!isHeic) return file;
+  try {
+    const mod: any = await import('heic2any');
+    const heic2any = mod?.default || mod;
+    const converted = await heic2any({ blob: file, toType: 'image/jpeg', quality: 0.9 });
+    const blob: Blob = Array.isArray(converted) ? converted[0] : converted;
+    const newName = file.name.replace(/\.(heic|heif)$/i, '.jpg');
+    return new File([blob], newName, { type: 'image/jpeg' });
+  } catch (e) {
+    console.warn('HEIC conversion failed, using original file', e);
+    return file;
+  }
+};
 
-            // Resize to 500x500
-            canvas.width = 500;
-            canvas.height = 500;
-
-            // Draw image centered and cropped
-            const size = Math.min(img.width, img.height);
-            const x = (img.width - size) / 2;
-            const y = (img.height - size) / 2;
-            ctx.drawImage(img, x, y, size, size, 0, 0, 500, 500);
-
-            // Use toDataURL instead of toBlob for better iOS/Safari compatibility
-            const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
-            
-            // Convert data URL to blob
-            const byteString = atob(dataUrl.split(',')[1]);
-            const mimeString = dataUrl.split(',')[0].split(':')[1].split(';')[0];
-            const ab = new ArrayBuffer(byteString.length);
-            const ia = new Uint8Array(ab);
-            for (let i = 0; i < byteString.length; i++) {
-              ia[i] = byteString.charCodeAt(i);
-            }
-            const blob = new Blob([ab], { type: mimeString });
-            resolve(blob);
-          } catch (error) {
-            reject(error);
+const resizeImage = (file: File): Promise<Blob> => {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const canvas = document.createElement('canvas');
+          const ctx = canvas.getContext('2d');
+          if (!ctx) {
+            reject(new Error('Canvas context not available'));
+            return;
           }
-        };
-        img.onerror = () => reject(new Error('Failed to load image'));
-        img.src = e.target?.result as string;
-      };
-      reader.onerror = () => reject(new Error('Failed to read file'));
-      reader.readAsDataURL(file);
-    });
-  };
 
-  const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+          // Resize to 500x500
+          canvas.width = 500;
+          canvas.height = 500;
+
+          // Draw image centered and cropped
+          const size = Math.min(img.width, img.height);
+          const x = (img.width - size) / 2;
+          const y = (img.height - size) / 2;
+          ctx.drawImage(img, x, y, size, size, 0, 0, 500, 500);
+
+          // Use toDataURL instead of toBlob for better iOS/Safari compatibility
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+          
+          // Convert data URL to blob
+          const byteString = atob(dataUrl.split(',')[1]);
+          const mimeString = dataUrl.split(',')[0].split(':')[1].split(';')[0];
+          const ab = new ArrayBuffer(byteString.length);
+          const ia = new Uint8Array(ab);
+          for (let i = 0; i < byteString.length; i++) {
+            ia[i] = byteString.charCodeAt(i);
+          }
+          const blob = new Blob([ab], { type: mimeString });
+          resolve(blob);
+        } catch (error) {
+          reject(error);
+        }
+      };
+      img.onerror = () => reject(new Error('Failed to load image'));
+      img.src = e.target?.result as string;
+    };
+    reader.onerror = () => reject(new Error('Failed to read file'));
+    reader.readAsDataURL(file);
+  });
+};
+
+const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
       if (file.size > 10 * 1024 * 1024) {
@@ -232,9 +249,11 @@ export const BioEditor = ({ userId, userPlan }: BioEditorProps) => {
       }
 
       try {
+        // iOS/Safari: convert HEIC/HEIF before resizing
+        const ensuredJpeg = await convertHeicIfNeeded(file);
         // Resize image before preview
-        const resizedBlob = await resizeImage(file);
-        const resizedFile = new File([resizedBlob], file.name, { type: 'image/jpeg' });
+        const resizedBlob = await resizeImage(ensuredJpeg);
+        const resizedFile = new File([resizedBlob], ensuredJpeg.name.replace(/\.(heic|heif)$/i, '.jpg'), { type: 'image/jpeg' });
         
         setPhotoFile(resizedFile);
         
@@ -492,10 +511,11 @@ export const BioEditor = ({ userId, userPlan }: BioEditorProps) => {
               <div className="mt-2 flex items-center gap-4">
                 {photoPreview ? (
                   <div className="relative">
-                    <img 
+<img 
                       src={photoPreview} 
-                      alt="Preview" 
+                      alt="Foto profissional do corretor (preview)"
                       className="w-20 h-20 rounded-full object-cover border-2 border-primary"
+                      loading="lazy"
                     />
                     {photoFile && (
                       <button
@@ -515,7 +535,7 @@ export const BioEditor = ({ userId, userPlan }: BioEditorProps) => {
                 <div className="flex-1">
                   <Input
                     type="file"
-                    accept="image/*"
+                    accept="image/*,image/heic,image/heif"
                     onChange={handlePhotoChange}
                     disabled={isPlanFree}
                     className="hidden"
