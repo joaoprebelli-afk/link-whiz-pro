@@ -241,32 +241,44 @@ const resizeImage = (file: File): Promise<Blob> => {
 };
 
 const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      if (file.size > 10 * 1024 * 1024) {
-        sonnerToast.error("Foto muito grande! Máximo 10MB");
-        return;
+    const input = e.target;
+    const file = input.files?.[0];
+    if (!file) return;
+
+    if (file.size > 10 * 1024 * 1024) {
+      sonnerToast.error("Foto muito grande! Máximo 10MB");
+      input.value = "";
+      return;
+    }
+
+    try {
+      const ensured = await convertHeicIfNeeded(file);
+
+      let previewUrl = "";
+      try {
+        const resizedBlob = await resizeImage(ensured);
+        const resizedFile = new File(
+          [resizedBlob],
+          ensured.name.replace(/\.(heic|heif)$/i, ".jpg"),
+          { type: "image/jpeg" }
+        );
+        setPhotoFile(resizedFile);
+        previewUrl = URL.createObjectURL(resizedFile);
+      } catch (resizeErr) {
+        console.warn("Falha ao redimensionar, usando arquivo original:", resizeErr);
+        setPhotoFile(ensured);
+        previewUrl = URL.createObjectURL(ensured);
       }
 
-      try {
-        // iOS/Safari: convert HEIC/HEIF before resizing
-        const ensuredJpeg = await convertHeicIfNeeded(file);
-        // Resize image before preview
-        const resizedBlob = await resizeImage(ensuredJpeg);
-        const resizedFile = new File([resizedBlob], ensuredJpeg.name.replace(/\.(heic|heif)$/i, '.jpg'), { type: 'image/jpeg' });
-        
-        setPhotoFile(resizedFile);
-        
-        // Create preview
-        const reader = new FileReader();
-        reader.onloadend = () => {
-          setPhotoPreview(reader.result as string);
-        };
-        reader.readAsDataURL(resizedFile);
-      } catch (error) {
-        console.error("Erro ao processar imagem:", error);
-        sonnerToast.error("Erro ao processar imagem. Tente outra foto.");
-      }
+      setPhotoPreview(previewUrl);
+      // Libera o objeto depois de algum tempo para evitar memory leaks
+      setTimeout(() => URL.revokeObjectURL(previewUrl), 15000);
+    } catch (error) {
+      console.error("Erro ao processar imagem:", error);
+      sonnerToast.error("Erro ao processar imagem. Tente outra foto.");
+    } finally {
+      // Permitir selecionar a mesma foto novamente
+      input.value = "";
     }
   };
 
@@ -291,30 +303,35 @@ const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
 
       // Upload new photo if provided
       if (photoFile) {
+        const fileName = `${userId}-${Date.now()}.jpg`;
+        const filePath = `${fileName}`;
+
+        let uploadBlob: Blob = photoFile;
+        let contentType = photoFile.type || 'image/jpeg';
+
+        // Tenta redimensionar; se falhar, envia o arquivo como está
         try {
-          const resizedBlob = await resizeImage(photoFile);
-          const fileName = `${userId}-${Date.now()}.jpg`;
-          const filePath = `${fileName}`;
+          uploadBlob = await resizeImage(photoFile);
+          contentType = 'image/jpeg';
+        } catch (resizeErr) {
+          console.warn("Redimensionamento falhou, enviando arquivo original:", resizeErr);
+        }
 
-          const { error: uploadError } = await supabase.storage
+        const { error: uploadError } = await supabase.storage
+          .from('avatars')
+          .upload(filePath, uploadBlob, {
+            contentType,
+            upsert: true,
+          });
+
+        if (uploadError) {
+          console.error("Error uploading photo:", uploadError);
+          sonnerToast.error("Erro ao fazer upload da foto");
+        } else {
+          const { data: { publicUrl } } = supabase.storage
             .from('avatars')
-            .upload(filePath, resizedBlob, {
-              contentType: 'image/jpeg',
-              upsert: true
-            });
-
-          if (uploadError) {
-            console.error("Error uploading photo:", uploadError);
-            sonnerToast.error("Erro ao fazer upload da foto");
-          } else {
-            const { data: { publicUrl } } = supabase.storage
-              .from('avatars')
-              .getPublicUrl(filePath);
-            photoUrl = publicUrl;
-          }
-        } catch (photoError: any) {
-          console.error("Erro ao processar foto:", photoError);
-          sonnerToast.error("Erro ao processar foto. Tente novamente.");
+            .getPublicUrl(filePath);
+          photoUrl = publicUrl;
         }
       }
       // Normalizar URLs de redes sociais antes de salvar
@@ -535,7 +552,8 @@ const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
                 <div className="flex-1">
                   <Input
                     type="file"
-                    accept="image/*,image/heic,image/heif"
+                    accept="image/jpeg,image/png,image/webp,image/heic,image/heif"
+                    capture="environment"
                     onChange={handlePhotoChange}
                     disabled={isPlanFree}
                     className="hidden"
