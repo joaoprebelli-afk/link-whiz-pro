@@ -247,6 +247,8 @@ const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
 
       // Upload photo if provided
       if (photoFile) {
+        toast.loading("⏳ Enviando foto...", { id: "photo-upload" });
+        
         let uploadBlob: Blob;
         let contentType = 'image/jpeg';
         try {
@@ -283,13 +285,17 @@ const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
 
         if (uploadError) {
           console.error('Upload error:', uploadError);
-          toast.warning(`⚠️ Foto não carregou: ${uploadError.message}. Usamos uma padrão.`);
-        } else if (uploadData) {
+          toast.error(`❌ Erro ao enviar imagem. Tente novamente.`, { id: "photo-upload" });
+          setLoading(false);
+          return; // Para aqui se o upload falhar
+        }
+
+        if (uploadData) {
           const { data: { publicUrl } } = supabase.storage
             .from('avatars')
             .getPublicUrl(uploadData.path);
           photoUrl = publicUrl;
-          console.log('Photo uploaded successfully:', photoUrl);
+          toast.success("✅ Foto atualizada com sucesso!", { id: "photo-upload" });
         }
       }
 

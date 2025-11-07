@@ -298,11 +298,13 @@ const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     }
 
     setSaving(true);
-    try {
-      let photoUrl = currentPhoto;
+    let photoUrl = currentPhoto;
 
+    try {
       // Upload new photo if provided
       if (photoFile) {
+        sonnerToast.loading("⏳ Enviando foto...", { id: "photo-upload" });
+        
         const fileName = `${userId}-${Date.now()}.jpg`;
         const filePath = `${fileName}`;
 
@@ -326,13 +328,17 @@ const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
 
         if (uploadError) {
           console.error("Error uploading photo:", uploadError);
-          sonnerToast.error("Erro ao fazer upload da foto");
-        } else {
-          const { data: { publicUrl } } = supabase.storage
-            .from('avatars')
-            .getPublicUrl(filePath);
-          photoUrl = publicUrl;
+          sonnerToast.error("❌ Erro ao enviar imagem. Tente novamente.", { id: "photo-upload" });
+          setSaving(false);
+          return; // Para aqui se o upload falhar
         }
+
+        const { data: { publicUrl } } = supabase.storage
+          .from('avatars')
+          .getPublicUrl(filePath);
+        
+        photoUrl = publicUrl;
+        sonnerToast.success("✅ Foto atualizada com sucesso!", { id: "photo-upload" });
       }
       // Normalizar URLs de redes sociais antes de salvar
       const normalizedRedes = normalizeSocialLinks(formData.redes);
@@ -391,21 +397,10 @@ const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
 
       sonnerToast.success("Perfil atualizado com sucesso!");
 
-      if (photoUrl !== currentPhoto) {
-        setTimeout(() => {
-          sonnerToast.success("📸 Foto profissional alterada!");
-        }, 500);
-      }
-
-      // Close modal after save
-      setTimeout(() => {
-        window.location.reload(); // Reload to update all data
-      }, 1000);
-
       // Toast adicional para recursos premium no Beta
       if (userPlan === 'free' || userPlan === 'gratuito') {
         setTimeout(() => {
-          sonnerToast.success("Você acabou de usar um recurso do plano Corretor Autônomo — aproveite o acesso gratuito durante o Beta!", {
+          sonnerToast.success("Plano Beta grátis", {
             duration: 4000,
             style: {
               background: 'rgba(0, 0, 0, 0.9)',
@@ -415,13 +410,14 @@ const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
           });
         }, 500);
       }
+
+      // Close modal after save
+      setTimeout(() => {
+        window.location.reload(); // Reload to update all data
+      }, 1000);
     } catch (error) {
       console.error('Error saving bio:', error);
-      toast({
-        title: "Erro ao salvar",
-        description: "Não foi possível salvar suas informações.",
-        variant: "destructive"
-      });
+      sonnerToast.error("❌ Erro ao salvar perfil. Tente novamente.");
     } finally {
       setSaving(false);
     }
