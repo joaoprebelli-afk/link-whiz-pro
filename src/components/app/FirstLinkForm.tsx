@@ -438,12 +438,12 @@ const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
                   <Upload className="h-8 w-8 text-muted-foreground" />
                 </div>
               )}
-<Input
-                type="file"
-                accept="image/*,image/heic,image/heif"
-                onChange={handlePhotoChange}
-                className="flex-1"
-              />
+                <Input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,image/heic,image/heif"
+                  onChange={handlePhotoChange}
+                  className="flex-1"
+                />
             </div>
             <p className="text-xs text-muted-foreground">
               Recomendado: foto quadrada, máximo 10MB
