@@ -7,9 +7,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, Loader2, Pencil, Trash2, Phone, MapPin, MessageCircle, FileText } from "lucide-react";
+import { Plus, Loader2, Pencil, Trash2, Phone, MapPin, MessageCircle, FileText, DollarSign } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
+import { Checkbox } from "@/components/ui/checkbox";
 import { format, isPast, isToday } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { z } from "zod";
@@ -18,8 +19,7 @@ import { LeadNotesModal } from "./LeadNotesModal";
 // Zod validation schema
 const leadSchema = z.object({
   nome: z.string().min(2, "Nome deve ter no mínimo 2 caracteres").max(100, "Nome muito longo"),
-  telefone: z.string().regex(/^\+?[0-9]{10,15}$/, "Telefone inválido (use +55DDNNNNNNNNN)"),
-  mensagem_inicial: z.string().max(500, "Mensagem muito longa").optional().or(z.literal("")),
+  telefone: z.string().regex(/^\+?[0-9]{10,15}$/, "Telefone inválido"),
   observacoes: z.string().max(1000, "Observações muito longas").optional().or(z.literal("")),
   budget: z.number().min(0, "Orçamento inválido").max(1e9, "Orçamento muito alto").optional().nullable(),
   status: z.enum(["Novo", "Prospect", "Em contato", "Agendado", "Vendido", "Perdido", "Curioso"])
@@ -29,7 +29,6 @@ interface Lead {
   id: string;
   nome: string;
   telefone: string;
-  mensagem_inicial: string | null;
   origem: string | null;
   status: string;
   observacoes: string | null;
@@ -70,7 +69,7 @@ export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
   const [formData, setFormData] = useState({
     nome: "",
     telefone: "",
-    mensagem_inicial: "",
+    countryCode: "+55",
     origem: "",
     status: "Novo",
     observacoes: "",
@@ -121,12 +120,10 @@ export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
     }).format(value);
   };
 
-  const normalizePhone = (phone: string): string => {
-    let cleaned = phone.replace(/\D/g, '');
-    if (!cleaned.startsWith('55') && cleaned.length >= 10) {
-      cleaned = '55' + cleaned;
-    }
-    return '+' + cleaned;
+  const normalizePhone = (phone: string, countryCode: string): string => {
+    const cleaned = phone.replace(/\D/g, '');
+    const codeWithoutPlus = countryCode.replace('+', '');
+    return `+${codeWithoutPlus}${cleaned}`;
   };
 
   const setBudgetQuickValue = (value: string) => {
@@ -137,13 +134,12 @@ export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
     e.preventDefault();
 
     // Zod validation
-    const normalizedPhone = normalizePhone(formData.telefone);
+    const normalizedPhone = normalizePhone(formData.telefone, formData.countryCode);
     
     try {
       leadSchema.parse({
         nome: formData.nome.trim(),
         telefone: normalizedPhone,
-        mensagem_inicial: formData.mensagem_inicial?.trim() || "",
         observacoes: formData.observacoes?.trim() || "",
         budget: formData.budget ? parseFloat(formData.budget) : null,
         status: formData.status as any
@@ -164,7 +160,6 @@ export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
           .update({
             nome: formData.nome,
             telefone: normalizedPhone,
-            mensagem_inicial: formData.mensagem_inicial || null,
             origem: formData.origem || null,
             status: formData.status,
             observacoes: formData.observacoes || null,
@@ -189,7 +184,6 @@ export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
             corretor_id: userId,
             nome: formData.nome,
             telefone: normalizedPhone,
-            mensagem_inicial: formData.mensagem_inicial || null,
             origem: formData.origem || null,
             status: formData.status,
             observacoes: formData.observacoes || null,
@@ -214,10 +208,15 @@ export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
 
   const handleEdit = (lead: Lead) => {
     setEditingLead(lead);
+    // Extract country code from phone
+    const phoneMatch = lead.telefone.match(/^\+(\d{1,3})(.+)$/);
+    const countryCode = phoneMatch ? `+${phoneMatch[1]}` : "+55";
+    const phoneWithoutCode = phoneMatch ? phoneMatch[2] : lead.telefone;
+    
     setFormData({
       nome: lead.nome,
-      telefone: lead.telefone,
-      mensagem_inicial: lead.mensagem_inicial || "",
+      telefone: phoneWithoutCode,
+      countryCode: countryCode,
       origem: lead.origem || "",
       status: lead.status,
       observacoes: lead.observacoes || "",
@@ -251,7 +250,7 @@ export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
     setFormData({
       nome: "",
       telefone: "",
-      mensagem_inicial: "",
+      countryCode: "+55",
       origem: "",
       status: "Novo",
       observacoes: "",
@@ -519,16 +518,29 @@ export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
 
             <div>
               <Label htmlFor="telefone">Telefone *</Label>
-              <Input
-                id="telefone"
-                value={formData.telefone}
-                onChange={(e) => setFormData({ ...formData, telefone: e.target.value })}
-                placeholder="11 99999-9999"
-                required
-              />
-              <p className="text-xs text-muted-foreground mt-1">
-                O código +55 (Brasil) será adicionado automaticamente.
-              </p>
+              <div className="flex gap-2">
+                <Select
+                  value={formData.countryCode}
+                  onValueChange={(value) => setFormData({ ...formData, countryCode: value })}
+                >
+                  <SelectTrigger className="w-[120px]">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="+1">🇺🇸 +1</SelectItem>
+                    <SelectItem value="+55">🇧🇷 +55</SelectItem>
+                    <SelectItem value="+351">🇵🇹 +351</SelectItem>
+                  </SelectContent>
+                </Select>
+                <Input
+                  id="telefone"
+                  value={formData.telefone}
+                  onChange={(e) => setFormData({ ...formData, telefone: e.target.value })}
+                  placeholder="11 99999-9999"
+                  required
+                  className="flex-1"
+                />
+              </div>
             </div>
 
             <div>
@@ -574,24 +586,13 @@ export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
             </div>
 
             <div>
-              <Label htmlFor="mensagem_inicial">Mensagem Inicial</Label>
-              <Textarea
-                id="mensagem_inicial"
-                value={formData.mensagem_inicial}
-                onChange={(e) => setFormData({ ...formData, mensagem_inicial: e.target.value })}
-                placeholder="Primeira mensagem do cliente"
-                rows={3}
-              />
-            </div>
-
-            <div>
-              <Label htmlFor="budget">Orçamento (R$)</Label>
+              <Label htmlFor="budget">💰 Orçamento (R$)</Label>
               <Input
                 id="budget"
                 type="number"
                 value={formData.budget}
                 onChange={(e) => setFormData({ ...formData, budget: e.target.value })}
-                placeholder="1000000"
+                placeholder="Ex: 500000"
               />
               <div className="flex gap-2 mt-2 flex-wrap">
                 <Button
@@ -629,6 +630,28 @@ export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
               </div>
             </div>
 
+            <div>
+              <Label htmlFor="valor_entrada">💵 Valor de Entrada (R$)</Label>
+              <Input
+                id="valor_entrada"
+                type="number"
+                value={formData.valor_entrada}
+                onChange={(e) => setFormData({ ...formData, valor_entrada: e.target.value })}
+                placeholder="Ex: 100000"
+              />
+            </div>
+
+            <div className="flex items-center space-x-2">
+              <Checkbox
+                id="financiamento_aprovado"
+                checked={formData.financiamento_aprovado}
+                onCheckedChange={(checked) => setFormData({ ...formData, financiamento_aprovado: checked as boolean })}
+              />
+              <Label htmlFor="financiamento_aprovado" className="text-sm font-normal cursor-pointer">
+                ✅ Cliente já possui financiamento aprovado
+              </Label>
+            </div>
+
                 <div>
                   <Label htmlFor="observacoes">Observações</Label>
                   <Textarea
@@ -640,18 +663,19 @@ export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
                   />
                 </div>
 
-                <div>
-                  <Label htmlFor="next_follow_up">📅 Próximo Contato</Label>
-                  <Input
-                    id="next_follow_up"
-                    type="datetime-local"
-                    value={formData.next_follow_up}
-                    onChange={(e) => setFormData({ ...formData, next_follow_up: e.target.value })}
-                  />
-                  <p className="text-xs text-muted-foreground mt-1">
-                    Defina uma data para o próximo contato com este lead
-                  </p>
-                </div>
+            <div>
+              <Label htmlFor="next_follow_up">📅 Próximo Contato</Label>
+              <Input
+                id="next_follow_up"
+                type="datetime-local"
+                value={formData.next_follow_up}
+                onChange={(e) => setFormData({ ...formData, next_follow_up: e.target.value })}
+                placeholder="dd/mm/aaaa, hh:mm"
+              />
+              <p className="text-xs text-muted-foreground mt-1">
+                Defina uma data para o próximo follow-up
+              </p>
+            </div>
 
             <div className="flex gap-2">
               <Button type="submit" className="flex-1">
