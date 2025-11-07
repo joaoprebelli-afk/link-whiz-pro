@@ -145,7 +145,7 @@ export const ImoveisPublicos = ({ imoveis, corretorPhone, slug, alias, utmSource
                     <div className="flex items-center justify-between">
                       <div>
                         <p className="text-xs text-gray-500 uppercase tracking-wide">{imovel.tipo}</p>
-                        <p className="text-3xl font-bold text-green-600">
+                        <p className="text-3xl font-bold text-primary">
                           {formatPrice(imovel.preco)}
                         </p>
                       </div>
@@ -153,7 +153,7 @@ export const ImoveisPublicos = ({ imoveis, corretorPhone, slug, alias, utmSource
 
                     <Button
                       onClick={() => handleWhatsAppClick(imovel)}
-                      className="bg-[#00b37e] hover:bg-[#008a67] text-white w-full h-11 md:h-14 text-sm md:text-lg transition-all shadow-md hover:shadow-lg"
+                      className="w-full h-11 md:h-14 text-sm md:text-lg"
                     >
                       <MessageSquare className="w-4 h-4 md:w-5 md:h-5 mr-2" />
                       <span className="hidden sm:inline">📲 Tenho interesse - WhatsApp</span>

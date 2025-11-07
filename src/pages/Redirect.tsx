@@ -298,7 +298,7 @@ const Redirect = () => {
                 )}
               </div>
             ) : (
-              <div className="relative w-full h-48 md:h-64 bg-gradient-to-r from-[#009a63] to-[#00b37e] shadow-lg">
+              <div className="relative w-full h-48 md:h-64 bg-gradient-to-r from-primary to-primary-light shadow-lg">
                 {/* Badge - Banner Verde Padrão - À esquerda */}
                 {effectiveBadgeType && (
                   <div className="absolute top-4 left-4 md:top-6 md:left-6 z-30 drop-shadow-2xl">
@@ -344,7 +344,7 @@ const Redirect = () => {
                     )}
                   </div>
                   {profile?.verified && (
-                    <div className="absolute -bottom-1 -right-1 bg-emerald-500 rounded-full p-1.5 shadow-lg">
+                    <div className="absolute -bottom-1 -right-1 bg-primary rounded-full p-1.5 shadow-lg">
                       <CheckCircle2 className="w-5 h-5 text-white" />
                     </div>
                   )}
@@ -372,7 +372,7 @@ const Redirect = () => {
                       <p className="text-xs text-slate-600">
                         Baseado em {reviewsCount} {reviewsCount === 1 ? 'avaliação' : 'avaliações'}
                       </p>
-                      <Button onClick={scrollToReviews} size="sm" className="w-full bg-[#00b37e] hover:bg-[#008a67] text-white h-8 text-xs transition-all shadow-md hover:shadow-lg">
+                      <Button onClick={scrollToReviews} size="sm" className="w-full h-8 text-xs">
                         Ver reviews
                       </Button>
                     </div>
@@ -406,7 +406,7 @@ const Redirect = () => {
                   <p className="text-xs text-slate-600 text-center">
                     Baseado em {reviewsCount} {reviewsCount === 1 ? 'avaliação' : 'avaliações'}
                   </p>
-                  <Button onClick={scrollToReviews} size="sm" className="w-full bg-[#00b37e] hover:bg-[#008a67] text-white h-8 text-xs transition-all shadow-md hover:shadow-lg">
+                  <Button onClick={scrollToReviews} size="sm" className="w-full h-8 text-xs">
                     Ver reviews
                   </Button>
                 </div>
@@ -456,7 +456,7 @@ const Redirect = () => {
               {whatsappNumber && (
                 <Button
                   onClick={handleWhatsAppClick}
-                  className="w-full h-11 md:h-14 text-base md:text-lg bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl shadow-md transition-all hover:scale-[1.02]"
+                  className="w-full h-11 md:h-14 text-base md:text-lg rounded-xl shadow-md transition-all hover:scale-[1.02]"
                 >
                   <MessageSquare className="w-4 h-4 md:w-6 md:h-6 mr-2" />
                   📲 Falar no WhatsApp
@@ -503,7 +503,7 @@ const Redirect = () => {
                     {profile.cidade && (
                       <div className="mb-4">
                         <h3 className="text-sm font-semibold text-slate-900 mb-2">📍 Localização</h3>
-                        <span className="inline-block bg-emerald-50 text-emerald-700 text-xs font-medium px-3 py-1 rounded-full">
+                        <span className="inline-block bg-primary/10 text-primary text-xs font-medium px-3 py-1 rounded-full">
                           {profile.cidade}
                         </span>
                       </div>
@@ -513,7 +513,7 @@ const Redirect = () => {
                         <h3 className="text-sm font-semibold text-slate-900 mb-2">🏘️ Áreas de Atuação</h3>
                         <div className="flex flex-wrap gap-2">
                           {profile.areas_atuacao.map((area: string, idx: number) => (
-                            <span key={idx} className="inline-block bg-emerald-50 text-emerald-700 text-xs font-medium px-3 py-1 rounded-full">
+                            <span key={idx} className="inline-block bg-primary/10 text-primary text-xs font-medium px-3 py-1 rounded-full">
                               {area}
                             </span>
                           ))}

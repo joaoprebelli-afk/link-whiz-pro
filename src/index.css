@@ -17,8 +17,10 @@ All colors MUST be HSL.
     --popover: 222 47% 9%;
     --popover-foreground: 210 40% 98%;
 
-    --primary: 142 76% 48%;
-    --primary-foreground: 222 47% 7%;
+    --primary: 162 100% 24%;
+    --primary-foreground: 0 0% 100%;
+    --primary-hover: 162 100% 31%;
+    --primary-light: 162 100% 39%;
 
     --secondary: 217 33% 17%;
     --secondary-foreground: 210 40% 98%;
@@ -26,20 +28,20 @@ All colors MUST be HSL.
     --muted: 217 33% 17%;
     --muted-foreground: 215 20% 65%;
 
-    --accent: 142 76% 48%;
-    --accent-foreground: 222 47% 7%;
+    --accent: 162 100% 24%;
+    --accent-foreground: 0 0% 100%;
 
     --destructive: 0 63% 31%;
     --destructive-foreground: 210 40% 98%;
 
     --border: 217 33% 17%;
     --input: 217 33% 17%;
-    --ring: 142 76% 48%;
+    --ring: 162 100% 24%;
 
     --radius: 0.75rem;
 
-    --gradient-hero: linear-gradient(135deg, hsl(142 76% 48% / 0.1), hsl(142 76% 48% / 0.05));
-    --shadow-glow: 0 0 40px hsl(142 76% 48% / 0.15);
+    --gradient-hero: linear-gradient(135deg, hsl(162 100% 24% / 0.1), hsl(162 100% 24% / 0.05));
+    --shadow-glow: 0 0 40px hsl(162 100% 24% / 0.2);
     --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   }
 }

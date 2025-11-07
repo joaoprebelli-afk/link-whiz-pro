@@ -138,7 +138,7 @@ export const ImovelPatrocinado = ({ imovel, corretorPhone, slug, alias, utmSourc
             {/* Informações */}
             <div className="p-4 sm:p-6 space-y-4 bg-white w-full">
               <div>
-                <p className="text-xs text-[#00ff7f] font-bold uppercase tracking-wider mb-1">
+                <p className="text-xs text-primary font-bold uppercase tracking-wider mb-1">
                   {imovel.tipo}
                 </p>
                 <h3 className="font-bold text-gray-900 text-lg sm:text-xl line-clamp-2">
@@ -163,37 +163,37 @@ export const ImovelPatrocinado = ({ imovel, corretorPhone, slug, alias, utmSourc
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 py-3 border-t border-b">
                   {imovel.quartos && (
                     <div className="flex items-center gap-2">
-                      <Bed className="w-4 h-4 text-[#00ff7f]" />
+                      <Bed className="w-4 h-4 text-primary" />
                       <span className="text-xs sm:text-sm text-gray-700">{imovel.quartos} quartos</span>
                     </div>
                   )}
                   {imovel.banheiros && (
                     <div className="flex items-center gap-2">
-                      <Bath className="w-4 h-4 text-[#00ff7f]" />
+                      <Bath className="w-4 h-4 text-primary" />
                       <span className="text-xs sm:text-sm text-gray-700">{imovel.banheiros} banheiros</span>
                     </div>
                   )}
                   {imovel.metragem && (
                     <div className="flex items-center gap-2">
-                      <Maximize2 className="w-4 h-4 text-[#00ff7f]" />
+                      <Maximize2 className="w-4 h-4 text-primary" />
                       <span className="text-xs sm:text-sm text-gray-700">{imovel.metragem} m²</span>
                     </div>
                   )}
                   {imovel.andar && (
                     <div className="flex items-center gap-2">
-                      <Building2 className="w-4 h-4 text-[#00ff7f]" />
+                      <Building2 className="w-4 h-4 text-primary" />
                       <span className="text-xs sm:text-sm text-gray-700">{imovel.andar}</span>
                     </div>
                   )}
                   {imovel.vagas !== null && imovel.vagas !== undefined && (
                     <div className="flex items-center gap-2">
-                      <Car className="w-4 h-4 text-[#00ff7f]" />
+                      <Car className="w-4 h-4 text-primary" />
                       <span className="text-xs sm:text-sm text-gray-700">{imovel.vagas} vaga{imovel.vagas !== 1 ? 's' : ''}</span>
                     </div>
                   )}
                   {imovel.mobilia && (
                     <div className="flex items-center gap-2">
-                      <Armchair className="w-4 h-4 text-[#00ff7f]" />
+                      <Armchair className="w-4 h-4 text-primary" />
                       <span className="text-xs sm:text-sm text-gray-700">{imovel.mobilia}</span>
                     </div>
                   )}
@@ -205,13 +205,13 @@ export const ImovelPatrocinado = ({ imovel, corretorPhone, slug, alias, utmSourc
                 <div className="space-y-2 bg-gray-50 p-3 rounded-lg">
                   {imovel.walk_score && (
                     <div className="flex items-center gap-2">
-                      <TrendingUp className="w-4 h-4 text-[#00ff7f]" />
+                      <TrendingUp className="w-4 h-4 text-primary" />
                       <span className="text-xs sm:text-sm text-gray-700">Walk Score: {imovel.walk_score}/100</span>
                     </div>
                   )}
                   {imovel.transporte_proximo && (
                     <div className="flex items-center gap-2">
-                      <Train className="w-4 h-4 text-[#00ff7f]" />
+                      <Train className="w-4 h-4 text-primary" />
                       <span className="text-xs sm:text-sm text-gray-700">{imovel.transporte_proximo}</span>
                     </div>
                   )}
@@ -221,14 +221,14 @@ export const ImovelPatrocinado = ({ imovel, corretorPhone, slug, alias, utmSourc
               {/* Preço e botão */}
               <div className="space-y-3 pt-2">
                 <div>
-                  <p className="text-2xl sm:text-3xl font-bold text-[#00ff7f]">
+                  <p className="text-2xl sm:text-3xl font-bold text-primary">
                     {formatPrice(imovel.preco)}
                   </p>
                 </div>
 
                 <Button
                   onClick={handleWhatsAppClick}
-                  className="w-full bg-[#00b37e] hover:bg-[#008a67] text-white h-11 md:h-12 text-sm md:text-base rounded-xl shadow-md transition-all hover:shadow-lg duration-300"
+                  className="w-full h-11 md:h-12 text-sm md:text-base rounded-xl shadow-md hover:shadow-lg"
                 >
                   <MessageSquare className="w-4 h-4 md:w-5 md:h-5 mr-2" />
                   <span className="hidden sm:inline">💬 Falar sobre este imóvel</span>
