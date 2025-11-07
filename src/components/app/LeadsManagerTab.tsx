@@ -7,12 +7,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, Loader2, Pencil, Trash2, Phone, MapPin, MessageCircle } from "lucide-react";
+import { Plus, Loader2, Pencil, Trash2, Phone, MapPin, MessageCircle, FileText } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
-import { format } from "date-fns";
+import { format, isPast, isToday } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { z } from "zod";
+import { LeadNotesModal } from "./LeadNotesModal";
 
 // Zod validation schema
 const leadSchema = z.object({
@@ -64,6 +65,8 @@ export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
   const [whatsappModalOpen, setWhatsappModalOpen] = useState(false);
   const [selectedLead, setSelectedLead] = useState<Lead | null>(null);
   const [whatsappMessage, setWhatsappMessage] = useState("");
+  const [notesModalOpen, setNotesModalOpen] = useState(false);
+  const [notesLead, setNotesLead] = useState<Lead | null>(null);
   const [formData, setFormData] = useState({
     nome: "",
     telefone: "",
@@ -73,7 +76,8 @@ export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
     observacoes: "",
     budget: "",
     valor_entrada: "",
-    financiamento_aprovado: false
+    financiamento_aprovado: false,
+    next_follow_up: ""
   });
 
   useEffect(() => {
@@ -166,7 +170,8 @@ export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
             observacoes: formData.observacoes || null,
             budget: formData.budget ? parseFloat(formData.budget) : null,
             valor_entrada: formData.valor_entrada ? parseFloat(formData.valor_entrada) : null,
-            financiamento_aprovado: formData.financiamento_aprovado
+            financiamento_aprovado: formData.financiamento_aprovado,
+            next_follow_up: formData.next_follow_up || null
           })
           .eq('id', editingLead.id);
 
@@ -190,7 +195,8 @@ export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
             observacoes: formData.observacoes || null,
             budget: formData.budget ? parseFloat(formData.budget) : null,
             valor_entrada: formData.valor_entrada ? parseFloat(formData.valor_entrada) : null,
-            financiamento_aprovado: formData.financiamento_aprovado
+            financiamento_aprovado: formData.financiamento_aprovado,
+            next_follow_up: formData.next_follow_up || null
           });
 
         if (error) throw error;
@@ -217,7 +223,8 @@ export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
       observacoes: lead.observacoes || "",
       budget: lead.budget?.toString() || "",
       valor_entrada: lead.valor_entrada?.toString() || "",
-      financiamento_aprovado: lead.financiamento_aprovado
+      financiamento_aprovado: lead.financiamento_aprovado,
+      next_follow_up: (lead as any).next_follow_up ? new Date((lead as any).next_follow_up).toISOString().slice(0, 16) : ""
     });
     setIsDialogOpen(true);
   };
@@ -250,7 +257,8 @@ export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
       observacoes: "",
       budget: "",
       valor_entrada: "",
-      financiamento_aprovado: false
+      financiamento_aprovado: false,
+      next_follow_up: ""
     });
     setEditingLead(null);
   };
@@ -272,7 +280,7 @@ export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
     setWhatsappModalOpen(true);
   };
 
-  const handleSendWhatsApp = () => {
+  const handleSendWhatsApp = async () => {
     if (!selectedLead) return;
     
     let phone = selectedLead.telefone.replace(/\D/g, '');
@@ -280,10 +288,20 @@ export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
       phone = '55' + phone;
     }
     
-    const encodedMessage = encodeURIComponent(whatsappMessage);
+    const { data: { user } } = await supabase.auth.getUser();
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('full_name')
+      .eq('id', user?.id || '')
+      .maybeSingle();
+    
+    const corretorNome = profile?.full_name || 'corretor';
+    const defaultMessage = `Oi ${selectedLead.nome}, tudo bem? Sou o corretor ${corretorNome} da ImobiZap.\nRecebi seu contato e posso te ajudar a encontrar o imóvel ideal!`;
+    
+    const encodedMessage = encodeURIComponent(whatsappMessage || defaultMessage);
     window.open(`https://wa.me/${phone}?text=${encodedMessage}`, '_blank');
     setWhatsappModalOpen(false);
-    toast.success("✅ Mensagem enviada!");
+    toast.success(`Conversa iniciada com ${selectedLead.nome} no WhatsApp!`);
   };
 
   const getLeadCounts = () => {
@@ -296,6 +314,18 @@ export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
 
   const leadCounts = getLeadCounts();
   const isLeadInactive = (status: string) => status === 'Vendido' || status === 'Perdido';
+  
+  const getFollowUpBadge = (date: string | null) => {
+    if (!date) return null;
+    const followUpDate = new Date(date);
+    if (isPast(followUpDate) && !isToday(followUpDate)) {
+      return <Badge variant="destructive" className="text-xs">🔴 Atrasado</Badge>;
+    }
+    if (isToday(followUpDate)) {
+      return <Badge variant="outline" className="bg-yellow-500/10 text-yellow-700 border-yellow-500/20 text-xs">🟡 Hoje</Badge>;
+    }
+    return <Badge variant="outline" className="bg-green-500/10 text-green-700 border-green-500/20 text-xs">🟢 Agendado</Badge>;
+  };
 
   if (loading) {
     return (
@@ -306,7 +336,14 @@ export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4" data-leads-section>
+      <LeadNotesModal
+        isOpen={notesModalOpen}
+        onClose={() => setNotesModalOpen(false)}
+        leadName={notesLead?.nome || ""}
+        notes={notesLead?.observacoes || null}
+      />
+      
       {/* Lead Counts */}
       <div className="bg-card rounded-lg p-4 border">
         <h3 className="text-sm font-medium mb-3">📊 Resumo de Leads</h3>
@@ -370,13 +407,37 @@ export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
                     <span>{lead.origem}</span>
                   </div>
                 )}
+                {(lead as any).next_follow_up && (
+                  <div className="flex items-center gap-2 mt-2">
+                    {getFollowUpBadge((lead as any).next_follow_up)}
+                    <span className="text-xs text-muted-foreground">
+                      {format(new Date((lead as any).next_follow_up), "dd/MM 'às' HH:mm", { locale: ptBR })}
+                    </span>
+                  </div>
+                )}
               </div>
-                <Badge 
-                  variant="outline" 
-                  className={statusColors[lead.status as keyof typeof statusColors] || ''}
-                >
-                  {lead.status}
-                </Badge>
+                <div className="flex flex-col gap-2 items-end">
+                  <Badge 
+                    variant="outline" 
+                    className={statusColors[lead.status as keyof typeof statusColors] || ''}
+                  >
+                    {lead.status}
+                  </Badge>
+                  {lead.observacoes && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => {
+                        setNotesLead(lead);
+                        setNotesModalOpen(true);
+                      }}
+                      className="h-7 gap-1 text-xs"
+                    >
+                      <FileText className="w-3 h-3" />
+                      Notas
+                    </Button>
+                  )}
+                </div>
               </div>
               
               <div className="flex justify-between items-center mt-3 pt-3 border-t">
@@ -568,16 +629,29 @@ export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
               </div>
             </div>
 
-            <div>
-              <Label htmlFor="observacoes">Observações</Label>
-              <Textarea
-                id="observacoes"
-                value={formData.observacoes}
-                onChange={(e) => setFormData({ ...formData, observacoes: e.target.value })}
-                placeholder="Notas sobre o cliente"
-                rows={3}
-              />
-            </div>
+                <div>
+                  <Label htmlFor="observacoes">Observações</Label>
+                  <Textarea
+                    id="observacoes"
+                    value={formData.observacoes}
+                    onChange={(e) => setFormData({ ...formData, observacoes: e.target.value })}
+                    placeholder="Notas sobre o cliente"
+                    rows={3}
+                  />
+                </div>
+
+                <div>
+                  <Label htmlFor="next_follow_up">📅 Próximo Contato</Label>
+                  <Input
+                    id="next_follow_up"
+                    type="datetime-local"
+                    value={formData.next_follow_up}
+                    onChange={(e) => setFormData({ ...formData, next_follow_up: e.target.value })}
+                  />
+                  <p className="text-xs text-muted-foreground mt-1">
+                    Defina uma data para o próximo contato com este lead
+                  </p>
+                </div>
 
             <div className="flex gap-2">
               <Button type="submit" className="flex-1">

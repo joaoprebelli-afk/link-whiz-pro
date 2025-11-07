@@ -12,7 +12,7 @@ import { Progress } from "@/components/ui/progress";
 import { LogOut, Eye, Edit, ChevronDown, ChevronUp, Star, Upload, Home, TrendingUp, Users, Award, Copy, Download, Share2, QrCode } from "lucide-react";
 import { BioEditor } from "@/components/app/BioEditor";
 import { ImoveisManager } from "@/components/app/ImoveisManager";
-import { LeadsManager } from "@/components/app/LeadsManager";
+import { LeadsManagerTab } from "@/components/app/LeadsManagerTab";
 import { MetricsTab } from "@/components/app/MetricsTab";
 import { RealTimeMetrics } from "@/components/app/RealTimeMetrics";
 import { QRCodeDownload } from "@/components/app/QRCodeDownload";
@@ -462,8 +462,8 @@ const AppPage = () => {
 
           </TabsContent>
 
-          <TabsContent value="leads">
-            {user && <LeadsManager userId={user.id} />}
+          <TabsContent value="leads" data-leads-section>
+            {user && <LeadsManagerTab userId={user.id} />}
           </TabsContent>
 
           <TabsContent value="metricas">

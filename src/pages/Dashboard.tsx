@@ -3,11 +3,12 @@ import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Loader2, ArrowLeft, MessageCircle, Eye, Download, FileDown, Users, UserCheck, UserX, ExternalLink, Star, CheckCircle, Diamond } from "lucide-react";
+import { Loader2, ArrowLeft, MessageCircle, Eye, Download, FileDown, Users, UserCheck, UserX, ExternalLink, Star, CheckCircle, Diamond, Plus } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 import { ImovelListItem } from "@/components/app/ImovelListItem";
 import { ReviewsManagerTab } from "@/components/app/ReviewsManagerTab";
 import { BadgeUpgradeCard } from "@/components/app/BadgeUpgradeCard";
+import { toast } from "sonner";
 
 interface AnalyticsData {
   slug: string;
@@ -295,6 +296,83 @@ const Dashboard = () => {
           </div>
         </div>
 
+        {/* Quick Actions */}
+        <div className="mb-6">
+          <Card className="shadow-sm rounded-xl">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">⚡ Ações Rápidas</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <Button
+                  size="lg"
+                  className="h-auto flex-col gap-3 py-6 bg-primary hover:bg-primary/90 shadow-sm hover:shadow-md transition-all"
+                  onClick={() => {
+                    const element = document.querySelector('[data-leads-section]');
+                    element?.scrollIntoView({ behavior: 'smooth' });
+                  }}
+                >
+                  <Plus className="w-6 h-6" />
+                  <div className="text-center">
+                    <div className="font-semibold">Novo Lead</div>
+                    <div className="text-xs opacity-90">Cadastrar cliente</div>
+                  </div>
+                </Button>
+                
+                <Button
+                  size="lg"
+                  variant="outline"
+                  className="h-auto flex-col gap-3 py-6 hover:bg-accent transition-all"
+                  onClick={() => {
+                    const element = document.querySelector('[data-reviews-section]');
+                    element?.scrollIntoView({ behavior: 'smooth' });
+                  }}
+                >
+                  <MessageCircle className="w-6 h-6" />
+                  <div className="text-center">
+                    <div className="font-semibold">Gerar Link de Depoimento</div>
+                    <div className="text-xs opacity-70">Solicitar avaliação</div>
+                  </div>
+                </Button>
+                
+                <Button
+                  size="lg"
+                  variant="outline"
+                  className="h-auto flex-col gap-3 py-6 hover:bg-accent transition-all"
+                  onClick={async () => {
+                    const profileUrl = `${window.location.origin}/${userSlug}`;
+                    const shareText = `Oi! Esse é meu perfil profissional no ImobiZap 👇\n${profileUrl}`;
+                    
+                    if (navigator.share) {
+                      try {
+                        await navigator.share({
+                          title: 'Meu Perfil ImobiZap',
+                          text: shareText,
+                        });
+                        toast.success("Perfil compartilhado!");
+                      } catch (err) {
+                        if ((err as Error).name !== 'AbortError') {
+                          navigator.clipboard.writeText(shareText);
+                          toast.success("Link copiado!");
+                        }
+                      }
+                    } else {
+                      navigator.clipboard.writeText(shareText);
+                      toast.success("Link copiado com sucesso!");
+                    }
+                  }}
+                >
+                  <ExternalLink className="w-6 h-6" />
+                  <div className="text-center">
+                    <div className="font-semibold">Compartilhar Perfil</div>
+                    <div className="text-xs opacity-70">Divulgar seu link</div>
+                  </div>
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
         {/* Aba Métricas - Gráficos Detalhados */}
         <div className="mb-6">
           <h2 className="text-2xl font-bold mb-6">📈 Métricas Detalhadas</h2>
@@ -509,7 +587,8 @@ const Dashboard = () => {
         )}
 
         {/* Depoimentos */}
-        <div className="mb-8">
+        {/* Testimonials Section */}
+        <div className="mb-8" data-reviews-section>
           <h2 className="text-2xl font-bold mb-6">⭐ Depoimentos</h2>
           <ReviewsManagerTab />
         </div>

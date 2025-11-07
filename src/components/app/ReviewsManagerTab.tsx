@@ -253,26 +253,54 @@ export const ReviewsManagerTab = () => {
                 </div>
                 <div className="flex gap-2">
                   <Button
-                    variant="ghost"
+                    variant="outline"
                     size="sm"
                     onClick={() => copyLink(link.token)}
                     disabled={link.used || isExpired}
-                    title="Copiar link"
+                    className="gap-1"
                   >
                     {copiedLink === link.token ? (
-                      <Check className="w-4 h-4 text-green-600" />
+                      <>
+                        <Check className="w-4 h-4 text-green-600" />
+                        Copiado
+                      </>
                     ) : (
-                      <Copy className="w-4 h-4" />
+                      <>
+                        <Copy className="w-4 h-4" />
+                        Copiar
+                      </>
                     )}
                   </Button>
                   <Button
-                    variant="ghost"
+                    variant="default"
                     size="sm"
-                    onClick={() => shareLink(link.token)}
+                    onClick={async () => {
+                      const reviewLink = `${window.location.origin}/review/${link.token}`;
+                      const shareText = `Oi! Você poderia deixar um depoimento sobre sua experiência comigo?\nLeva menos de 1 minuto ⭐ Obrigado! 👉 ${reviewLink}`;
+                      
+                      if (navigator.share) {
+                        try {
+                          await navigator.share({
+                            title: 'Deixe seu depoimento',
+                            text: shareText,
+                          });
+                          toast.success("Link compartilhado!");
+                        } catch (err) {
+                          if ((err as Error).name !== 'AbortError') {
+                            navigator.clipboard.writeText(shareText);
+                            toast.success("Link copiado!");
+                          }
+                        }
+                      } else {
+                        navigator.clipboard.writeText(shareText);
+                        toast.success("Link copiado! Cole em WhatsApp, Instagram ou e-mail.");
+                      }
+                    }}
                     disabled={link.used || isExpired}
-                    title="Compartilhar"
+                    className="gap-1"
                   >
                     <Share2 className="w-4 h-4" />
+                    Compartilhar
                   </Button>
                 </div>
               </div>
