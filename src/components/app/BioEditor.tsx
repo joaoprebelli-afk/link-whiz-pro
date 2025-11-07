@@ -305,8 +305,8 @@ const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
       if (photoFile) {
         sonnerToast.loading("⏳ Enviando foto...", { id: "photo-upload" });
         
-        const fileName = `${userId}-${Date.now()}.jpg`;
-        const filePath = `${fileName}`;
+        const timestamp = Date.now();
+        const filePath = `${userId}/avatar-${timestamp}.jpg`;
 
         let uploadBlob: Blob = photoFile;
         let contentType = photoFile.type || 'image/jpeg';
@@ -319,25 +319,31 @@ const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
           console.warn("Redimensionamento falhou, enviando arquivo original:", resizeErr);
         }
 
+        console.log('Uploading avatar to:', filePath, 'Type:', contentType, 'Size:', uploadBlob.size);
+
         const { error: uploadError } = await supabase.storage
           .from('avatars')
           .upload(filePath, uploadBlob, {
             contentType,
             upsert: true,
+            cacheControl: '3600'
           });
 
         if (uploadError) {
-          console.error("Error uploading photo:", uploadError);
-          sonnerToast.error("❌ Erro ao enviar imagem. Tente novamente.", { id: "photo-upload" });
+          console.error("Upload error details:", uploadError);
+          sonnerToast.error(`❌ Erro ao enviar imagem: ${uploadError.message}`, { id: "photo-upload" });
           setSaving(false);
           return; // Para aqui se o upload falhar
         }
+
+        console.log('Avatar upload successful');
 
         const { data: { publicUrl } } = supabase.storage
           .from('avatars')
           .getPublicUrl(filePath);
         
         photoUrl = publicUrl;
+        console.log('Avatar public URL:', publicUrl);
         sonnerToast.success("✅ Foto atualizada com sucesso!", { id: "photo-upload" });
       }
       // Normalizar URLs de redes sociais antes de salvar
