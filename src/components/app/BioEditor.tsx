@@ -553,7 +553,6 @@ const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
                   <Input
                     type="file"
                     accept="image/jpeg,image/png,image/webp,image/heic,image/heif"
-                    capture="environment"
                     onChange={handlePhotoChange}
                     disabled={isPlanFree}
                     className="hidden"

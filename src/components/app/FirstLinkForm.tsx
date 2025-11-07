@@ -247,31 +247,49 @@ const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
 
       // Upload photo if provided
       if (photoFile) {
+        let uploadBlob: Blob;
+        let contentType = 'image/jpeg';
         try {
-          const resizedBlob = await resizeImage(photoFile);
-          const fileExt = 'jpg';
-          const fileName = `${userId}/${Date.now()}.${fileExt}`;
-          
-          const { data: uploadData, error: uploadError } = await supabase.storage
-            .from('avatars')
-            .upload(fileName, resizedBlob, {
-              contentType: 'image/jpeg',
-              upsert: true
-            });
+          // Tenta redimensionar antes do upload (melhor para Safari/iOS)
+          uploadBlob = await resizeImage(photoFile);
+          contentType = 'image/jpeg';
+        } catch (resizeErr) {
+          console.warn('Resize failed, using original file for upload:', resizeErr);
+          uploadBlob = photoFile;
+          contentType = photoFile.type || 'image/jpeg';
+        }
 
-          if (uploadError) {
-            console.error('Upload error:', uploadError);
-            toast.warning(`⚠️ Foto não carregou: ${uploadError.message}. Usamos uma padrão.`);
-          } else if (uploadData) {
-            const { data: { publicUrl } } = supabase.storage
-              .from('avatars')
-              .getPublicUrl(uploadData.path);
-            photoUrl = publicUrl;
-            console.log('Photo uploaded successfully:', photoUrl);
-          }
-        } catch (photoError: any) {
-          console.error('Photo processing error:', photoError);
-          toast.warning(`⚠️ Erro ao processar foto: ${photoError?.message || 'Erro desconhecido'}. Usamos uma padrão.`);
+        const fileExt = 'jpg';
+        const fileName = `${userId}/${Date.now()}.${fileExt}`;
+
+        // Primeiro upload (pode ser blob redimensionado ou arquivo original)
+        let { data: uploadData, error: uploadError } = await supabase.storage
+          .from('avatars')
+          .upload(fileName, uploadBlob, {
+            contentType,
+            upsert: true
+          });
+
+        // Fallback: se deu erro ao subir o redimensionado, tenta o arquivo original
+        if (uploadError && uploadBlob !== photoFile) {
+          console.warn('Upload resized blob failed, retrying with original file');
+          ({ data: uploadData, error: uploadError } = await supabase.storage
+            .from('avatars')
+            .upload(fileName, photoFile, {
+              contentType: photoFile.type || 'image/jpeg',
+              upsert: true
+            }));
+        }
+
+        if (uploadError) {
+          console.error('Upload error:', uploadError);
+          toast.warning(`⚠️ Foto não carregou: ${uploadError.message}. Usamos uma padrão.`);
+        } else if (uploadData) {
+          const { data: { publicUrl } } = supabase.storage
+            .from('avatars')
+            .getPublicUrl(uploadData.path);
+          photoUrl = publicUrl;
+          console.log('Photo uploaded successfully:', photoUrl);
         }
       }
 
