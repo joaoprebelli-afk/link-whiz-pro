@@ -125,7 +125,7 @@ export const ReviewsManagerTab = () => {
     const link = `${window.location.origin}/review/${token}`;
     navigator.clipboard.writeText(link);
     setCopiedLink(token);
-    toast.success("Link copiado!");
+    toast.success("✅ Link copiado com sucesso!");
     setTimeout(() => setCopiedLink(null), 2000);
   };
 
@@ -221,16 +221,16 @@ export const ReviewsManagerTab = () => {
         </div>
 
         {/* Links List */}
-        <div className="space-y-2">
+        <div className="space-y-3">
           {links.slice(0, 5).map((link) => {
             const isExpired = new Date(link.expires_at) < new Date();
             return (
               <div
                 key={link.id}
-                className="flex items-center justify-between p-3 bg-slate-50 rounded-lg"
+                className="flex flex-col gap-3 p-3 bg-slate-50 rounded-lg"
               >
-                <div className="flex-1">
-                  <div className="flex items-center gap-2">
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
                     <span
                       className={`text-xs px-2 py-1 rounded ${
                         link.used
@@ -247,17 +247,17 @@ export const ReviewsManagerTab = () => {
                       Expira: {new Date(link.expires_at).toLocaleDateString()}
                     </span>
                   </div>
-                  <p className="text-xs text-slate-400 mt-1 font-mono truncate">
+                  <p className="text-[0.85rem] text-emerald-600 dark:text-emerald-400 mt-2 font-mono overflow-hidden text-ellipsis whitespace-nowrap max-w-full">
                     {window.location.origin}/review/{link.token}
                   </p>
                 </div>
-                <div className="flex gap-2">
+                <div className="flex gap-2 justify-center">
                   <Button
                     variant="outline"
                     size="sm"
                     onClick={() => copyLink(link.token)}
                     disabled={link.used || isExpired}
-                    className="gap-1"
+                    className="gap-1 flex-1 sm:flex-none"
                   >
                     {copiedLink === link.token ? (
                       <>
@@ -297,7 +297,7 @@ export const ReviewsManagerTab = () => {
                       }
                     }}
                     disabled={link.used || isExpired}
-                    className="gap-1"
+                    className="gap-1 flex-1 sm:flex-none"
                   >
                     <Share2 className="w-4 h-4" />
                     Compartilhar
