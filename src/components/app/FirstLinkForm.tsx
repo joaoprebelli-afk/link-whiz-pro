@@ -110,30 +110,40 @@ export const FirstLinkForm = ({ userId, userEmail, userName, onSuccess }: FirstL
       reader.onload = (e) => {
         const img = new Image();
         img.onload = () => {
-          const canvas = document.createElement('canvas');
-          const ctx = canvas.getContext('2d');
-          if (!ctx) {
-            reject(new Error('Canvas context not available'));
-            return;
-          }
-
-          // Resize to 500x500
-          canvas.width = 500;
-          canvas.height = 500;
-
-          // Draw image centered and cropped
-          const size = Math.min(img.width, img.height);
-          const x = (img.width - size) / 2;
-          const y = (img.height - size) / 2;
-          ctx.drawImage(img, x, y, size, size, 0, 0, 500, 500);
-
-          canvas.toBlob((blob) => {
-            if (blob) {
-              resolve(blob);
-            } else {
-              reject(new Error('Failed to create blob'));
+          try {
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            if (!ctx) {
+              reject(new Error('Canvas context not available'));
+              return;
             }
-          }, 'image/jpeg', 0.85);
+
+            // Resize to 500x500
+            canvas.width = 500;
+            canvas.height = 500;
+
+            // Draw image centered and cropped
+            const size = Math.min(img.width, img.height);
+            const x = (img.width - size) / 2;
+            const y = (img.height - size) / 2;
+            ctx.drawImage(img, x, y, size, size, 0, 0, 500, 500);
+
+            // Use toDataURL instead of toBlob for better iOS/Safari compatibility
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+            
+            // Convert data URL to blob
+            const byteString = atob(dataUrl.split(',')[1]);
+            const mimeString = dataUrl.split(',')[0].split(':')[1].split(';')[0];
+            const ab = new ArrayBuffer(byteString.length);
+            const ia = new Uint8Array(ab);
+            for (let i = 0; i < byteString.length; i++) {
+              ia[i] = byteString.charCodeAt(i);
+            }
+            const blob = new Blob([ab], { type: mimeString });
+            resolve(blob);
+          } catch (error) {
+            reject(error);
+          }
         };
         img.onerror = () => reject(new Error('Failed to load image'));
         img.src = e.target?.result as string;

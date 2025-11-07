@@ -174,19 +174,80 @@ export const BioEditor = ({ userId, userPlan }: BioEditorProps) => {
     }
   };
 
-  const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const resizeImage = (file: File): Promise<Blob> => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            if (!ctx) {
+              reject(new Error('Canvas context not available'));
+              return;
+            }
+
+            // Resize to 500x500
+            canvas.width = 500;
+            canvas.height = 500;
+
+            // Draw image centered and cropped
+            const size = Math.min(img.width, img.height);
+            const x = (img.width - size) / 2;
+            const y = (img.height - size) / 2;
+            ctx.drawImage(img, x, y, size, size, 0, 0, 500, 500);
+
+            // Use toDataURL instead of toBlob for better iOS/Safari compatibility
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+            
+            // Convert data URL to blob
+            const byteString = atob(dataUrl.split(',')[1]);
+            const mimeString = dataUrl.split(',')[0].split(':')[1].split(';')[0];
+            const ab = new ArrayBuffer(byteString.length);
+            const ia = new Uint8Array(ab);
+            for (let i = 0; i < byteString.length; i++) {
+              ia[i] = byteString.charCodeAt(i);
+            }
+            const blob = new Blob([ab], { type: mimeString });
+            resolve(blob);
+          } catch (error) {
+            reject(error);
+          }
+        };
+        img.onerror = () => reject(new Error('Failed to load image'));
+        img.src = e.target?.result as string;
+      };
+      reader.onerror = () => reject(new Error('Failed to read file'));
+      reader.readAsDataURL(file);
+    });
+  };
+
+  const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      if (file.size > 5 * 1024 * 1024) {
-        sonnerToast.error("Foto muito grande! Máximo 5MB");
+      if (file.size > 10 * 1024 * 1024) {
+        sonnerToast.error("Foto muito grande! Máximo 10MB");
         return;
       }
-      setPhotoFile(file);
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setPhotoPreview(reader.result as string);
-      };
-      reader.readAsDataURL(file);
+
+      try {
+        // Resize image before preview
+        const resizedBlob = await resizeImage(file);
+        const resizedFile = new File([resizedBlob], file.name, { type: 'image/jpeg' });
+        
+        setPhotoFile(resizedFile);
+        
+        // Create preview
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          setPhotoPreview(reader.result as string);
+        };
+        reader.readAsDataURL(resizedFile);
+      } catch (error) {
+        console.error("Erro ao processar imagem:", error);
+        sonnerToast.error("Erro ao processar imagem. Tente outra foto.");
+      }
     }
   };
 
@@ -211,22 +272,30 @@ export const BioEditor = ({ userId, userPlan }: BioEditorProps) => {
 
       // Upload new photo if provided
       if (photoFile) {
-        const fileExt = photoFile.name.split('.').pop();
-        const fileName = `${userId}-${Date.now()}.${fileExt}`;
-        const filePath = `${fileName}`;
+        try {
+          const resizedBlob = await resizeImage(photoFile);
+          const fileName = `${userId}-${Date.now()}.jpg`;
+          const filePath = `${fileName}`;
 
-        const { error: uploadError } = await supabase.storage
-          .from('avatars')
-          .upload(filePath, photoFile);
-
-        if (uploadError) {
-          console.error("Error uploading photo:", uploadError);
-          sonnerToast.error("Erro ao fazer upload da foto");
-        } else {
-          const { data: { publicUrl } } = supabase.storage
+          const { error: uploadError } = await supabase.storage
             .from('avatars')
-            .getPublicUrl(filePath);
-          photoUrl = publicUrl;
+            .upload(filePath, resizedBlob, {
+              contentType: 'image/jpeg',
+              upsert: true
+            });
+
+          if (uploadError) {
+            console.error("Error uploading photo:", uploadError);
+            sonnerToast.error("Erro ao fazer upload da foto");
+          } else {
+            const { data: { publicUrl } } = supabase.storage
+              .from('avatars')
+              .getPublicUrl(filePath);
+            photoUrl = publicUrl;
+          }
+        } catch (photoError: any) {
+          console.error("Erro ao processar foto:", photoError);
+          sonnerToast.error("Erro ao processar foto. Tente novamente.");
         }
       }
       // Normalizar URLs de redes sociais antes de salvar
