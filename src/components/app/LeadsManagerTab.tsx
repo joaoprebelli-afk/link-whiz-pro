@@ -315,7 +315,9 @@ export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
   const isLeadInactive = (status: string) => status === 'Vendido' || status === 'Perdido';
   
   const getFollowUpBadge = (date: string | null) => {
-    if (!date) return null;
+    if (!date) {
+      return <Badge variant="outline" className="bg-gray-500/10 text-gray-700 border-gray-500/20 text-xs">⚪️ Sem próximo contato definido</Badge>;
+    }
     const followUpDate = new Date(date);
     if (isPast(followUpDate) && !isToday(followUpDate)) {
       return <Badge variant="destructive" className="text-xs">🔴 Atrasado</Badge>;
@@ -323,7 +325,7 @@ export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
     if (isToday(followUpDate)) {
       return <Badge variant="outline" className="bg-yellow-500/10 text-yellow-700 border-yellow-500/20 text-xs">🟡 Hoje</Badge>;
     }
-    return <Badge variant="outline" className="bg-green-500/10 text-green-700 border-green-500/20 text-xs">🟢 Agendado</Badge>;
+    return <Badge variant="outline" className="bg-green-500/10 text-green-700 border-green-500/20 text-xs">🟢 Enviar próxima mensagem em</Badge>;
   };
 
   if (loading) {
@@ -406,14 +408,14 @@ export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
                     <span>{lead.origem}</span>
                   </div>
                 )}
-                {(lead as any).next_follow_up && (
-                  <div className="flex items-center gap-2 mt-2">
-                    {getFollowUpBadge((lead as any).next_follow_up)}
+                <div className="flex items-center gap-2 mt-2">
+                  {getFollowUpBadge((lead as any).next_follow_up)}
+                  {(lead as any).next_follow_up && (
                     <span className="text-xs text-muted-foreground">
                       {format(new Date((lead as any).next_follow_up), "dd/MM 'às' HH:mm", { locale: ptBR })}
                     </span>
-                  </div>
-                )}
+                  )}
+                </div>
               </div>
                 <div className="flex flex-col gap-2 items-end">
                   <Badge 
@@ -673,7 +675,7 @@ export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
                 placeholder="dd/mm/aaaa, hh:mm"
               />
               <p className="text-xs text-muted-foreground mt-1">
-                Defina uma data para o próximo follow-up
+                Defina aqui o melhor dia e hora para enviar a próxima mensagem ou fazer o próximo contato com o cliente.
               </p>
             </div>
 
