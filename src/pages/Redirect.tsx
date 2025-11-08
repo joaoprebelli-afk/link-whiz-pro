@@ -316,9 +316,11 @@ const Redirect = () => {
 
             {/* Profile Photo Overlay + Reviews à direita */}
             <div className="absolute -bottom-16 left-0 right-0 px-4">
-              <div className="max-w-4xl mx-auto flex items-end justify-center md:justify-between">
-                {/* Espaçador invisível no mobile para centralizar foto */}
-                <div className="hidden md:block flex-1"></div>
+              <div className={`max-w-4xl mx-auto flex items-end ${reviewsAverage !== null && reviewsCount > 0 ? 'justify-center md:justify-between' : 'justify-center'}`}>
+                {/* Espaçador invisível no desktop para centralizar foto quando não há reviews */}
+                {reviewsAverage !== null && reviewsCount > 0 && (
+                  <div className="hidden md:block flex-1"></div>
+                )}
                 
                 {/* Foto de Perfil */}
                 <div className="relative flex-shrink-0">

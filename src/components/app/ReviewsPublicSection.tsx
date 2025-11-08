@@ -45,13 +45,13 @@ export const ReviewsPublicSection = ({ slug }: ReviewsPublicSectionProps) => {
       const profileId = linkData[0].profile_id;
       console.log("✅ [ReviewsPublicSection] Profile ID found:", profileId);
 
-      // Get approved reviews - with detailed logging
-      console.log("🔎 [ReviewsPublicSection] Querying reviews with:", { corretor_id: profileId, approved: true });
+      // Get approved reviews - with detailed logging and multiple ID fallbacks
+      console.log("🔎 [ReviewsPublicSection] Querying reviews for profile:", profileId);
       
       const { data: reviewsData, error: reviewsError } = await supabase
         .from("reviews")
         .select("*")
-        .eq("corretor_id", profileId)
+        .or(`corretor_id.eq.${profileId},profile_id.eq.${profileId}`)
         .eq("approved", true)
         .order("submitted_at", { ascending: false });
 
