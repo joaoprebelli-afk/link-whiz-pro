@@ -20,28 +20,34 @@ export const ReviewsPublicSection = ({ slug }: ReviewsPublicSectionProps) => {
 
   const loadReviews = async () => {
     try {
+      console.log("🔍 [ReviewsPublicSection] Starting loadReviews for slug:", slug);
+      
       // Get profile_id from RPC
       const { data: linkData, error: linkError } = await supabase.rpc('get_public_link_and_profile', {
         slug_text: slug,
         alias_text: null
       });
 
+      console.log("📡 [ReviewsPublicSection] RPC response:", { linkData, linkError });
+
       if (linkError) {
-        console.error("Error fetching link data:", linkError);
+        console.error("❌ [ReviewsPublicSection] Error fetching link data:", linkError);
         setLoading(false);
         return;
       }
 
       if (!linkData || linkData.length === 0) {
-        console.log("No link data found for slug:", slug);
+        console.log("⚠️ [ReviewsPublicSection] No link data found for slug:", slug);
         setLoading(false);
         return;
       }
 
       const profileId = linkData[0].profile_id;
-      console.log("Profile ID found:", profileId);
+      console.log("✅ [ReviewsPublicSection] Profile ID found:", profileId);
 
-      // Get approved reviews
+      // Get approved reviews - with detailed logging
+      console.log("🔎 [ReviewsPublicSection] Querying reviews with:", { corretor_id: profileId, approved: true });
+      
       const { data: reviewsData, error: reviewsError } = await supabase
         .from("reviews")
         .select("*")
@@ -49,21 +55,27 @@ export const ReviewsPublicSection = ({ slug }: ReviewsPublicSectionProps) => {
         .eq("approved", true)
         .order("submitted_at", { ascending: false });
 
+      console.log("📊 [ReviewsPublicSection] Reviews query result:", { 
+        reviewsData, 
+        reviewsError,
+        count: reviewsData?.length || 0 
+      });
+
       if (reviewsError) {
-        console.error("Error fetching reviews:", reviewsError);
+        console.error("❌ [ReviewsPublicSection] Error fetching reviews:", reviewsError);
       } else if (reviewsData && reviewsData.length > 0) {
-        console.log("Reviews found:", reviewsData.length);
+        console.log("✅ [ReviewsPublicSection] Reviews found:", reviewsData.length, reviewsData);
         setReviews(reviewsData);
         const avg =
           reviewsData.reduce((acc, r) => acc + r.rating, 0) / reviewsData.length;
         setAverageRating(avg);
       } else {
-        console.log("No reviews found for profile:", profileId);
+        console.log("⚠️ [ReviewsPublicSection] No reviews found for profile:", profileId);
       }
 
       setLoading(false);
     } catch (error) {
-      console.error("Unexpected error loading reviews:", error);
+      console.error("💥 [ReviewsPublicSection] Unexpected error loading reviews:", error);
       setLoading(false);
     }
   };
