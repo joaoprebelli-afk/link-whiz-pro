@@ -19,59 +19,84 @@ export const ReviewsPublicSection = ({ slug }: ReviewsPublicSectionProps) => {
   }, [slug]);
 
   const loadReviews = async () => {
-    // Get profile_id from RPC
-    const { data: linkData } = await supabase.rpc('get_public_link_and_profile', {
-      slug_text: slug,
-      alias_text: null
-    });
+    try {
+      // Get profile_id from RPC
+      const { data: linkData, error: linkError } = await supabase.rpc('get_public_link_and_profile', {
+        slug_text: slug,
+        alias_text: null
+      });
 
-    if (!linkData || linkData.length === 0) {
+      if (linkError) {
+        console.error("Error fetching link data:", linkError);
+        setLoading(false);
+        return;
+      }
+
+      if (!linkData || linkData.length === 0) {
+        console.log("No link data found for slug:", slug);
+        setLoading(false);
+        return;
+      }
+
+      const profileId = linkData[0].profile_id;
+      console.log("Profile ID found:", profileId);
+
+      // Get approved reviews
+      const { data: reviewsData, error: reviewsError } = await supabase
+        .from("reviews")
+        .select("*")
+        .eq("corretor_id", profileId)
+        .eq("approved", true)
+        .order("submitted_at", { ascending: false });
+
+      if (reviewsError) {
+        console.error("Error fetching reviews:", reviewsError);
+      } else if (reviewsData && reviewsData.length > 0) {
+        console.log("Reviews found:", reviewsData.length);
+        setReviews(reviewsData);
+        const avg =
+          reviewsData.reduce((acc, r) => acc + r.rating, 0) / reviewsData.length;
+        setAverageRating(avg);
+      } else {
+        console.log("No reviews found for profile:", profileId);
+      }
+
       setLoading(false);
-      return;
+    } catch (error) {
+      console.error("Unexpected error loading reviews:", error);
+      setLoading(false);
     }
-
-    const profileId = linkData[0].profile_id;
-
-    // Get approved reviews
-    const { data: reviewsData } = await supabase
-      .from("reviews")
-      .select("*")
-      .eq("corretor_id", profileId)
-      .eq("approved", true)
-      .order("submitted_at", { ascending: false });
-
-    if (reviewsData && reviewsData.length > 0) {
-      setReviews(reviewsData);
-      const avg =
-        reviewsData.reduce((acc, r) => acc + r.rating, 0) / reviewsData.length;
-      setAverageRating(avg);
-    }
-
-    setLoading(false);
   };
 
   const loadClientPhotos = async () => {
-    // Get profile_id from RPC
-    const { data: linkData } = await supabase.rpc('get_public_link_and_profile', {
-      slug_text: slug,
-      alias_text: null
-    });
+    try {
+      // Get profile_id from RPC
+      const { data: linkData, error: linkError } = await supabase.rpc('get_public_link_and_profile', {
+        slug_text: slug,
+        alias_text: null
+      });
 
-    if (!linkData || linkData.length === 0) return;
+      if (linkError || !linkData || linkData.length === 0) return;
 
-    const profileId = linkData[0].profile_id;
+      const profileId = linkData[0].profile_id;
 
-    // Get active client photos
-    const { data: photosData } = await supabase
-      .from("client_photos")
-      .select("*")
-      .eq("corretor_id", profileId)
-      .eq("is_active", true)
-      .order("display_order", { ascending: true })
-      .limit(3);
+      // Get active client photos
+      const { data: photosData, error: photosError } = await supabase
+        .from("client_photos")
+        .select("*")
+        .eq("corretor_id", profileId)
+        .eq("is_active", true)
+        .order("display_order", { ascending: true })
+        .limit(3);
 
-    if (photosData) {
-      setClientPhotos(photosData);
+      if (photosError) {
+        console.error("Error fetching client photos:", photosError);
+      } else if (photosData) {
+        console.log("Client photos found:", photosData.length);
+        setClientPhotos(photosData);
+      }
+    } catch (error) {
+      console.error("Unexpected error loading client photos:", error);
     }
   };
 
