@@ -1,6 +1,7 @@
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { MessageSquare, MapPin, Home, Star } from "lucide-react";
+import { MessageSquare, MapPin, Home, Star, Camera } from "lucide-react";
 import { trackWhatsAppClick, getUtmSource, openExternalLink } from "@/lib/analyticsUtils";
 import {
   Carousel,
@@ -9,6 +10,7 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "@/components/ui/carousel";
+import { ImageGalleryLightbox } from "./ImageGalleryLightbox";
 
 interface Imovel {
   id: string;
@@ -30,6 +32,10 @@ interface ImoveisPublicosProps {
 }
 
 export const ImoveisPublicos = ({ imoveis, corretorPhone, slug, alias, utmSource }: ImoveisPublicosProps) => {
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [selectedImovel, setSelectedImovel] = useState<Imovel | null>(null);
+  const [selectedImageIndex, setSelectedImageIndex] = useState(0);
+
   const formatPrice = (price: number) => {
     return new Intl.NumberFormat('pt-BR', {
       style: 'currency',
@@ -37,6 +43,12 @@ export const ImoveisPublicos = ({ imoveis, corretorPhone, slug, alias, utmSource
       minimumFractionDigits: 0,
       maximumFractionDigits: 0
     }).format(price);
+  };
+
+  const openLightbox = (imovel: Imovel, imageIndex: number = 0) => {
+    setSelectedImovel(imovel);
+    setSelectedImageIndex(imageIndex);
+    setLightboxOpen(true);
   };
 
   const handleWhatsAppClick = async (imovel: Imovel) => {
@@ -95,31 +107,50 @@ export const ImoveisPublicos = ({ imoveis, corretorPhone, slug, alias, utmSource
             )}
             <CardContent className="p-0">
               <div className="flex flex-col">
-                {/* Carrossel de fotos com proporção 16:9 */}
-                <div className="w-full bg-gray-100 relative overflow-hidden group mb-3">
+                {/* Carrossel de fotos */}
+                <div className="w-full bg-gray-100 relative overflow-hidden group mb-3 cursor-pointer">
                   {imovel.fotos && imovel.fotos.length > 0 ? (
-                    <Carousel className="w-full">
-                      <CarouselContent>
-                        {imovel.fotos.map((foto, index) => (
-                          <CarouselItem key={index}>
-                            <div className="w-full" style={{ aspectRatio: '16/9' }}>
-                              <img
-                                src={foto}
-                                alt={`${imovel.titulo} - Foto ${index + 1}`}
-                                className="w-full h-full object-cover rounded-t-xl transition-transform duration-300 group-hover:scale-105"
-                                loading="lazy"
-                              />
-                            </div>
-                          </CarouselItem>
-                        ))}
-                      </CarouselContent>
+                    <>
+                      <Carousel className="w-full" onClick={() => openLightbox(imovel, 0)}>
+                        <CarouselContent>
+                          {imovel.fotos.map((foto, index) => (
+                            <CarouselItem key={index}>
+                              <div className="w-full relative" style={{ aspectRatio: '16/9' }}>
+                                <img
+                                  src={foto}
+                                  alt={`${imovel.titulo} - Foto ${index + 1}`}
+                                  className="w-full h-full object-contain bg-gray-900 rounded-t-xl transition-transform duration-300 group-hover:scale-105"
+                                  loading="lazy"
+                                />
+                                {/* Overlay de ver mais */}
+                                <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-all duration-300 flex items-center justify-center">
+                                  <div className="opacity-0 group-hover:opacity-100 transition-opacity bg-white/90 px-4 py-2 rounded-full">
+                                    <p className="text-sm font-semibold text-gray-900">🔍 Ver fotos</p>
+                                  </div>
+                                </div>
+                              </div>
+                            </CarouselItem>
+                          ))}
+                        </CarouselContent>
+                        {imovel.fotos.length > 1 && (
+                          <>
+                            <CarouselPrevious className="left-2" />
+                            <CarouselNext className="right-2" />
+                          </>
+                        )}
+                      </Carousel>
+                      
+                      {/* Botão "Ver todas as fotos" */}
                       {imovel.fotos.length > 1 && (
-                        <>
-                          <CarouselPrevious className="left-2" />
-                          <CarouselNext className="right-2" />
-                        </>
+                        <button
+                          onClick={() => openLightbox(imovel, 0)}
+                          className="absolute bottom-4 right-4 bg-white/95 hover:bg-white text-gray-900 px-3 py-1.5 rounded-full text-xs font-semibold shadow-md flex items-center gap-1.5 transition-all z-10"
+                        >
+                          <Camera className="w-3 h-3" />
+                          Ver todas ({imovel.fotos.length})
+                        </button>
                       )}
-                    </Carousel>
+                    </>
                   ) : (
                     <div className="w-full flex items-center justify-center" style={{ aspectRatio: '16/9' }}>
                       <Home className="w-16 h-16 text-gray-400" />
@@ -167,6 +198,23 @@ export const ImoveisPublicos = ({ imoveis, corretorPhone, slug, alias, utmSource
             );
           })}
         </div>
+      )}
+
+      {/* Lightbox de galeria */}
+      {selectedImovel && (
+        <ImageGalleryLightbox
+          images={selectedImovel.fotos}
+          isOpen={lightboxOpen}
+          onClose={() => setLightboxOpen(false)}
+          initialIndex={selectedImageIndex}
+          imovelData={{
+            titulo: selectedImovel.titulo,
+            tipo: selectedImovel.tipo,
+            preco: formatPrice(selectedImovel.preco),
+            localizacao: [selectedImovel.bairro, selectedImovel.cidade].filter(Boolean).join(', '),
+            onWhatsAppClick: () => handleWhatsAppClick(selectedImovel),
+          }}
+        />
       )}
     </div>
   );
