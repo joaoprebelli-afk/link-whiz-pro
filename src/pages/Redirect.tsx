@@ -21,6 +21,7 @@ import {
   getUtmSource, 
   openExternalLink 
 } from "@/lib/analyticsUtils";
+import { getTermosGenero } from "@/lib/genderUtils";
 
 const Redirect = () => {
   const { slug } = useParams();
@@ -102,7 +103,7 @@ const Redirect = () => {
           slug: linkInfo.slug
         });
 
-        // Set profile data with new fields including profile_id
+        // Set profile data with new fields including profile_id and gender
         setProfile({
           id: linkInfo.profile_id,
           full_name: linkInfo.full_name,
@@ -110,6 +111,7 @@ const Redirect = () => {
           cidade: linkInfo.cidade,
           plan: linkInfo.plan,
           creci: linkInfo.creci,
+          gender: linkInfo.gender || null,
           areas_atuacao: linkInfo.areas_atuacao,
           segmentos: linkInfo.segmentos,
           bio_text: linkInfo.bio_text,
@@ -508,11 +510,11 @@ const Redirect = () => {
               </div>
             </div>
 
-            {/* Seção "Sobre o Corretor" */}
+            {/* Seção "Sobre o Corretor" - Gender aware */}
             {profile && (
               <div className="bg-white rounded-2xl shadow-md p-5 md:p-8 border border-gray-100 animate-fade-in hover:shadow-lg transition-shadow">
                 <h2 className="text-2xl font-playfair font-semibold text-slate-900 mb-6 flex items-center gap-2">
-                  🧭 Sobre o Corretor
+                  🧭 Sobre {getTermosGenero(profile.gender).artigoDemonstrativo} {getTermosGenero(profile.gender).profissaoCapitalizado}
                 </h2>
                 
                 <div className="space-y-5">
