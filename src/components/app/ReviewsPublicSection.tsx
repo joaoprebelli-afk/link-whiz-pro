@@ -12,6 +12,7 @@ export const ReviewsPublicSection = ({ slug }: ReviewsPublicSectionProps) => {
   const [averageRating, setAverageRating] = useState(0);
   const [loading, setLoading] = useState(true);
   const [clientPhotos, setClientPhotos] = useState<any[]>([]);
+  const [realtorGender, setRealtorGender] = useState<"M" | "F" | null>(null);
 
   useEffect(() => {
     loadReviews();
@@ -44,6 +45,17 @@ export const ReviewsPublicSection = ({ slug }: ReviewsPublicSectionProps) => {
 
       const profileId = linkData[0].profile_id;
       console.log("✅ [ReviewsPublicSection] Profile ID found:", profileId);
+
+      // Get realtor's gender
+      const { data: profileData } = await supabase
+        .from("profiles")
+        .select("gender")
+        .eq("id", profileId)
+        .maybeSingle();
+      
+      if (profileData?.gender) {
+        setRealtorGender(profileData.gender as "M" | "F");
+      }
 
       // Get approved reviews
       console.log("🔎 [ReviewsPublicSection] Querying reviews for profile:", profileId);
@@ -114,83 +126,142 @@ export const ReviewsPublicSection = ({ slug }: ReviewsPublicSectionProps) => {
 
   if (loading || (reviews.length === 0 && clientPhotos.length === 0)) return null;
 
+  const getRecommendationText = () => {
+    if (averageRating >= 4.8) {
+      return `Mais de 95% dos clientes recomendam ${realtorGender === "F" ? "esta corretora" : "este corretor"}.`;
+    } else if (averageRating >= 4.5) {
+      return `Mais de 90% dos clientes recomendam ${realtorGender === "F" ? "esta corretora" : "este corretor"}.`;
+    } else if (averageRating >= 4.0) {
+      return `A maioria dos clientes recomenda ${realtorGender === "F" ? "esta corretora" : "este corretor"}.`;
+    } else if (averageRating >= 3.5) {
+      return `Metade dos clientes recomenda ${realtorGender === "F" ? "esta corretora" : "este corretor"}.`;
+    }
+    return null;
+  };
+
+  const recommendationText = getRecommendationText();
+
   return (
-    <div id="reviews" className="space-y-8 bg-[#E9FFF1] rounded-2xl shadow-inner p-6 md:p-8 mt-10">
+    <div id="reviews" className="space-y-8 mt-10">
       {/* Reviews List */}
       {reviews.length > 0 && (
-        <div className="bg-white rounded-2xl shadow-sm p-6 md:p-8 space-y-4">
-          <h2 className="text-2xl font-bold text-slate-900 text-center mb-6">
-            ⭐ Depoimentos de Clientes
-          </h2>
-          {reviews.slice(0, 5).map((review) => (
-            <Card
-              key={review.id}
-              className="p-6 bg-white space-y-3 shadow-md hover:shadow-lg transition-all duration-300 rounded-xl border border-gray-100"
-            >
-              <div className="flex items-start justify-between">
-                <div className="flex items-start gap-3">
-                  {/* Avatar placeholder */}
-                  <div className="w-10 h-10 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-600 font-semibold text-sm flex-shrink-0">
-                    {review.anonymous ? "?" : (review.reviewer_name?.charAt(0) || "C")}
-                  </div>
-                  <div className="space-y-1">
-                    <p className="font-semibold text-slate-900">
-                      {review.anonymous ? "Cliente Anônimo" : review.reviewer_name}
-                    </p>
-                    <div className="flex items-center gap-1">
-                      {[...Array(5)].map((_, i) => (
-                        <Star
-                          key={i}
-                          className={`w-4 h-4 ${
-                            i < review.rating
-                              ? "fill-yellow-400 text-yellow-400"
-                              : "text-slate-300"
-                          }`}
-                        />
-                      ))}
+        <div className="bg-white rounded-2xl shadow-md border border-[#E9F9EE] p-6 md:p-8 space-y-6">
+          {/* Header */}
+          <div className="text-center space-y-3">
+            <h2 className="text-[22px] font-semibold text-slate-900" style={{ fontFamily: 'Playfair Display, serif' }}>
+              ⭐ Depoimentos de Clientes
+            </h2>
+            {recommendationText && (
+              <p className="text-[14px] text-[#666]">
+                {recommendationText}
+              </p>
+            )}
+            <div className="flex items-center justify-center gap-2 text-slate-700">
+              <Star className="w-5 h-5 fill-yellow-400 text-yellow-400" />
+              <span className="font-semibold text-lg">
+                {averageRating.toFixed(1)}
+              </span>
+              <span className="text-sm text-slate-600">
+                – com base em {reviews.length} {reviews.length === 1 ? 'avaliação' : 'avaliações'}
+              </span>
+            </div>
+          </div>
+
+          {/* Reviews Cards */}
+          <div className="space-y-6">
+            {reviews.slice(0, 10).map((review, index) => (
+              <div
+                key={review.id}
+                className="animate-fade-in bg-white border border-[#E0E0E0] rounded-xl shadow-sm p-6 space-y-4"
+                style={{ animationDelay: `${index * 100}ms` }}
+              >
+                <div className="flex items-start justify-between">
+                  <div className="flex items-start gap-3">
+                    {/* Avatar with gradient */}
+                    <div 
+                      className="w-12 h-12 rounded-full flex items-center justify-center text-white font-semibold text-lg flex-shrink-0"
+                      style={{ background: 'linear-gradient(135deg, #00A86B 0%, #007A55 100%)' }}
+                    >
+                      {review.anonymous ? "?" : (review.reviewer_name?.charAt(0).toUpperCase() || "C")}
+                    </div>
+                    <div className="space-y-1 flex-1">
+                      <div className="flex items-center justify-between">
+                        <p className="font-bold text-slate-900">
+                          {review.anonymous ? "Cliente Anônimo" : review.reviewer_name}
+                        </p>
+                        <div className="flex items-center gap-1">
+                          {[...Array(5)].map((_, i) => (
+                            <Star
+                              key={i}
+                              className={`w-4 h-4 ${
+                                i < review.rating
+                                  ? "fill-yellow-400 text-yellow-400"
+                                  : "text-slate-300"
+                              }`}
+                            />
+                          ))}
+                        </div>
+                      </div>
+                      <span className="text-xs text-[#888]">
+                        {new Date(review.submitted_at).toLocaleDateString("pt-BR", {
+                          day: '2-digit',
+                          month: 'long',
+                          year: 'numeric'
+                        })}
+                      </span>
                     </div>
                   </div>
                 </div>
-                <span className="text-xs text-gray-400">
-                  {new Date(review.submitted_at).toLocaleDateString("pt-BR")}
-                </span>
+                
+                <p className="text-[15px] text-[#333] leading-[1.5]">
+                  {review.comment}
+                </p>
+                
+                {review.photo_url && (
+                  <img
+                    src={review.photo_url}
+                    alt="Foto do cliente"
+                    className="w-16 h-16 rounded-full object-cover border-2 border-[#E0E0E0]"
+                  />
+                )}
+                
+                {review.corretor_response && (
+                  <div className="bg-[#E9F9EE] rounded-lg p-3 border-l-[3px] border-[#00A86B]">
+                    <div className="flex items-center gap-2 mb-2">
+                      <span className="text-lg">💬</span>
+                      <p className="text-sm font-semibold text-slate-900">
+                        Resposta {realtorGender === "F" ? "da Corretora" : "do Corretor"}
+                      </p>
+                    </div>
+                    <p className="text-sm text-slate-700 leading-relaxed">
+                      {review.corretor_response}
+                    </p>
+                  </div>
+                )}
               </div>
-              <p className="text-slate-700 leading-relaxed">
-                <span className="text-gray-400 mr-1">"</span>
-                {review.comment}
-                <span className="text-gray-400 ml-1">"</span>
-              </p>
-              {review.photo_url && (
-                <img
-                  src={review.photo_url}
-                  alt="Foto do cliente"
-                  className="w-full h-64 object-cover rounded-lg"
-                />
-              )}
-              {review.corretor_response && (
-                <div className="mt-3 p-3 bg-emerald-50 dark:bg-emerald-950 rounded-md border border-emerald-200">
-                  <p className="text-sm font-medium text-emerald-700 dark:text-emerald-400 mb-1">
-                    Resposta do corretor:
-                  </p>
-                  <p className="text-sm text-gray-700 dark:text-gray-300">
-                    {review.corretor_response}
-                  </p>
-                </div>
-              )}
-            </Card>
-          ))}
+            ))}
+          </div>
+
+          {/* Footer Note */}
+          <p className="text-center text-xs text-slate-500 mt-6 pt-4 border-t border-slate-200">
+            Os depoimentos exibidos foram verificados e aprovados {realtorGender === "F" ? "pela corretora" : "pelo corretor"}.
+          </p>
         </div>
       )}
 
       {/* Photo Gallery - Fotos com Clientes (Direct Uploads) */}
       {clientPhotos.length > 0 && (
-        <div className="bg-white rounded-2xl shadow-md p-6 md:p-8 space-y-4 border border-gray-100">
-          <h3 className="text-xl font-bold text-slate-900 text-center">
+        <div className="bg-white rounded-2xl shadow-md border border-[#E9F9EE] p-6 md:p-8 space-y-4">
+          <h3 className="text-[22px] font-semibold text-slate-900 text-center" style={{ fontFamily: 'Playfair Display, serif' }}>
             📸 Fotos com Clientes
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {clientPhotos.map((photo) => (
-              <div key={photo.id} className="relative overflow-hidden rounded-xl shadow-lg group">
+            {clientPhotos.map((photo, index) => (
+              <div 
+                key={photo.id} 
+                className="relative overflow-hidden rounded-xl shadow-lg group animate-fade-in"
+                style={{ animationDelay: `${index * 100}ms` }}
+              >
                 <img
                   src={photo.photo_url}
                   alt={photo.client_name || "Cliente"}
