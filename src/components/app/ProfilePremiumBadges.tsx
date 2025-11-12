@@ -6,12 +6,14 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { getBadgeLabel, type Gender } from "@/lib/genderUtils";
 
 interface ProfilePremiumBadgesProps {
   plan?: string;
   creci?: string;
   reviewsCount?: number;
   reviewsAverage?: number;
+  gender?: Gender;
 }
 
 export const ProfilePremiumBadges = ({
@@ -19,6 +21,7 @@ export const ProfilePremiumBadges = ({
   creci,
   reviewsCount = 0,
   reviewsAverage = 0,
+  gender = null,
 }: ProfilePremiumBadgesProps) => {
   const badges = [];
 
@@ -27,31 +30,31 @@ export const ProfilePremiumBadges = ({
     ? plan.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
     : null;
 
-  // Plan badges
+  // Plan badges with gender-aware labels
   if (planNormalized === "autonomo") {
     badges.push({
       icon: <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />,
-      label: "Corretor em Destaque",
+      label: getBadgeLabel("destaque", gender),
       tooltip: "Plano Corretor Autônomo ativo",
       className: "bg-gradient-to-r from-yellow-400 to-yellow-500 text-white",
     });
   } else if (planNormalized === "profissional") {
     badges.push({
       icon: <Diamond className="w-4 h-4 fill-white text-white" />,
-      label: "Corretor Profissional",
+      label: getBadgeLabel("profissional", gender),
       tooltip: "Plano Profissional ativo",
       className: "bg-gradient-to-r from-purple-600 to-purple-700 text-white",
     });
   } else if (planNormalized === "premium") {
     badges.push({
       icon: <Crown className="w-4 h-4 fill-gold text-gold" />,
-      label: "Corretor Premium",
+      label: getBadgeLabel("vip", gender),
       tooltip: "Plano Premium ativo",
       className: "bg-gradient-to-r from-gold to-gold-light text-white",
     });
   }
 
-  // CRECI verified badge
+  // CRECI verified badge (neutral - no gender change)
   if (creci) {
     badges.push({
       icon: <Shield className="w-4 h-4 text-white" />,

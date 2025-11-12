@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Star } from "lucide-react";
 import { Card } from "@/components/ui/card";
+import { getTermosGenero, type Gender } from "@/lib/genderUtils";
 
 interface ReviewsPublicSectionProps {
   slug: string;
@@ -126,15 +127,17 @@ export const ReviewsPublicSection = ({ slug }: ReviewsPublicSectionProps) => {
 
   if (loading || (reviews.length === 0 && clientPhotos.length === 0)) return null;
 
+  const termos = getTermosGenero(realtorGender);
+
   const getRecommendationText = () => {
     if (averageRating >= 4.8) {
-      return `Mais de 95% dos clientes recomendam ${realtorGender === "F" ? "esta corretora" : "este corretor"}.`;
+      return `Mais de 95% dos clientes recomendam ${termos.artigoDemonstrativo} ${termos.profissao}.`;
     } else if (averageRating >= 4.5) {
-      return `Mais de 90% dos clientes recomendam ${realtorGender === "F" ? "esta corretora" : "este corretor"}.`;
+      return `Mais de 90% dos clientes recomendam ${termos.artigoDemonstrativo} ${termos.profissao}.`;
     } else if (averageRating >= 4.0) {
-      return `A maioria dos clientes recomenda ${realtorGender === "F" ? "esta corretora" : "este corretor"}.`;
+      return `A maioria dos clientes recomenda ${termos.artigoDemonstrativo} ${termos.profissao}.`;
     } else if (averageRating >= 3.5) {
-      return `Metade dos clientes recomenda ${realtorGender === "F" ? "esta corretora" : "este corretor"}.`;
+      return `Metade dos clientes recomenda ${termos.artigoDemonstrativo} ${termos.profissao}.`;
     }
     return null;
   };
@@ -230,7 +233,7 @@ export const ReviewsPublicSection = ({ slug }: ReviewsPublicSectionProps) => {
                     <div className="flex items-center gap-2 mb-2">
                       <span className="text-lg">💬</span>
                       <p className="text-sm font-semibold text-slate-900">
-                        Resposta {realtorGender === "F" ? "da Corretora" : "do Corretor"}
+                        Resposta {termos.doProfissional}
                       </p>
                     </div>
                     <p className="text-sm text-slate-700 leading-relaxed">
@@ -244,7 +247,7 @@ export const ReviewsPublicSection = ({ slug }: ReviewsPublicSectionProps) => {
 
           {/* Footer Note */}
           <p className="text-center text-xs text-slate-500 mt-6 pt-4 border-t border-slate-200">
-            Os depoimentos exibidos foram verificados e aprovados {realtorGender === "F" ? "pela corretora" : "pelo corretor"}.
+            Os depoimentos exibidos foram verificados e aprovados {termos.peloProfissional}.
           </p>
         </div>
       )}

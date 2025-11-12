@@ -449,6 +449,7 @@ const Redirect = () => {
                 creci={profile?.creci}
                 reviewsCount={reviewsCount}
                 reviewsAverage={reviewsAverage || 0}
+                gender={profile?.gender}
               />
 
               {/* Custom Badges */}

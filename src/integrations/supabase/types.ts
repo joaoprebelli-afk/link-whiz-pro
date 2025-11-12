@@ -703,6 +703,7 @@ export type Database = {
           cidade: string
           creci: string
           full_name: string
+          gender: string
           headline: string
           message: string
           phone_number: string
