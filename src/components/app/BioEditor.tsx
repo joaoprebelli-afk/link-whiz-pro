@@ -75,6 +75,7 @@ export const BioEditor = ({ userId, userPlan }: BioEditorProps) => {
   const [formData, setFormData] = useState({
     full_name: "",
     creci: "",
+    gender: null as "M" | "F" | null,
     cidade: "",
     estado: "",
     bio_text: "",
@@ -115,7 +116,7 @@ export const BioEditor = ({ userId, userPlan }: BioEditorProps) => {
     try {
       const { data, error } = await supabase
         .from('profiles')
-        .select('full_name, creci, cidade, bio_text, areas_atuacao, segmentos, redes, profile_photo')
+        .select('full_name, creci, gender, cidade, bio_text, areas_atuacao, segmentos, redes, profile_photo')
         .eq('id', userId)
         .single();
 
@@ -135,6 +136,7 @@ export const BioEditor = ({ userId, userPlan }: BioEditorProps) => {
         setFormData({
           full_name: data.full_name || "",
           creci: data.creci || "",
+          gender: (data.gender as "M" | "F" | null) || null,
           cidade: cidade,
           estado: estado,
           bio_text: data.bio_text || "",
@@ -380,6 +382,7 @@ const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
       const updateData: any = {
         full_name: formData.full_name.trim(),
         creci: formData.creci,
+        gender: formData.gender,
         cidade: cidadeCompleta,
         bio_text: formData.bio_text,
         areas_atuacao: finalAreas,
@@ -608,6 +611,70 @@ const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
                 placeholder="Ex: 12345-F/SP"
                 className="mt-1"
               />
+            </div>
+
+            {/* Gender Selector */}
+            <div>
+              <div className="flex items-center gap-2 mb-2">
+                <Label className="text-sm font-bold" style={{ fontSize: '15px' }}>Gênero</Label>
+                <Tooltip>
+                  <TooltipTrigger>
+                    <HelpCircle className="w-4 h-4 text-muted-foreground" />
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p className="text-xs max-w-xs">
+                      Usamos essa informação apenas para ajustar automaticamente palavras como 'corretor' ou 'corretora' no seu perfil público.
+                    </p>
+                  </TooltipContent>
+                </Tooltip>
+              </div>
+              <div className="flex gap-4">
+                <div className="flex items-center space-x-2">
+                  <input
+                    type="radio"
+                    id="gender-m"
+                    name="gender"
+                    value="M"
+                    checked={formData.gender === "M"}
+                    onChange={(e) => setFormData(prev => ({ ...prev, gender: e.target.value as "M" }))}
+                    disabled={isPlanFree}
+                    className="w-4 h-4 text-primary border-border focus:ring-2 focus:ring-primary"
+                  />
+                  <label htmlFor="gender-m" className="text-sm cursor-pointer">
+                    Masculino
+                  </label>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <input
+                    type="radio"
+                    id="gender-f"
+                    name="gender"
+                    value="F"
+                    checked={formData.gender === "F"}
+                    onChange={(e) => setFormData(prev => ({ ...prev, gender: e.target.value as "F" }))}
+                    disabled={isPlanFree}
+                    className="w-4 h-4 text-primary border-border focus:ring-2 focus:ring-primary"
+                  />
+                  <label htmlFor="gender-f" className="text-sm cursor-pointer">
+                    Feminino
+                  </label>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <input
+                    type="radio"
+                    id="gender-null"
+                    name="gender"
+                    value=""
+                    checked={formData.gender === null}
+                    onChange={() => setFormData(prev => ({ ...prev, gender: null }))}
+                    disabled={isPlanFree}
+                    className="w-4 h-4 text-primary border-border focus:ring-2 focus:ring-primary"
+                  />
+                  <label htmlFor="gender-null" className="text-sm cursor-pointer">
+                    Prefiro não informar
+                  </label>
+                </div>
+              </div>
             </div>
 
             <div className="grid grid-cols-2 gap-3">

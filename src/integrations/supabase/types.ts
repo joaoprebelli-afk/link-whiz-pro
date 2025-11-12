@@ -496,6 +496,7 @@ export type Database = {
           creci: string | null
           email: string
           full_name: string | null
+          gender: string | null
           headline: string | null
           id: string
           plan: string | null
@@ -527,6 +528,7 @@ export type Database = {
           creci?: string | null
           email: string
           full_name?: string | null
+          gender?: string | null
           headline?: string | null
           id: string
           plan?: string | null
@@ -558,6 +560,7 @@ export type Database = {
           creci?: string | null
           email?: string
           full_name?: string | null
+          gender?: string | null
           headline?: string | null
           id?: string
           plan?: string | null
