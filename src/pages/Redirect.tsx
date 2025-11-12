@@ -10,6 +10,8 @@ import { ReviewsSection } from "@/components/app/ReviewsSection";
 import { ReviewsPublicSection } from "@/components/app/ReviewsPublicSection";
 import { VideoModal } from "@/components/app/VideoModal";
 import { ProfileBadge } from "@/components/app/ProfileBadge";
+import { ProfilePremiumBadges } from "@/components/app/ProfilePremiumBadges";
+import { MobileFixedBar } from "@/components/app/MobileFixedBar";
 import { MessageSquare, Download, CheckCircle2, Video, Eye, Instagram, Facebook, Linkedin, Globe, Music, Star } from "lucide-react";
 import { Helmet } from "react-helmet";
 import { 
@@ -33,6 +35,7 @@ const Redirect = () => {
   const [showVideoModal, setShowVideoModal] = useState(false);
   const [reviewsAverage, setReviewsAverage] = useState<number | null>(null);
   const [reviewsCount, setReviewsCount] = useState(0);
+  const [isLightboxOpen, setIsLightboxOpen] = useState(false);
 
   // Slug from router params (alias not used here)
   const currentSlug = slug || null;
@@ -230,6 +233,11 @@ const Redirect = () => {
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
+  const scrollToProperties = () => {
+    const el = document.getElementById('outros-imoveis');
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen bg-white flex items-center justify-center">
@@ -385,7 +393,7 @@ const Redirect = () => {
           </div>
 
           {/* Main Content */}
-          <div className="px-4 md:px-6 space-y-6 pb-12">
+          <div className="px-4 md:px-6 space-y-6 pb-20 md:pb-12">
             {/* Reviews Card Mobile - Logo abaixo da foto */}
             {reviewsAverage !== null && reviewsCount > 0 && (
               <div className="md:hidden pt-20 flex justify-center">
@@ -417,27 +425,35 @@ const Redirect = () => {
 
             {/* Name, Headline, Badges */}
             <div className={`${reviewsAverage !== null && reviewsCount > 0 ? 'pt-6 md:pt-24 md:pt-20' : 'pt-24 md:pt-20'} text-center space-y-4`}>
-              <div className="space-y-2">
-                <h1 className="text-3xl md:text-4xl font-bold text-slate-900">
+              <div className="space-y-3 animate-fade-in">
+                <h1 className="text-3xl md:text-4xl font-playfair font-bold text-slate-900">
                   {profile?.full_name || 'Corretor(a)'}
                 </h1>
                 {profile?.headline && (
-                  <p className="text-lg text-slate-600 font-medium max-w-2xl mx-auto">
+                  <p className="text-lg text-slate-600 font-poppins font-medium max-w-2xl mx-auto">
                     {profile.headline}
                   </p>
                 )}
                 {profile?.cidade && (
-                  <p className="text-base text-slate-500 flex items-center justify-center gap-1">
+                  <p className="text-base text-slate-500 font-poppins flex items-center justify-center gap-1">
                     📍 {profile.cidade}
                   </p>
                 )}
               </div>
 
+              {/* Premium Badges */}
+              <ProfilePremiumBadges
+                plan={profile?.plan}
+                creci={profile?.creci}
+                reviewsCount={reviewsCount}
+                reviewsAverage={reviewsAverage || 0}
+              />
+
               {/* Custom Badges */}
               {profile?.badges && profile.badges.length > 0 && (
                 <div className="flex flex-wrap gap-2 justify-center items-center">
                   {profile.badges.map((badge: string, idx: number) => (
-                    <Badge key={idx} variant="secondary" className="px-3 py-1">
+                    <Badge key={idx} variant="secondary" className="px-3 py-1 font-poppins">
                       {badge}
                     </Badge>
                   ))}
@@ -454,11 +470,11 @@ const Redirect = () => {
             </div>
 
             {/* Action Buttons */}
-            <div className="space-y-2 md:space-y-3 max-w-md mx-auto">
+            <div className="space-y-2 md:space-y-3 max-w-md mx-auto animate-fade-in">
               {whatsappNumber && (
                 <Button
                   onClick={handleWhatsAppClick}
-                  className="w-full h-11 md:h-14 text-base md:text-lg rounded-xl shadow-md transition-all hover:scale-[1.02]"
+                  className="w-full h-11 md:h-14 text-base md:text-lg font-poppins font-semibold rounded-xl shadow-md transition-all hover:scale-[1.02] hover:shadow-xl"
                 >
                   <MessageSquare className="w-4 h-4 md:w-6 md:h-6 mr-2" />
                   📲 Falar no WhatsApp
@@ -494,8 +510,8 @@ const Redirect = () => {
 
             {/* Seção "Sobre o Corretor" */}
             {profile && (
-              <div className="bg-white rounded-2xl shadow-md p-5 md:p-8 border border-gray-100">
-                <h2 className="text-2xl font-semibold text-slate-900 mb-6 flex items-center gap-2">
+              <div className="bg-white rounded-2xl shadow-md p-5 md:p-8 border border-gray-100 animate-fade-in hover:shadow-lg transition-shadow">
+                <h2 className="text-2xl font-playfair font-semibold text-slate-900 mb-6 flex items-center gap-2">
                   🧭 Sobre o Corretor
                 </h2>
                 
@@ -582,26 +598,30 @@ const Redirect = () => {
 
             {/* Seção "Imóvel em Destaque" (primeiro) */}
             {imovelPatrocinado && (
-              <div className="bg-white rounded-2xl shadow-sm p-6 md:p-8">
-                <ImovelPatrocinado
-                  imovel={imovelPatrocinado}
-                  corretorPhone={whatsappNumber}
-                  slug={currentSlug}
-                  alias={currentAlias}
-                  utmSource={utmSource}
-                />
+              <div className="bg-white rounded-2xl shadow-sm p-6 md:p-8 animate-fade-in hover:shadow-lg transition-all group">
+                <div className="transition-transform group-hover:scale-[1.01]">
+                  <ImovelPatrocinado
+                    imovel={imovelPatrocinado}
+                    corretorPhone={whatsappNumber}
+                    slug={currentSlug}
+                    alias={currentAlias}
+                    utmSource={utmSource}
+                    onLightboxChange={setIsLightboxOpen}
+                  />
+                </div>
               </div>
             )}
 
             {/* Seção "Outros Imóveis" */}
             {imoveis.length > 1 && (
-              <div className="bg-white rounded-2xl shadow-sm p-6 md:p-8">
+              <div id="outros-imoveis" className="bg-white rounded-2xl shadow-sm p-6 md:p-8 animate-fade-in hover:shadow-lg transition-shadow scroll-mt-24">
                 <ImoveisPublicos
                   imoveis={imoveis.slice(1)}
                   corretorPhone={whatsappNumber}
                   slug={currentSlug}
                   alias={currentAlias}
                   utmSource={utmSource}
+                  onLightboxChange={setIsLightboxOpen}
                 />
               </div>
             )}
@@ -627,6 +647,13 @@ const Redirect = () => {
             realtorName={profile.full_name || 'Corretor(a)'}
           />
         )}
+
+        {/* Mobile Fixed Bar */}
+        <MobileFixedBar
+          onWhatsAppClick={handleWhatsAppClick}
+          onViewProperties={scrollToProperties}
+          isLightboxOpen={isLightboxOpen}
+        />
       </div>
     </>
   );

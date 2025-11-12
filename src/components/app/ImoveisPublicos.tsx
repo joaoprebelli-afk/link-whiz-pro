@@ -29,9 +29,10 @@ interface ImoveisPublicosProps {
   slug: string;
   alias?: string | null;
   utmSource?: string | null;
+  onLightboxChange?: (isOpen: boolean) => void;
 }
 
-export const ImoveisPublicos = ({ imoveis, corretorPhone, slug, alias, utmSource }: ImoveisPublicosProps) => {
+export const ImoveisPublicos = ({ imoveis, corretorPhone, slug, alias, utmSource, onLightboxChange }: ImoveisPublicosProps) => {
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [selectedImovel, setSelectedImovel] = useState<Imovel | null>(null);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
@@ -49,6 +50,7 @@ export const ImoveisPublicos = ({ imoveis, corretorPhone, slug, alias, utmSource
     setSelectedImovel(imovel);
     setSelectedImageIndex(imageIndex);
     setLightboxOpen(true);
+    onLightboxChange?.(true);
   };
 
   const handleWhatsAppClick = async (imovel: Imovel) => {
@@ -76,10 +78,10 @@ export const ImoveisPublicos = ({ imoveis, corretorPhone, slug, alias, utmSource
   return (
     <div className="space-y-6">
       <div className="text-center">
-        <h2 className="text-2xl font-bold text-gray-900 mb-2 flex items-center justify-center gap-2">
+        <h2 className="text-2xl font-playfair font-bold text-gray-900 mb-2 flex items-center justify-center gap-2">
           🏘️ Outros Imóveis
         </h2>
-        <p className="text-base text-gray-600">
+        <p className="text-base font-poppins text-gray-600">
           {sortedImoveis.length > 0 
             ? 'Confira mais oportunidades disponíveis' 
             : 'Nenhum outro imóvel ativo no momento'}
@@ -205,7 +207,10 @@ export const ImoveisPublicos = ({ imoveis, corretorPhone, slug, alias, utmSource
         <ImageGalleryLightbox
           images={selectedImovel.fotos}
           isOpen={lightboxOpen}
-          onClose={() => setLightboxOpen(false)}
+          onClose={() => {
+            setLightboxOpen(false);
+            onLightboxChange?.(false);
+          }}
           initialIndex={selectedImageIndex}
           imovelData={{
             titulo: selectedImovel.titulo,

@@ -21,6 +21,10 @@ All colors MUST be HSL.
     --primary-foreground: 0 0% 100%;
     --primary-hover: 162 100% 31%;
     --primary-light: 162 100% 39%;
+    
+    --gold: 45 80% 64%;
+    --gold-foreground: 0 0% 100%;
+    --gold-light: 45 90% 75%;
 
     --secondary: 217 33% 17%;
     --secondary-foreground: 210 40% 98%;

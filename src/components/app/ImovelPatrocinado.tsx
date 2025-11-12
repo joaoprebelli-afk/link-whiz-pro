@@ -37,9 +37,10 @@ interface ImovelPatrocinadoProps {
   slug: string;
   alias?: string | null;
   utmSource?: string | null;
+  onLightboxChange?: (isOpen: boolean) => void;
 }
 
-export const ImovelPatrocinado = ({ imovel, corretorPhone, slug, alias, utmSource }: ImovelPatrocinadoProps) => {
+export const ImovelPatrocinado = ({ imovel, corretorPhone, slug, alias, utmSource, onLightboxChange }: ImovelPatrocinadoProps) => {
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
 
@@ -55,6 +56,7 @@ export const ImovelPatrocinado = ({ imovel, corretorPhone, slug, alias, utmSourc
   const openLightbox = (imageIndex: number = 0) => {
     setSelectedImageIndex(imageIndex);
     setLightboxOpen(true);
+    onLightboxChange?.(true);
   };
 
   const handleWhatsAppClick = async () => {
@@ -78,16 +80,16 @@ export const ImovelPatrocinado = ({ imovel, corretorPhone, slug, alias, utmSourc
     return (
       <div className="space-y-4 w-full">
         <div className="text-center">
-          <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mb-2 flex items-center justify-center gap-2">
+          <h2 className="text-xl sm:text-2xl font-playfair font-bold text-gray-900 mb-2 flex items-center justify-center gap-2">
             ⭐ Imóvel em Destaque
           </h2>
-          <p className="text-sm sm:text-base text-gray-600">
+          <p className="text-sm sm:text-base font-poppins text-gray-600">
             Nenhum imóvel em destaque no momento
           </p>
         </div>
         <div className="text-center py-8 text-gray-500">
           <Home className="w-12 h-12 sm:w-16 sm:h-16 mx-auto mb-4 text-gray-300" />
-          <p className="text-xs sm:text-sm">Entre em contato pelo WhatsApp para conhecer as oportunidades disponíveis!</p>
+          <p className="text-xs sm:text-sm font-poppins">Entre em contato pelo WhatsApp para conhecer as oportunidades disponíveis!</p>
         </div>
       </div>
     );
@@ -96,10 +98,10 @@ export const ImovelPatrocinado = ({ imovel, corretorPhone, slug, alias, utmSourc
   return (
     <div className="space-y-6 w-full">
       <div className="text-center">
-        <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mb-2 flex items-center justify-center gap-2">
+        <h2 className="text-xl sm:text-2xl font-playfair font-bold text-gray-900 mb-2 flex items-center justify-center gap-2">
           ⭐ Imóvel em Destaque
         </h2>
-        <p className="text-sm sm:text-base text-gray-600">
+        <p className="text-sm sm:text-base font-poppins text-gray-600">
           Oportunidade em destaque
         </p>
       </div>
@@ -278,7 +280,10 @@ export const ImovelPatrocinado = ({ imovel, corretorPhone, slug, alias, utmSourc
         <ImageGalleryLightbox
           images={imovel.fotos}
           isOpen={lightboxOpen}
-          onClose={() => setLightboxOpen(false)}
+          onClose={() => {
+            setLightboxOpen(false);
+            onLightboxChange?.(false);
+          }}
           initialIndex={selectedImageIndex}
           imovelData={{
             titulo: imovel.titulo,

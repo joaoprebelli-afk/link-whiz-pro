@@ -1,0 +1,97 @@
+import { Star, Shield, Trophy, Diamond, Crown } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+
+interface ProfilePremiumBadgesProps {
+  plan?: string;
+  creci?: string;
+  reviewsCount?: number;
+  reviewsAverage?: number;
+}
+
+export const ProfilePremiumBadges = ({
+  plan,
+  creci,
+  reviewsCount = 0,
+  reviewsAverage = 0,
+}: ProfilePremiumBadgesProps) => {
+  const badges = [];
+
+  // Normalize plan name
+  const planNormalized = plan
+    ? plan.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+    : null;
+
+  // Plan badges
+  if (planNormalized === "autonomo") {
+    badges.push({
+      icon: <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />,
+      label: "Corretor em Destaque",
+      tooltip: "Plano Corretor Autônomo ativo",
+      className: "bg-gradient-to-r from-yellow-400 to-yellow-500 text-white",
+    });
+  } else if (planNormalized === "profissional") {
+    badges.push({
+      icon: <Diamond className="w-4 h-4 fill-white text-white" />,
+      label: "Corretor Profissional",
+      tooltip: "Plano Profissional ativo",
+      className: "bg-gradient-to-r from-purple-600 to-purple-700 text-white",
+    });
+  } else if (planNormalized === "premium") {
+    badges.push({
+      icon: <Crown className="w-4 h-4 fill-gold text-gold" />,
+      label: "Corretor Premium",
+      tooltip: "Plano Premium ativo",
+      className: "bg-gradient-to-r from-gold to-gold-light text-white",
+    });
+  }
+
+  // CRECI verified badge
+  if (creci) {
+    badges.push({
+      icon: <Shield className="w-4 h-4 text-white" />,
+      label: "CRECI Verificado",
+      tooltip: `CRECI ${creci} validado`,
+      className: "bg-gradient-to-r from-emerald-500 to-emerald-600 text-white",
+    });
+  }
+
+  // Top rated badge (>10 reviews with avg >4.5)
+  if (reviewsCount >= 10 && reviewsAverage >= 4.5) {
+    badges.push({
+      icon: <Trophy className="w-4 h-4 fill-yellow-400 text-yellow-400" />,
+      label: "Top Avaliado",
+      tooltip: `${reviewsCount} avaliações com média ${reviewsAverage.toFixed(1)}`,
+      className: "bg-gradient-to-r from-amber-500 to-amber-600 text-white",
+    });
+  }
+
+  if (badges.length === 0) return null;
+
+  return (
+    <TooltipProvider>
+      <div className="flex flex-wrap items-center justify-center gap-2 animate-fade-in">
+        {badges.map((badge, index) => (
+          <Tooltip key={index}>
+            <TooltipTrigger asChild>
+              <Badge
+                className={`${badge.className} shadow-lg transition-all hover:scale-105 cursor-help flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold`}
+              >
+                {badge.icon}
+                <span className="hidden sm:inline">{badge.label}</span>
+              </Badge>
+            </TooltipTrigger>
+            <TooltipContent>
+              <p>{badge.tooltip}</p>
+            </TooltipContent>
+          </Tooltip>
+        ))}
+      </div>
+    </TooltipProvider>
+  );
+};
