@@ -8,11 +8,12 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, HelpCircle, Upload, X, Instagram, Linkedin, Facebook } from "lucide-react";
+import { Loader2, HelpCircle, Upload, X, Instagram, Linkedin, Facebook, Sparkles } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { normalizeSocialLinks } from "@/lib/socialUtils";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { toast as sonnerToast } from "sonner";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 
 interface BioEditorProps {
   userId: string;
@@ -89,6 +90,8 @@ export const BioEditor = ({ userId, userPlan }: BioEditorProps) => {
   });
 
   const [refiningBio, setRefiningBio] = useState(false);
+  const [bioVersions, setBioVersions] = useState<{ profissional: string; humana: string } | null>(null);
+  const [showBioVersions, setShowBioVersions] = useState(false);
 
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState<string>("");
@@ -456,20 +459,42 @@ const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     setRefiningBio(true);
     try {
       const { data, error } = await supabase.functions.invoke('refine-bio', {
-        body: { bioText: formData.bio_text }
+        body: { 
+          bioText: formData.bio_text,
+          cidade: formData.cidade 
+        }
       });
 
       if (error) throw error;
 
-      if (data?.refinedBio) {
-        setFormData(prev => ({ ...prev, bio_text: data.refinedBio }));
-        sonnerToast.success("✨ Bio refinada com IA!");
+      if (data?.profissional && data?.humana) {
+        setBioVersions({
+          profissional: data.profissional,
+          humana: data.humana
+        });
+        setShowBioVersions(true);
+        sonnerToast.success("✨ Duas versões geradas com IA!");
       }
     } catch (error: any) {
       console.error("Erro ao refinar bio:", error);
       sonnerToast.error(error.message || "Erro ao refinar bio");
     } finally {
       setRefiningBio(false);
+    }
+  };
+
+  const useBioVersion = (version: 'profissional' | 'humana' | 'original') => {
+    if (version === 'original') {
+      setShowBioVersions(false);
+      setBioVersions(null);
+      return;
+    }
+    
+    if (bioVersions) {
+      setFormData(prev => ({ ...prev, bio_text: bioVersions[version] }));
+      setShowBioVersions(false);
+      setBioVersions(null);
+      sonnerToast.success(`Versão ${version} aplicada!`);
     }
   };
 
@@ -810,6 +835,78 @@ const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
             </p>
           </CardContent>
         </Card>
+
+        {/* Dialog de Versões da Bio */}
+        <Dialog open={showBioVersions} onOpenChange={setShowBioVersions}>
+          <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <Sparkles className="w-5 h-5 text-primary" />
+                Escolha sua versão preferida
+              </DialogTitle>
+              <DialogDescription>
+                A IA gerou duas versões da sua bio. Escolha a que mais combina com você ou mantenha a original.
+              </DialogDescription>
+            </DialogHeader>
+
+            <div className="grid md:grid-cols-2 gap-4 mt-4">
+              {/* Versão Profissional */}
+              <Card className="border-2 hover:border-primary/50 transition-colors">
+                <CardHeader className="pb-3">
+                  <CardTitle className="text-base font-semibold flex items-center gap-2">
+                    💼 Versão Profissional
+                  </CardTitle>
+                  <p className="text-xs text-muted-foreground">
+                    Tom confiante e formal, destaca autoridade e experiência
+                  </p>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  <div className="bg-muted/50 p-4 rounded-lg text-sm leading-relaxed min-h-[180px]">
+                    {bioVersions?.profissional}
+                  </div>
+                  <Button 
+                    onClick={() => useBioVersion('profissional')}
+                    className="w-full"
+                  >
+                    Usar esta versão
+                  </Button>
+                </CardContent>
+              </Card>
+
+              {/* Versão Humana */}
+              <Card className="border-2 hover:border-primary/50 transition-colors">
+                <CardHeader className="pb-3">
+                  <CardTitle className="text-base font-semibold flex items-center gap-2">
+                    ❤️ Versão Humana
+                  </CardTitle>
+                  <p className="text-xs text-muted-foreground">
+                    Tom empático e natural, mostra paixão e acolhimento
+                  </p>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  <div className="bg-muted/50 p-4 rounded-lg text-sm leading-relaxed min-h-[180px]">
+                    {bioVersions?.humana}
+                  </div>
+                  <Button 
+                    onClick={() => useBioVersion('humana')}
+                    className="w-full"
+                  >
+                    Usar esta versão
+                  </Button>
+                </CardContent>
+              </Card>
+            </div>
+
+            <div className="flex justify-center mt-4">
+              <Button 
+                variant="ghost" 
+                onClick={() => useBioVersion('original')}
+              >
+                Manter minha versão original
+              </Button>
+            </div>
+          </DialogContent>
+        </Dialog>
 
         {/* Redes Sociais */}
         <Card className="shadow-sm rounded-xl">

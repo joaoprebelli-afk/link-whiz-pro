@@ -11,7 +11,7 @@ serve(async (req) => {
   }
 
   try {
-    const { bioText } = await req.json();
+    const { bioText, cidade } = await req.json();
     
     if (!bioText || bioText.trim() === '') {
       return new Response(
@@ -25,6 +25,8 @@ serve(async (req) => {
       throw new Error("LOVABLE_API_KEY não configurada");
     }
 
+    const cidadeContext = cidade ? `A cidade onde atua é: ${cidade}` : "";
+
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
       headers: {
@@ -36,11 +38,32 @@ serve(async (req) => {
         messages: [
           {
             role: "system",
-            content: "Você é um especialista em marketing imobiliário. Refine textos de bio de corretores para serem profissionais, convincentes e atraentes. Mantenha o tom pessoal mas eleve a qualidade. Limite: 200 palavras."
+            content: `Você é um especialista em branding e posicionamento profissional para corretores de imóveis. 
+            
+Quando receber uma bio, reescreva-a em DUAS versões distintas:
+
+[VERSÃO PROFISSIONAL]
+Tom confiante e formal, mostrando autoridade e anos de experiência. Foque em resultados, ética e sucesso com clientes. ${cidadeContext ? "Mencione a cidade onde atua." : ""}
+
+[VERSÃO HUMANA]
+Tom empático e natural, mostrando paixão por ajudar pessoas a realizarem o sonho da casa própria. Linguagem inspiradora e acolhedora.
+
+REGRAS CRÍTICAS:
+- Não invente certificações, prêmios ou números
+- Não adicione informações que não existem no texto original
+- Use linguagem clara e direta
+- Máximo 150 palavras por versão
+- ${cidadeContext}
+
+Retorne no formato JSON:
+{
+  "profissional": "texto da versão profissional",
+  "humana": "texto da versão humana"
+}`
           },
           {
             role: "user",
-            content: `Refine esta bio de corretor de imóveis:\n\n${bioText}\n\nRetorne APENAS a bio refinada, sem explicações adicionais.`
+            content: `Reescreva esta bio de corretor:\n\n${bioText}`
           }
         ],
       }),
@@ -66,14 +89,28 @@ serve(async (req) => {
     }
 
     const data = await response.json();
-    const refinedBio = data.choices?.[0]?.message?.content?.trim();
+    const content = data.choices?.[0]?.message?.content?.trim();
 
-    if (!refinedBio) {
+    if (!content) {
       throw new Error("Resposta inválida da IA");
     }
 
+    // Parse JSON response
+    let parsedVersions;
+    try {
+      // Remove markdown code blocks if present
+      const cleanContent = content.replace(/```json\n?/g, '').replace(/```\n?/g, '');
+      parsedVersions = JSON.parse(cleanContent);
+    } catch (parseError) {
+      console.error("Erro ao parsear resposta:", content);
+      throw new Error("Formato de resposta inválido");
+    }
+
     return new Response(
-      JSON.stringify({ refinedBio }),
+      JSON.stringify({ 
+        profissional: parsedVersions.profissional,
+        humana: parsedVersions.humana
+      }),
       { headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   } catch (error: any) {
