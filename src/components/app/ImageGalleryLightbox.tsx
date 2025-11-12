@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { X, ChevronLeft, ChevronRight, MessageSquare, MapPin } from "lucide-react";
@@ -26,6 +26,14 @@ export const ImageGalleryLightbox = ({
   imovelData,
 }: ImageGalleryLightboxProps) => {
   const [currentIndex, setCurrentIndex] = useState(initialIndex);
+  const [scale, setScale] = useState(1);
+  const [lastDistance, setLastDistance] = useState(0);
+  const imageRef = useRef<HTMLDivElement>(null);
+
+  // Reset zoom when changing photos
+  useEffect(() => {
+    setScale(1);
+  }, [currentIndex]);
 
   const goToPrevious = () => {
     setCurrentIndex((prev) => (prev === 0 ? images.length - 1 : prev - 1));
@@ -39,6 +47,44 @@ export const ImageGalleryLightbox = ({
     if (e.key === "ArrowLeft") goToPrevious();
     if (e.key === "ArrowRight") goToNext();
     if (e.key === "Escape") onClose();
+  };
+
+  // Mouse wheel zoom
+  const handleWheel = (e: React.WheelEvent) => {
+    e.preventDefault();
+    const delta = e.deltaY > 0 ? -0.1 : 0.1;
+    setScale((prev) => Math.min(Math.max(1, prev + delta), 3));
+  };
+
+  // Touch pinch zoom
+  const handleTouchStart = (e: React.TouchEvent) => {
+    if (e.touches.length === 2) {
+      const distance = Math.hypot(
+        e.touches[0].pageX - e.touches[1].pageX,
+        e.touches[0].pageY - e.touches[1].pageY
+      );
+      setLastDistance(distance);
+    }
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    if (e.touches.length === 2) {
+      e.preventDefault();
+      const distance = Math.hypot(
+        e.touches[0].pageX - e.touches[1].pageX,
+        e.touches[0].pageY - e.touches[1].pageY
+      );
+      
+      if (lastDistance > 0) {
+        const delta = (distance - lastDistance) * 0.01;
+        setScale((prev) => Math.min(Math.max(1, prev + delta), 3));
+      }
+      setLastDistance(distance);
+    }
+  };
+
+  const handleTouchEnd = () => {
+    setLastDistance(0);
   };
 
   return (
@@ -64,12 +110,20 @@ export const ImageGalleryLightbox = ({
           </div>
 
           {/* Imagem principal */}
-          <div className="flex-1 flex items-center justify-center relative touch-pan-y">
+          <div 
+            ref={imageRef}
+            className="flex-1 flex items-center justify-center relative overflow-hidden touch-pan-y"
+            onWheel={handleWheel}
+            onTouchStart={handleTouchStart}
+            onTouchMove={handleTouchMove}
+            onTouchEnd={handleTouchEnd}
+          >
             <img
               src={images[currentIndex]}
               alt={`Foto ${currentIndex + 1}`}
-              className="max-w-full max-h-[70vh] w-auto h-auto object-contain select-none"
+              className="max-w-full max-h-[70vh] w-auto h-auto object-contain select-none transition-transform duration-200 ease-out"
               draggable={false}
+              style={{ transform: `scale(${scale})` }}
             />
 
             {/* Botões de navegação */}
