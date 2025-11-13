@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { BioSection } from "@/components/app/BioSection";
-import { ImoveisPublicos } from "@/components/app/ImoveisPublicos";
+import { OtherPropertiesCarousel } from "@/components/app/OtherPropertiesCarousel";
 import { ImovelPatrocinado } from "@/components/app/ImovelPatrocinado";
 import { ReviewsSection } from "@/components/app/ReviewsSection";
 import { ReviewsPublicSection } from "@/components/app/ReviewsPublicSection";
@@ -618,7 +618,7 @@ const Redirect = () => {
             {/* Seção "Outros Imóveis" */}
             {imoveis.length > 1 && (
               <div id="outros-imoveis" className="bg-white rounded-2xl shadow-sm p-6 md:p-8 animate-fade-in hover:shadow-lg transition-shadow scroll-mt-24">
-                <ImoveisPublicos
+                <OtherPropertiesCarousel
                   imoveis={imoveis.slice(1)}
                   corretorPhone={whatsappNumber}
                   slug={currentSlug}
