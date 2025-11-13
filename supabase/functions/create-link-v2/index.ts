@@ -28,6 +28,7 @@ interface CreateLinkRequest {
   full_name?: string;
   profissao?: string;
   photo_url?: string;
+  gender?: "M" | "F" | null;
 }
 
 Deno.serve(async (req) => {
@@ -101,7 +102,8 @@ Deno.serve(async (req) => {
       type,
       full_name,
       profissao,
-      photo_url 
+      photo_url,
+      gender
     } = body;
 
     // Normalize slug (convert spaces to hyphens)
@@ -145,6 +147,10 @@ Deno.serve(async (req) => {
       whatsapp_number,
       profissao: (profissao || "").trim()
     };
+
+    if (gender !== undefined) {
+      profileUpdateData.gender = gender;
+    }
 
     if (photo_url) {
       profileUpdateData.profile_photo = photo_url;

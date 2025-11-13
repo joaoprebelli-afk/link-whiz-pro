@@ -6,9 +6,10 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Loader2, Upload, X, CheckCircle2, XCircle } from "lucide-react";
+import { Loader2, Upload, X, CheckCircle2, XCircle, HelpCircle } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 // Zod validation schema
 const linkFormSchema = z.object({
@@ -47,6 +48,7 @@ export const FirstLinkForm = ({ userId, userEmail, userName, onSuccess }: FirstL
     email: userEmail,
     profissao: "",
     outra_profissao: "",
+    gender: null as "M" | "F" | null,
     message: "Olá! Estou interessado em saber mais sobre seus imóveis."
   });
 
@@ -327,7 +329,8 @@ const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
           type: "primary",
           full_name: formData.full_name,
           profissao: finalProfissao,
-          photo_url: photoUrl
+          photo_url: photoUrl,
+          gender: formData.gender
         },
       });
 
@@ -367,26 +370,27 @@ const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
   const slugAvailable = !slugExists && formData.slug.length >= 3;
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Crie seu Link Profissional</CardTitle>
-        <CardDescription>
-          Preencha os dados abaixo para criar seu perfil no ImobiZap
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {/* Nome Completo */}
-          <div className="space-y-2">
-            <Label htmlFor="full_name">Nome Completo *</Label>
-            <Input
-              id="full_name"
-              value={formData.full_name}
-              onChange={(e) => setFormData({ ...formData, full_name: e.target.value })}
-              placeholder="João da Silva"
-              required
-            />
-          </div>
+    <TooltipProvider>
+      <Card>
+        <CardHeader>
+          <CardTitle>Crie seu Link Profissional</CardTitle>
+          <CardDescription>
+            Preencha os dados abaixo para criar seu perfil no ImobiZap
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={handleSubmit} className="space-y-4">
+            {/* Nome Completo */}
+            <div className="space-y-2">
+              <Label htmlFor="full_name">Nome Completo *</Label>
+              <Input
+                id="full_name"
+                value={formData.full_name}
+                onChange={(e) => setFormData({ ...formData, full_name: e.target.value })}
+                placeholder="João da Silva"
+                required
+              />
+            </div>
 
           {/* Link Personalizado */}
           <div className="space-y-2">
@@ -466,6 +470,67 @@ const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
             <p className="text-xs text-muted-foreground">
               Recomendado: foto quadrada, máximo 10MB
             </p>
+          </div>
+
+          {/* Gênero */}
+          <div className="space-y-2">
+            <div className="flex items-center gap-2">
+              <Label className="text-sm">Gênero</Label>
+              <Tooltip>
+                <TooltipTrigger>
+                  <HelpCircle className="w-4 h-4 text-muted-foreground" />
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p className="text-xs max-w-xs">
+                    Usado para ajustar automaticamente palavras como 'corretor' ou 'corretora' no seu perfil.
+                  </p>
+                </TooltipContent>
+              </Tooltip>
+            </div>
+            <div className="flex gap-4">
+              <div className="flex items-center space-x-2">
+                <input
+                  type="radio"
+                  id="gender-m"
+                  name="gender"
+                  value="M"
+                  checked={formData.gender === "M"}
+                  onChange={(e) => setFormData({ ...formData, gender: e.target.value as "M" })}
+                  className="w-4 h-4 text-primary border-border focus:ring-2 focus:ring-primary"
+                />
+                <label htmlFor="gender-m" className="text-sm cursor-pointer">
+                  Masculino
+                </label>
+              </div>
+              <div className="flex items-center space-x-2">
+                <input
+                  type="radio"
+                  id="gender-f"
+                  name="gender"
+                  value="F"
+                  checked={formData.gender === "F"}
+                  onChange={(e) => setFormData({ ...formData, gender: e.target.value as "F" })}
+                  className="w-4 h-4 text-primary border-border focus:ring-2 focus:ring-primary"
+                />
+                <label htmlFor="gender-f" className="text-sm cursor-pointer">
+                  Feminino
+                </label>
+              </div>
+              <div className="flex items-center space-x-2">
+                <input
+                  type="radio"
+                  id="gender-null"
+                  name="gender"
+                  value=""
+                  checked={formData.gender === null}
+                  onChange={() => setFormData({ ...formData, gender: null })}
+                  className="w-4 h-4 text-primary border-border focus:ring-2 focus:ring-primary"
+                />
+                <label htmlFor="gender-null" className="text-sm cursor-pointer">
+                  Prefiro não informar
+                </label>
+              </div>
+            </div>
           </div>
 
           {/* WhatsApp */}
@@ -580,5 +645,6 @@ const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
         </form>
       </CardContent>
     </Card>
+    </TooltipProvider>
   );
 };
