@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { motion } from "framer-motion";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { MessageSquare, MapPin, Home, Camera, Star } from "lucide-react";
@@ -62,13 +63,17 @@ export const PropertyCard = ({
   const currentImage = imovel.fotos[currentImageIndex];
 
   return (
-    <Card 
-      className={cn(
-        "overflow-hidden shadow-md border-0 bg-white transition-all duration-300 h-full flex flex-col",
-        "hover:shadow-2xl hover:scale-[1.03]",
-        isDragging && "opacity-70"
-      )}
+    <motion.div
+      whileHover={{ scale: 1.02, boxShadow: "0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)" }}
+      whileTap={{ scale: 0.97 }}
+      transition={{ duration: 0.2, ease: "easeOut" }}
     >
+      <Card 
+        className={cn(
+          "overflow-hidden shadow-md border-0 bg-white transition-all duration-300 h-full flex flex-col",
+          isDragging && "opacity-70"
+        )}
+      >
       {imovel.is_featured && (
         <div className="absolute top-3 right-3 bg-gradient-to-r from-yellow-400 to-yellow-500 text-white text-xs px-3 py-1.5 rounded-full z-10 font-semibold flex items-center gap-1 shadow-lg animate-fade-in">
           <Star className="w-3 h-3 fill-white" />
@@ -207,5 +212,6 @@ export const PropertyCard = ({
         </div>
       </CardContent>
     </Card>
+    </motion.div>
   );
 };

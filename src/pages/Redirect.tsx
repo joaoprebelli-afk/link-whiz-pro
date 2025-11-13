@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
+import { motion } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
+import { MotionWrapper } from "@/components/app/MotionWrapper";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { BioSection } from "@/components/app/BioSection";
@@ -282,7 +284,12 @@ const Redirect = () => {
         <meta property="og:type" content="profile" />
       </Helmet>
 
-      <div className="min-h-screen bg-gradient-to-b from-slate-50 to-white">
+      <motion.div 
+        className="min-h-screen bg-gradient-to-b from-slate-50 to-white"
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.35, ease: "easeOut" }}
+      >
         <div className="max-w-4xl mx-auto">
           {/* Header com Banner e Profile Photo */}
           <div className="relative">
@@ -333,7 +340,12 @@ const Redirect = () => {
                 )}
                 
                 {/* Foto de Perfil */}
-                <div className="relative flex-shrink-0">
+                <motion.div 
+                  className="relative flex-shrink-0"
+                  initial={{ scale: 0.92, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  transition={{ type: "spring", stiffness: 120, damping: 12, delay: 0.1 }}
+                >
                   <div className="w-32 h-32 rounded-full overflow-hidden border-4 border-white bg-slate-100 flex items-center justify-center shadow-xl">
                     {profilePhoto ? (
                       <img 
@@ -360,7 +372,7 @@ const Redirect = () => {
                       <CheckCircle2 className="w-5 h-5 text-white" />
                     </div>
                   )}
-                </div>
+                </motion.div>
 
                 {/* Reviews à direita (desktop) */}
                 {reviewsAverage !== null && reviewsCount > 0 && (
@@ -370,14 +382,20 @@ const Redirect = () => {
                         <span className="text-3xl font-bold text-slate-900">{reviewsAverage.toFixed(1)}</span>
                         <div className="flex items-center gap-0.5">
                           {[...Array(5)].map((_, i) => (
-                            <Star
+                            <motion.div
                               key={i}
-                              className={`w-5 h-5 ${
-                                i < Math.round(reviewsAverage)
-                                  ? "fill-yellow-400 text-yellow-400"
-                                  : "fill-slate-300 text-slate-300"
-                              }`}
-                            />
+                              initial={{ opacity: 0, scale: 0.5 }}
+                              animate={{ opacity: 1, scale: 1 }}
+                              transition={{ delay: 0.2 + i * 0.05, duration: 0.2 }}
+                            >
+                              <Star
+                                className={`w-5 h-5 ${
+                                  i < Math.round(reviewsAverage)
+                                    ? "fill-yellow-400 text-yellow-400"
+                                    : "fill-slate-300 text-slate-300"
+                                }`}
+                              />
+                            </motion.div>
                           ))}
                         </div>
                       </div>
@@ -404,14 +422,20 @@ const Redirect = () => {
                     <span className="text-3xl font-bold text-slate-900">{reviewsAverage.toFixed(1)}</span>
                     <div className="flex items-center gap-0.5">
                       {[...Array(5)].map((_, i) => (
-                        <Star
+                        <motion.div
                           key={i}
-                          className={`w-5 h-5 ${
-                            i < Math.round(reviewsAverage)
-                              ? "fill-yellow-400 text-yellow-400"
-                              : "fill-slate-300 text-slate-300"
-                          }`}
-                        />
+                          initial={{ opacity: 0, scale: 0.5 }}
+                          animate={{ opacity: 1, scale: 1 }}
+                          transition={{ delay: 0.2 + i * 0.05, duration: 0.2 }}
+                        >
+                          <Star
+                            className={`w-5 h-5 ${
+                              i < Math.round(reviewsAverage)
+                                ? "fill-yellow-400 text-yellow-400"
+                                : "fill-slate-300 text-slate-300"
+                            }`}
+                          />
+                        </motion.div>
                       ))}
                     </div>
                   </div>
@@ -444,13 +468,19 @@ const Redirect = () => {
               </div>
 
               {/* Premium Badges */}
-              <ProfilePremiumBadges
-                plan={profile?.plan}
-                creci={profile?.creci}
-                reviewsCount={reviewsCount}
-                reviewsAverage={reviewsAverage || 0}
-                gender={profile?.gender}
-              />
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.35, delay: 0.3, ease: "easeOut" }}
+              >
+                <ProfilePremiumBadges
+                  plan={profile?.plan}
+                  creci={profile?.creci}
+                  reviewsCount={reviewsCount}
+                  reviewsAverage={reviewsAverage || 0}
+                  gender={profile?.gender}
+                />
+              </motion.div>
 
               {/* Custom Badges */}
               {profile?.badges && profile.badges.length > 0 && (
@@ -473,8 +503,27 @@ const Redirect = () => {
             </div>
 
             {/* Action Buttons */}
-            <div className="space-y-2 md:space-y-3 max-w-md mx-auto animate-fade-in">
-              {whatsappNumber && (
+            <motion.div 
+              className="space-y-2 md:space-y-3 max-w-md mx-auto"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.35, delay: 0.4, ease: "easeOut" }}
+            >
+              {whatsappNumber && !isLightboxOpen && (
+                <motion.div
+                  animate={{ scale: [1, 1.03, 1] }}
+                  transition={{ repeat: Infinity, repeatDelay: 7, duration: 1 }}
+                >
+                  <Button
+                    onClick={handleWhatsAppClick}
+                    className="w-full h-11 md:h-14 text-base md:text-lg font-poppins font-semibold rounded-xl shadow-md transition-all hover:scale-[1.02] hover:shadow-xl"
+                  >
+                    <MessageSquare className="w-4 h-4 md:w-6 md:h-6 mr-2" />
+                    📲 Falar no WhatsApp
+                  </Button>
+                </motion.div>
+              )}
+              {whatsappNumber && isLightboxOpen && (
                 <Button
                   onClick={handleWhatsAppClick}
                   className="w-full h-11 md:h-14 text-base md:text-lg font-poppins font-semibold rounded-xl shadow-md transition-all hover:scale-[1.02] hover:shadow-xl"
@@ -509,11 +558,12 @@ const Redirect = () => {
                   </Button>
                 )}
               </div>
-            </div>
+            </motion.div>
 
             {/* Seção "Sobre o Corretor" - Gender aware */}
             {profile && (
-              <div className="bg-white rounded-2xl shadow-md p-5 md:p-8 border border-gray-100 animate-fade-in hover:shadow-lg transition-shadow">
+              <MotionWrapper delay={0.1}>
+                <div className="bg-white rounded-2xl shadow-md p-5 md:p-8 border border-gray-100 hover:shadow-lg transition-shadow">
                 <h2 className="text-2xl font-playfair font-semibold text-slate-900 mb-6 flex items-center gap-2">
                   🧭 Sobre {getTermosGenero(profile.gender).artigoDemonstrativo} {getTermosGenero(profile.gender).profissaoCapitalizado}
                 </h2>
@@ -597,14 +647,33 @@ const Redirect = () => {
                   )}
                 </div>
               </div>
+              </MotionWrapper>
             )}
 
             {/* Seção "Imóvel em Destaque" (primeiro) */}
             {imovelPatrocinado && (
-              <div className="bg-white rounded-2xl shadow-sm p-6 md:p-8 animate-fade-in hover:shadow-lg transition-all group">
-                <div className="transition-transform group-hover:scale-[1.01]">
-                  <ImovelPatrocinado
-                    imovel={imovelPatrocinado}
+              <MotionWrapper delay={0.15}>
+                <div className="bg-white rounded-2xl shadow-sm p-6 md:p-8 hover:shadow-lg transition-all group">
+                  <div className="transition-transform group-hover:scale-[1.01]">
+                    <ImovelPatrocinado
+                      imovel={imovelPatrocinado}
+                      corretorPhone={whatsappNumber}
+                      slug={currentSlug}
+                      alias={currentAlias}
+                      utmSource={utmSource}
+                      onLightboxChange={setIsLightboxOpen}
+                    />
+                  </div>
+                </div>
+              </MotionWrapper>
+            )}
+
+            {/* Seção "Outros Imóveis" */}
+            {imoveis.length > 1 && (
+              <MotionWrapper delay={0.2}>
+                <div id="outros-imoveis" className="bg-white rounded-2xl shadow-sm p-6 md:p-8 hover:shadow-lg transition-shadow scroll-mt-24">
+                  <OtherPropertiesCarousel
+                    imoveis={imoveis.slice(1)}
                     corretorPhone={whatsappNumber}
                     slug={currentSlug}
                     alias={currentAlias}
@@ -612,26 +681,14 @@ const Redirect = () => {
                     onLightboxChange={setIsLightboxOpen}
                   />
                 </div>
-              </div>
-            )}
-
-            {/* Seção "Outros Imóveis" */}
-            {imoveis.length > 1 && (
-              <div id="outros-imoveis" className="bg-white rounded-2xl shadow-sm p-6 md:p-8 animate-fade-in hover:shadow-lg transition-shadow scroll-mt-24">
-                <OtherPropertiesCarousel
-                  imoveis={imoveis.slice(1)}
-                  corretorPhone={whatsappNumber}
-                  slug={currentSlug}
-                  alias={currentAlias}
-                  utmSource={utmSource}
-                  onLightboxChange={setIsLightboxOpen}
-                />
-              </div>
+              </MotionWrapper>
             )}
 
             {/* Seção "Avaliações de Clientes" */}
             {profile?.show_reviews !== false && (
-              <ReviewsPublicSection slug={currentSlug} />
+              <MotionWrapper delay={0.25}>
+                <ReviewsPublicSection slug={currentSlug} />
+              </MotionWrapper>
             )}
 
             {/* Footer */}
@@ -657,7 +714,7 @@ const Redirect = () => {
           onViewProperties={scrollToProperties}
           isLightboxOpen={isLightboxOpen}
         />
-      </div>
+      </motion.div>
     </>
   );
 };

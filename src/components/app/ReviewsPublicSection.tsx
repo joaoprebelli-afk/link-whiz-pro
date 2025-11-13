@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { motion } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
 import { Star } from "lucide-react";
 import { Card } from "@/components/ui/card";
@@ -173,20 +174,27 @@ export const ReviewsPublicSection = ({ slug }: ReviewsPublicSectionProps) => {
           {/* Reviews Cards */}
           <div className="space-y-6">
             {reviews.slice(0, 10).map((review, index) => (
-              <div
+              <motion.div
                 key={review.id}
-                className="animate-fade-in bg-white border border-[#E0E0E0] rounded-xl shadow-sm p-6 space-y-4"
-                style={{ animationDelay: `${index * 100}ms` }}
+                className="bg-white border border-[#E0E0E0] rounded-xl shadow-sm p-6 space-y-4"
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-50px" }}
+                transition={{ duration: 0.35, delay: index * 0.1, ease: "easeOut" }}
               >
                 <div className="flex items-start justify-between">
                   <div className="flex items-start gap-3">
                     {/* Avatar with gradient */}
-                    <div 
+                    <motion.div 
                       className="w-12 h-12 rounded-full flex items-center justify-center text-white font-semibold text-lg flex-shrink-0"
                       style={{ background: 'linear-gradient(135deg, #00A86B 0%, #007A55 100%)' }}
+                      initial={{ scale: 0.8, opacity: 0 }}
+                      whileInView={{ scale: 1, opacity: 1 }}
+                      viewport={{ once: true }}
+                      transition={{ type: "spring", stiffness: 120, damping: 12, delay: index * 0.1 + 0.1 }}
                     >
                       {review.anonymous ? "?" : (review.reviewer_name?.charAt(0).toUpperCase() || "C")}
-                    </div>
+                    </motion.div>
                     <div className="space-y-1 flex-1">
                       <div className="flex items-center justify-between">
                         <p className="font-bold text-slate-900">
@@ -194,14 +202,21 @@ export const ReviewsPublicSection = ({ slug }: ReviewsPublicSectionProps) => {
                         </p>
                         <div className="flex items-center gap-1">
                           {[...Array(5)].map((_, i) => (
-                            <Star
+                            <motion.div
                               key={i}
-                              className={`w-4 h-4 ${
-                                i < review.rating
-                                  ? "fill-yellow-400 text-yellow-400"
-                                  : "text-slate-300"
-                              }`}
-                            />
+                              initial={{ opacity: 0, scale: 0.5 }}
+                              whileInView={{ opacity: 1, scale: 1 }}
+                              viewport={{ once: true }}
+                              transition={{ delay: index * 0.1 + i * 0.05 + 0.15, duration: 0.2 }}
+                            >
+                              <Star
+                                className={`w-4 h-4 ${
+                                  i < review.rating
+                                    ? "fill-yellow-400 text-yellow-400"
+                                    : "text-slate-300"
+                                }`}
+                              />
+                            </motion.div>
                           ))}
                         </div>
                       </div>
@@ -229,7 +244,13 @@ export const ReviewsPublicSection = ({ slug }: ReviewsPublicSectionProps) => {
                 )}
                 
                 {review.corretor_response && (
-                  <div className="bg-[#E9F9EE] rounded-lg p-3 border-l-[3px] border-[#00A86B]">
+                  <motion.div 
+                    className="bg-[#E9F9EE] rounded-lg p-3 border-l-[3px] border-[#00A86B]"
+                    initial={{ opacity: 0, x: -10 }}
+                    whileInView={{ opacity: 1, x: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.2, delay: index * 0.1 + 0.3 }}
+                  >
                     <div className="flex items-center gap-2 mb-2">
                       <span className="text-lg">💬</span>
                       <p className="text-sm font-semibold text-slate-900">
@@ -239,9 +260,9 @@ export const ReviewsPublicSection = ({ slug }: ReviewsPublicSectionProps) => {
                     <p className="text-sm text-slate-700 leading-relaxed">
                       {review.corretor_response}
                     </p>
-                  </div>
+                  </motion.div>
                 )}
-              </div>
+              </motion.div>
             ))}
           </div>
 
@@ -260,10 +281,13 @@ export const ReviewsPublicSection = ({ slug }: ReviewsPublicSectionProps) => {
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {clientPhotos.map((photo, index) => (
-              <div 
+              <motion.div 
                 key={photo.id} 
-                className="relative overflow-hidden rounded-xl shadow-lg group animate-fade-in"
-                style={{ animationDelay: `${index * 100}ms` }}
+                className="relative overflow-hidden rounded-xl shadow-lg group"
+                initial={{ opacity: 0, scale: 0.95 }}
+                whileInView={{ opacity: 1, scale: 1 }}
+                viewport={{ once: true, margin: "-50px" }}
+                transition={{ duration: 0.35, delay: index * 0.1, ease: "easeOut" }}
               >
                 <img
                   src={photo.photo_url}
@@ -280,7 +304,7 @@ export const ReviewsPublicSection = ({ slug }: ReviewsPublicSectionProps) => {
                     )}
                   </div>
                 )}
-              </div>
+              </motion.div>
             ))}
           </div>
         </div>
