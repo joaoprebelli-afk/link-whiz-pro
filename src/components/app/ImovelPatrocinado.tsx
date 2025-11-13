@@ -106,8 +106,14 @@ export const ImovelPatrocinado = ({ imovel, corretorPhone, slug, alias, utmSourc
         </p>
       </div>
 
-      <Card className="w-full overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300 border-2 border-[#FFD700] bg-white rounded-2xl">
-        <div className="absolute top-4 left-4 z-10">
+      <Card 
+        className="w-full overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300 border-2 border-[#FFD700] bg-white rounded-2xl"
+        style={{ 
+          WebkitTapHighlightColor: 'transparent',
+          touchAction: 'manipulation'
+        }}
+      >
+        <div className="absolute top-4 left-4 z-10 pointer-events-none">
           <span className="bg-gradient-to-r from-yellow-400 to-orange-400 text-white px-3 py-1 rounded-full text-xs font-bold shadow-md">
             ⭐ DESTAQUE
           </span>
