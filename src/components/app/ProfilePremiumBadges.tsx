@@ -57,10 +57,10 @@ export const ProfilePremiumBadges = ({
   // CRECI verified badge (neutral - no gender change)
   if (creci) {
     badges.push({
-      icon: <Shield className="w-4 h-4 text-white" />,
+      icon: <Shield className="w-4 h-4 text-[#0A8A43]" />,
       label: "CRECI Verificado",
       tooltip: `CRECI ${creci} validado`,
-      className: "bg-gradient-to-r from-emerald-500 to-emerald-600 text-white",
+      className: "bg-[#E6F8ED] text-[#0A8A43]",
     });
   }
 
@@ -78,18 +78,18 @@ export const ProfilePremiumBadges = ({
 
   return (
     <TooltipProvider>
-      <div className="flex flex-wrap items-center justify-center gap-2 animate-fade-in">
+      <div className="flex flex-wrap items-center justify-center gap-2 animate-fade-in mt-1.5">
         {badges.map((badge, index) => (
           <Tooltip key={index} delayDuration={0}>
             <TooltipTrigger asChild>
               <Badge
-                className={`${badge.className} shadow-lg transition-all hover:scale-105 active:scale-95 cursor-help flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold`}
+                className={`${badge.className} shadow-lg transition-all hover:scale-105 active:scale-95 cursor-help flex items-center gap-1 px-2 py-1 text-[13px] font-semibold rounded-full`}
               >
                 {badge.icon}
-                <span className="hidden md:inline">{badge.label}</span>
+                <span>{badge.label}</span>
               </Badge>
             </TooltipTrigger>
-            <TooltipContent side="bottom" className="md:hidden">
+            <TooltipContent side="bottom">
               <p>{badge.tooltip}</p>
             </TooltipContent>
           </Tooltip>
