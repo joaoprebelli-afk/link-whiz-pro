@@ -13,8 +13,9 @@ import { ReviewsPublicSection } from "@/components/app/ReviewsPublicSection";
 import { VideoModal } from "@/components/app/VideoModal";
 import { ProfileBadge } from "@/components/app/ProfileBadge";
 import { ProfilePremiumBadges } from "@/components/app/ProfilePremiumBadges";
+import { PublicLeadModal } from "@/components/app/PublicLeadModal";
 
-import { MessageSquare, Download, CheckCircle2, Video, Eye, Instagram, Facebook, Linkedin, Globe, Music, Star } from "lucide-react";
+import { MessageSquare, Download, CheckCircle2, Video, Eye, Instagram, Facebook, Linkedin, Globe, Music, Star, UserPlus } from "lucide-react";
 import { Helmet } from "react-helmet";
 import { 
   trackPageView, 
@@ -39,6 +40,7 @@ const Redirect = () => {
   const [reviewsAverage, setReviewsAverage] = useState<number | null>(null);
   const [reviewsCount, setReviewsCount] = useState(0);
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
+  const [showPublicLeadModal, setShowPublicLeadModal] = useState(false);
 
   // Slug from router params (alias not used here)
   const currentSlug = slug || null;
@@ -533,6 +535,16 @@ const Redirect = () => {
                 </Button>
               )}
 
+              {!isLightboxOpen && (
+                <Button
+                  onClick={() => setShowPublicLeadModal(true)}
+                  className="w-full h-11 md:h-12 text-sm md:text-base font-poppins font-medium rounded-xl shadow-sm transition-all hover:scale-[1.01] hover:shadow-md bg-[#E9F9ED] hover:bg-[#D5F4DB] text-[#0A8043]"
+                >
+                  <UserPlus className="w-4 h-4 md:w-5 md:h-5 mr-2" />
+                  Quero ser contactado
+                </Button>
+              )}
+
               <div className="grid grid-cols-2 gap-2 md:gap-3">
                 {linkData?.vcard_url && (
                   <Button
@@ -707,6 +719,14 @@ const Redirect = () => {
             realtorName={profile.full_name || 'Corretor(a)'}
           />
         )}
+
+        {/* Public Lead Modal */}
+        <PublicLeadModal
+          isOpen={showPublicLeadModal}
+          onClose={() => setShowPublicLeadModal(false)}
+          corretorId={profile?.profile_id || ''}
+          corretorName={profile?.full_name || 'o corretor'}
+        />
 
       </motion.div>
     </>
