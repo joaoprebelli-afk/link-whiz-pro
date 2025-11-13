@@ -37,7 +37,7 @@ export const ImageGalleryLightbox = ({
   const y = useMotionValue(0);
 
   // Spring animation for smooth reset
-  const springConfig = { damping: 30, stiffness: 300 };
+  const springConfig = { damping: 25, stiffness: 200 };
   const scaleSpring = useSpring(scale, springConfig);
   const xSpring = useSpring(x, springConfig);
   const ySpring = useSpring(y, springConfig);
@@ -47,7 +47,7 @@ export const ImageGalleryLightbox = ({
     scale.set(1);
     x.set(0);
     y.set(0);
-  }, [currentIndex]);
+  }, [currentIndex, scale, x, y]);
 
   useEffect(() => {
     if (isOpen) {
@@ -66,7 +66,7 @@ export const ImageGalleryLightbox = ({
       document.body.style.overflow = '';
       document.body.style.touchAction = '';
     };
-  }, [isOpen]);
+  }, [isOpen, scale, x, y]);
 
   const goToPrevious = () => {
     setCurrentIndex((prev) => (prev === 0 ? images.length - 1 : prev - 1));
@@ -89,8 +89,8 @@ export const ImageGalleryLightbox = ({
     const imageRect = imageRef.current.getBoundingClientRect();
     const containerRect = containerRef.current.getBoundingClientRect();
 
-    const scaledWidth = imageRect.width * currentScale;
-    const scaledHeight = imageRect.height * currentScale;
+    const scaledWidth = (imageRect.width / scale.get()) * currentScale;
+    const scaledHeight = (imageRect.height / scale.get()) * currentScale;
 
     const maxX = Math.max(0, (scaledWidth - containerRect.width) / 2);
     const maxY = Math.max(0, (scaledHeight - containerRect.height) / 2);
@@ -109,35 +109,39 @@ export const ImageGalleryLightbox = ({
 
   // Pinch gesture with focal point zoom
   usePinch(
-    ({ offset: [s], origin, memo, first }) => {
+    ({ origin: [ox, oy], first, movement: [ms], offset: [s], memo }) => {
       if (first) {
-        // Store initial values
         const initialScale = scale.get();
         const initialX = x.get();
         const initialY = y.get();
-        return { initialScale, initialX, initialY, initialOrigin: origin };
+        return { initialScale, initialX, initialY, initialOrigin: [ox, oy] };
       }
 
+      if (!memo || !containerRef.current) return memo;
+
+      // Clamp scale between 1 and 4
       const newScale = Math.max(1, Math.min(4, s));
       
-      // Calculate focal point relative to container
-      if (memo && containerRef.current) {
-        const containerRect = containerRef.current.getBoundingClientRect();
-        const focalX = origin[0] - containerRect.left - containerRect.width / 2;
-        const focalY = origin[1] - containerRect.top - containerRect.height / 2;
+      // Get container position
+      const containerRect = containerRef.current.getBoundingClientRect();
+      
+      // Calculate focal point relative to container center
+      const focalX = ox - containerRect.left - containerRect.width / 2;
+      const focalY = oy - containerRect.top - containerRect.height / 2;
 
-        // Apply zoom with focal point
-        const scaleDiff = newScale / memo.initialScale;
-        const newX = memo.initialX - (focalX * (scaleDiff - 1));
-        const newY = memo.initialY - (focalY * (scaleDiff - 1));
+      // Calculate scale difference from initial
+      const scaleDiff = newScale - memo.initialScale;
+      
+      // Apply zoom toward focal point
+      const newX = memo.initialX - focalX * scaleDiff;
+      const newY = memo.initialY - focalY * scaleDiff;
 
-        // Apply boundaries
-        const constrained = constrainPosition(newX, newY, newScale);
-        
-        x.set(constrained.x);
-        y.set(constrained.y);
-        scale.set(newScale);
-      }
+      // Apply boundaries
+      const constrained = constrainPosition(newX, newY, newScale);
+      
+      x.set(constrained.x);
+      y.set(constrained.y);
+      scale.set(newScale);
 
       return memo;
     },
@@ -145,26 +149,13 @@ export const ImageGalleryLightbox = ({
       target: containerRef,
       scaleBounds: { min: 1, max: 4 },
       rubberband: true,
-      onPointerUp: () => {
-        // Smooth reset if zoomed out below 1
-        const currentScale = scale.get();
-        if (currentScale < 1) {
-          scale.set(1);
-          x.set(0);
-          y.set(0);
-        } else {
-          // Ensure position is within bounds
-          const constrained = constrainPosition(x.get(), y.get(), currentScale);
-          x.set(constrained.x);
-          y.set(constrained.y);
-        }
-      }
+      eventOptions: { passive: false }
     }
   );
 
   // Drag gesture for panning when zoomed
   useDrag(
-    ({ offset: [ox, oy], pinching, cancel }) => {
+    ({ pinching, cancel, offset: [ox, oy] }) => {
       if (pinching) return cancel();
       
       const currentScale = scale.get();
@@ -179,12 +170,7 @@ export const ImageGalleryLightbox = ({
     {
       target: containerRef,
       from: () => [x.get(), y.get()],
-      bounds: () => {
-        const currentScale = scale.get();
-        if (currentScale <= 1) return { left: 0, right: 0, top: 0, bottom: 0 };
-        const { minX, maxX, minY, maxY } = getBoundaries(currentScale);
-        return { left: minX, right: maxX, top: minY, bottom: maxY };
-      }
+      eventOptions: { passive: false }
     }
   );
 
@@ -193,8 +179,7 @@ export const ImageGalleryLightbox = ({
     ({ delta: [, dy], event }) => {
       event.preventDefault();
       const currentScale = scale.get();
-      const delta = dy > 0 ? -0.15 : 0.15;
-      const newScale = Math.max(1, Math.min(4, currentScale + delta));
+      const newScale = Math.max(1, Math.min(4, currentScale - dy * 0.01));
       
       if (newScale === 1) {
         x.set(0);
@@ -209,6 +194,7 @@ export const ImageGalleryLightbox = ({
     },
     {
       target: containerRef,
+      eventOptions: { passive: false }
     }
   );
 
