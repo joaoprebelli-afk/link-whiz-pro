@@ -13,7 +13,7 @@ import { ReviewsPublicSection } from "@/components/app/ReviewsPublicSection";
 import { VideoModal } from "@/components/app/VideoModal";
 import { ProfileBadge } from "@/components/app/ProfileBadge";
 import { ProfilePremiumBadges } from "@/components/app/ProfilePremiumBadges";
-import { MobileFixedBar } from "@/components/app/MobileFixedBar";
+
 import { MessageSquare, Download, CheckCircle2, Video, Eye, Instagram, Facebook, Linkedin, Globe, Music, Star } from "lucide-react";
 import { Helmet } from "react-helmet";
 import { 
@@ -708,12 +708,6 @@ const Redirect = () => {
           />
         )}
 
-        {/* Mobile Fixed Bar */}
-        <MobileFixedBar
-          onWhatsAppClick={handleWhatsAppClick}
-          onViewProperties={scrollToProperties}
-          isLightboxOpen={isLightboxOpen}
-        />
       </motion.div>
     </>
   );
