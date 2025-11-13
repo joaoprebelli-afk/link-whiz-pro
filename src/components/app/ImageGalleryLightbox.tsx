@@ -1,10 +1,10 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { X, ChevronLeft, ChevronRight, MessageSquare, MapPin } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { usePinch, useWheel, useDrag } from "@use-gesture/react";
-import { motion, useMotionValue, useSpring } from "framer-motion";
+import { motion } from "framer-motion";
+import { usePinchZoomPan } from "@/hooks/usePinchZoomPan";
 
 interface ImageGalleryLightboxProps {
   images: string[];
@@ -28,26 +28,24 @@ export const ImageGalleryLightbox = ({
   imovelData,
 }: ImageGalleryLightboxProps) => {
   const [currentIndex, setCurrentIndex] = useState(initialIndex);
-  const imageRef = useRef<HTMLImageElement>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
+  
+  // Use the pinch-zoom-pan hook
+  const {
+    imageRef,
+    containerRef,
+    scaleSpring,
+    xSpring,
+    ySpring,
+    resetZoom
+  } = usePinchZoomPan({ 
+    isActive: isOpen,
+    onReset: () => {}
+  });
 
-  // Motion values for smooth, GPU-accelerated transforms
-  const scale = useMotionValue(1);
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
-
-  // Spring animation for smooth reset
-  const springConfig = { damping: 25, stiffness: 200 };
-  const scaleSpring = useSpring(scale, springConfig);
-  const xSpring = useSpring(x, springConfig);
-  const ySpring = useSpring(y, springConfig);
-
-  // Reset zoom and position when changing photos or closing
+  // Reset zoom when changing photos
   useEffect(() => {
-    scale.set(1);
-    x.set(0);
-    y.set(0);
-  }, [currentIndex, scale, x, y]);
+    resetZoom();
+  }, [currentIndex]);
 
   useEffect(() => {
     if (isOpen) {
@@ -57,16 +55,13 @@ export const ImageGalleryLightbox = ({
     } else {
       document.body.style.overflow = '';
       document.body.style.touchAction = '';
-      // Reset on close
-      scale.set(1);
-      x.set(0);
-      y.set(0);
+      resetZoom();
     }
     return () => {
       document.body.style.overflow = '';
       document.body.style.touchAction = '';
     };
-  }, [isOpen, scale, x, y]);
+  }, [isOpen, resetZoom]);
 
   const goToPrevious = () => {
     setCurrentIndex((prev) => (prev === 0 ? images.length - 1 : prev - 1));
@@ -81,153 +76,6 @@ export const ImageGalleryLightbox = ({
     if (e.key === "ArrowRight") goToNext();
     if (e.key === "Escape") onClose();
   };
-
-  // Calculate boundaries to prevent image from going out of view
-  const getBoundaries = (currentScale: number) => {
-    if (!imageRef.current || !containerRef.current) return { minX: 0, maxX: 0, minY: 0, maxY: 0 };
-
-    const containerRect = containerRef.current.getBoundingClientRect();
-    const imageRect = imageRef.current.getBoundingClientRect();
-    
-    // Get the natural size of the image at scale 1
-    const baseWidth = imageRect.width / scale.get();
-    const baseHeight = imageRect.height / scale.get();
-    
-    // Calculate the scaled dimensions
-    const scaledWidth = baseWidth * currentScale;
-    const scaledHeight = baseHeight * currentScale;
-
-    // Calculate how much we can move in each direction
-    const maxX = Math.max(0, (scaledWidth - containerRect.width) / 2);
-    const maxY = Math.max(0, (scaledHeight - containerRect.height) / 2);
-
-    return { minX: -maxX, maxX, minY: -maxY, maxY };
-  };
-
-  // Constrain position within boundaries
-  const constrainPosition = (currentX: number, currentY: number, currentScale: number) => {
-    if (currentScale <= 1) {
-      return { x: 0, y: 0 }; // Center image when at scale 1
-    }
-    const { minX, maxX, minY, maxY } = getBoundaries(currentScale);
-    return {
-      x: Math.max(minX, Math.min(maxX, currentX)),
-      y: Math.max(minY, Math.min(maxY, currentY))
-    };
-  };
-
-  // Pinch gesture with focal point zoom
-  usePinch(
-    ({ origin: [ox, oy], first, offset: [s], memo }) => {
-      if (first) {
-        const initialScale = scale.get();
-        const initialX = x.get();
-        const initialY = y.get();
-        return { initialScale, initialX, initialY, initialOriginX: ox, initialOriginY: oy };
-      }
-
-      if (!memo || !containerRef.current) return memo;
-
-      // Clamp scale between 1 and 3
-      const newScale = Math.max(1, Math.min(3, s));
-      
-      // Get container position
-      const containerRect = containerRef.current.getBoundingClientRect();
-      
-      // Calculate focal point relative to container center
-      const focalX = ox - containerRect.left - containerRect.width / 2;
-      const focalY = oy - containerRect.top - containerRect.height / 2;
-
-      // Calculate how much we're zooming
-      const scaleDelta = newScale / memo.initialScale;
-      
-      // Calculate new position to zoom toward focal point
-      // Formula: newPos = focalPoint + (oldPos - focalPoint) * scaleDelta
-      const newX = focalX + (memo.initialX - focalX) * scaleDelta;
-      const newY = focalY + (memo.initialY - focalY) * scaleDelta;
-
-      // Apply boundaries
-      const constrained = constrainPosition(newX, newY, newScale);
-      
-      x.set(constrained.x);
-      y.set(constrained.y);
-      scale.set(newScale);
-
-      return memo;
-    },
-    {
-      target: containerRef,
-      scaleBounds: { min: 1, max: 3 },
-      rubberband: true,
-      eventOptions: { passive: false }
-    }
-  );
-
-  // Drag gesture for panning when zoomed
-  useDrag(
-    ({ pinching, cancel, offset: [ox, oy], movement: [mx, my] }) => {
-      if (pinching) return cancel();
-      
-      const currentScale = scale.get();
-      
-      // Only allow dragging if zoomed in
-      if (currentScale > 1) {
-        const constrained = constrainPosition(ox, oy, currentScale);
-        x.set(constrained.x);
-        y.set(constrained.y);
-      }
-    },
-    {
-      target: containerRef,
-      from: () => [x.get(), y.get()],
-      eventOptions: { passive: false }
-    }
-  );
-
-  // Mouse wheel zoom with focal point
-  useWheel(
-    ({ delta: [, dy], event }) => {
-      if (!containerRef.current) return;
-      
-      event.preventDefault();
-      
-      const currentScale = scale.get();
-      const currentX = x.get();
-      const currentY = y.get();
-      
-      // Calculate new scale (0.01 sensitivity)
-      const newScale = Math.max(1, Math.min(3, currentScale - dy * 0.005));
-      
-      if (newScale === 1) {
-        // Reset to center when zooming out to 1
-        x.set(0);
-        y.set(0);
-        scale.set(1);
-      } else {
-        // Get mouse position relative to container
-        const containerRect = containerRef.current.getBoundingClientRect();
-        const mouseEvent = event as WheelEvent;
-        const mouseX = mouseEvent.clientX - containerRect.left - containerRect.width / 2;
-        const mouseY = mouseEvent.clientY - containerRect.top - containerRect.height / 2;
-        
-        // Calculate zoom toward mouse position
-        const scaleDelta = newScale / currentScale;
-        const newX = mouseX + (currentX - mouseX) * scaleDelta;
-        const newY = mouseY + (currentY - mouseY) * scaleDelta;
-        
-        // Apply boundaries
-        const constrained = constrainPosition(newX, newY, newScale);
-        
-        x.set(constrained.x);
-        y.set(constrained.y);
-        scale.set(newScale);
-      }
-    },
-    {
-      target: containerRef,
-      eventOptions: { passive: false }
-    }
-  );
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
