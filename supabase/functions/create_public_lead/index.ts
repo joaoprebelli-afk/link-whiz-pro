@@ -31,10 +31,14 @@ serve(async (req) => {
     }
 
     // Build automatic mensagem_inicial
-    let mensagem_inicial = 'Lead vindo do perfil público: quer ser contactado.';
-    if (cidade) mensagem_inicial += ` Cidade: ${cidade}.`;
-    if (tipo_imovel) mensagem_inicial += ` Tipo de imóvel: ${tipo_imovel}.`;
-    if (budget) mensagem_inicial += ` Orçamento: ${budget}.`;
+    let mensagem_inicial = 'Lead público pelo perfil: quer ser contactado';
+    if (cidade) mensagem_inicial += `, cidade/bairro = ${cidade}`;
+    if (tipo_imovel) mensagem_inicial += `, tipo de imóvel = ${tipo_imovel}`;
+    if (budget) mensagem_inicial += `, orçamento ≈ R$ ${budget}`;
+    mensagem_inicial += '.';
+
+    // Parse budget to numeric if provided
+    const budgetNumeric = budget ? parseFloat(budget.toString().replace(/[^0-9.]/g, '')) : null;
 
     // Insert lead into database
     const { data, error } = await supabase
@@ -44,16 +48,20 @@ serve(async (req) => {
         nome: nome.trim(),
         telefone: telefone.trim(),
         mensagem_inicial,
-        origem: 'public_profile',
+        origem: 'Página pública - Quero ser contactado',
         status: 'Novo',
         observacoes: observacoes?.trim() || null,
-        budget: budget || null,
+        budget: budgetNumeric,
         valor_entrada: null,
         financiamento_aprovado: false,
         interest: null,
+        last_contact_at: null,
+        next_follow_up: null,
         priority: 'media',
+        auto_action: null,
         origin_logo: 'public',
         prospect_date: new Date().toISOString(),
+        follow_up_notes: null,
       })
       .select('id')
       .single();
