@@ -69,29 +69,21 @@ export const PublicLeadModal = ({ isOpen, onClose, corretorId, corretorName }: P
     setIsSubmitting(true);
 
     try {
-      // Build observacoes with optional fields
-      let observacoesCompletas = formData.observacoes || "";
-      if (formData.cidade_bairro) {
-        observacoesCompletas = `Cidade/Bairro: ${formData.cidade_bairro}\n${observacoesCompletas}`;
-      }
-      if (formData.tipo_imovel) {
-        observacoesCompletas = `Tipo de imóvel: ${formData.tipo_imovel}\n${observacoesCompletas}`;
-      }
-
-      const { error } = await supabase
-        .from('leads')
-        .insert({
+      // Call the edge function to create the lead
+      const { data, error } = await supabase.functions.invoke('create_public_lead', {
+        body: {
           corretor_id: corretorId,
           nome: formData.nome.trim(),
           telefone: normalizedPhone,
-          origem: 'public_profile',
-          status: 'Novo',
-          observacoes: observacoesCompletas.trim() || null,
-          budget: formData.budget ? parseFloat(formData.budget) : null,
-          mensagem_inicial: `Contato via perfil público - ${corretorName}`
-        });
+          cidade: formData.cidade_bairro || '',
+          tipo_imovel: formData.tipo_imovel || '',
+          budget: formData.budget || '',
+          observacoes: formData.observacoes?.trim() || '',
+        }
+      });
 
       if (error) throw error;
+      if (!data?.success) throw new Error('Failed to create lead');
       
       toast.success("✅ Seu contato foi enviado! O corretor retornará em breve.");
       
