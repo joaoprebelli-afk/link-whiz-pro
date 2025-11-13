@@ -75,10 +75,10 @@ export const PublicLeadModal = ({ isOpen, onClose, corretorId, corretorName }: P
           corretor_id: corretorId,
           nome: formData.nome.trim(),
           telefone: normalizedPhone,
-          cidade: formData.cidade_bairro || '',
-          tipo_imovel: formData.tipo_imovel || '',
-          budget: formData.budget || '',
-          observacoes: formData.observacoes?.trim() || '',
+          cidade: formData.cidade_bairro || null,
+          tipo_imovel: formData.tipo_imovel || null,
+          budget: formData.budget || null,
+          observacoes: formData.observacoes?.trim() || null,
         }
       });
 
