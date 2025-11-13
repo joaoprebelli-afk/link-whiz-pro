@@ -86,12 +86,18 @@ export const ImageGalleryLightbox = ({
   const getBoundaries = (currentScale: number) => {
     if (!imageRef.current || !containerRef.current) return { minX: 0, maxX: 0, minY: 0, maxY: 0 };
 
-    const imageRect = imageRef.current.getBoundingClientRect();
     const containerRect = containerRef.current.getBoundingClientRect();
+    const imageRect = imageRef.current.getBoundingClientRect();
+    
+    // Get the natural size of the image at scale 1
+    const baseWidth = imageRect.width / scale.get();
+    const baseHeight = imageRect.height / scale.get();
+    
+    // Calculate the scaled dimensions
+    const scaledWidth = baseWidth * currentScale;
+    const scaledHeight = baseHeight * currentScale;
 
-    const scaledWidth = (imageRect.width / scale.get()) * currentScale;
-    const scaledHeight = (imageRect.height / scale.get()) * currentScale;
-
+    // Calculate how much we can move in each direction
     const maxX = Math.max(0, (scaledWidth - containerRect.width) / 2);
     const maxY = Math.max(0, (scaledHeight - containerRect.height) / 2);
 
@@ -100,6 +106,9 @@ export const ImageGalleryLightbox = ({
 
   // Constrain position within boundaries
   const constrainPosition = (currentX: number, currentY: number, currentScale: number) => {
+    if (currentScale <= 1) {
+      return { x: 0, y: 0 }; // Center image when at scale 1
+    }
     const { minX, maxX, minY, maxY } = getBoundaries(currentScale);
     return {
       x: Math.max(minX, Math.min(maxX, currentX)),
@@ -109,18 +118,18 @@ export const ImageGalleryLightbox = ({
 
   // Pinch gesture with focal point zoom
   usePinch(
-    ({ origin: [ox, oy], first, movement: [ms], offset: [s], memo }) => {
+    ({ origin: [ox, oy], first, offset: [s], memo }) => {
       if (first) {
         const initialScale = scale.get();
         const initialX = x.get();
         const initialY = y.get();
-        return { initialScale, initialX, initialY, initialOrigin: [ox, oy] };
+        return { initialScale, initialX, initialY, initialOriginX: ox, initialOriginY: oy };
       }
 
       if (!memo || !containerRef.current) return memo;
 
-      // Clamp scale between 1 and 4
-      const newScale = Math.max(1, Math.min(4, s));
+      // Clamp scale between 1 and 3
+      const newScale = Math.max(1, Math.min(3, s));
       
       // Get container position
       const containerRect = containerRef.current.getBoundingClientRect();
@@ -129,12 +138,13 @@ export const ImageGalleryLightbox = ({
       const focalX = ox - containerRect.left - containerRect.width / 2;
       const focalY = oy - containerRect.top - containerRect.height / 2;
 
-      // Calculate scale difference from initial
-      const scaleDiff = newScale - memo.initialScale;
+      // Calculate how much we're zooming
+      const scaleDelta = newScale / memo.initialScale;
       
-      // Apply zoom toward focal point
-      const newX = memo.initialX - focalX * scaleDiff;
-      const newY = memo.initialY - focalY * scaleDiff;
+      // Calculate new position to zoom toward focal point
+      // Formula: newPos = focalPoint + (oldPos - focalPoint) * scaleDelta
+      const newX = focalX + (memo.initialX - focalX) * scaleDelta;
+      const newY = focalY + (memo.initialY - focalY) * scaleDelta;
 
       // Apply boundaries
       const constrained = constrainPosition(newX, newY, newScale);
@@ -147,7 +157,7 @@ export const ImageGalleryLightbox = ({
     },
     {
       target: containerRef,
-      scaleBounds: { min: 1, max: 4 },
+      scaleBounds: { min: 1, max: 3 },
       rubberband: true,
       eventOptions: { passive: false }
     }
@@ -155,7 +165,7 @@ export const ImageGalleryLightbox = ({
 
   // Drag gesture for panning when zoomed
   useDrag(
-    ({ pinching, cancel, offset: [ox, oy] }) => {
+    ({ pinching, cancel, offset: [ox, oy], movement: [mx, my] }) => {
       if (pinching) return cancel();
       
       const currentScale = scale.get();
@@ -174,23 +184,44 @@ export const ImageGalleryLightbox = ({
     }
   );
 
-  // Mouse wheel zoom
+  // Mouse wheel zoom with focal point
   useWheel(
     ({ delta: [, dy], event }) => {
+      if (!containerRef.current) return;
+      
       event.preventDefault();
+      
       const currentScale = scale.get();
-      const newScale = Math.max(1, Math.min(4, currentScale - dy * 0.01));
+      const currentX = x.get();
+      const currentY = y.get();
+      
+      // Calculate new scale (0.01 sensitivity)
+      const newScale = Math.max(1, Math.min(3, currentScale - dy * 0.005));
       
       if (newScale === 1) {
+        // Reset to center when zooming out to 1
         x.set(0);
         y.set(0);
+        scale.set(1);
       } else {
-        const constrained = constrainPosition(x.get(), y.get(), newScale);
+        // Get mouse position relative to container
+        const containerRect = containerRef.current.getBoundingClientRect();
+        const mouseEvent = event as WheelEvent;
+        const mouseX = mouseEvent.clientX - containerRect.left - containerRect.width / 2;
+        const mouseY = mouseEvent.clientY - containerRect.top - containerRect.height / 2;
+        
+        // Calculate zoom toward mouse position
+        const scaleDelta = newScale / currentScale;
+        const newX = mouseX + (currentX - mouseX) * scaleDelta;
+        const newY = mouseY + (currentY - mouseY) * scaleDelta;
+        
+        // Apply boundaries
+        const constrained = constrainPosition(newX, newY, newScale);
+        
         x.set(constrained.x);
         y.set(constrained.y);
+        scale.set(newScale);
       }
-      
-      scale.set(newScale);
     },
     {
       target: containerRef,
