@@ -80,16 +80,16 @@ export const ProfilePremiumBadges = ({
     <TooltipProvider>
       <div className="flex flex-wrap items-center justify-center gap-2 animate-fade-in">
         {badges.map((badge, index) => (
-          <Tooltip key={index}>
+          <Tooltip key={index} delayDuration={0}>
             <TooltipTrigger asChild>
               <Badge
-                className={`${badge.className} shadow-lg transition-all hover:scale-105 cursor-help flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold`}
+                className={`${badge.className} shadow-lg transition-all hover:scale-105 active:scale-95 cursor-help flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold`}
               >
                 {badge.icon}
-                <span className="hidden sm:inline">{badge.label}</span>
+                <span className="hidden md:inline">{badge.label}</span>
               </Badge>
             </TooltipTrigger>
-            <TooltipContent>
+            <TooltipContent side="bottom" className="md:hidden">
               <p>{badge.tooltip}</p>
             </TooltipContent>
           </Tooltip>
