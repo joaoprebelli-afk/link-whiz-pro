@@ -36,6 +36,9 @@ interface Lead {
   valor_entrada: number | null;
   financiamento_aprovado: boolean;
   created_at: string;
+  cidade: string | null;
+  bairro: string | null;
+  tipo_imovel: string | null;
 }
 
 interface LeadsManagerTabProps {
@@ -76,7 +79,10 @@ export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
     budget: "",
     valor_entrada: "",
     financiamento_aprovado: false,
-    next_follow_up: ""
+    next_follow_up: "",
+    cidade: "",
+    bairro: "",
+    tipo_imovel: ""
   });
 
   useEffect(() => {
@@ -166,7 +172,10 @@ export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
             budget: formData.budget ? parseFloat(formData.budget) : null,
             valor_entrada: formData.valor_entrada ? parseFloat(formData.valor_entrada) : null,
             financiamento_aprovado: formData.financiamento_aprovado,
-            next_follow_up: formData.next_follow_up || null
+            next_follow_up: formData.next_follow_up || null,
+            cidade: formData.cidade || null,
+            bairro: formData.bairro || null,
+            tipo_imovel: formData.tipo_imovel || null
           })
           .eq('id', editingLead.id);
 
@@ -190,7 +199,10 @@ export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
             budget: formData.budget ? parseFloat(formData.budget) : null,
             valor_entrada: formData.valor_entrada ? parseFloat(formData.valor_entrada) : null,
             financiamento_aprovado: formData.financiamento_aprovado,
-            next_follow_up: formData.next_follow_up || null
+            next_follow_up: formData.next_follow_up || null,
+            cidade: formData.cidade || null,
+            bairro: formData.bairro || null,
+            tipo_imovel: formData.tipo_imovel || null
           });
 
         if (error) throw error;
@@ -223,7 +235,10 @@ export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
       budget: lead.budget?.toString() || "",
       valor_entrada: lead.valor_entrada?.toString() || "",
       financiamento_aprovado: lead.financiamento_aprovado,
-      next_follow_up: (lead as any).next_follow_up ? new Date((lead as any).next_follow_up).toISOString().slice(0, 16) : ""
+      next_follow_up: (lead as any).next_follow_up ? new Date((lead as any).next_follow_up).toISOString().slice(0, 16) : "",
+      cidade: lead.cidade || "",
+      bairro: lead.bairro || "",
+      tipo_imovel: lead.tipo_imovel || ""
     });
     setIsDialogOpen(true);
   };
@@ -257,7 +272,10 @@ export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
       budget: "",
       valor_entrada: "",
       financiamento_aprovado: false,
-      next_follow_up: ""
+      next_follow_up: "",
+      cidade: "",
+      bairro: "",
+      tipo_imovel: ""
     });
     setEditingLead(null);
   };
@@ -406,6 +424,13 @@ export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
                   <div className="flex items-center gap-2 mt-1 text-sm text-muted-foreground">
                     <MapPin className="w-3 h-3" />
                     <span>{lead.origem}</span>
+                  </div>
+                )}
+                {(lead.cidade || lead.bairro || lead.tipo_imovel) && (
+                  <div className="flex flex-wrap items-center gap-2 mt-1 text-xs text-muted-foreground">
+                    {lead.cidade && <span>📍 {lead.cidade}</span>}
+                    {lead.bairro && <span>• {lead.bairro}</span>}
+                    {lead.tipo_imovel && <span>• 🏠 {lead.tipo_imovel}</span>}
                   </div>
                 )}
                 <div className="flex items-center gap-2 mt-2">
@@ -562,6 +587,45 @@ export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
                   <SelectItem value="Indicação">Indicação</SelectItem>
                   <SelectItem value="Site">Site</SelectItem>
                   <SelectItem value="Outro">Outro</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div>
+              <Label htmlFor="cidade">Cidade</Label>
+              <Input
+                id="cidade"
+                value={formData.cidade}
+                onChange={(e) => setFormData({ ...formData, cidade: e.target.value })}
+                placeholder="Ex: São Paulo"
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="bairro">Bairro / Região</Label>
+              <Input
+                id="bairro"
+                value={formData.bairro}
+                onChange={(e) => setFormData({ ...formData, bairro: e.target.value })}
+                placeholder="Ex: Vila Mariana"
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="tipo_imovel">Tipo de imóvel</Label>
+              <Select
+                value={formData.tipo_imovel}
+                onValueChange={(value) => setFormData({ ...formData, tipo_imovel: value })}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Selecione o tipo" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="Casa">Casa</SelectItem>
+                  <SelectItem value="Apartamento">Apartamento</SelectItem>
+                  <SelectItem value="Terreno">Terreno</SelectItem>
+                  <SelectItem value="Comercial">Comercial</SelectItem>
+                  <SelectItem value="Outros">Outros</SelectItem>
                 </SelectContent>
               </Select>
             </div>

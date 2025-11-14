@@ -20,7 +20,7 @@ serve(async (req) => {
 
     // Parse request body
     const body = await req.json();
-    const { corretor_id, nome, telefone, cidade, tipo_imovel, budget, observacoes } = body;
+    const { corretor_id, nome, telefone, cidade, bairro, tipo_imovel, budget, observacoes } = body;
 
     // Validate required fields
     if (!corretor_id || !nome || !telefone) {
@@ -32,7 +32,8 @@ serve(async (req) => {
 
     // Build automatic mensagem_inicial
     let mensagem_inicial = 'Lead público pelo perfil: quer ser contactado';
-    if (cidade) mensagem_inicial += `, cidade/bairro = ${cidade}`;
+    if (cidade) mensagem_inicial += `, cidade = ${cidade}`;
+    if (bairro) mensagem_inicial += `, bairro = ${bairro}`;
     if (tipo_imovel) mensagem_inicial += `, tipo de imóvel = ${tipo_imovel}`;
     if (budget) mensagem_inicial += `, orçamento ≈ R$ ${budget}`;
     mensagem_inicial += '.';
@@ -47,6 +48,9 @@ serve(async (req) => {
         corretor_id,
         nome: nome.trim(),
         telefone: telefone.trim(),
+        cidade: cidade?.trim() || null,
+        bairro: bairro?.trim() || null,
+        tipo_imovel: tipo_imovel || null,
         mensagem_inicial,
         origem: 'Página pública - Quero ser contactado',
         status: 'Novo',

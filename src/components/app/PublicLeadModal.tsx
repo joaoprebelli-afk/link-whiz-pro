@@ -31,7 +31,8 @@ export const PublicLeadModal = ({ isOpen, onClose, corretorId, corretorName }: P
     nome: "",
     telefone: "",
     countryCode: "+55",
-    cidade_bairro: "",
+    cidade: "",
+    bairro: "",
     tipo_imovel: "",
     budget: "",
     observacoes: ""
@@ -59,7 +60,8 @@ export const PublicLeadModal = ({ isOpen, onClose, corretorId, corretorName }: P
         corretor_id: corretorId,
         nome: formData.nome.trim(),
         telefone: normalizedPhone,
-        cidade: formData.cidade_bairro || null,
+        cidade: formData.cidade || null,
+        bairro: formData.bairro || null,
         tipo_imovel: formData.tipo_imovel || null,
         budget: formData.budget ? Number(formData.budget) : null,
         observacoes: formData.observacoes?.trim() || null,
@@ -151,14 +153,25 @@ export const PublicLeadModal = ({ isOpen, onClose, corretorId, corretorName }: P
             </div>
           </div>
 
-          {/* Cidade / Bairro */}
+          {/* Cidade */}
           <div>
-            <Label htmlFor="cidade_bairro">Cidade / Bairro</Label>
+            <Label htmlFor="cidade">Cidade</Label>
             <Input
-              id="cidade_bairro"
-              value={formData.cidade_bairro}
-              onChange={(e) => setFormData({ ...formData, cidade_bairro: e.target.value })}
-              placeholder="Ex: São Paulo - Vila Mariana"
+              id="cidade"
+              value={formData.cidade}
+              onChange={(e) => setFormData({ ...formData, cidade: e.target.value })}
+              placeholder="Ex: São Paulo"
+            />
+          </div>
+
+          {/* Bairro */}
+          <div>
+            <Label htmlFor="bairro">Bairro / Região</Label>
+            <Input
+              id="bairro"
+              value={formData.bairro}
+              onChange={(e) => setFormData({ ...formData, bairro: e.target.value })}
+              placeholder="Ex: Vila Mariana"
             />
           </div>
 
@@ -173,14 +186,11 @@ export const PublicLeadModal = ({ isOpen, onClose, corretorId, corretorName }: P
                 <SelectValue placeholder="Selecione o tipo" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="Apartamento">Apartamento</SelectItem>
                 <SelectItem value="Casa">Casa</SelectItem>
-                <SelectItem value="Cobertura">Cobertura</SelectItem>
-                <SelectItem value="Sobrado">Sobrado</SelectItem>
+                <SelectItem value="Apartamento">Apartamento</SelectItem>
                 <SelectItem value="Terreno">Terreno</SelectItem>
                 <SelectItem value="Comercial">Comercial</SelectItem>
-                <SelectItem value="Rural">Rural</SelectItem>
-                <SelectItem value="Outro">Outro</SelectItem>
+                <SelectItem value="Outros">Outros</SelectItem>
               </SelectContent>
             </Select>
           </div>
