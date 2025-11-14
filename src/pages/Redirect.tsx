@@ -724,7 +724,7 @@ const Redirect = () => {
         <PublicLeadModal
           isOpen={showPublicLeadModal}
           onClose={() => setShowPublicLeadModal(false)}
-          corretorId={profile?.profile_id || ''}
+          corretorId={profile?.id || ''}
           corretorName={profile?.full_name || 'o corretor'}
         />
 
