@@ -26,6 +26,7 @@ const publicLeadSchema = z.object({
 
 export const PublicLeadModal = ({ isOpen, onClose, corretorId, corretorName }: PublicLeadModalProps) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [formData, setFormData] = useState({
     nome: "",
     telefone: "",
@@ -48,59 +49,43 @@ export const PublicLeadModal = ({ isOpen, onClose, corretorId, corretorName }: P
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
-    const normalizedPhone = normalizePhone(formData.telefone, formData.countryCode);
-    
-    // Validation
+    setIsSubmitting(true);
+    setError(null);
+
     try {
-      publicLeadSchema.parse({
+      const normalizedPhone = normalizePhone(formData.telefone, formData.countryCode);
+
+      const payload = {
+        corretor_id: corretorId,
         nome: formData.nome.trim(),
         telefone: normalizedPhone,
-        observacoes: formData.observacoes?.trim() || "",
-        budget: formData.budget ? parseFloat(formData.budget) : null,
-      });
-    } catch (error) {
-      if (error instanceof z.ZodError) {
-        toast.error(error.issues[0].message);
+        cidade: formData.cidade_bairro || null,
+        tipo_imovel: formData.tipo_imovel || null,
+        budget: formData.budget ? Number(formData.budget) : null,
+        observacoes: formData.observacoes?.trim() || null,
+      };
+
+      const { data, error } = await supabase.functions.invoke(
+        "create_public_lead",
+        { body: payload }
+      );
+
+      if (error) {
+        console.error("create_public_lead error", error);
+        toast.error("Erro ao enviar contato. Tente novamente.");
         return;
       }
-    }
 
-    setIsSubmitting(true);
+      if (!data || (data as any).success !== true) {
+        console.error("create_public_lead unexpected response", data);
+        toast.error("Erro ao enviar contato. Tente novamente.");
+        return;
+      }
 
-    try {
-      // Call the edge function to create the lead
-      const { data, error } = await supabase.functions.invoke('create_public_lead', {
-        body: {
-          corretor_id: corretorId,
-          nome: formData.nome.trim(),
-          telefone: normalizedPhone,
-          cidade: formData.cidade_bairro || null,
-          tipo_imovel: formData.tipo_imovel || null,
-          budget: formData.budget || null,
-          observacoes: formData.observacoes?.trim() || null,
-        }
-      });
-
-      if (error) throw error;
-      if (!data?.success) throw new Error('Failed to create lead');
-      
       toast.success("Contato enviado com sucesso!");
-      
-      // Reset form
-      setFormData({
-        nome: "",
-        telefone: "",
-        countryCode: "+55",
-        cidade_bairro: "",
-        tipo_imovel: "",
-        budget: "",
-        observacoes: ""
-      });
-      
       onClose();
-    } catch (error: any) {
-      console.error('Error creating lead:', error);
+    } catch (err) {
+      console.error("PublicLeadModal handleSubmit exception", err);
       toast.error("Erro ao enviar contato. Tente novamente.");
     } finally {
       setIsSubmitting(false);
