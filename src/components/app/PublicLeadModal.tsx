@@ -283,3 +283,4 @@ export const PublicLeadModal = ({ isOpen, onClose, corretorId, corretorName }: P
     </Dialog>
   );
 };
+export default PublicLeadModal;
