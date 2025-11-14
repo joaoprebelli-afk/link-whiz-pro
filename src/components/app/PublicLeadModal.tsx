@@ -85,7 +85,7 @@ export const PublicLeadModal = ({ isOpen, onClose, corretorId, corretorName }: P
       if (error) throw error;
       if (!data?.success) throw new Error('Failed to create lead');
       
-      toast.success("✅ Seu contato foi enviado! O corretor retornará em breve.");
+      toast.success("Contato enviado com sucesso!");
       
       // Reset form
       setFormData({
