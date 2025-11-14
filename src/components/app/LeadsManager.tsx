@@ -84,14 +84,14 @@ export const LeadsManager = ({ userId }: LeadsManagerProps) => {
 
   const fetchLeads = async () => {
     try {
-      const { data, error } = await supabase
-        .from('leads')
-        .select('*')
-        .eq('corretor_id', userId)
-        .order('created_at', { ascending: false });
+    const { data, error } = await supabase
+      .from('leads')
+      .select('*')
+      .eq('corretor_id', userId)
+      .order('created_at', { ascending: false });
 
       if (error) throw error;
-      setLeads(data || []);
+      setLeads((data as unknown as Lead[]) || []);
     } catch (error: any) {
       toast.error("Erro ao carregar leads");
       console.error(error);
