@@ -13,7 +13,7 @@ import { ReviewsPublicSection } from "@/components/app/ReviewsPublicSection";
 import { VideoModal } from "@/components/app/VideoModal";
 import { ProfileBadge } from "@/components/app/ProfileBadge";
 import { ProfilePremiumBadges } from "@/components/app/ProfilePremiumBadges";
-import { PublicLeadModal } from "@/components/app/PublicLeadModal";
+import PublicLeadModal from "@/components/app/PublicLeadModal";
 
 import { MessageSquare, Download, CheckCircle2, Video, Eye, Instagram, Facebook, Linkedin, Globe, Music, Star, UserPlus } from "lucide-react";
 import { Helmet } from "react-helmet";
