@@ -5,9 +5,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { Loader2 } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { z } from "zod";
 
 interface PublicLeadModalProps {
@@ -27,6 +28,7 @@ const publicLeadSchema = z.object({
 export const PublicLeadModal = ({ isOpen, onClose, corretorId, corretorName }: PublicLeadModalProps) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [isAdvancedOpen, setIsAdvancedOpen] = useState(false);
   const [formData, setFormData] = useState({
     nome: "",
     telefone: "",
@@ -104,35 +106,34 @@ export const PublicLeadModal = ({ isOpen, onClose, corretorId, corretorName }: P
     <Dialog open={isOpen} onOpenChange={handleClose}>
       <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Quero ser contactado</DialogTitle>
+          <DialogTitle>Solicitar Contato</DialogTitle>
           <DialogDescription>
             Preencha seus dados e {corretorName} entrará em contato com você em breve.
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {/* Nome completo */}
-          <div>
-            <Label htmlFor="nome">Nome completo *</Label>
+        <form onSubmit={handleSubmit} className="space-y-3 mt-4">
+          {/* Campos principais - sempre visíveis */}
+          <div className="space-y-1.5">
+            <Label htmlFor="nome" className="text-sm">Nome completo *</Label>
             <Input
               id="nome"
               value={formData.nome}
               onChange={(e) => setFormData({ ...formData, nome: e.target.value })}
               placeholder="Seu nome completo"
               required
-              maxLength={100}
+              className="h-10"
             />
           </div>
 
-          {/* Telefone */}
-          <div>
-            <Label htmlFor="telefone">Telefone *</Label>
+          <div className="space-y-1.5">
+            <Label htmlFor="telefone" className="text-sm">Telefone *</Label>
             <div className="flex gap-2">
               <Select
                 value={formData.countryCode}
                 onValueChange={(value) => setFormData({ ...formData, countryCode: value })}
               >
-                <SelectTrigger className="w-24">
+                <SelectTrigger className="w-[100px] h-10">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -143,149 +144,133 @@ export const PublicLeadModal = ({ isOpen, onClose, corretorId, corretorName }: P
               </Select>
               <Input
                 id="telefone"
-                type="tel"
                 value={formData.telefone}
                 onChange={(e) => setFormData({ ...formData, telefone: e.target.value })}
-                placeholder="(11) 98765-4321"
+                placeholder="(00) 00000-0000"
                 required
-                className="flex-1"
+                className="flex-1 h-10"
               />
             </div>
           </div>
 
-          {/* Cidade */}
-          <div>
-            <Label htmlFor="cidade">Cidade</Label>
-            <Input
-              id="cidade"
-              value={formData.cidade}
-              onChange={(e) => setFormData({ ...formData, cidade: e.target.value })}
-              placeholder="Ex: São Paulo"
-            />
-          </div>
-
-          {/* Bairro */}
-          <div>
-            <Label htmlFor="bairro">Bairro / Região</Label>
-            <Input
-              id="bairro"
-              value={formData.bairro}
-              onChange={(e) => setFormData({ ...formData, bairro: e.target.value })}
-              placeholder="Ex: Vila Mariana"
-            />
-          </div>
-
-          {/* Tipo de imóvel */}
-          <div>
-            <Label htmlFor="tipo_imovel">Tipo de imóvel</Label>
-            <Select
-              value={formData.tipo_imovel}
-              onValueChange={(value) => setFormData({ ...formData, tipo_imovel: value })}
-            >
-              <SelectTrigger id="tipo_imovel">
-                <SelectValue placeholder="Selecione o tipo" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="Casa">Casa</SelectItem>
-                <SelectItem value="Apartamento">Apartamento</SelectItem>
-                <SelectItem value="Terreno">Terreno</SelectItem>
-                <SelectItem value="Comercial">Comercial</SelectItem>
-                <SelectItem value="Outros">Outros</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-
-          {/* Orçamento */}
-          <div>
-            <Label htmlFor="budget">Orçamento</Label>
-            <div className="space-y-2">
-              <div className="flex gap-2 flex-wrap">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setBudgetQuickValue("250000")}
-                  className="text-xs"
-                >
-                  R$ 250k
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setBudgetQuickValue("500000")}
-                  className="text-xs"
-                >
-                  R$ 500k
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setBudgetQuickValue("1000000")}
-                  className="text-xs"
-                >
-                  R$ 1M
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setBudgetQuickValue("2000000")}
-                  className="text-xs"
-                >
-                  R$ 2M+
-                </Button>
+          {/* Campos avançados - colapsáveis */}
+          <Collapsible open={isAdvancedOpen} onOpenChange={setIsAdvancedOpen} className="pt-2">
+            <CollapsibleTrigger asChild>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="w-full justify-center gap-2 text-muted-foreground hover:text-foreground transition-colors"
+              >
+                <span className="text-sm">Mais detalhes (opcional)</span>
+                <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${isAdvancedOpen ? 'rotate-180' : ''}`} />
+              </Button>
+            </CollapsibleTrigger>
+            
+            <CollapsibleContent className="space-y-3 pt-3">
+              <div className="space-y-1.5">
+                <Label htmlFor="cidade" className="text-sm">Cidade</Label>
+                <Input
+                  id="cidade"
+                  value={formData.cidade}
+                  onChange={(e) => setFormData({ ...formData, cidade: e.target.value })}
+                  placeholder="Ex: São Paulo"
+                  className="h-10"
+                />
               </div>
-              <Input
-                id="budget"
-                type="number"
-                value={formData.budget}
-                onChange={(e) => setFormData({ ...formData, budget: e.target.value })}
-                placeholder="Ou digite o valor"
-                min="0"
-                step="1000"
-              />
-            </div>
-          </div>
 
-          {/* Observações */}
-          <div>
-            <Label htmlFor="observacoes">Observações</Label>
-            <Textarea
-              id="observacoes"
-              value={formData.observacoes}
-              onChange={(e) => setFormData({ ...formData, observacoes: e.target.value })}
-              placeholder="Conte mais sobre o que você procura..."
-              rows={3}
-              maxLength={1000}
-            />
-          </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="bairro" className="text-sm">Bairro / Região</Label>
+                <Input
+                  id="bairro"
+                  value={formData.bairro}
+                  onChange={(e) => setFormData({ ...formData, bairro: e.target.value })}
+                  placeholder="Ex: Jardins"
+                  className="h-10"
+                />
+              </div>
 
-          {/* Submit buttons */}
-          <div className="flex gap-2 pt-2">
+              <div className="space-y-1.5">
+                <Label htmlFor="tipo_imovel" className="text-sm">Tipo de Imóvel</Label>
+                <Select
+                  value={formData.tipo_imovel}
+                  onValueChange={(value) => setFormData({ ...formData, tipo_imovel: value })}
+                >
+                  <SelectTrigger className="h-10">
+                    <SelectValue placeholder="Selecione o tipo" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Casa">Casa</SelectItem>
+                    <SelectItem value="Apartamento">Apartamento</SelectItem>
+                    <SelectItem value="Terreno">Terreno</SelectItem>
+                    <SelectItem value="Comercial">Comercial</SelectItem>
+                    <SelectItem value="Outros">Outros</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="budget" className="text-sm">Orçamento</Label>
+                <div className="flex flex-wrap gap-1.5 mb-2">
+                  {[
+                    { label: "Até 200k", value: "200000" },
+                    { label: "200k - 400k", value: "400000" },
+                    { label: "400k - 600k", value: "600000" },
+                    { label: "600k+", value: "600000" },
+                  ].map((option) => (
+                    <Button
+                      key={option.value}
+                      type="button"
+                      variant={formData.budget === option.value ? "default" : "outline"}
+                      size="sm"
+                      className="h-8 text-xs"
+                      onClick={() => setBudgetQuickValue(option.value)}
+                    >
+                      {option.label}
+                    </Button>
+                  ))}
+                </div>
+                <Input
+                  id="budget"
+                  type="number"
+                  value={formData.budget}
+                  onChange={(e) => setFormData({ ...formData, budget: e.target.value })}
+                  placeholder="Ou digite um valor"
+                  className="h-10"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="observacoes" className="text-sm">Observações</Label>
+                <Textarea
+                  id="observacoes"
+                  value={formData.observacoes}
+                  onChange={(e) => setFormData({ ...formData, observacoes: e.target.value })}
+                  placeholder="Informações adicionais..."
+                  rows={3}
+                  className="resize-none"
+                />
+              </div>
+            </CollapsibleContent>
+          </Collapsible>
+
+          {/* Actions */}
+          <div className="flex gap-2 pt-4">
             <Button
               type="button"
               variant="outline"
               onClick={handleClose}
               disabled={isSubmitting}
-              className="flex-1"
+              className="flex-1 h-10"
             >
               Cancelar
             </Button>
-            <Button
-              type="submit"
-              disabled={isSubmitting}
-              className="flex-1"
+            <Button 
+              type="submit" 
+              disabled={isSubmitting} 
+              className="flex-1 h-10 bg-green-600 hover:bg-green-700 text-white"
             >
-              {isSubmitting ? (
-                <>
-                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                  Enviando...
-                </>
-              ) : (
-                "Enviar"
-              )}
+              {isSubmitting ? "Enviando..." : "Enviar"}
             </Button>
           </div>
         </form>
@@ -293,4 +278,5 @@ export const PublicLeadModal = ({ isOpen, onClose, corretorId, corretorName }: P
     </Dialog>
   );
 };
+
 export default PublicLeadModal;

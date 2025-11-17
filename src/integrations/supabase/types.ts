@@ -348,7 +348,9 @@ export type Database = {
       leads: {
         Row: {
           auto_action: string | null
+          bairro: string | null
           budget: number | null
+          cidade: string | null
           corretor_id: string
           created_at: string
           financiamento_aprovado: boolean | null
@@ -366,12 +368,15 @@ export type Database = {
           prospect_date: string | null
           status: string
           telefone: string
+          tipo_imovel: string | null
           updated_at: string
           valor_entrada: number | null
         }
         Insert: {
           auto_action?: string | null
+          bairro?: string | null
           budget?: number | null
+          cidade?: string | null
           corretor_id: string
           created_at?: string
           financiamento_aprovado?: boolean | null
@@ -389,12 +394,15 @@ export type Database = {
           prospect_date?: string | null
           status?: string
           telefone: string
+          tipo_imovel?: string | null
           updated_at?: string
           valor_entrada?: number | null
         }
         Update: {
           auto_action?: string | null
+          bairro?: string | null
           budget?: number | null
+          cidade?: string | null
           corretor_id?: string
           created_at?: string
           financiamento_aprovado?: boolean | null
@@ -412,6 +420,7 @@ export type Database = {
           prospect_date?: string | null
           status?: string
           telefone?: string
+          tipo_imovel?: string | null
           updated_at?: string
           valor_entrada?: number | null
         }
