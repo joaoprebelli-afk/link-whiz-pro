@@ -66,7 +66,6 @@ export const LeadsManager = ({ userId }: LeadsManagerProps) => {
   const [formData, setFormData] = useState({
     nome: "",
     telefone: "",
-    country_code: "+55",
     origem: "",
     status: "Novo",
     observacoes: "",
@@ -77,6 +76,11 @@ export const LeadsManager = ({ userId }: LeadsManagerProps) => {
     bairro: "",
     tipo_imovel: ""
   });
+
+  const sanitizePhone = (phone: string): string => {
+    // Remove all non-numeric characters except +
+    return phone.replace(/[^\d+]/g, '');
+  };
 
   useEffect(() => {
     fetchLeads();
@@ -109,8 +113,14 @@ export const LeadsManager = ({ userId }: LeadsManagerProps) => {
     }
 
     try {
-      // Normalize phone number
-      const fullPhone = `${formData.country_code}${formData.telefone.replace(/\D/g, '')}`;
+      const sanitizedPhone = sanitizePhone(formData.telefone);
+      
+      // Validate phone: must start with + and have 8-18 digits
+      const phoneDigits = sanitizedPhone.replace(/\D/g, '');
+      if (!sanitizedPhone.startsWith('+') || phoneDigits.length < 8 || phoneDigits.length > 18) {
+        toast.error("Telefone inválido. Use formato: +[código][número] (8-18 dígitos)");
+        return;
+      }
 
       if (editingLead) {
         // Update existing lead
@@ -118,7 +128,7 @@ export const LeadsManager = ({ userId }: LeadsManagerProps) => {
           .from('leads')
           .update({
             nome: formData.nome,
-            telefone: fullPhone,
+            telefone: sanitizedPhone,
             origem: formData.origem || null,
             status: formData.status,
             observacoes: formData.observacoes || null,
@@ -140,7 +150,7 @@ export const LeadsManager = ({ userId }: LeadsManagerProps) => {
           .insert({
             corretor_id: userId,
             nome: formData.nome,
-            telefone: fullPhone,
+            telefone: sanitizedPhone,
             origem: formData.origem || null,
             status: formData.status,
             observacoes: formData.observacoes || null,
@@ -168,23 +178,10 @@ export const LeadsManager = ({ userId }: LeadsManagerProps) => {
 
   const handleEdit = (lead: Lead) => {
     setEditingLead(lead);
-    
-    // Extract country code from phone number
-    let countryCode = "+55";
-    let phoneNumber = lead.telefone;
-    
-    if (lead.telefone.startsWith("+")) {
-      const match = lead.telefone.match(/^(\+\d{1,3})(.*)/);
-      if (match) {
-        countryCode = match[1];
-        phoneNumber = match[2];
-      }
-    }
 
     setFormData({
       nome: lead.nome,
-      telefone: phoneNumber,
-      country_code: countryCode,
+      telefone: lead.telefone,
       origem: lead.origem || "",
       status: lead.status,
       observacoes: lead.observacoes || "",
@@ -220,7 +217,6 @@ export const LeadsManager = ({ userId }: LeadsManagerProps) => {
     setFormData({
       nome: "",
       telefone: "",
-      country_code: "+55",
       origem: "",
       status: "Novo",
       observacoes: "",
@@ -325,32 +321,16 @@ export const LeadsManager = ({ userId }: LeadsManagerProps) => {
 
                 <div>
                   <Label htmlFor="telefone">Telefone *</Label>
-                  <div className="flex gap-2 mt-1">
-                    <Select
-                      value={formData.country_code}
-                      onValueChange={(value) => setFormData({ ...formData, country_code: value })}
-                    >
-                      <SelectTrigger className="w-32">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="+55">🇧🇷 +55</SelectItem>
-                        <SelectItem value="+1">🇺🇸 +1</SelectItem>
-                        <SelectItem value="+351">🇵🇹 +351</SelectItem>
-                        <SelectItem value="+34">🇪🇸 +34</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <Input
-                      id="telefone"
-                      value={formData.telefone}
-                      onChange={(e) => setFormData({ ...formData, telefone: e.target.value })}
-                      placeholder="11999999999"
-                      required
-                      className="flex-1"
-                    />
-                  </div>
+                  <Input
+                    id="telefone"
+                    value={formData.telefone}
+                    onChange={(e) => setFormData({ ...formData, telefone: sanitizePhone(e.target.value) })}
+                    placeholder="+5511999999999"
+                    required
+                    className="mt-1"
+                  />
                   <p className="text-xs text-muted-foreground mt-1">
-                    Apenas números, sem espaços ou caracteres especiais
+                    Formato: +[código do país][número] (ex: +5511999999999)
                   </p>
                 </div>
 

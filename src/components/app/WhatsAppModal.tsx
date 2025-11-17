@@ -24,11 +24,8 @@ export const WhatsAppModal = ({ isOpen, onClose, phoneNumber, leadName }: WhatsA
   const [message, setMessage] = useState(defaultMessage);
 
   const handleSendWhatsApp = () => {
-    // Format phone number - ensure it starts with +55
-    let formattedPhone = phoneNumber.replace(/\D/g, "");
-    if (!formattedPhone.startsWith("55")) {
-      formattedPhone = "55" + formattedPhone;
-    }
+    // Remove + sign and any spaces from phone number
+    const formattedPhone = phoneNumber.replace(/[^\d]/g, "");
 
     // Encode message
     const encodedMessage = encodeURIComponent(message);
