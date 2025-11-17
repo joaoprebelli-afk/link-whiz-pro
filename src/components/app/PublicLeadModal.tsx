@@ -135,14 +135,15 @@ export const PublicLeadModal = ({ isOpen, onClose, corretorId, corretorName }: P
             <Label htmlFor="telefone" className="text-sm">Telefone *</Label>
             <Input
               id="telefone"
+              type="tel"
               value={formData.telefone}
               onChange={(e) => setFormData({ ...formData, telefone: sanitizePhone(e.target.value) })}
-              placeholder="+5511999999999"
+              placeholder="+14155550123"
               required
               className="h-10"
             />
             <p className="text-xs text-muted-foreground">
-              Formato: +[código do país][número] (ex: +5511999999999)
+              Digite com código do país: +1, +55, +351, etc.
             </p>
           </div>
 

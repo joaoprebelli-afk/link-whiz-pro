@@ -323,14 +323,15 @@ export const LeadsManager = ({ userId }: LeadsManagerProps) => {
                   <Label htmlFor="telefone">Telefone *</Label>
                   <Input
                     id="telefone"
+                    type="tel"
                     value={formData.telefone}
                     onChange={(e) => setFormData({ ...formData, telefone: sanitizePhone(e.target.value) })}
-                    placeholder="+5511999999999"
+                    placeholder="+14155550123"
                     required
                     className="mt-1"
                   />
                   <p className="text-xs text-muted-foreground mt-1">
-                    Formato: +[código do país][número] (ex: +5511999999999)
+                    Digite com código do país: +1, +55, +351, etc.
                   </p>
                 </div>
 
