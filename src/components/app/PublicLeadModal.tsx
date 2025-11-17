@@ -32,7 +32,6 @@ export const PublicLeadModal = ({ isOpen, onClose, corretorId, corretorName }: P
   const [formData, setFormData] = useState({
     nome: "",
     telefone: "",
-    countryCode: "+55",
     cidade: "",
     bairro: "",
     tipo_imovel: "",
@@ -40,10 +39,9 @@ export const PublicLeadModal = ({ isOpen, onClose, corretorId, corretorName }: P
     observacoes: ""
   });
 
-  const normalizePhone = (phone: string, countryCode: string): string => {
-    const cleaned = phone.replace(/\D/g, '');
-    const codeWithoutPlus = countryCode.replace('+', '');
-    return `+${codeWithoutPlus}${cleaned}`;
+  const sanitizePhone = (phone: string): string => {
+    // Remove all non-numeric characters except +
+    return phone.replace(/[^\d+]/g, '');
   };
 
   const setBudgetQuickValue = (value: string) => {
@@ -56,12 +54,19 @@ export const PublicLeadModal = ({ isOpen, onClose, corretorId, corretorName }: P
     setError(null);
 
     try {
-      const normalizedPhone = normalizePhone(formData.telefone, formData.countryCode);
+      const sanitizedPhone = sanitizePhone(formData.telefone);
+      
+      // Validate phone: must start with + and have 8-18 digits
+      const phoneDigits = sanitizedPhone.replace(/\D/g, '');
+      if (!sanitizedPhone.startsWith('+') || phoneDigits.length < 8 || phoneDigits.length > 18) {
+        toast.error("Telefone inválido. Use formato: +[código][número] (8-18 dígitos)");
+        return;
+      }
 
       const payload = {
         corretor_id: corretorId,
         nome: formData.nome.trim(),
-        telefone: normalizedPhone,
+        telefone: sanitizedPhone,
         cidade: formData.cidade || null,
         bairro: formData.bairro || null,
         tipo_imovel: formData.tipo_imovel || null,
@@ -128,29 +133,17 @@ export const PublicLeadModal = ({ isOpen, onClose, corretorId, corretorName }: P
 
           <div className="space-y-1.5">
             <Label htmlFor="telefone" className="text-sm">Telefone *</Label>
-            <div className="flex gap-2">
-              <Select
-                value={formData.countryCode}
-                onValueChange={(value) => setFormData({ ...formData, countryCode: value })}
-              >
-                <SelectTrigger className="w-[100px] h-10">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="+55">🇧🇷 +55</SelectItem>
-                  <SelectItem value="+1">🇺🇸 +1</SelectItem>
-                  <SelectItem value="+351">🇵🇹 +351</SelectItem>
-                </SelectContent>
-              </Select>
-              <Input
-                id="telefone"
-                value={formData.telefone}
-                onChange={(e) => setFormData({ ...formData, telefone: e.target.value })}
-                placeholder="(00) 00000-0000"
-                required
-                className="flex-1 h-10"
-              />
-            </div>
+            <Input
+              id="telefone"
+              value={formData.telefone}
+              onChange={(e) => setFormData({ ...formData, telefone: sanitizePhone(e.target.value) })}
+              placeholder="+5511999999999"
+              required
+              className="h-10"
+            />
+            <p className="text-xs text-muted-foreground">
+              Formato: +[código do país][número] (ex: +5511999999999)
+            </p>
           </div>
 
           {/* Campos avançados - colapsáveis */}
