@@ -15,6 +15,7 @@ interface PropertyCardProps {
     bairro: string | null;
     cidade: string | null;
     fotos: string[];
+    foto_capa?: string | null;
     is_featured?: boolean;
     slug?: string;
   };
@@ -54,15 +55,17 @@ export const PropertyCard = ({
 
   const handlePrevImage = (e: React.MouseEvent) => {
     e.stopPropagation();
+    const allFotos = [imovel.foto_capa, ...(imovel.fotos || [])].filter(Boolean);
     setCurrentImageIndex((prev) => 
-      prev === 0 ? imovel.fotos.length - 1 : prev - 1
+      prev === 0 ? allFotos.length - 1 : prev - 1
     );
   };
 
   const handleNextImage = (e: React.MouseEvent) => {
     e.stopPropagation();
+    const allFotos = [imovel.foto_capa, ...(imovel.fotos || [])].filter(Boolean);
     setCurrentImageIndex((prev) => 
-      prev === imovel.fotos.length - 1 ? 0 : prev + 1
+      prev === allFotos.length - 1 ? 0 : prev + 1
     );
   };
 
@@ -91,7 +94,9 @@ export const PropertyCard = ({
     }
   };
 
-  const currentImage = imovel.fotos[currentImageIndex];
+  // Preparar array de fotos: foto_capa + fotos[]
+  const allFotos = [imovel.foto_capa, ...(imovel.fotos || [])].filter(Boolean) as string[];
+  const currentImage = allFotos[currentImageIndex] || imovel.fotos?.[0];
 
   return (
     <motion.div

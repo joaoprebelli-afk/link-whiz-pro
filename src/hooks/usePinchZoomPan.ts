@@ -1,15 +1,25 @@
-import { useRef, useEffect } from "react";
+import { useRef, useEffect, useState } from "react";
 import { useMotionValue, useSpring } from "framer-motion";
 import { usePinch, useWheel, useDrag } from "@use-gesture/react";
 
 interface UsePinchZoomPanProps {
   isActive: boolean;
   onReset?: () => void;
+  onSwipeLeft?: () => void;
+  onSwipeRight?: () => void;
+  onSwipeDown?: () => void;
 }
 
-export const usePinchZoomPan = ({ isActive, onReset }: UsePinchZoomPanProps) => {
+export const usePinchZoomPan = ({ 
+  isActive, 
+  onReset,
+  onSwipeLeft,
+  onSwipeRight,
+  onSwipeDown
+}: UsePinchZoomPanProps) => {
   const imageRef = useRef<HTMLImageElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const [lastTap, setLastTap] = useState(0);
 
   // Motion values for smooth, GPU-accelerated transforms
   const scale = useMotionValue(1);
@@ -68,6 +78,44 @@ export const usePinchZoomPan = ({ isActive, onReset }: UsePinchZoomPanProps) => 
     };
   };
 
+  // Double tap to zoom
+  const handleDoubleTap = (event: React.TouchEvent | React.MouseEvent) => {
+    const now = Date.now();
+    const DOUBLE_TAP_DELAY = 300;
+
+    if (now - lastTap < DOUBLE_TAP_DELAY) {
+      // Double tap detected
+      const currentScale = scale.get();
+      
+      if (currentScale > 1) {
+        // Zoom out
+        resetZoom();
+      } else {
+        // Zoom in to 2x at tap position
+        const rect = containerRef.current?.getBoundingClientRect();
+        if (!rect) return;
+
+        const clientX = 'touches' in event ? event.touches[0].clientX : event.clientX;
+        const clientY = 'touches' in event ? event.touches[0].clientY : event.clientY;
+
+        const focalX = clientX - rect.left - rect.width / 2;
+        const focalY = clientY - rect.top - rect.height / 2;
+
+        const newScale = 2;
+        const newX = -focalX * (newScale - 1);
+        const newY = -focalY * (newScale - 1);
+
+        const constrained = constrainPosition(newX, newY, newScale);
+
+        scale.set(newScale);
+        x.set(constrained.x);
+        y.set(constrained.y);
+      }
+    }
+    
+    setLastTap(now);
+  };
+
   // Pinch gesture with focal point zoom
   usePinch(
     ({ origin: [ox, oy], first, offset: [s], memo }) => {
@@ -109,18 +157,49 @@ export const usePinchZoomPan = ({ isActive, onReset }: UsePinchZoomPanProps) => 
     }
   );
 
-  // Drag gesture for panning when zoomed
+  // Drag gesture for panning when zoomed OR swiping when not zoomed
   useDrag(
-    ({ pinching, cancel, offset: [ox, oy] }) => {
+    ({ pinching, cancel, offset: [ox, oy], direction: [dx, dy], movement: [mx, my], velocity: [vx, vy], last }) => {
       if (!isActive) return;
       if (pinching) return cancel();
       
       const currentScale = scale.get();
       
       if (currentScale > 1) {
+        // Panning when zoomed
         const constrained = constrainPosition(ox, oy, currentScale);
         x.set(constrained.x);
         y.set(constrained.y);
+      } else {
+        // Swipe gestures when not zoomed
+        if (last) {
+          const SWIPE_THRESHOLD = 50;
+          const SWIPE_VELOCITY = 0.5;
+          
+          const absX = Math.abs(mx);
+          const absY = Math.abs(my);
+
+          // Horizontal swipe (change image)
+          if (Math.abs(dx) > Math.abs(dy) && absX > SWIPE_THRESHOLD && Math.abs(vx) > SWIPE_VELOCITY) {
+            if (dx > 0) {
+              onSwipeRight?.();
+            } else {
+              onSwipeLeft?.();
+            }
+          }
+          // Vertical swipe down (close modal)
+          else if (dy > 0 && Math.abs(dy) > Math.abs(dx) && absY > SWIPE_THRESHOLD * 2 && vy > SWIPE_VELOCITY) {
+            onSwipeDown?.();
+          }
+
+          // Reset position
+          x.set(0);
+          y.set(0);
+        } else {
+          // Preview swipe movement
+          x.set(ox * 0.3);
+          y.set(oy * 0.3);
+        }
       }
     },
     {
@@ -131,38 +210,21 @@ export const usePinchZoomPan = ({ isActive, onReset }: UsePinchZoomPanProps) => 
     }
   );
 
-  // Mouse wheel zoom with focal point
+  // Wheel gesture for desktop zoom
   useWheel(
-    ({ delta: [, dy], event }) => {
-      if (!isActive || !containerRef.current) return;
-      
-      event.preventDefault();
+    ({ delta: [, dy] }) => {
+      if (!isActive) return;
       
       const currentScale = scale.get();
-      const currentX = x.get();
-      const currentY = y.get();
+      const newScale = Math.max(1, Math.min(3, currentScale - dy * 0.01));
       
-      const newScale = Math.max(1, Math.min(3, currentScale - dy * 0.005));
-      
-      if (newScale === 1) {
-        x.set(0);
-        y.set(0);
-        scale.set(1);
+      if (newScale <= 1) {
+        resetZoom();
       } else {
-        const containerRect = containerRef.current.getBoundingClientRect();
-        const mouseEvent = event as WheelEvent;
-        const mouseX = mouseEvent.clientX - containerRect.left - containerRect.width / 2;
-        const mouseY = mouseEvent.clientY - containerRect.top - containerRect.height / 2;
-        
-        const scaleDelta = newScale / currentScale;
-        const newX = mouseX + (currentX - mouseX) * scaleDelta;
-        const newY = mouseY + (currentY - mouseY) * scaleDelta;
-        
-        const constrained = constrainPosition(newX, newY, newScale);
-        
+        scale.set(newScale);
+        const constrained = constrainPosition(x.get(), y.get(), newScale);
         x.set(constrained.x);
         y.set(constrained.y);
-        scale.set(newScale);
       }
     },
     {
@@ -178,6 +240,7 @@ export const usePinchZoomPan = ({ isActive, onReset }: UsePinchZoomPanProps) => 
     scaleSpring,
     xSpring,
     ySpring,
-    resetZoom
+    resetZoom,
+    handleDoubleTap
   };
 };

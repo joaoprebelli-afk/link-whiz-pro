@@ -14,6 +14,7 @@ interface Imovel {
   bairro: string | null;
   cidade: string | null;
   fotos: string[];
+  foto_capa?: string | null;
   is_featured?: boolean;
   slug?: string;
 }
@@ -213,7 +214,7 @@ export const OtherPropertiesCarousel = ({
       {/* Lightbox */}
       {selectedImovel && (
         <ImageGalleryLightbox
-          images={selectedImovel.fotos}
+          images={[selectedImovel.foto_capa, ...(selectedImovel.fotos || [])].filter(Boolean) as string[]}
           isOpen={lightboxOpen}
           onClose={() => {
             setLightboxOpen(false);
