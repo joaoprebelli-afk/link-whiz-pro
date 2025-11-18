@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.75.0";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -25,6 +26,63 @@ serve(async (req) => {
       throw new Error("LOVABLE_API_KEY não configurada");
     }
 
+    // Se não houver imóvel vinculado, buscar imóveis sugeridos
+    let imoveisSugeridos = [];
+    if (!imovel && corretor.id) {
+      const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+      const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+      const supabase = createClient(supabaseUrl, supabaseKey);
+
+      // Montar query com filtros inteligentes
+      let query = supabase
+        .from("imoveis")
+        .select("*")
+        .eq("corretor_id", corretor.id)
+        .eq("ativo", true);
+
+      // Filtrar por cidade se o lead informou
+      if (lead.cidade) {
+        query = query.ilike("cidade", `%${lead.cidade}%`);
+      }
+
+      // Filtrar por bairro se o lead informou
+      if (lead.bairro) {
+        query = query.ilike("bairro", `%${lead.bairro}%`);
+      }
+
+      // Filtrar por orçamento (preço dentro de ±30% do budget)
+      if (lead.budget) {
+        const minPrice = lead.budget * 0.7;
+        const maxPrice = lead.budget * 1.3;
+        query = query.gte("preco", minPrice).lte("preco", maxPrice);
+      }
+
+      // Ordenar: featured primeiro, depois mais recentes
+      query = query.order("is_featured", { ascending: false });
+      query = query.order("created_at", { ascending: false });
+      query = query.limit(3);
+
+      const { data: imoveisEncontrados, error } = await query;
+
+      if (!error && imoveisEncontrados && imoveisEncontrados.length > 0) {
+        imoveisSugeridos = imoveisEncontrados;
+      } else {
+        // Se não encontrou nada com os filtros, buscar 3 imóveis ativos qualquer
+        const { data: imoveisAtivos } = await supabase
+          .from("imoveis")
+          .select("*")
+          .eq("corretor_id", corretor.id)
+          .eq("ativo", true)
+          .order("is_featured", { ascending: false })
+          .order("created_at", { ascending: false })
+          .limit(3);
+
+        if (imoveisAtivos && imoveisAtivos.length > 0) {
+          imoveisSugeridos = imoveisAtivos;
+        }
+      }
+    }
+
     // Montar prompt dinâmico
     let promptParts = [
       "Você é um assistente que escreve mensagens curtas, claras e profissionais para WhatsApp entre corretores de imóveis e clientes.",
@@ -41,6 +99,7 @@ serve(async (req) => {
 
     promptParts.push("", `Dados do corretor:`, `- Nome: ${corretor.full_name || "Corretor"}`);
 
+    // Se houver imóvel vinculado (lead de imóvel específico)
     if (imovel) {
       promptParts.push(
         "",
@@ -75,18 +134,62 @@ serve(async (req) => {
         promptParts.push(`- Imóvel em destaque`);
       }
     }
+    // Se houver imóveis sugeridos (lead sem imóvel vinculado)
+    else if (imoveisSugeridos.length > 0) {
+      promptParts.push(
+        "",
+        "Imóveis sugeridos para este lead (fale de forma consultiva e natural, apresentando as opções):",
+      );
+
+      imoveisSugeridos.forEach((im, idx) => {
+        promptParts.push(`\nOpção ${idx + 1}:`);
+        promptParts.push(`- Título: ${im.titulo}`);
+        if (im.cidade || im.bairro) promptParts.push(`- Localização: ${[im.cidade, im.bairro].filter(Boolean).join(', ')}`);
+        promptParts.push(`- Preço: R$ ${im.preco.toLocaleString('pt-BR')}`);
+        if (im.quartos) promptParts.push(`- Quartos: ${im.quartos}`);
+        if (im.banheiros) promptParts.push(`- Banheiros: ${im.banheiros}`);
+        if (im.metragem) promptParts.push(`- Metragem: ${im.metragem}m²`);
+        if (im.vagas) promptParts.push(`- Vagas: ${im.vagas}`);
+        if (im.status) promptParts.push(`- Status: ${im.status}`);
+        if (im.condominio) promptParts.push(`- Condomínio: R$ ${im.condominio.toLocaleString('pt-BR')}`);
+        if (im.iptu) promptParts.push(`- IPTU: R$ ${im.iptu.toLocaleString('pt-BR')}`);
+      });
+    }
 
     promptParts.push(
       "",
       "Regras:",
-      "- Se o lead veio de um imóvel específico, mencione o imóvel de forma natural e detalhada.",
-      "- Transforme os dados técnicos em texto fluido e profissional (ex: '3 quartos, 2 banheiros, 85m²').",
-      "- NUNCA liste campos como 'Quartos: 3'. Fale naturalmente: 'possui 3 quartos'.",
-      "- Se houver condomínio e IPTU, mencione ambos de forma clara.",
-      "- Se o status for 'na planta', 'entrega imediata', etc., mencione isso.",
-      "- Se não houver imóvel, pergunte sobre preferências de região, tipo e orçamento.",
+    );
+
+    if (imovel) {
+      // Regras para lead com imóvel específico
+      promptParts.push(
+        "- Mencione o imóvel de forma natural e detalhada.",
+        "- Transforme os dados técnicos em texto fluido e profissional (ex: '3 quartos, 2 banheiros, 85m²').",
+        "- NUNCA liste campos como 'Quartos: 3'. Fale naturalmente: 'possui 3 quartos'.",
+        "- Se houver condomínio e IPTU, mencione ambos de forma clara.",
+        "- Se o status for 'na planta', 'entrega imediata', etc., mencione isso.",
+      );
+    } else if (imoveisSugeridos.length > 0) {
+      // Regras para lead sem imóvel (com sugestões)
+      promptParts.push(
+        "- Seja consultivo e prestativo.",
+        "- Mencione que separou opções que combinam com o que o lead busca (região, orçamento, tipo).",
+        "- Apresente as opções de forma resumida mas atrativa (ex: 'apartamento de 3 quartos, 85m², R$ 450 mil').",
+        "- NUNCA diga 'não encontrei' ou 'não temos'. Sempre apresente as opções disponíveis.",
+        "- Inclua um CTA claro: 'Quer que eu te envie fotos?', 'Posso agendar uma visita?', 'Te mando os detalhes?'",
+      );
+    } else {
+      // Fallback se não tiver nem imóvel nem sugestões
+      promptParts.push(
+        "- Pergunte sobre preferências de região, tipo de imóvel e orçamento.",
+        "- Seja acolhedor e mostre interesse em ajudar a encontrar o imóvel ideal.",
+      );
+    }
+
+    promptParts.push(
       "- Tom simpático, humano e profissional.",
-      "- Máximo de 4 linhas (cerca de 250 caracteres).",
+      "- Máximo de 4 linhas (cerca de 300 caracteres).",
       "- Não seja formal demais.",
       "- Responda APENAS a mensagem, sem introdução ou explicação."
     );
@@ -106,7 +209,7 @@ serve(async (req) => {
           { role: "user", content: `Gere uma mensagem de WhatsApp para ${lead.nome}` }
         ],
         temperature: 0.7,
-        max_tokens: 350,
+        max_tokens: 400,
       }),
     });
 
