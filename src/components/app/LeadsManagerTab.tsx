@@ -300,10 +300,9 @@ export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
   const handleSendWhatsApp = async () => {
     if (!selectedLead) return;
     
-    let phone = selectedLead.telefone.replace(/\D/g, '');
-    if (!phone.startsWith('55')) {
-      phone = '55' + phone;
-    }
+    // Sanitiza mantendo o "+" e remove para o parâmetro da URL
+    const sanitized = selectedLead.telefone.replace(/[^0-9+]/g, "");
+    const normalized = sanitized.replace(/^\+/, "");
     
     const { data: { user } } = await supabase.auth.getUser();
     const { data: profile } = await supabase
@@ -316,7 +315,8 @@ export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
     const defaultMessage = `Oi ${selectedLead.nome}, tudo bem? Sou o corretor ${corretorNome} da ImobiZap.\nRecebi seu contato e posso te ajudar a encontrar o imóvel ideal!`;
     
     const encodedMessage = encodeURIComponent(whatsappMessage || defaultMessage);
-    window.open(`https://wa.me/${phone}?text=${encodedMessage}`, '_blank');
+    const waUrl = `https://api.whatsapp.com/send?phone=${normalized}&text=${encodedMessage}`;
+    window.open(waUrl, '_blank');
     setWhatsappModalOpen(false);
     toast.success(`Conversa iniciada com ${selectedLead.nome} no WhatsApp!`);
   };
