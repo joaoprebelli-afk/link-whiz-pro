@@ -137,6 +137,7 @@ export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
       setImoveis(data || []);
     } catch (error: any) {
       console.error("Erro ao carregar imóveis:", error);
+      setImoveis([]);
     }
   };
 
@@ -149,9 +150,10 @@ export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
         .single();
 
       if (error) throw error;
-      setCorretor(data);
+      setCorretor(data || null);
     } catch (error: any) {
       console.error("Erro ao carregar perfil:", error);
+      setCorretor(null);
     }
   };
 
@@ -374,7 +376,7 @@ export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
     return <Badge variant="outline" className="bg-green-500/10 text-green-700 border-green-500/20 text-xs">🟢 Enviar próxima mensagem em</Badge>;
   };
 
-  if (loading) {
+  if (loading || !corretor) {
     return (
       <div className="py-12 flex justify-center">
         <Loader2 className="w-8 h-8 animate-spin text-primary" />
@@ -669,20 +671,20 @@ export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
                 </SelectTrigger>
                 <SelectContent className="max-h-[300px]">
                   <SelectItem value="">Nenhum imóvel</SelectItem>
-                  {imoveis.map((imovel) => (
+                  {(imoveis || []).filter(Boolean).map((imovel) => (
                     <SelectItem key={imovel.id} value={imovel.id}>
                       {imovel.titulo} - {imovel.tipo}
                       {imovel.cidade && ` • ${imovel.cidade}`}
                     </SelectItem>
                   ))}
-                  {imoveis.length === 0 && (
+                  {(!imoveis || imoveis.length === 0) && (
                     <SelectItem value="" disabled>
                       Nenhum imóvel cadastrado
                     </SelectItem>
                   )}
                 </SelectContent>
               </Select>
-              {formData.imovel_id && imoveis.length > 0 && (
+              {formData.imovel_id && imoveis && imoveis.length > 0 && (
                 <p className="text-xs text-muted-foreground mt-1">
                   💡 Lead será vinculado a este imóvel para contexto nas mensagens
                 </p>
