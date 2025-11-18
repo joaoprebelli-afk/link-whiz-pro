@@ -291,7 +291,7 @@ export const ImovelPatrocinado = ({ imovel, corretorPhone, corretorId, slug, ali
       {imovel && (
         <ImageGalleryLightbox
           images={allImages}
-          isOpen={lightboxOpen}
+          open={lightboxOpen}
           onClose={() => {
             setLightboxOpen(false);
             onLightboxChange?.(false);

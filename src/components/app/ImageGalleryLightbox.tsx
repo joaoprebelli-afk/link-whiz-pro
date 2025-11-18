@@ -3,12 +3,13 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { X, ChevronLeft, ChevronRight, MessageSquare, MapPin } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { usePinchZoomPan } from "@/hooks/usePinchZoomPan";
 
 interface ImageGalleryLightboxProps {
   images: string[];
-  isOpen: boolean;
+  open?: boolean;
+  isOpen?: boolean;
   onClose: () => void;
   initialIndex?: number;
   imovelData?: {
@@ -22,19 +23,23 @@ interface ImageGalleryLightboxProps {
 
 export const ImageGalleryLightbox = ({
   images,
+  open,
   isOpen,
   onClose,
   initialIndex = 0,
   imovelData,
 }: ImageGalleryLightboxProps) => {
+  // Support both `open` and `isOpen` props for compatibility
+  const modalOpen = open ?? isOpen ?? false;
+  
   const [currentIndex, setCurrentIndex] = useState(initialIndex);
   const [showHint, setShowHint] = useState(false);
 
+  // Show hint only once per session
   useEffect(() => {
-    // Check if user has seen the hint before
     const hasSeenHint = sessionStorage.getItem('hasSeenGalleryHint');
     
-    if (!hasSeenHint && isOpen) {
+    if (!hasSeenHint && modalOpen) {
       setShowHint(true);
       sessionStorage.setItem('hasSeenGalleryHint', 'true');
       
@@ -44,7 +49,7 @@ export const ImageGalleryLightbox = ({
       
       return () => clearTimeout(timer);
     }
-  }, [isOpen]);
+  }, [modalOpen]);
 
   const goToPrevious = () => {
     setCurrentIndex((prev) => (prev === 0 ? images.length - 1 : prev - 1));
@@ -53,6 +58,8 @@ export const ImageGalleryLightbox = ({
   const goToNext = () => {
     setCurrentIndex((prev) => (prev === images.length - 1 ? 0 : prev + 1));
   };
+
+  // Pinch-zoom-pan hook with swipe gestures
   const {
     imageRef,
     containerRef,
@@ -62,7 +69,7 @@ export const ImageGalleryLightbox = ({
     resetZoom,
     handleDoubleTap
   } = usePinchZoomPan({ 
-    isActive: isOpen,
+    isActive: modalOpen,
     onReset: () => {},
     onSwipeLeft: goToNext,
     onSwipeRight: goToPrevious,
@@ -72,11 +79,11 @@ export const ImageGalleryLightbox = ({
   // Reset zoom when changing photos
   useEffect(() => {
     resetZoom();
-  }, [currentIndex]);
+  }, [currentIndex, resetZoom]);
 
+  // Prevent background scroll when modal is open
   useEffect(() => {
-    if (isOpen) {
-      // Prevent background scrolling
+    if (modalOpen) {
       document.body.style.overflow = 'hidden';
       document.body.style.touchAction = 'none';
     } else {
@@ -88,8 +95,9 @@ export const ImageGalleryLightbox = ({
       document.body.style.overflow = '';
       document.body.style.touchAction = '';
     };
-  }, [isOpen, resetZoom]);
+  }, [modalOpen, resetZoom]);
 
+  // Keyboard navigation
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "ArrowLeft") goToPrevious();
     if (e.key === "ArrowRight") goToNext();
@@ -97,75 +105,95 @@ export const ImageGalleryLightbox = ({
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={onClose}>
+    <Dialog open={modalOpen} onOpenChange={onClose}>
       <DialogContent
         className="max-w-full h-full w-full p-0 bg-black/95 border-0"
         onKeyDown={handleKeyDown}
+        style={{
+          WebkitTapHighlightColor: 'transparent'
+        }}
       >
         <div className="relative w-full h-full flex flex-col">
-          {/* Header com botão fechar */}
-          <div className="absolute top-0 left-0 right-0 z-50 flex justify-between items-center p-4 bg-gradient-to-b from-black/60 to-transparent">
-            <div className="text-white text-sm">
+          {/* Header com contador e botão fechar */}
+          <div className="absolute top-0 left-0 right-0 z-50 flex justify-between items-center p-4 bg-gradient-to-b from-black/60 to-transparent pointer-events-none">
+            <div className="text-white text-sm font-medium">
               {currentIndex + 1} / {images.length}
             </div>
             <Button
               onClick={onClose}
               variant="ghost"
               size="icon"
-              className="text-white hover:bg-white/20 rounded-full"
+              className="text-white hover:bg-white/20 rounded-full pointer-events-auto"
             >
               <X className="w-6 h-6" />
             </Button>
           </div>
 
-          {/* Hint de gestos (mobile-first) */}
-          {showHint && (
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -20 }}
-              className="absolute top-24 left-1/2 transform -translate-x-1/2 bg-black/80 text-white px-6 py-3 rounded-full text-sm z-50 max-w-[90%] text-center"
-            >
-              👆 Deslize, aperte 2x ou use pinça para zoom
-            </motion.div>
-          )}
+          {/* Hint de gestos - apenas na primeira vez */}
+          <AnimatePresence>
+            {showHint && (
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -20 }}
+                className="absolute top-24 left-1/2 transform -translate-x-1/2 bg-black/80 text-white px-6 py-3 rounded-full text-sm z-50 max-w-[90%] text-center pointer-events-none backdrop-blur-sm"
+              >
+                👆 Deslize, aperte 2x ou use pinça para zoom
+              </motion.div>
+            )}
+          </AnimatePresence>
 
-          {/* Imagem principal */}
+          {/* Container principal da imagem com gestos */}
           <div 
             ref={containerRef}
-            className="flex-1 flex items-center justify-center relative overflow-hidden touch-none"
+            className="flex-1 flex items-center justify-center relative overflow-hidden"
+            style={{
+              touchAction: 'none',
+              WebkitUserSelect: 'none',
+              userSelect: 'none',
+              WebkitTapHighlightColor: 'transparent'
+            }}
             onTouchStart={handleDoubleTap}
-            onClick={handleDoubleTap}
           >
             <motion.img
               ref={imageRef}
               src={images[currentIndex]}
               alt={`Foto ${currentIndex + 1}`}
-              className="max-w-full max-h-[70vh] w-auto h-auto object-contain select-none"
+              className="max-w-full max-h-[70vh] w-auto h-auto object-contain"
               draggable={false}
+              loading="lazy"
               style={{ 
                 scale: scaleSpring,
                 x: xSpring, 
                 y: ySpring,
+                touchAction: 'none',
+                WebkitUserSelect: 'none',
+                userSelect: 'none'
               }}
             />
 
-            {/* Botões de navegação */}
+            {/* Botões de navegação (desktop) */}
             {images.length > 1 && (
               <>
                 <Button
-                  onClick={goToPrevious}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    goToPrevious();
+                  }}
                   variant="ghost"
                   size="icon"
-                  className="absolute left-4 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-black/70 text-white rounded-full w-12 h-12"
+                  className="absolute left-4 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-black/70 text-white rounded-full w-12 h-12 hidden md:flex z-40"
                 >
                   <ChevronLeft className="w-6 h-6" />
                 </Button>
                 <Button
-                  onClick={goToNext}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    goToNext();
+                  }}
                   variant="ghost"
                   size="icon"
-                  className="absolute right-4 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-black/70 text-white rounded-full w-12 h-12"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-black/70 text-white rounded-full w-12 h-12 hidden md:flex z-40"
                 >
                   <ChevronRight className="w-6 h-6" />
                 </Button>
@@ -173,25 +201,26 @@ export const ImageGalleryLightbox = ({
             )}
           </div>
 
-          {/* Miniaturas */}
+          {/* Miniaturas (thumbnails) */}
           {images.length > 1 && (
             <div className="w-full bg-black/80 p-4 overflow-x-auto">
-              <div className="flex gap-2 justify-center">
+              <div className="flex gap-2 justify-start md:justify-center">
                 {images.map((img, idx) => (
                   <button
                     key={idx}
                     onClick={() => setCurrentIndex(idx)}
                     className={cn(
-                      "flex-shrink-0 w-16 h-16 rounded-lg overflow-hidden border-2 transition-all",
+                      "flex-shrink-0 w-16 h-16 rounded-lg overflow-hidden border-2 transition-all duration-200",
                       currentIndex === idx
-                        ? "border-primary scale-110"
-                        : "border-white/30 opacity-60 hover:opacity-100"
+                        ? "border-primary scale-110 shadow-lg"
+                        : "border-white/30 opacity-60 hover:opacity-100 hover:border-white/50"
                     )}
                   >
                     <img
                       src={img}
                       alt={`Miniatura ${idx + 1}`}
                       className="w-full h-full object-cover"
+                      loading="lazy"
                     />
                   </button>
                 ))}
@@ -199,9 +228,9 @@ export const ImageGalleryLightbox = ({
             </div>
           )}
 
-          {/* Footer com informações do imóvel */}
+          {/* Footer com informações do imóvel (se houver) */}
           {imovelData && (
-            <div className="w-full bg-black/90 p-4 space-y-3">
+            <div className="w-full bg-black/90 p-4 space-y-3 border-t border-white/10">
               <div>
                 <p className="text-xs text-primary font-bold uppercase tracking-wider">
                   {imovelData.tipo}
@@ -227,7 +256,7 @@ export const ImageGalleryLightbox = ({
                       onClose();
                       imovelData.onWhatsAppClick?.();
                     }}
-                    className="flex-shrink-0"
+                    className="flex-shrink-0 bg-green-600 hover:bg-green-700"
                   >
                     <MessageSquare className="w-4 h-4 mr-2" />
                     Tenho interesse
