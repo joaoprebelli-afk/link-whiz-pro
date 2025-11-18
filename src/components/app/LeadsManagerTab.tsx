@@ -15,6 +15,7 @@ import { format, isPast, isToday } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { z } from "zod";
 import { LeadNotesModal } from "./LeadNotesModal";
+import { WhatsAppModal } from "./WhatsAppModal";
 
 // Zod validation schema
 const leadSchema = z.object({
@@ -69,7 +70,8 @@ export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [whatsappModalOpen, setWhatsappModalOpen] = useState(false);
   const [selectedLead, setSelectedLead] = useState<Lead | null>(null);
-  const [whatsappMessage, setWhatsappMessage] = useState("");
+  const [selectedImovel, setSelectedImovel] = useState<any | null>(null);
+  const [corretor, setCorretor] = useState<any | null>(null);
   const [notesModalOpen, setNotesModalOpen] = useState(false);
   const [notesLead, setNotesLead] = useState<Lead | null>(null);
   const [formData, setFormData] = useState({
@@ -92,6 +94,7 @@ export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
   useEffect(() => {
     fetchLeads();
     fetchImoveis();
+    fetchCorretor();
   }, [userId]);
 
   useEffect(() => {
@@ -125,7 +128,7 @@ export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
     try {
       const { data, error } = await supabase
         .from('imoveis')
-        .select('id, titulo, tipo, preco, cidade, bairro, ativo')
+        .select('id, titulo, tipo, preco, cidade, bairro, ativo, quartos, metragem')
         .eq('corretor_id', userId)
         .eq('ativo', true)
         .order('created_at', { ascending: false });
@@ -134,6 +137,21 @@ export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
       setImoveis(data || []);
     } catch (error: any) {
       console.error("Erro ao carregar imóveis:", error);
+    }
+  };
+
+  const fetchCorretor = async () => {
+    try {
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('id, full_name, email')
+        .eq('id', userId)
+        .single();
+
+      if (error) throw error;
+      setCorretor(data);
+    } catch (error: any) {
+      console.error("Erro ao carregar perfil:", error);
     }
   };
 
@@ -316,34 +334,19 @@ export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
     window.location.href = `tel:${phone}`;
   };
 
-  const handleOpenWhatsApp = (lead: Lead) => {
+  const handleOpenWhatsApp = async (lead: Lead) => {
     setSelectedLead(lead);
-    setWhatsappMessage(`Olá ${lead.nome}, tudo bem? Vi seu interesse no imóvel e gostaria de te ajudar 😊`);
+    
+    // Buscar imóvel relacionado se existir
+    let imovel = null;
+    if (lead.imovel_id) {
+      const imovelEncontrado = imoveis.find(i => i.id === lead.imovel_id);
+      if (imovelEncontrado) {
+        imovel = imovelEncontrado;
+      }
+    }
+    setSelectedImovel(imovel);
     setWhatsappModalOpen(true);
-  };
-
-  const handleSendWhatsApp = async () => {
-    if (!selectedLead) return;
-    
-    // Sanitiza mantendo o "+" e remove para o parâmetro da URL
-    const sanitized = selectedLead.telefone.replace(/[^0-9+]/g, "");
-    const normalized = sanitized.replace(/^\+/, "");
-    
-    const { data: { user } } = await supabase.auth.getUser();
-    const { data: profile } = await supabase
-      .from('profiles')
-      .select('full_name')
-      .eq('id', user?.id || '')
-      .maybeSingle();
-    
-    const corretorNome = profile?.full_name || 'corretor';
-    const defaultMessage = `Oi ${selectedLead.nome}, tudo bem? Sou o corretor ${corretorNome} da ImobiZap.\nRecebi seu contato e posso te ajudar a encontrar o imóvel ideal!`;
-    
-    const encodedMessage = encodeURIComponent(whatsappMessage || defaultMessage);
-    const waUrl = `https://api.whatsapp.com/send?phone=${normalized}&text=${encodedMessage}`;
-    window.open(waUrl, '_blank');
-    setWhatsappModalOpen(false);
-    toast.success(`Conversa iniciada com ${selectedLead.nome} no WhatsApp!`);
   };
 
   const getLeadCounts = () => {
@@ -816,40 +819,19 @@ export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
       </Dialog>
 
       {/* WhatsApp Modal */}
-      <Dialog open={whatsappModalOpen} onOpenChange={setWhatsappModalOpen}>
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle>Enviar mensagem para {selectedLead?.nome}</DialogTitle>
-            <DialogDescription>
-              Personalize a mensagem antes de enviar pelo WhatsApp
-            </DialogDescription>
-          </DialogHeader>
-          <div className="space-y-4">
-            <div>
-              <Label htmlFor="whatsapp-message">Mensagem</Label>
-              <Textarea
-                id="whatsapp-message"
-                value={whatsappMessage}
-                onChange={(e) => setWhatsappMessage(e.target.value)}
-                rows={5}
-                className="resize-none"
-              />
-            </div>
-            <div className="flex gap-2">
-              <Button onClick={handleSendWhatsApp} className="flex-1 gap-2">
-                <MessageCircle className="w-4 h-4" />
-                Enviar pelo WhatsApp
-              </Button>
-              <Button
-                variant="outline"
-                onClick={() => setWhatsappModalOpen(false)}
-              >
-                Cancelar
-              </Button>
-            </div>
-          </div>
-        </DialogContent>
-      </Dialog>
+      <WhatsAppModal
+        isOpen={whatsappModalOpen}
+        onClose={() => {
+          setWhatsappModalOpen(false);
+          setSelectedLead(null);
+          setSelectedImovel(null);
+        }}
+        phoneNumber={selectedLead?.telefone || ""}
+        leadName={selectedLead?.nome || ""}
+        lead={selectedLead}
+        imovel={selectedImovel}
+        corretor={corretor}
+      />
     </div>
   );
 };
