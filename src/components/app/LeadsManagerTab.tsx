@@ -62,6 +62,7 @@ const STATUS_ORDER = ['Novo', 'Prospect', 'Em contato', 'Agendado', 'Vendido', '
 export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
   const [leads, setLeads] = useState<Lead[]>([]);
   const [filteredLeads, setFilteredLeads] = useState<Lead[]>([]);
+  const [imoveis, setImoveis] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingLead, setEditingLead] = useState<Lead | null>(null);
@@ -90,6 +91,7 @@ export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
 
   useEffect(() => {
     fetchLeads();
+    fetchImoveis();
   }, [userId]);
 
   useEffect(() => {
@@ -116,6 +118,22 @@ export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
       console.error(error);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const fetchImoveis = async () => {
+    try {
+      const { data, error } = await supabase
+        .from('imoveis')
+        .select('id, titulo, tipo, preco, cidade, bairro, ativo')
+        .eq('corretor_id', userId)
+        .eq('ativo', true)
+        .order('created_at', { ascending: false });
+
+      if (error) throw error;
+      setImoveis(data || []);
+    } catch (error: any) {
+      console.error("Erro ao carregar imóveis:", error);
     }
   };
 
@@ -635,6 +653,37 @@ export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
                   <SelectItem value="Outros">Outros</SelectItem>
                 </SelectContent>
               </Select>
+            </div>
+
+            <div>
+              <Label htmlFor="imovel_id">Imóvel relacionado (opcional)</Label>
+              <Select
+                value={formData.imovel_id}
+                onValueChange={(value) => setFormData({ ...formData, imovel_id: value })}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Selecione um imóvel" />
+                </SelectTrigger>
+                <SelectContent className="max-h-[300px]">
+                  <SelectItem value="">Nenhum imóvel</SelectItem>
+                  {imoveis.map((imovel) => (
+                    <SelectItem key={imovel.id} value={imovel.id}>
+                      {imovel.titulo} - {imovel.tipo}
+                      {imovel.cidade && ` • ${imovel.cidade}`}
+                    </SelectItem>
+                  ))}
+                  {imoveis.length === 0 && (
+                    <SelectItem value="" disabled>
+                      Nenhum imóvel cadastrado
+                    </SelectItem>
+                  )}
+                </SelectContent>
+              </Select>
+              {formData.imovel_id && imoveis.length > 0 && (
+                <p className="text-xs text-muted-foreground mt-1">
+                  💡 Lead será vinculado a este imóvel para contexto nas mensagens
+                </p>
+              )}
             </div>
 
             <div>
