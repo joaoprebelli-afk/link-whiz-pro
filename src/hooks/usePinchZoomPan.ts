@@ -78,8 +78,13 @@ export const usePinchZoomPan = ({
     };
   };
 
-  // Double tap to zoom
+  // Double tap to zoom - ONLY with 1 finger
   const handleDoubleTap = (event: React.TouchEvent | React.MouseEvent) => {
+    // CRITICAL: Ignore if multi-touch (pinch gesture)
+    if ('touches' in event && event.touches.length > 1) {
+      return;
+    }
+    
     event.preventDefault();
     const now = Date.now();
     const DOUBLE_TAP_DELAY = 300;

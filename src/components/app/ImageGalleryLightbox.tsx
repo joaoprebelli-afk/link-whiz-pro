@@ -153,7 +153,12 @@ export const ImageGalleryLightbox = ({
               userSelect: 'none',
               WebkitTapHighlightColor: 'transparent'
             }}
-            onTouchStart={handleDoubleTap}
+            onTouchStart={(e) => {
+              // Only handle double tap if single finger touch
+              if (e.touches.length === 1) {
+                handleDoubleTap(e);
+              }
+            }}
           >
             <motion.img
               ref={imageRef}
