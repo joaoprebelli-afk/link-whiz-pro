@@ -28,24 +28,46 @@ export const ImageGalleryLightbox = ({
   imovelData,
 }: ImageGalleryLightboxProps) => {
   const [currentIndex, setCurrentIndex] = useState(initialIndex);
+  const [showHint, setShowHint] = useState(true);
   
-  // Use the pinch-zoom-pan hook
+  const goToPrevious = () => {
+    setCurrentIndex((prev) => (prev === 0 ? images.length - 1 : prev - 1));
+  };
+
+  const goToNext = () => {
+    setCurrentIndex((prev) => (prev === images.length - 1 ? 0 : prev + 1));
+  };
+
+  // Use the pinch-zoom-pan hook with swipe callbacks
   const {
     imageRef,
     containerRef,
     scaleSpring,
     xSpring,
     ySpring,
-    resetZoom
+    resetZoom,
+    handleDoubleTap
   } = usePinchZoomPan({ 
     isActive: isOpen,
-    onReset: () => {}
+    onReset: () => {},
+    onSwipeLeft: goToNext,
+    onSwipeRight: goToPrevious,
+    onSwipeDown: onClose
   });
 
   // Reset zoom when changing photos
   useEffect(() => {
     resetZoom();
   }, [currentIndex]);
+
+  // Show hint and hide after 3 seconds
+  useEffect(() => {
+    if (isOpen) {
+      setShowHint(true);
+      const timer = setTimeout(() => setShowHint(false), 3000);
+      return () => clearTimeout(timer);
+    }
+  }, [isOpen]);
 
   useEffect(() => {
     if (isOpen) {
@@ -62,14 +84,6 @@ export const ImageGalleryLightbox = ({
       document.body.style.touchAction = '';
     };
   }, [isOpen, resetZoom]);
-
-  const goToPrevious = () => {
-    setCurrentIndex((prev) => (prev === 0 ? images.length - 1 : prev - 1));
-  };
-
-  const goToNext = () => {
-    setCurrentIndex((prev) => (prev === images.length - 1 ? 0 : prev + 1));
-  };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "ArrowLeft") goToPrevious();
@@ -99,10 +113,24 @@ export const ImageGalleryLightbox = ({
             </Button>
           </div>
 
+          {/* Hint de gestos (mobile-first) */}
+          {showHint && (
+            <motion.div 
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              className="absolute top-20 left-1/2 -translate-x-1/2 z-40 bg-black/70 text-white px-4 py-2 rounded-full text-sm whitespace-nowrap backdrop-blur-sm"
+            >
+              👆 Duplo toque para zoom • Arraste para navegar
+            </motion.div>
+          )}
+
           {/* Imagem principal */}
           <div 
             ref={containerRef}
             className="flex-1 flex items-center justify-center relative overflow-hidden touch-none"
+            onTouchStart={handleDoubleTap}
+            onClick={handleDoubleTap}
           >
             <motion.img
               ref={imageRef}
