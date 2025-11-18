@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { MessageSquare, MapPin, Home, Bed, Bath, Maximize2, Building2, Car, Armchair, TrendingUp, Train, Camera } from "lucide-react";
@@ -11,6 +12,7 @@ import {
   CarouselPrevious,
 } from "@/components/ui/carousel";
 import { ImageGalleryLightbox } from "./ImageGalleryLightbox";
+import PublicLeadModal from "./PublicLeadModal";
 
 interface Imovel {
   id: string;
@@ -20,7 +22,9 @@ interface Imovel {
   bairro: string | null;
   cidade: string | null;
   descricao: string | null;
+  foto_capa?: string | null;
   fotos: string[];
+  slug?: string | null;
   quartos?: number | null;
   banheiros?: number | null;
   metragem?: number | null;
@@ -34,15 +38,18 @@ interface Imovel {
 interface ImovelPatrocinadoProps {
   imovel: Imovel | null;
   corretorPhone: string;
+  corretorId: string;
   slug: string;
   alias?: string | null;
   utmSource?: string | null;
   onLightboxChange?: (isOpen: boolean) => void;
 }
 
-export const ImovelPatrocinado = ({ imovel, corretorPhone, slug, alias, utmSource, onLightboxChange }: ImovelPatrocinadoProps) => {
+export const ImovelPatrocinado = ({ imovel, corretorPhone, corretorId, slug, alias, utmSource, onLightboxChange }: ImovelPatrocinadoProps) => {
+  const navigate = useNavigate();
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
+  const [showLeadModal, setShowLeadModal] = useState(false);
 
   const formatPrice = (price: number) => {
     return new Intl.NumberFormat('pt-BR', {
@@ -59,22 +66,20 @@ export const ImovelPatrocinado = ({ imovel, corretorPhone, slug, alias, utmSourc
     onLightboxChange?.(true);
   };
 
-  const handleWhatsAppClick = async () => {
-    if (!imovel) return;
-    
-    const cleanPhone = corretorPhone.replace(/\D/g, '');
-    const mensagem = `Olá, vi o imóvel "${imovel.titulo}" no seu perfil do ImobiZap!`;
-    const whatsappUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(mensagem)}`;
-    
-    // Track and open with cross-browser compatible method
-    await openExternalLink(whatsappUrl, async () => {
-      await trackWhatsAppClick({ 
-        link_slug: slug,
-        link_alias: alias,
-        utm_source_param: utmSource
-      });
-    });
+  const handleCardClick = () => {
+    if (imovel?.slug) {
+      navigate(`/${slug}/${imovel.slug}`);
+    }
   };
+
+  const handleLeadModalOpen = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setShowLeadModal(true);
+  };
+
+  const allImages = imovel?.foto_capa 
+    ? [imovel.foto_capa, ...(imovel.fotos || [])]
+    : (imovel?.fotos || []);
 
   if (!imovel) {
     return (
@@ -107,7 +112,8 @@ export const ImovelPatrocinado = ({ imovel, corretorPhone, slug, alias, utmSourc
       </div>
 
       <Card 
-        className="w-full overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300 border-2 border-[#FFD700] bg-white rounded-2xl"
+        className="w-full overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300 border-2 border-[#FFD700] bg-white rounded-2xl cursor-pointer"
+        onClick={handleCardClick}
         style={{ 
           WebkitTapHighlightColor: 'transparent',
           touchAction: 'manipulation'
@@ -264,7 +270,7 @@ export const ImovelPatrocinado = ({ imovel, corretorPhone, slug, alias, utmSourc
                 </div>
 
                 <Button
-                  onClick={handleWhatsAppClick}
+                  onClick={handleLeadModalOpen}
                   className="w-full h-11 md:h-12 text-sm md:text-base rounded-xl shadow-md hover:shadow-lg"
                 >
                   <MessageSquare className="w-4 h-4 md:w-5 md:h-5 mr-2" />
@@ -284,7 +290,7 @@ export const ImovelPatrocinado = ({ imovel, corretorPhone, slug, alias, utmSourc
       {/* Lightbox de galeria */}
       {imovel && (
         <ImageGalleryLightbox
-          images={imovel.fotos}
+          images={allImages}
           isOpen={lightboxOpen}
           onClose={() => {
             setLightboxOpen(false);
@@ -296,10 +302,19 @@ export const ImovelPatrocinado = ({ imovel, corretorPhone, slug, alias, utmSourc
             tipo: imovel.tipo,
             preco: formatPrice(imovel.preco),
             localizacao: [imovel.bairro, imovel.cidade].filter(Boolean).join(', '),
-            onWhatsAppClick: handleWhatsAppClick,
+            onWhatsAppClick: () => setShowLeadModal(true),
           }}
         />
       )}
+
+      {/* Modal de Lead */}
+      <PublicLeadModal
+        isOpen={showLeadModal}
+        onClose={() => setShowLeadModal(false)}
+        corretorId={corretorId}
+        corretorName=""
+        imovelId={imovel.id}
+      />
     </div>
   );
 };

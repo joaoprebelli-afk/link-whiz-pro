@@ -80,11 +80,14 @@ export const usePinchZoomPan = ({
 
   // Double tap to zoom
   const handleDoubleTap = (event: React.TouchEvent | React.MouseEvent) => {
+    event.preventDefault();
     const now = Date.now();
     const DOUBLE_TAP_DELAY = 300;
 
-    if (now - lastTap < DOUBLE_TAP_DELAY) {
-      // Double tap detected
+    if (now - lastTap < DOUBLE_TAP_DELAY && now - lastTap > 0) {
+      // Double tap detected - reset lastTap to prevent triple tap
+      setLastTap(0);
+      
       const currentScale = scale.get();
       
       if (currentScale > 1) {
@@ -111,9 +114,10 @@ export const usePinchZoomPan = ({
         x.set(constrained.x);
         y.set(constrained.y);
       }
+    } else {
+      // First tap - just record the time
+      setLastTap(now);
     }
-    
-    setLastTap(now);
   };
 
   // Pinch gesture with focal point zoom
@@ -159,7 +163,7 @@ export const usePinchZoomPan = ({
 
   // Drag gesture for panning when zoomed OR swiping when not zoomed
   useDrag(
-    ({ pinching, cancel, offset: [ox, oy], direction: [dx, dy], movement: [mx, my], velocity: [vx, vy], last }) => {
+    ({ pinching, cancel, offset: [ox, oy], direction: [dx, dy], movement: [mx, my], velocity: [vx, vy], last, tap }) => {
       if (!isActive) return;
       if (pinching) return cancel();
       
@@ -172,15 +176,15 @@ export const usePinchZoomPan = ({
         y.set(constrained.y);
       } else {
         // Swipe gestures when not zoomed
-        if (last) {
+        if (last && !tap) {
           const SWIPE_THRESHOLD = 50;
-          const SWIPE_VELOCITY = 0.5;
+          const SWIPE_VELOCITY = 0.3;
           
           const absX = Math.abs(mx);
           const absY = Math.abs(my);
 
           // Horizontal swipe (change image)
-          if (Math.abs(dx) > Math.abs(dy) && absX > SWIPE_THRESHOLD && Math.abs(vx) > SWIPE_VELOCITY) {
+          if (absX > absY && absX > SWIPE_THRESHOLD && Math.abs(vx) > SWIPE_VELOCITY) {
             if (dx > 0) {
               onSwipeRight?.();
             } else {
@@ -188,15 +192,15 @@ export const usePinchZoomPan = ({
             }
           }
           // Vertical swipe down (close modal)
-          else if (dy > 0 && Math.abs(dy) > Math.abs(dx) && absY > SWIPE_THRESHOLD * 2 && vy > SWIPE_VELOCITY) {
+          else if (absY > absX && dy > 0 && absY > SWIPE_THRESHOLD * 2 && vy > SWIPE_VELOCITY) {
             onSwipeDown?.();
           }
 
           // Reset position
           x.set(0);
           y.set(0);
-        } else {
-          // Preview swipe movement
+        } else if (!tap) {
+          // Preview swipe movement (but not on tap)
           x.set(ox * 0.3);
           y.set(oy * 0.3);
         }
@@ -206,7 +210,8 @@ export const usePinchZoomPan = ({
       target: containerRef,
       from: () => [x.get(), y.get()],
       eventOptions: { passive: false },
-      enabled: isActive
+      enabled: isActive,
+      filterTaps: true
     }
   );
 
