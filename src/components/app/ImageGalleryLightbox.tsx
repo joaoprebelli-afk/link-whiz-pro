@@ -28,8 +28,24 @@ export const ImageGalleryLightbox = ({
   imovelData,
 }: ImageGalleryLightboxProps) => {
   const [currentIndex, setCurrentIndex] = useState(initialIndex);
-  const [showHint, setShowHint] = useState(true);
-  
+  const [showHint, setShowHint] = useState(false);
+
+  useEffect(() => {
+    // Check if user has seen the hint before
+    const hasSeenHint = sessionStorage.getItem('hasSeenGalleryHint');
+    
+    if (!hasSeenHint && isOpen) {
+      setShowHint(true);
+      sessionStorage.setItem('hasSeenGalleryHint', 'true');
+      
+      const timer = setTimeout(() => {
+        setShowHint(false);
+      }, 3000);
+      
+      return () => clearTimeout(timer);
+    }
+  }, [isOpen]);
+
   const goToPrevious = () => {
     setCurrentIndex((prev) => (prev === 0 ? images.length - 1 : prev - 1));
   };
@@ -37,8 +53,6 @@ export const ImageGalleryLightbox = ({
   const goToNext = () => {
     setCurrentIndex((prev) => (prev === images.length - 1 ? 0 : prev + 1));
   };
-
-  // Use the pinch-zoom-pan hook with swipe callbacks
   const {
     imageRef,
     containerRef,
@@ -59,15 +73,6 @@ export const ImageGalleryLightbox = ({
   useEffect(() => {
     resetZoom();
   }, [currentIndex]);
-
-  // Show hint and hide after 3 seconds
-  useEffect(() => {
-    if (isOpen) {
-      setShowHint(true);
-      const timer = setTimeout(() => setShowHint(false), 3000);
-      return () => clearTimeout(timer);
-    }
-  }, [isOpen]);
 
   useEffect(() => {
     if (isOpen) {
@@ -115,13 +120,13 @@ export const ImageGalleryLightbox = ({
 
           {/* Hint de gestos (mobile-first) */}
           {showHint && (
-            <motion.div 
+            <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0 }}
-              className="absolute top-20 left-1/2 -translate-x-1/2 z-40 bg-black/70 text-white px-4 py-2 rounded-full text-sm whitespace-nowrap backdrop-blur-sm"
+              exit={{ opacity: 0, y: -20 }}
+              className="absolute top-24 left-1/2 transform -translate-x-1/2 bg-black/80 text-white px-6 py-3 rounded-full text-sm z-50 max-w-[90%] text-center"
             >
-              👆 Duplo toque para zoom • Arraste para navegar
+              👆 Deslize, aperte 2x ou use pinça para zoom
             </motion.div>
           )}
 
