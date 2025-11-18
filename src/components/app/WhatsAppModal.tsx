@@ -24,14 +24,15 @@ export const WhatsAppModal = ({ isOpen, onClose, phoneNumber, leadName }: WhatsA
   const [message, setMessage] = useState(defaultMessage);
 
   const handleSendWhatsApp = () => {
-    // Remove + sign and any spaces from phone number
-    const formattedPhone = phoneNumber.replace(/[^\d]/g, "");
+    // Sanitiza mantendo "+" e remove para o parâmetro da URL
+    const sanitized = phoneNumber.replace(/[^0-9+]/g, "");
+    const normalized = sanitized.replace(/^\+/, "");
 
     // Encode message
     const encodedMessage = encodeURIComponent(message);
     
-    // Open WhatsApp
-    const whatsappUrl = `https://wa.me/${formattedPhone}?text=${encodedMessage}`;
+    // Abrir WhatsApp usando o endpoint oficial
+    const whatsappUrl = `https://api.whatsapp.com/send?phone=${normalized}&text=${encodedMessage}`;
     window.open(whatsappUrl, "_blank");
     
     toast.success("✅ Abrindo WhatsApp...");
