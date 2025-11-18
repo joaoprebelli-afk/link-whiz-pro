@@ -261,6 +261,7 @@ export type Database = {
           mobilia: string | null
           preco: number
           quartos: number | null
+          slug: string | null
           status: Database["public"]["Enums"]["imovel_status"] | null
           tags: Json | null
           tipo: string
@@ -293,6 +294,7 @@ export type Database = {
           mobilia?: string | null
           preco: number
           quartos?: number | null
+          slug?: string | null
           status?: Database["public"]["Enums"]["imovel_status"] | null
           tags?: Json | null
           tipo: string
@@ -325,6 +327,7 @@ export type Database = {
           mobilia?: string | null
           preco?: number
           quartos?: number | null
+          slug?: string | null
           status?: Database["public"]["Enums"]["imovel_status"] | null
           tags?: Json | null
           tipo?: string
@@ -701,6 +704,10 @@ export type Database = {
       check_review_link_rate_limit: {
         Args: { p_corretor_id: string }
         Returns: boolean
+      }
+      generate_imovel_slug: {
+        Args: { p_id: string; p_titulo: string }
+        Returns: string
       }
       get_link_by_slug: {
         Args: { slug_text: string }
