@@ -16,6 +16,7 @@ interface PublicLeadModalProps {
   onClose: () => void;
   corretorId: string;
   corretorName: string;
+  imovelId?: string;
 }
 
 const publicLeadSchema = z.object({
@@ -38,7 +39,7 @@ const countries = [
   { code: "+54", name: "Argentina", flag: "🇦🇷" },
 ];
 
-export const PublicLeadModal = ({ isOpen, onClose, corretorId, corretorName }: PublicLeadModalProps) => {
+export const PublicLeadModal = ({ isOpen, onClose, corretorId, corretorName, imovelId }: PublicLeadModalProps) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isAdvancedOpen, setIsAdvancedOpen] = useState(false);
@@ -88,6 +89,7 @@ export const PublicLeadModal = ({ isOpen, onClose, corretorId, corretorName }: P
         tipo_imovel: formData.tipo_imovel || null,
         budget: formData.budget ? Number(formData.budget) : null,
         observacoes: formData.observacoes?.trim() || null,
+        imovel_id: imovelId || null,
       };
 
       const { data, error } = await supabase.functions.invoke(

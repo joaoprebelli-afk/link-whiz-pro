@@ -1,0 +1,407 @@
+import { useEffect, useState } from "react";
+import { useParams, useNavigate } from "react-router-dom";
+import { motion } from "framer-motion";
+import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import PublicLeadModal from "@/components/app/PublicLeadModal";
+import { ImageGalleryLightbox } from "@/components/app/ImageGalleryLightbox";
+import { 
+  MapPin, 
+  Bed, 
+  Bath, 
+  Car, 
+  Square, 
+  MessageSquare, 
+  Phone,
+  ArrowLeft,
+  Home,
+  CheckCircle2
+} from "lucide-react";
+import { Helmet } from "react-helmet";
+
+const ImovelPublico = () => {
+  const { corretorSlug, imovelSlug } = useParams();
+  const navigate = useNavigate();
+  const [imovel, setImovel] = useState<any>(null);
+  const [corretor, setCorretor] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+  const [showLeadModal, setShowLeadModal] = useState(false);
+  const [isLightboxOpen, setIsLightboxOpen] = useState(false);
+  const [lightboxIndex, setLightboxIndex] = useState(0);
+
+  useEffect(() => {
+    fetchImovelData();
+  }, [corretorSlug, imovelSlug]);
+
+  const fetchImovelData = async () => {
+    if (!corretorSlug || !imovelSlug) {
+      setLoading(false);
+      return;
+    }
+
+    try {
+      // Buscar corretor pelo slug
+      const { data: linkData, error: linkError } = await supabase
+        .from('links')
+        .select('user_id')
+        .eq('slug', corretorSlug)
+        .in('type', ['primary', 'vanity'])
+        .maybeSingle();
+
+      if (linkError || !linkData) {
+        console.error('Corretor não encontrado:', linkError);
+        setLoading(false);
+        return;
+      }
+
+      // Buscar perfil do corretor
+      const { data: profileData, error: profileError } = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('id', linkData.user_id)
+        .single();
+
+      if (profileError || !profileData) {
+        console.error('Perfil não encontrado:', profileError);
+        setLoading(false);
+        return;
+      }
+
+      // Buscar imóvel pelo slug do corretor
+      const { data: imovelData, error: imovelError } = await supabase
+        .from('imoveis')
+        .select('*')
+        .eq('corretor_id', linkData.user_id)
+        .eq('slug', imovelSlug)
+        .eq('ativo', true)
+        .maybeSingle();
+
+      if (imovelError || !imovelData) {
+        console.error('Imóvel não encontrado:', imovelError);
+        setLoading(false);
+        return;
+      }
+
+      setCorretor(profileData);
+      setImovel(imovelData);
+    } catch (error) {
+      console.error('Erro ao buscar dados:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const formatPrice = (price: number) => {
+    return new Intl.NumberFormat('pt-BR', {
+      style: 'currency',
+      currency: 'BRL',
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0
+    }).format(price);
+  };
+
+  const handleWhatsAppClick = () => {
+    if (!corretor?.whatsapp_number) return;
+    
+    const sanitized = corretor.whatsapp_number.replace(/[^0-9+]/g, "");
+    const normalized = sanitized.replace(/^\+/, "");
+    const message = `Olá! Vi o imóvel "${imovel?.titulo}" e gostaria de mais informações.`;
+    const encodedMessage = encodeURIComponent(message);
+    const whatsappUrl = `https://api.whatsapp.com/send?phone=${normalized}&text=${encodedMessage}`;
+    window.open(whatsappUrl, "_blank");
+  };
+
+  const openLightbox = (index: number) => {
+    setLightboxIndex(index);
+    setIsLightboxOpen(true);
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+      </div>
+    );
+  }
+
+  if (!imovel || !corretor) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center bg-background p-4">
+        <Home className="h-16 w-16 text-muted-foreground mb-4" />
+        <h1 className="text-2xl font-bold text-foreground mb-2">Imóvel não encontrado</h1>
+        <p className="text-muted-foreground mb-6">O imóvel que você procura não existe ou não está mais disponível.</p>
+        <Button onClick={() => navigate(`/${corretorSlug}`)}>
+          <ArrowLeft className="mr-2 h-4 w-4" />
+          Ver perfil do corretor
+        </Button>
+      </div>
+    );
+  }
+
+  const fotos = [imovel.foto_capa, ...(imovel.fotos || [])].filter(Boolean);
+  const statusLabels: Record<string, string> = {
+    disponivel: 'Disponível',
+    vendido: 'Vendido',
+    alugado: 'Alugado',
+    reservado: 'Reservado'
+  };
+
+  return (
+    <>
+      <Helmet>
+        <title>{imovel.titulo} - {corretor.full_name || 'ImobiZap'}</title>
+        <meta name="description" content={imovel.descricao || `${imovel.tipo} em ${imovel.cidade}`} />
+      </Helmet>
+
+      <div className="min-h-screen bg-background">
+        {/* Header */}
+        <header className="border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 sticky top-0 z-50">
+          <div className="container max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+            <Button 
+              variant="ghost" 
+              size="sm"
+              onClick={() => navigate(`/${corretorSlug}`)}
+            >
+              <ArrowLeft className="mr-2 h-4 w-4" />
+              Voltar
+            </Button>
+            <Badge variant="outline" className="text-xs">
+              {statusLabels[imovel.status] || imovel.status}
+            </Badge>
+          </div>
+        </header>
+
+        {/* Galeria de Fotos */}
+        <div className="relative w-full bg-muted">
+          <div className="container max-w-6xl mx-auto">
+            {fotos.length > 0 ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2 p-2">
+                <div 
+                  className="relative aspect-video md:aspect-square cursor-pointer overflow-hidden rounded-lg"
+                  onClick={() => openLightbox(0)}
+                >
+                  <img 
+                    src={fotos[0]} 
+                    alt={imovel.titulo}
+                    className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
+                  />
+                </div>
+                {fotos.length > 1 && (
+                  <div className="grid grid-cols-2 gap-2">
+                    {fotos.slice(1, 5).map((foto, index) => (
+                      <div 
+                        key={index}
+                        className="relative aspect-square cursor-pointer overflow-hidden rounded-lg"
+                        onClick={() => openLightbox(index + 1)}
+                      >
+                        <img 
+                          src={foto} 
+                          alt={`${imovel.titulo} - ${index + 2}`}
+                          className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
+                        />
+                        {index === 3 && fotos.length > 5 && (
+                          <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
+                            <span className="text-white font-bold text-xl">+{fotos.length - 5}</span>
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="aspect-video flex items-center justify-center">
+                <Home className="h-24 w-24 text-muted-foreground" />
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Conteúdo Principal */}
+        <div className="container max-w-6xl mx-auto px-4 py-8">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            {/* Coluna Principal */}
+            <div className="lg:col-span-2 space-y-6">
+              {/* Título e Preço */}
+              <div>
+                <div className="flex items-start justify-between gap-4 mb-2">
+                  <h1 className="text-3xl font-bold text-foreground">{imovel.titulo}</h1>
+                  {imovel.status === 'disponivel' && (
+                    <Badge variant="default" className="flex items-center gap-1">
+                      <CheckCircle2 className="h-3 w-3" />
+                      Disponível
+                    </Badge>
+                  )}
+                </div>
+                <p className="text-4xl font-bold text-primary mb-4">
+                  {formatPrice(imovel.preco)}
+                </p>
+                {imovel.cidade || imovel.bairro ? (
+                  <div className="flex items-center text-muted-foreground gap-1">
+                    <MapPin className="h-4 w-4" />
+                    <span>
+                      {[imovel.bairro, imovel.cidade].filter(Boolean).join(', ')}
+                    </span>
+                  </div>
+                ) : null}
+              </div>
+
+              {/* Características */}
+              <div className="flex flex-wrap gap-6 py-4 border-y border-border">
+                {imovel.quartos && (
+                  <div className="flex items-center gap-2">
+                    <Bed className="h-5 w-5 text-muted-foreground" />
+                    <span className="text-foreground font-medium">{imovel.quartos} {imovel.quartos === 1 ? 'quarto' : 'quartos'}</span>
+                  </div>
+                )}
+                {imovel.banheiros && (
+                  <div className="flex items-center gap-2">
+                    <Bath className="h-5 w-5 text-muted-foreground" />
+                    <span className="text-foreground font-medium">{imovel.banheiros} {imovel.banheiros === 1 ? 'banheiro' : 'banheiros'}</span>
+                  </div>
+                )}
+                {imovel.vagas && (
+                  <div className="flex items-center gap-2">
+                    <Car className="h-5 w-5 text-muted-foreground" />
+                    <span className="text-foreground font-medium">{imovel.vagas} {imovel.vagas === 1 ? 'vaga' : 'vagas'}</span>
+                  </div>
+                )}
+                {imovel.metragem && (
+                  <div className="flex items-center gap-2">
+                    <Square className="h-5 w-5 text-muted-foreground" />
+                    <span className="text-foreground font-medium">{imovel.metragem}m²</span>
+                  </div>
+                )}
+              </div>
+
+              {/* Descrição */}
+              {imovel.descricao && (
+                <div>
+                  <h2 className="text-xl font-semibold text-foreground mb-3">Sobre o imóvel</h2>
+                  <p className="text-muted-foreground whitespace-pre-wrap leading-relaxed">
+                    {imovel.descricao}
+                  </p>
+                </div>
+              )}
+
+              {/* Valores Adicionais */}
+              {(imovel.condominio || imovel.iptu) && (
+                <div className="bg-muted/50 rounded-lg p-4">
+                  <h3 className="font-semibold text-foreground mb-3">Custos adicionais</h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {imovel.condominio && (
+                      <div>
+                        <p className="text-sm text-muted-foreground">Condomínio</p>
+                        <p className="font-medium text-foreground">{formatPrice(imovel.condominio)}</p>
+                      </div>
+                    )}
+                    {imovel.iptu && (
+                      <div>
+                        <p className="text-sm text-muted-foreground">IPTU</p>
+                        <p className="font-medium text-foreground">{formatPrice(imovel.iptu)}</p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Sidebar - Card do Corretor */}
+            <div className="lg:col-span-1">
+              <div className="sticky top-24 space-y-4">
+                {/* Card do Corretor */}
+                <motion.div 
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="bg-card border border-border rounded-lg p-6 shadow-lg"
+                >
+                  <div className="flex items-center gap-4 mb-6">
+                    {corretor.avatar_url ? (
+                      <img 
+                        src={corretor.avatar_url} 
+                        alt={corretor.full_name}
+                        className="w-16 h-16 rounded-full object-cover"
+                      />
+                    ) : (
+                      <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center">
+                        <span className="text-2xl font-bold text-primary">
+                          {corretor.full_name?.charAt(0).toUpperCase()}
+                        </span>
+                      </div>
+                    )}
+                    <div>
+                      <h3 className="font-semibold text-foreground">{corretor.full_name}</h3>
+                      {corretor.creci && (
+                        <p className="text-sm text-muted-foreground">CRECI {corretor.creci}</p>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="space-y-3">
+                    <Button 
+                      className="w-full" 
+                      size="lg"
+                      onClick={() => setShowLeadModal(true)}
+                      disabled={imovel.status !== 'disponivel'}
+                    >
+                      <MessageSquare className="mr-2 h-5 w-5" />
+                      Tenho interesse
+                    </Button>
+                    
+                    {corretor.whatsapp_number && (
+                      <Button 
+                        variant="outline" 
+                        className="w-full" 
+                        size="lg"
+                        onClick={handleWhatsAppClick}
+                      >
+                        <Phone className="mr-2 h-5 w-5" />
+                        WhatsApp
+                      </Button>
+                    )}
+
+                    <Button 
+                      variant="ghost" 
+                      className="w-full" 
+                      size="sm"
+                      onClick={() => navigate(`/${corretorSlug}`)}
+                    >
+                      Ver perfil completo
+                    </Button>
+                  </div>
+                </motion.div>
+
+                {imovel.status !== 'disponivel' && (
+                  <div className="bg-muted rounded-lg p-4 text-center">
+                    <p className="text-sm text-muted-foreground">
+                      Este imóvel está <strong>{statusLabels[imovel.status]?.toLowerCase()}</strong>
+                    </p>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Modals */}
+      <PublicLeadModal 
+        isOpen={showLeadModal}
+        onClose={() => setShowLeadModal(false)}
+        corretorId={corretor?.id}
+        corretorName={corretor?.full_name}
+        imovelId={imovel?.id}
+      />
+
+      <ImageGalleryLightbox
+        images={fotos}
+        isOpen={isLightboxOpen}
+        onClose={() => setIsLightboxOpen(false)}
+        initialIndex={lightboxIndex}
+      />
+    </>
+  );
+};
+
+export default ImovelPublico;

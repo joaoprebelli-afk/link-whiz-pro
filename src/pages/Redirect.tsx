@@ -145,7 +145,7 @@ const Redirect = () => {
           // Fetch all active properties (featured first)
           const { data: imoveisData } = await supabase
             .from('imoveis')
-            .select('id, titulo, tipo, preco, bairro, cidade, descricao, fotos, quartos, banheiros, metragem, andar, vagas, mobilia, transporte_proximo, is_featured, condominio, iptu')
+            .select('id, titulo, tipo, preco, bairro, cidade, descricao, fotos, quartos, banheiros, metragem, andar, vagas, mobilia, transporte_proximo, is_featured, condominio, iptu, slug, foto_capa')
             .eq('corretor_id', userId)
             .eq('ativo', true)
             .order('is_featured', { ascending: false })
