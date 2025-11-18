@@ -44,22 +44,49 @@ serve(async (req) => {
     if (imovel) {
       promptParts.push(
         "",
-        "Dados do imóvel:",
+        "Dados do imóvel (ignore campos nulos, não liste nomes de campos, fale de forma natural):",
         `- Título: ${imovel.titulo}`,
+        `- Cidade: ${imovel.cidade || "não informado"}`,
         `- Bairro: ${imovel.bairro || "não informado"}`,
         `- Preço: R$ ${imovel.preco.toLocaleString('pt-BR')}`,
       );
+      
       if (imovel.quartos) promptParts.push(`- Quartos: ${imovel.quartos}`);
+      if (imovel.banheiros) promptParts.push(`- Banheiros: ${imovel.banheiros}`);
       if (imovel.metragem) promptParts.push(`- Metragem: ${imovel.metragem}m²`);
+      if (imovel.vagas) promptParts.push(`- Vagas: ${imovel.vagas}`);
+      if (imovel.andar) promptParts.push(`- Andar: ${imovel.andar}`);
+      if (imovel.mobilia) promptParts.push(`- Mobília: ${imovel.mobilia}`);
+      if (imovel.walk_score) promptParts.push(`- Walk Score: ${imovel.walk_score}`);
+      if (imovel.transporte_proximo) promptParts.push(`- Transporte próximo: ${imovel.transporte_proximo}`);
+      if (imovel.condominio) promptParts.push(`- Condomínio: R$ ${imovel.condominio.toLocaleString('pt-BR')}`);
+      if (imovel.iptu) promptParts.push(`- IPTU: R$ ${imovel.iptu.toLocaleString('pt-BR')}`);
+      if (imovel.status) promptParts.push(`- Status: ${imovel.status}`);
+      if (imovel.descricao) promptParts.push(`- Descrição: ${imovel.descricao}`);
+      if (imovel.tags && Array.isArray(imovel.tags) && imovel.tags.length > 0) {
+        promptParts.push(`- Tags/Características: ${imovel.tags.join(', ')}`);
+      }
+      
+      // Contexto adicional (não mostrar na mensagem)
+      if (imovel.latitude && imovel.longitude) {
+        promptParts.push(`- Localização (contexto): lat ${imovel.latitude}, lng ${imovel.longitude}`);
+      }
+      if (imovel.is_featured) {
+        promptParts.push(`- Imóvel em destaque`);
+      }
     }
 
     promptParts.push(
       "",
       "Regras:",
-      "- Se o lead veio de um imóvel específico, cite o imóvel pelo nome.",
-      "- Se não houver imóvel, pergunte sobre preferências de região e orçamento.",
-      "- Tom simpático, humano, profissional.",
-      "- Máximo de 3 linhas.",
+      "- Se o lead veio de um imóvel específico, mencione o imóvel de forma natural e detalhada.",
+      "- Transforme os dados técnicos em texto fluido e profissional (ex: '3 quartos, 2 banheiros, 85m²').",
+      "- NUNCA liste campos como 'Quartos: 3'. Fale naturalmente: 'possui 3 quartos'.",
+      "- Se houver condomínio e IPTU, mencione ambos de forma clara.",
+      "- Se o status for 'na planta', 'entrega imediata', etc., mencione isso.",
+      "- Se não houver imóvel, pergunte sobre preferências de região, tipo e orçamento.",
+      "- Tom simpático, humano e profissional.",
+      "- Máximo de 4 linhas (cerca de 250 caracteres).",
       "- Não seja formal demais.",
       "- Responda APENAS a mensagem, sem introdução ou explicação."
     );
@@ -79,7 +106,7 @@ serve(async (req) => {
           { role: "user", content: `Gere uma mensagem de WhatsApp para ${lead.nome}` }
         ],
         temperature: 0.7,
-        max_tokens: 200,
+        max_tokens: 350,
       }),
     });
 
