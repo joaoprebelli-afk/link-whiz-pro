@@ -20,7 +20,7 @@ serve(async (req) => {
 
     // Parse request body
     const body = await req.json();
-    const { corretor_id, nome, telefone, cidade, bairro, tipo_imovel, budget, observacoes } = body;
+    const { corretor_id, nome, telefone, cidade, bairro, tipo_imovel, budget, observacoes, imovel_id } = body;
 
     // Validate required fields
     if (!corretor_id || !nome || !telefone) {
@@ -66,6 +66,7 @@ serve(async (req) => {
         origin_logo: 'public',
         prospect_date: new Date().toISOString(),
         follow_up_notes: null,
+        imovel_id: imovel_id || null,
       })
       .select('id')
       .single();

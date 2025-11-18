@@ -356,6 +356,7 @@ export type Database = {
           financiamento_aprovado: boolean | null
           follow_up_notes: string | null
           id: string
+          imovel_id: string | null
           interest: string | null
           last_contact_at: string | null
           mensagem_inicial: string | null
@@ -382,6 +383,7 @@ export type Database = {
           financiamento_aprovado?: boolean | null
           follow_up_notes?: string | null
           id?: string
+          imovel_id?: string | null
           interest?: string | null
           last_contact_at?: string | null
           mensagem_inicial?: string | null
@@ -408,6 +410,7 @@ export type Database = {
           financiamento_aprovado?: boolean | null
           follow_up_notes?: string | null
           id?: string
+          imovel_id?: string | null
           interest?: string | null
           last_contact_at?: string | null
           mensagem_inicial?: string | null
@@ -430,6 +433,13 @@ export type Database = {
             columns: ["corretor_id"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "leads_imovel_id_fkey"
+            columns: ["imovel_id"]
+            isOneToOne: false
+            referencedRelation: "imoveis"
             referencedColumns: ["id"]
           },
         ]
