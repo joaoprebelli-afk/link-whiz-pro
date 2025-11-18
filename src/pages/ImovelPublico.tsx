@@ -396,7 +396,7 @@ const ImovelPublico = () => {
 
       <ImageGalleryLightbox
         images={fotos}
-        isOpen={isLightboxOpen}
+        open={isLightboxOpen}
         onClose={() => setIsLightboxOpen(false)}
         initialIndex={lightboxIndex}
       />

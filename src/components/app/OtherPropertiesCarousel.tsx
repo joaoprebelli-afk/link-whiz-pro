@@ -215,7 +215,7 @@ export const OtherPropertiesCarousel = ({
       {selectedImovel && (
         <ImageGalleryLightbox
           images={[selectedImovel.foto_capa, ...(selectedImovel.fotos || [])].filter(Boolean) as string[]}
-          isOpen={lightboxOpen}
+          open={lightboxOpen}
           onClose={() => {
             setLightboxOpen(false);
             onLightboxChange?.(false);
