@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   Dialog,
   DialogContent,
@@ -9,32 +9,76 @@ import {
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { MessageCircle } from "lucide-react";
+import { MessageCircle, Loader2, Sparkles } from "lucide-react";
 import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
 
 interface WhatsAppModalProps {
   isOpen: boolean;
   onClose: () => void;
   phoneNumber: string;
   leadName: string;
+  lead?: any;
+  imovel?: any;
+  corretor?: any;
 }
 
-export const WhatsAppModal = ({ isOpen, onClose, phoneNumber, leadName }: WhatsAppModalProps) => {
+export const WhatsAppModal = ({ 
+  isOpen, 
+  onClose, 
+  phoneNumber, 
+  leadName,
+  lead,
+  imovel,
+  corretor
+}: WhatsAppModalProps) => {
   const defaultMessage = `Olá ${leadName}, tudo bem? Estou entrando em contato sobre seu interesse em nossos imóveis.`;
   const [message, setMessage] = useState(defaultMessage);
+  const [isGenerating, setIsGenerating] = useState(false);
+
+  useEffect(() => {
+    if (isOpen && lead && corretor) {
+      generateSmartMessage();
+    }
+  }, [isOpen, lead, corretor, imovel]);
+
+  const generateSmartMessage = async () => {
+    if (!lead || !corretor) return;
+    
+    setIsGenerating(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('gerar-mensagem-lead', {
+        body: { lead, imovel, corretor }
+      });
+
+      if (error) throw error;
+
+      if (data?.mensagem) {
+        setMessage(data.mensagem);
+        toast.success("✨ Mensagem gerada com IA");
+      }
+    } catch (error: any) {
+      console.error("Erro ao gerar mensagem:", error);
+      if (error.message?.includes("429")) {
+        toast.error("Limite de requisições atingido. Tente novamente em instantes.");
+      } else if (error.message?.includes("402")) {
+        toast.error("Créditos insuficientes. Adicione créditos na sua workspace.");
+      } else {
+        toast.error("Erro ao gerar mensagem. Usando mensagem padrão.");
+      }
+      setMessage(defaultMessage);
+    } finally {
+      setIsGenerating(false);
+    }
+  };
 
   const handleSendWhatsApp = () => {
-    // Sanitiza mantendo "+" e remove para o parâmetro da URL
     const sanitized = phoneNumber.replace(/[^0-9+]/g, "");
     const normalized = sanitized.replace(/^\+/, "");
-
-    // Encode message
     const encodedMessage = encodeURIComponent(message);
-    
-    // Abrir WhatsApp usando o endpoint oficial
     const whatsappUrl = `https://api.whatsapp.com/send?phone=${normalized}&text=${encodedMessage}`;
-    window.open(whatsappUrl, "_blank");
     
+    window.open(whatsappUrl, "_blank");
     toast.success("✅ Abrindo WhatsApp...");
     onClose();
   };
@@ -54,21 +98,52 @@ export const WhatsAppModal = ({ isOpen, onClose, phoneNumber, leadName }: WhatsA
 
         <div className="space-y-4 py-4">
           <div>
-            <Label htmlFor="whatsapp-message">Mensagem</Label>
+            <div className="flex items-center justify-between mb-2">
+              <Label htmlFor="whatsapp-message">Mensagem</Label>
+              {lead && corretor && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={generateSmartMessage}
+                  disabled={isGenerating}
+                  className="h-8 text-xs"
+                >
+                  {isGenerating ? (
+                    <>
+                      <Loader2 className="w-3 h-3 mr-1 animate-spin" />
+                      Gerando...
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles className="w-3 h-3 mr-1" />
+                      Regenerar com IA
+                    </>
+                  )}
+                </Button>
+              )}
+            </div>
             <Textarea
               id="whatsapp-message"
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               rows={5}
-              className="mt-2"
+              className="mt-1"
               placeholder="Digite sua mensagem..."
+              disabled={isGenerating}
             />
+            {lead && corretor && (
+              <p className="text-xs text-muted-foreground mt-1">
+                💡 Mensagem gerada automaticamente. Edite se necessário.
+              </p>
+            )}
           </div>
 
           <div className="flex gap-2">
             <Button
               onClick={handleSendWhatsApp}
               className="flex-1 bg-[#25D366] hover:bg-[#20BA5A] text-white"
+              disabled={isGenerating}
             >
               <MessageCircle className="w-4 h-4 mr-2" />
               Enviar pelo WhatsApp
@@ -76,6 +151,7 @@ export const WhatsAppModal = ({ isOpen, onClose, phoneNumber, leadName }: WhatsA
             <Button
               onClick={onClose}
               variant="outline"
+              disabled={isGenerating}
             >
               Cancelar
             </Button>
