@@ -25,10 +25,24 @@ const publicLeadSchema = z.object({
   budget: z.number().min(0, "Orçamento inválido").max(1e9, "Orçamento muito alto").optional().nullable(),
 });
 
+const countries = [
+  { code: "+55", name: "Brasil", flag: "🇧🇷" },
+  { code: "+1", name: "EUA/Canadá", flag: "🇺🇸" },
+  { code: "+351", name: "Portugal", flag: "🇵🇹" },
+  { code: "+34", name: "Espanha", flag: "🇪🇸" },
+  { code: "+44", name: "Reino Unido", flag: "🇬🇧" },
+  { code: "+33", name: "França", flag: "🇫🇷" },
+  { code: "+49", name: "Alemanha", flag: "🇩🇪" },
+  { code: "+39", name: "Itália", flag: "🇮🇹" },
+  { code: "+52", name: "México", flag: "🇲🇽" },
+  { code: "+54", name: "Argentina", flag: "🇦🇷" },
+];
+
 export const PublicLeadModal = ({ isOpen, onClose, corretorId, corretorName }: PublicLeadModalProps) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isAdvancedOpen, setIsAdvancedOpen] = useState(false);
+  const [countryCode, setCountryCode] = useState("+55");
   const [formData, setFormData] = useState({
     nome: "",
     telefone: "",
@@ -40,8 +54,8 @@ export const PublicLeadModal = ({ isOpen, onClose, corretorId, corretorName }: P
   });
 
   const sanitizePhone = (phone: string): string => {
-    // Remove all non-numeric characters except +
-    return phone.replace(/[^\d+]/g, '');
+    // Remove all non-numeric characters
+    return phone.replace(/\D/g, '');
   };
 
   const setBudgetQuickValue = (value: string) => {
@@ -56,17 +70,19 @@ export const PublicLeadModal = ({ isOpen, onClose, corretorId, corretorName }: P
     try {
       const sanitizedPhone = sanitizePhone(formData.telefone);
       
-      // Validate phone: must start with + and have 8-18 digits
-      const phoneDigits = sanitizedPhone.replace(/\D/g, '');
-      if (!sanitizedPhone.startsWith('+') || phoneDigits.length < 8 || phoneDigits.length > 18) {
-        toast.error("Telefone inválido. Use formato: +[código][número] (8-18 dígitos)");
+      // Validate phone: 8-18 digits
+      if (sanitizedPhone.length < 8 || sanitizedPhone.length > 18) {
+        toast.error("Telefone inválido. Digite entre 8 e 18 dígitos.");
         return;
       }
+
+      // Concatenate country code + phone number
+      const fullPhone = countryCode + sanitizedPhone;
 
       const payload = {
         corretor_id: corretorId,
         nome: formData.nome.trim(),
-        telefone: sanitizedPhone,
+        telefone: fullPhone,
         cidade: formData.cidade || null,
         bairro: formData.bairro || null,
         tipo_imovel: formData.tipo_imovel || null,
@@ -132,18 +148,35 @@ export const PublicLeadModal = ({ isOpen, onClose, corretorId, corretorName }: P
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="telefone" className="text-sm">Telefone *</Label>
-            <Input
-              id="telefone"
-              type="tel"
-              value={formData.telefone}
-              onChange={(e) => setFormData({ ...formData, telefone: sanitizePhone(e.target.value) })}
-              placeholder="+14155550123"
-              required
-              className="h-10"
-            />
+            <Label htmlFor="telefone" className="text-sm">WhatsApp *</Label>
+            <div className="flex gap-2">
+              <Select value={countryCode} onValueChange={setCountryCode}>
+                <SelectTrigger className="w-[140px]">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {countries.map((country) => (
+                    <SelectItem key={country.code} value={country.code}>
+                      <span className="flex items-center gap-2">
+                        <span>{country.flag}</span>
+                        <span className="font-mono">{country.code}</span>
+                      </span>
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Input
+                id="telefone"
+                type="tel"
+                placeholder="11987654321"
+                value={formData.telefone}
+                onChange={(e) => setFormData({ ...formData, telefone: e.target.value })}
+                required
+                className="flex-1 font-mono h-10"
+              />
+            </div>
             <p className="text-xs text-muted-foreground">
-              Digite com código do país: +1, +55, +351, etc.
+              Selecione o país e digite apenas o número
             </p>
           </div>
 
