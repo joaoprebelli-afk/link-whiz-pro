@@ -22,7 +22,8 @@ const leadSchema = z.object({
   telefone: z.string().regex(/^\+?[0-9]{10,15}$/, "Telefone inválido"),
   observacoes: z.string().max(1000, "Observações muito longas").optional().or(z.literal("")),
   budget: z.number().min(0, "Orçamento inválido").max(1e9, "Orçamento muito alto").optional().nullable(),
-  status: z.enum(["Novo", "Prospect", "Em contato", "Agendado", "Vendido", "Perdido", "Curioso"])
+  status: z.enum(["Novo", "Prospect", "Em contato", "Agendado", "Vendido", "Perdido", "Curioso"]),
+  imovel_id: z.string().uuid().optional().nullable(),
 });
 
 interface Lead {
@@ -39,6 +40,7 @@ interface Lead {
   cidade: string | null;
   bairro: string | null;
   tipo_imovel: string | null;
+  imovel_id: string | null;
 }
 
 interface LeadsManagerTabProps {
@@ -82,7 +84,8 @@ export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
     next_follow_up: "",
     cidade: "",
     bairro: "",
-    tipo_imovel: ""
+    tipo_imovel: "",
+    imovel_id: "",
   });
 
   useEffect(() => {
@@ -175,7 +178,8 @@ export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
             next_follow_up: formData.next_follow_up || null,
             cidade: formData.cidade || null,
             bairro: formData.bairro || null,
-            tipo_imovel: formData.tipo_imovel || null
+            tipo_imovel: formData.tipo_imovel || null,
+            imovel_id: formData.imovel_id || null,
           })
           .eq('id', editingLead.id);
 
@@ -202,7 +206,8 @@ export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
             next_follow_up: formData.next_follow_up || null,
             cidade: formData.cidade || null,
             bairro: formData.bairro || null,
-            tipo_imovel: formData.tipo_imovel || null
+            tipo_imovel: formData.tipo_imovel || null,
+            imovel_id: formData.imovel_id || null,
           });
 
         if (error) throw error;
@@ -238,7 +243,8 @@ export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
       next_follow_up: (lead as any).next_follow_up ? new Date((lead as any).next_follow_up).toISOString().slice(0, 16) : "",
       cidade: lead.cidade || "",
       bairro: lead.bairro || "",
-      tipo_imovel: lead.tipo_imovel || ""
+      tipo_imovel: lead.tipo_imovel || "",
+      imovel_id: lead.imovel_id || "",
     });
     setIsDialogOpen(true);
   };
@@ -275,7 +281,8 @@ export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
       next_follow_up: "",
       cidade: "",
       bairro: "",
-      tipo_imovel: ""
+      tipo_imovel: "",
+      imovel_id: "",
     });
     setEditingLead(null);
   };
