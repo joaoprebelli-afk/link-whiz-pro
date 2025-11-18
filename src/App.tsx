@@ -14,6 +14,7 @@ import Dashboard from "./pages/Dashboard";
 import DashboardPro from "./pages/DashboardPro";
 import NotFound from "./pages/NotFound";
 import ReviewForm from "./pages/ReviewForm";
+import ImovelPublico from "./pages/ImovelPublico";
 
 const queryClient = new QueryClient();
 
@@ -35,6 +36,8 @@ const App = () => (
           <Route path="/review/:token" element={<ReviewForm />} />
           {/* Fast redirect route for QR codes */}
           <Route path="/r/:slug" element={<RedirectFast />} />
+          {/* Public property page */}
+          <Route path="/:corretorSlug/:imovelSlug" element={<ImovelPublico />} />
           {/* Full page with profile and buttons */}
           <Route path="/:slug" element={<Redirect />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}

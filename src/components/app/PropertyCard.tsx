@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -15,18 +16,22 @@ interface PropertyCardProps {
     cidade: string | null;
     fotos: string[];
     is_featured?: boolean;
+    slug?: string;
   };
   onWhatsAppClick: () => void;
   onImageClick: (imageIndex: number) => void;
   isInView?: boolean;
+  corretorSlug?: string;
 }
 
 export const PropertyCard = ({ 
   imovel, 
   onWhatsAppClick, 
   onImageClick,
-  isInView = true 
+  isInView = true,
+  corretorSlug
 }: PropertyCardProps) => {
+  const navigate = useNavigate();
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [isImageLoaded, setIsImageLoaded] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
@@ -63,7 +68,13 @@ export const PropertyCard = ({
 
   const handleCardClick = () => {
     if (!isDragging) {
-      onImageClick(currentImageIndex);
+      // Se tiver slugs, navega para a página do imóvel
+      if (corretorSlug && imovel.slug) {
+        navigate(`/${corretorSlug}/${imovel.slug}`);
+      } else {
+        // Comportamento antigo: abre lightbox
+        onImageClick(currentImageIndex);
+      }
     }
   };
 

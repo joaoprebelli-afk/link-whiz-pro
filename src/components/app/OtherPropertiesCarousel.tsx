@@ -15,6 +15,7 @@ interface Imovel {
   cidade: string | null;
   fotos: string[];
   is_featured?: boolean;
+  slug?: string;
 }
 
 interface OtherPropertiesCarouselProps {
@@ -182,6 +183,7 @@ export const OtherPropertiesCarousel = ({
                   onWhatsAppClick={() => handleWhatsAppClick(imovel)}
                   onImageClick={(imageIndex) => openLightbox(imovel, imageIndex)}
                   isInView={slidesInView.includes(index)}
+                  corretorSlug={slug}
                 />
               </div>
             ))}
