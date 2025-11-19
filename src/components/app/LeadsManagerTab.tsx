@@ -78,7 +78,7 @@ export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
     nome: "",
     telefone: "",
     countryCode: "+55",
-    origem: "",
+    origem: undefined as string | undefined,
     status: "Novo",
     observacoes: "",
     budget: "",
@@ -87,8 +87,8 @@ export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
     next_follow_up: "",
     cidade: "",
     bairro: "",
-    tipo_imovel: "",
-    imovel_id: "",
+    tipo_imovel: undefined as string | undefined,
+    imovel_id: undefined as string | undefined,
   });
 
   useEffect(() => {
@@ -268,11 +268,16 @@ export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
     const countryCode = phoneMatch ? `+${phoneMatch[1]}` : "+55";
     const phoneWithoutCode = phoneMatch ? phoneMatch[2] : lead.telefone;
     
+    // Sanitize values from DB
+    const safeOrigem = lead.origem && lead.origem.trim() !== "" ? lead.origem : undefined;
+    const safeImovelId = lead.imovel_id && lead.imovel_id.trim() !== "" ? lead.imovel_id : undefined;
+    const safeTipoImovel = lead.tipo_imovel && lead.tipo_imovel.trim() !== "" ? lead.tipo_imovel : undefined;
+    
     setFormData({
       nome: lead.nome,
       telefone: phoneWithoutCode,
       countryCode: countryCode,
-      origem: lead.origem || "",
+      origem: safeOrigem,
       status: lead.status,
       observacoes: lead.observacoes || "",
       budget: lead.budget?.toString() || "",
@@ -281,8 +286,8 @@ export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
       next_follow_up: (lead as any).next_follow_up ? new Date((lead as any).next_follow_up).toISOString().slice(0, 16) : "",
       cidade: lead.cidade || "",
       bairro: lead.bairro || "",
-      tipo_imovel: lead.tipo_imovel || "",
-      imovel_id: lead.imovel_id || "",
+      tipo_imovel: safeTipoImovel,
+      imovel_id: safeImovelId,
     });
     setIsDialogOpen(true);
   };
@@ -310,7 +315,7 @@ export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
       nome: "",
       telefone: "",
       countryCode: "+55",
-      origem: "",
+      origem: undefined,
       status: "Novo",
       observacoes: "",
       budget: "",
@@ -319,8 +324,8 @@ export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
       next_follow_up: "",
       cidade: "",
       bairro: "",
-      tipo_imovel: "",
-      imovel_id: "",
+      tipo_imovel: undefined,
+      imovel_id: undefined,
     });
     setEditingLead(null);
   };
@@ -634,7 +639,7 @@ export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
             <div>
               <Label htmlFor="origem">Origem</Label>
               <Select
-                value={formData.origem}
+                value={formData.origem || undefined}
                 onValueChange={(value) => setFormData({ ...formData, origem: value })}
               >
                 <SelectTrigger>
@@ -675,7 +680,7 @@ export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
             <div>
               <Label htmlFor="tipo_imovel">Tipo de imóvel</Label>
               <Select
-                value={formData.tipo_imovel}
+                value={formData.tipo_imovel || undefined}
                 onValueChange={(value) => setFormData({ ...formData, tipo_imovel: value })}
               >
                 <SelectTrigger>
@@ -694,14 +699,13 @@ export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
             <div>
               <Label htmlFor="imovel_id">Imóvel relacionado (opcional)</Label>
               <Select
-                value={formData.imovel_id}
+                value={formData.imovel_id || undefined}
                 onValueChange={(value) => setFormData({ ...formData, imovel_id: value })}
               >
                 <SelectTrigger>
-                  <SelectValue placeholder="Selecione um imóvel" />
+                  <SelectValue placeholder="Nenhum imóvel" />
                 </SelectTrigger>
                 <SelectContent className="max-h-[300px]">
-                  <SelectItem value="">Nenhum imóvel</SelectItem>
                   {Array.isArray(imoveis) && imoveis.filter(Boolean).map((imovel) => {
                     if (!imovel || !imovel.id) return null;
                     return (
@@ -711,11 +715,6 @@ export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
                       </SelectItem>
                     );
                   })}
-                  {(!Array.isArray(imoveis) || imoveis.length === 0) && (
-                    <SelectItem value="" disabled>
-                      Nenhum imóvel cadastrado
-                    </SelectItem>
-                  )}
                 </SelectContent>
               </Select>
               {formData.imovel_id && Array.isArray(imoveis) && imoveis.length > 0 && (
@@ -726,13 +725,13 @@ export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
             </div>
 
             <div>
-              <Label htmlFor="status">Status</Label>
+              <Label htmlFor="status">Status *</Label>
               <Select
-                value={formData.status}
+                value={formData.status || undefined}
                 onValueChange={(value) => setFormData({ ...formData, status: value })}
               >
                 <SelectTrigger>
-                  <SelectValue />
+                  <SelectValue placeholder="Selecione o status" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="Novo">Novo</SelectItem>
