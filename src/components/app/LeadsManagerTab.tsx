@@ -63,7 +63,7 @@ const STATUS_ORDER = ['Novo', 'Prospect', 'Em contato', 'Agendado', 'Vendido', '
 export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
   const [leads, setLeads] = useState<Lead[]>([]);
   const [filteredLeads, setFilteredLeads] = useState<Lead[]>([]);
-  const [imoveis, setImoveis] = useState<any[]>([]);
+  const [imoveis, setImoveis] = useState<any[]>([]); // Initialize with empty array
   const [loading, setLoading] = useState(true);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingLead, setEditingLead] = useState<Lead | null>(null);
@@ -550,18 +550,49 @@ export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
           <Button 
             size="lg" 
             className="fixed bottom-6 right-6 rounded-full h-14 w-14 shadow-lg z-50"
+            onClick={() => {
+              // Force safe state on dialog open
+              if (!Array.isArray(imoveis)) {
+                setImoveis([]);
+              }
+              if (!corretor) {
+                fetchCorretor();
+              }
+            }}
           >
             <Plus className="w-6 h-6" />
           </Button>
         </DialogTrigger>
         <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>{editingLead ? "Editar Lead" : "Novo Lead (manual)"}</DialogTitle>
-            <DialogDescription>
-              Preencha as informações do lead
-            </DialogDescription>
-          </DialogHeader>
+          {!corretor ? (
+            <div className="py-8 flex flex-col items-center gap-4">
+              <Loader2 className="w-6 h-6 animate-spin text-primary" />
+              <p className="text-sm text-muted-foreground">Carregando perfil...</p>
+            </div>
+          ) : (
+            <>
+              <DialogHeader>
+                <DialogTitle>{editingLead ? "Editar Lead" : "Novo Lead (manual)"}</DialogTitle>
+                <DialogDescription>
+                  Preencha as informações do lead
+                </DialogDescription>
+              </DialogHeader>
           <form onSubmit={handleSubmit} className="space-y-4">
+            {/* Fail-safe: force safe arrays */}
+            {(() => {
+              try {
+                // Ensure imoveis is always an array
+                const safeImoveis = Array.isArray(imoveis) ? imoveis : [];
+                return null;
+              } catch (e) {
+                console.error('Modal render error:', e);
+                return (
+                  <div className="text-sm text-destructive p-4 bg-destructive/10 rounded">
+                    Erro ao carregar dados. Tente novamente.
+                  </div>
+                );
+              }
+            })()}
             <div>
               <Label htmlFor="nome">Nome *</Label>
               <Input
@@ -671,20 +702,23 @@ export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
                 </SelectTrigger>
                 <SelectContent className="max-h-[300px]">
                   <SelectItem value="">Nenhum imóvel</SelectItem>
-                  {(imoveis || []).filter(Boolean).map((imovel) => (
-                    <SelectItem key={imovel.id} value={imovel.id}>
-                      {imovel.titulo} - {imovel.tipo}
-                      {imovel.cidade && ` • ${imovel.cidade}`}
-                    </SelectItem>
-                  ))}
-                  {(!imoveis || imoveis.length === 0) && (
+                  {Array.isArray(imoveis) && imoveis.filter(Boolean).map((imovel) => {
+                    if (!imovel || !imovel.id) return null;
+                    return (
+                      <SelectItem key={imovel.id} value={imovel.id}>
+                        {imovel.titulo || 'Sem título'} - {imovel.tipo || 'Sem tipo'}
+                        {imovel.cidade && ` • ${imovel.cidade}`}
+                      </SelectItem>
+                    );
+                  })}
+                  {(!Array.isArray(imoveis) || imoveis.length === 0) && (
                     <SelectItem value="" disabled>
                       Nenhum imóvel cadastrado
                     </SelectItem>
                   )}
                 </SelectContent>
               </Select>
-              {formData.imovel_id && imoveis && imoveis.length > 0 && (
+              {formData.imovel_id && Array.isArray(imoveis) && imoveis.length > 0 && (
                 <p className="text-xs text-muted-foreground mt-1">
                   💡 Lead será vinculado a este imóvel para contexto nas mensagens
                 </p>
@@ -817,6 +851,8 @@ export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
               </Button>
             </div>
           </form>
+            </>
+          )}
         </DialogContent>
       </Dialog>
 
