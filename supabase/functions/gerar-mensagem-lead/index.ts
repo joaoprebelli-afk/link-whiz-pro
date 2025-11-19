@@ -26,175 +26,106 @@ serve(async (req) => {
       throw new Error("LOVABLE_API_KEY não configurada");
     }
 
-    // Se não houver imóvel vinculado, buscar imóveis sugeridos
-    let imoveisSugeridos = [];
-    if (!imovel && corretor.id) {
-      const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-      const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-      const supabase = createClient(supabaseUrl, supabaseKey);
-
-      // Montar query com filtros inteligentes
-      let query = supabase
-        .from("imoveis")
-        .select("*")
-        .eq("corretor_id", corretor.id)
-        .eq("ativo", true);
-
-      // Filtrar por cidade se o lead informou
-      if (lead.cidade) {
-        query = query.ilike("cidade", `%${lead.cidade}%`);
-      }
-
-      // Filtrar por bairro se o lead informou
-      if (lead.bairro) {
-        query = query.ilike("bairro", `%${lead.bairro}%`);
-      }
-
-      // Filtrar por orçamento (preço dentro de ±30% do budget)
-      if (lead.budget) {
-        const minPrice = lead.budget * 0.7;
-        const maxPrice = lead.budget * 1.3;
-        query = query.gte("preco", minPrice).lte("preco", maxPrice);
-      }
-
-      // Ordenar: featured primeiro, depois mais recentes
-      query = query.order("is_featured", { ascending: false });
-      query = query.order("created_at", { ascending: false });
-      query = query.limit(3);
-
-      const { data: imoveisEncontrados, error } = await query;
-
-      if (!error && imoveisEncontrados && imoveisEncontrados.length > 0) {
-        imoveisSugeridos = imoveisEncontrados;
-      } else {
-        // Se não encontrou nada com os filtros, buscar 3 imóveis ativos qualquer
-        const { data: imoveisAtivos } = await supabase
-          .from("imoveis")
-          .select("*")
-          .eq("corretor_id", corretor.id)
-          .eq("ativo", true)
-          .order("is_featured", { ascending: false })
-          .order("created_at", { ascending: false })
-          .limit(3);
-
-        if (imoveisAtivos && imoveisAtivos.length > 0) {
-          imoveisSugeridos = imoveisAtivos;
-        }
-      }
-    }
-
-    // Montar prompt dinâmico
-    let promptParts = [
-      "Você é um assistente que escreve mensagens curtas, claras e profissionais para WhatsApp entre corretores de imóveis e clientes.",
-      "",
-      "Dados do lead:",
-      `- Nome: ${lead.nome || "não informado"}`,
-    ];
-
-    if (lead.cidade) promptParts.push(`- Cidade: ${lead.cidade}`);
-    if (lead.bairro) promptParts.push(`- Bairro/Região: ${lead.bairro}`);
-    if (lead.tipo_imovel) promptParts.push(`- Tipo de imóvel: ${lead.tipo_imovel}`);
-    if (lead.budget) promptParts.push(`- Orçamento: R$ ${lead.budget.toLocaleString('pt-BR')}`);
-    if (lead.observacoes) promptParts.push(`- Observações: ${lead.observacoes}`);
-
-    promptParts.push("", `Dados do corretor:`, `- Nome: ${corretor.full_name || "Corretor"}`);
-
-    // Se houver imóvel vinculado (lead de imóvel específico)
-    if (imovel) {
-      promptParts.push(
-        "",
-        "Dados do imóvel (ignore campos nulos, não liste nomes de campos, fale de forma natural):",
-        `- Título: ${imovel.titulo}`,
-        `- Cidade: ${imovel.cidade || "não informado"}`,
-        `- Bairro: ${imovel.bairro || "não informado"}`,
-        `- Preço: R$ ${imovel.preco.toLocaleString('pt-BR')}`,
-      );
-      
-      if (imovel.quartos) promptParts.push(`- Quartos: ${imovel.quartos}`);
-      if (imovel.banheiros) promptParts.push(`- Banheiros: ${imovel.banheiros}`);
-      if (imovel.metragem) promptParts.push(`- Metragem: ${imovel.metragem}m²`);
-      if (imovel.vagas) promptParts.push(`- Vagas: ${imovel.vagas}`);
-      if (imovel.andar) promptParts.push(`- Andar: ${imovel.andar}`);
-      if (imovel.mobilia) promptParts.push(`- Mobília: ${imovel.mobilia}`);
-      if (imovel.walk_score) promptParts.push(`- Walk Score: ${imovel.walk_score}`);
-      if (imovel.transporte_proximo) promptParts.push(`- Transporte próximo: ${imovel.transporte_proximo}`);
-      if (imovel.condominio) promptParts.push(`- Condomínio: R$ ${imovel.condominio.toLocaleString('pt-BR')}`);
-      if (imovel.iptu) promptParts.push(`- IPTU: R$ ${imovel.iptu.toLocaleString('pt-BR')}`);
-      if (imovel.status) promptParts.push(`- Status: ${imovel.status}`);
-      if (imovel.descricao) promptParts.push(`- Descrição: ${imovel.descricao}`);
-      if (imovel.tags && Array.isArray(imovel.tags) && imovel.tags.length > 0) {
-        promptParts.push(`- Tags/Características: ${imovel.tags.join(', ')}`);
-      }
-      
-      // Contexto adicional (não mostrar na mensagem)
-      if (imovel.latitude && imovel.longitude) {
-        promptParts.push(`- Localização (contexto): lat ${imovel.latitude}, lng ${imovel.longitude}`);
-      }
-      if (imovel.is_featured) {
-        promptParts.push(`- Imóvel em destaque`);
-      }
-    }
-    // Se houver imóveis sugeridos (lead sem imóvel vinculado)
-    else if (imoveisSugeridos.length > 0) {
-      promptParts.push(
-        "",
-        "Imóveis sugeridos para este lead (fale de forma consultiva e natural, apresentando as opções):",
-      );
-
-      imoveisSugeridos.forEach((im, idx) => {
-        promptParts.push(`\nOpção ${idx + 1}:`);
-        promptParts.push(`- Título: ${im.titulo}`);
-        if (im.cidade || im.bairro) promptParts.push(`- Localização: ${[im.cidade, im.bairro].filter(Boolean).join(', ')}`);
-        promptParts.push(`- Preço: R$ ${im.preco.toLocaleString('pt-BR')}`);
-        if (im.quartos) promptParts.push(`- Quartos: ${im.quartos}`);
-        if (im.banheiros) promptParts.push(`- Banheiros: ${im.banheiros}`);
-        if (im.metragem) promptParts.push(`- Metragem: ${im.metragem}m²`);
-        if (im.vagas) promptParts.push(`- Vagas: ${im.vagas}`);
-        if (im.status) promptParts.push(`- Status: ${im.status}`);
-        if (im.condominio) promptParts.push(`- Condomínio: R$ ${im.condominio.toLocaleString('pt-BR')}`);
-        if (im.iptu) promptParts.push(`- IPTU: R$ ${im.iptu.toLocaleString('pt-BR')}`);
-      });
-    }
-
-    promptParts.push(
-      "",
-      "Regras:",
-    );
+    // Montar prompt baseado no cenário
+    let systemPrompt = "";
 
     if (imovel) {
-      // Regras para lead com imóvel específico
-      promptParts.push(
-        "- Mencione o imóvel de forma natural e detalhada.",
-        "- Transforme os dados técnicos em texto fluido e profissional (ex: '3 quartos, 2 banheiros, 85m²').",
-        "- NUNCA liste campos como 'Quartos: 3'. Fale naturalmente: 'possui 3 quartos'.",
-        "- Se houver condomínio e IPTU, mencione ambos de forma clara.",
-        "- Se o status for 'na planta', 'entrega imediata', etc., mencione isso.",
-      );
-    } else if (imoveisSugeridos.length > 0) {
-      // Regras para lead sem imóvel (com sugestões)
-      promptParts.push(
-        "- Seja consultivo e prestativo.",
-        "- Mencione que separou opções que combinam com o que o lead busca (região, orçamento, tipo).",
-        "- Apresente as opções de forma resumida mas atrativa (ex: 'apartamento de 3 quartos, 85m², R$ 450 mil').",
-        "- NUNCA diga 'não encontrei' ou 'não temos'. Sempre apresente as opções disponíveis.",
-        "- Inclua um CTA claro: 'Quer que eu te envie fotos?', 'Posso agendar uma visita?', 'Te mando os detalhes?'",
-      );
+      // CENÁRIO A: Lead TEM imovel_id vinculado
+      systemPrompt = `Você é a IA responsável por gerar mensagens profissionais de WhatsApp para corretores de imóveis no Brasil.
+Sua função é escrever mensagens curtas, naturais e consultivas, usando o tom humano de um corretor experiente.
+
+✅ TOM E ESTILO:
+- Natural, humano, educado e premium
+- Curto e direto (máximo 3-4 linhas)
+- Sempre iniciar com "Olá, ${lead.nome}! Sou o ${corretor.full_name || "corretor"}."
+
+🟢 CENÁRIO A — O LEAD TEM imóvel vinculado:
+
+Estrutura obrigatória:
+1. Cumprimento inicial: "Olá, ${lead.nome}! Sou o ${corretor.full_name}."
+2. Mencione o imóvel: "Vi seu interesse no '${imovel.titulo}', um ${imovel.tipo} em ${imovel.bairro || "área nobre"}, ${imovel.cidade}."
+3. Adicione 1 ou 2 detalhes reais do imóvel (escolha entre):
+   ${imovel.metragem ? `- com ${imovel.metragem}m²` : ""}
+   ${imovel.quartos ? `- com ${imovel.quartos} quartos` : ""}
+   ${imovel.preco ? `- por R$ ${imovel.preco.toLocaleString('pt-BR')}` : ""}
+   ${imovel.status === "disponivel" ? "- entrega imediata" : ""}
+   ${imovel.vagas ? `- ${imovel.vagas} vagas` : ""}
+4. Finalize com convite claro: "Que tal agendarmos uma visita?" ou "Podemos conversar sobre ele?"
+
+🚫 PROIBIDO:
+- Mencionar orçamento, renda, entrada, financiamento, juros
+- Inventar informações que não estão nos dados
+- Escrever mais de 3-4 linhas
+- Parecer robótico ou repetitivo
+- Listar campos técnicos (ex: "Quartos: 3")
+
+Use SOMENTE dados reais fornecidos abaixo:
+- Título: ${imovel.titulo}
+- Tipo: ${imovel.tipo}
+- Cidade: ${imovel.cidade || "não informado"}
+- Bairro: ${imovel.bairro || "não informado"}
+${imovel.preco ? `- Preço: R$ ${imovel.preco.toLocaleString('pt-BR')}` : ""}
+${imovel.quartos ? `- Quartos: ${imovel.quartos}` : ""}
+${imovel.metragem ? `- Metragem: ${imovel.metragem}m²` : ""}
+${imovel.vagas ? `- Vagas: ${imovel.vagas}` : ""}
+${imovel.status ? `- Status: ${imovel.status}` : ""}
+
+Responda APENAS a mensagem final, sem markdown, sem explicações, sem JSON.`;
+
     } else {
-      // Fallback se não tiver nem imóvel nem sugestões
-      promptParts.push(
-        "- Pergunte sobre preferências de região, tipo de imóvel e orçamento.",
-        "- Seja acolhedor e mostre interesse em ajudar a encontrar o imóvel ideal.",
-      );
+      // CENÁRIO B: Lead NÃO TEM imovel_id
+      
+      // Determinar contexto baseado nos dados do lead
+      let contexto = "um imóvel";
+      if (lead.cidade && lead.bairro && lead.tipo_imovel) {
+        contexto = `${lead.tipo_imovel} em ${lead.bairro}, ${lead.cidade}`;
+      } else if (lead.cidade && lead.tipo_imovel) {
+        contexto = `${lead.tipo_imovel} em ${lead.cidade}`;
+      } else if (lead.cidade) {
+        contexto = `imóveis em ${lead.cidade}`;
+      } else if (lead.tipo_imovel) {
+        contexto = `um(a) ${lead.tipo_imovel}`;
+      }
+
+      systemPrompt = `Você é a IA responsável por gerar mensagens profissionais de WhatsApp para corretores de imóveis no Brasil.
+Sua função é escrever mensagens curtas, naturais e consultivas, usando o tom humano de um corretor experiente.
+
+✅ TOM E ESTILO:
+- Natural, humano, educado e premium
+- Curto e direto (máximo 3-4 linhas)
+- Sempre iniciar com "Olá, ${lead.nome}! Sou o ${corretor.full_name || "corretor"}."
+
+🟡 CENÁRIO B — O LEAD NÃO TEM imóvel vinculado:
+
+Você NÃO pode sugerir imóveis ainda.
+Você NÃO pode mencionar orçamento.
+
+Estrutura obrigatória:
+1. Cumprimento: "Olá, ${lead.nome}! Sou o ${corretor.full_name}."
+2. Contextualize: "Vi seu interesse em ${contexto}."
+3. Introduza as perguntas: "Para te indicar algo que faça sentido, me confirma duas coisas?"
+4. Faça EXATAMENTE 2 perguntas inteligentes:
+   - 1) Você prefere imóvel novo ou usado?
+   - 2) Qual metragem mínima te atende bem?
+5. Encerre: "Com isso te envio as melhores opções."
+
+🚫 PROIBIDO:
+- Mencionar orçamento, budget, renda, entrada, financiamento
+- Listar ou sugerir imóveis específicos
+- Inventar informações
+- Escrever mais de 4 linhas
+- Adivinhar localização futura
+
+Dados do lead (use apenas internamente, NÃO mencione budget):
+- Nome: ${lead.nome}
+${lead.cidade ? `- Cidade: ${lead.cidade}` : ""}
+${lead.bairro ? `- Bairro: ${lead.bairro}` : ""}
+${lead.tipo_imovel ? `- Tipo de imóvel: ${lead.tipo_imovel}` : ""}
+
+Responda APENAS a mensagem final, sem markdown, sem explicações, sem JSON.`;
     }
 
-    promptParts.push(
-      "- Tom simpático, humano e profissional.",
-      "- Máximo de 4 linhas (cerca de 300 caracteres).",
-      "- Não seja formal demais.",
-      "- Responda APENAS a mensagem, sem introdução ou explicação."
-    );
-
-    const prompt = promptParts.join("\n");
+    const prompt = systemPrompt;
 
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
@@ -208,7 +139,6 @@ serve(async (req) => {
           { role: "system", content: prompt },
           { role: "user", content: `Gere uma mensagem de WhatsApp para ${lead.nome}` }
         ],
-        temperature: 0.7,
         max_tokens: 400,
       }),
     });
