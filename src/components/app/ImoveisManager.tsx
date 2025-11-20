@@ -36,6 +36,11 @@ interface Imovel {
   walk_score?: number | null;
   transporte_proximo?: string | null;
   is_featured?: boolean;
+  status_construcao?: string | null;
+  vista?: string | null;
+  condicao_geral?: string | null;
+  caracteristicas_extras?: string[] | null;
+  entrega_prevista?: string | null;
 }
 
 interface ImoveisManagerProps {
@@ -79,7 +84,12 @@ export const ImoveisManager = ({ userId, userPlan = 'gratuito' }: ImoveisManager
     mobilia: "",
     transporte_proximo: "",
     condominio: "",
-    iptu: ""
+    iptu: "",
+    status_construcao: "",
+    vista: "",
+    condicao_geral: "",
+    caracteristicas_extras: [] as string[],
+    entrega_prevista: ""
   });
 
   useEffect(() => {
@@ -255,7 +265,12 @@ const handlePhotoUpload = async (files: FileList) => {
         andar: formData.andar || null,
         vagas: formData.vagas ? parseInt(formData.vagas) : null,
         mobilia: formData.mobilia || null,
-        transporte_proximo: formData.transporte_proximo || null
+        transporte_proximo: formData.transporte_proximo || null,
+        status_construcao: formData.status_construcao || null,
+        vista: formData.vista || null,
+        condicao_geral: formData.condicao_geral || null,
+        caracteristicas_extras: formData.caracteristicas_extras.length > 0 ? formData.caracteristicas_extras : null,
+        entrega_prevista: formData.entrega_prevista || null
       };
 
       if (editingImovel) {
@@ -308,7 +323,12 @@ const handlePhotoUpload = async (files: FileList) => {
       mobilia: imovel.mobilia || "",
       transporte_proximo: imovel.transporte_proximo || "",
       condominio: "",
-      iptu: ""
+      iptu: "",
+      status_construcao: imovel.status_construcao || "",
+      vista: imovel.vista || "",
+      condicao_geral: imovel.condicao_geral || "",
+      caracteristicas_extras: imovel.caracteristicas_extras || [],
+      entrega_prevista: imovel.entrega_prevista || ""
     });
     setPreviewUrls(imovel.fotos || []);
     setIsDialogOpen(true);
@@ -381,7 +401,12 @@ const handlePhotoUpload = async (files: FileList) => {
       mobilia: "",
       transporte_proximo: "",
       condominio: "",
-      iptu: ""
+      iptu: "",
+      status_construcao: "",
+      vista: "",
+      condicao_geral: "",
+      caracteristicas_extras: [],
+      entrega_prevista: ""
     });
     setPreviewUrls([]);
     setEditingImovel(null);
@@ -686,7 +711,7 @@ const handlePhotoUpload = async (files: FileList) => {
                       <div>
                         <Label htmlFor="mobilia">Mobiliado</Label>
                         <Select
-                          value={formData.mobilia}
+                          value={formData.mobilia || undefined}
                           onValueChange={(value) => setFormData({ ...formData, mobilia: value })}
                         >
                           <SelectTrigger>
@@ -698,6 +723,89 @@ const handlePhotoUpload = async (files: FileList) => {
                             <SelectItem value="Semi-mobiliado">Semi-mobiliado</SelectItem>
                           </SelectContent>
                         </Select>
+                      </div>
+                    </div>
+
+                    {/* Novos campos adicionados */}
+                    <div className="space-y-4 border-t pt-4 mt-4">
+                      <h3 className="font-medium text-sm">Informações Adicionais</h3>
+                      
+                      <div className="grid grid-cols-2 gap-4">
+                        <div>
+                          <Label htmlFor="status_construcao">Status da Construção</Label>
+                          <Select
+                            value={formData.status_construcao || undefined}
+                            onValueChange={(value) => setFormData({ ...formData, status_construcao: value })}
+                          >
+                            <SelectTrigger>
+                              <SelectValue placeholder="Selecione" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="novo">Novo</SelectItem>
+                              <SelectItem value="usado">Usado</SelectItem>
+                              <SelectItem value="pronto">Pronto</SelectItem>
+                              <SelectItem value="na_planta">Na Planta</SelectItem>
+                              <SelectItem value="em_construcao">Em Construção</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+
+                        <div>
+                          <Label htmlFor="condicao_geral">Condição Geral</Label>
+                          <Select
+                            value={formData.condicao_geral || undefined}
+                            onValueChange={(value) => setFormData({ ...formData, condicao_geral: value })}
+                          >
+                            <SelectTrigger>
+                              <SelectValue placeholder="Selecione" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="impecavel">Impecável</SelectItem>
+                              <SelectItem value="reformado">Reformado</SelectItem>
+                              <SelectItem value="original">Original</SelectItem>
+                              <SelectItem value="precisa_reforma">Precisa Reforma</SelectItem>
+                              <SelectItem value="luxo">Luxo</SelectItem>
+                              <SelectItem value="premium">Premium</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      </div>
+
+                      <div>
+                        <Label htmlFor="vista">Vista</Label>
+                        <Input
+                          id="vista"
+                          value={formData.vista}
+                          onChange={(e) => setFormData({ ...formData, vista: e.target.value })}
+                          placeholder="Ex: Vista para o mar, Vista panorâmica"
+                        />
+                      </div>
+
+                      <div>
+                        <Label htmlFor="entrega_prevista">Entrega Prevista</Label>
+                        <Input
+                          id="entrega_prevista"
+                          value={formData.entrega_prevista}
+                          onChange={(e) => setFormData({ ...formData, entrega_prevista: e.target.value })}
+                          placeholder="Ex: 2026, 2º semestre de 2025"
+                        />
+                      </div>
+
+                      <div>
+                        <Label htmlFor="caracteristicas_extras">Características Extras</Label>
+                        <Input
+                          id="caracteristicas_extras"
+                          value={formData.caracteristicas_extras.join(", ")}
+                          onChange={(e) => {
+                            const value = e.target.value;
+                            const extras = value ? value.split(",").map(item => item.trim()).filter(Boolean) : [];
+                            setFormData({ ...formData, caracteristicas_extras: extras });
+                          }}
+                          placeholder="Ex: varanda gourmet, academia, rooftop (separados por vírgula)"
+                        />
+                        <p className="text-xs text-muted-foreground mt-1">
+                          Separe múltiplas características com vírgulas
+                        </p>
                       </div>
                     </div>
                   </TabsContent>
