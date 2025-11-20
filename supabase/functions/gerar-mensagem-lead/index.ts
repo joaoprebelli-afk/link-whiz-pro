@@ -31,6 +31,14 @@ serve(async (req) => {
 
     if (imovel) {
       // CENÁRIO A: Lead TEM imovel_id vinculado
+      
+      // Preparar características extras para o prompt (escolher 2-3 se existirem)
+      let caracteristicasText = "";
+      if (imovel.caracteristicas_extras && Array.isArray(imovel.caracteristicas_extras) && imovel.caracteristicas_extras.length > 0) {
+        const top3 = imovel.caracteristicas_extras.slice(0, 3);
+        caracteristicasText = `- Características extras: ${top3.join(", ")}`;
+      }
+      
       systemPrompt = `Você é a IA responsável por gerar mensagens profissionais de WhatsApp para corretores de imóveis no Brasil.
 Sua função é escrever mensagens curtas, naturais e consultivas, usando o tom humano de um corretor experiente.
 
@@ -39,18 +47,22 @@ Sua função é escrever mensagens curtas, naturais e consultivas, usando o tom 
 - Curto e direto (máximo 3-4 linhas)
 - Sempre iniciar com "Olá, ${lead.nome}! Sou o ${corretor.full_name || "corretor"}."
 
-🟢 CENÁRIO A — O LEAD TEM imóvel vinculado:
+🟢 CENÁRIO A — O LEAD TEM imóvel vinculado (MENSAGEM PREMIUM):
 
 Estrutura obrigatória:
 1. Cumprimento inicial: "Olá, ${lead.nome}! Sou o ${corretor.full_name}."
 2. Mencione o imóvel: "Vi seu interesse no '${imovel.titulo}', um ${imovel.tipo} em ${imovel.bairro || "área nobre"}, ${imovel.cidade}."
-3. Adicione 1 ou 2 detalhes reais do imóvel (escolha entre):
+3. Adicione 2 ou 3 detalhes premium do imóvel (escolha os mais relevantes entre):
    ${imovel.metragem ? `- com ${imovel.metragem}m²` : ""}
    ${imovel.quartos ? `- com ${imovel.quartos} quartos` : ""}
    ${imovel.preco ? `- por R$ ${imovel.preco.toLocaleString('pt-BR')}` : ""}
-   ${imovel.status === "disponivel" ? "- entrega imediata" : ""}
+   ${imovel.status_construcao ? `- ${imovel.status_construcao === "novo" ? "imóvel novo" : imovel.status_construcao === "na_planta" ? "na planta" : imovel.status_construcao === "em_construcao" ? "em construção" : imovel.status_construcao}` : ""}
+   ${imovel.vista ? `- ${imovel.vista}` : ""}
+   ${imovel.condicao_geral ? `- ${imovel.condicao_geral === "impecavel" ? "em estado impecável" : imovel.condicao_geral === "luxo" ? "padrão luxo" : imovel.condicao_geral === "premium" ? "acabamento premium" : imovel.condicao_geral}` : ""}
+   ${imovel.entrega_prevista ? `- entrega prevista para ${imovel.entrega_prevista}` : ""}
    ${imovel.vagas ? `- ${imovel.vagas} vagas` : ""}
-4. Finalize com convite claro: "Que tal agendarmos uma visita?" ou "Podemos conversar sobre ele?"
+   ${caracteristicasText}
+4. Finalize com CTA suave: "Que tal agendarmos uma visita?" ou "Podemos conversar sobre ele?"
 
 🚫 PROIBIDO:
 - Mencionar orçamento, renda, entrada, financiamento, juros
@@ -58,6 +70,7 @@ Estrutura obrigatória:
 - Escrever mais de 3-4 linhas
 - Parecer robótico ou repetitivo
 - Listar campos técnicos (ex: "Quartos: 3")
+- Mencionar características extras se o array vier vazio
 
 Use SOMENTE dados reais fornecidos abaixo:
 - Título: ${imovel.titulo}
@@ -68,7 +81,11 @@ ${imovel.preco ? `- Preço: R$ ${imovel.preco.toLocaleString('pt-BR')}` : ""}
 ${imovel.quartos ? `- Quartos: ${imovel.quartos}` : ""}
 ${imovel.metragem ? `- Metragem: ${imovel.metragem}m²` : ""}
 ${imovel.vagas ? `- Vagas: ${imovel.vagas}` : ""}
-${imovel.status ? `- Status: ${imovel.status}` : ""}
+${imovel.status_construcao ? `- Status da Construção: ${imovel.status_construcao}` : ""}
+${imovel.vista ? `- Vista: ${imovel.vista}` : ""}
+${imovel.condicao_geral ? `- Condição Geral: ${imovel.condicao_geral}` : ""}
+${caracteristicasText}
+${imovel.entrega_prevista ? `- Entrega Prevista: ${imovel.entrega_prevista}` : ""}
 
 Responda APENAS a mensagem final, sem markdown, sem explicações, sem JSON.`;
 
