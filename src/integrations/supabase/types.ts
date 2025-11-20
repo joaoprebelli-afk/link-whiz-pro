@@ -244,11 +244,14 @@ export type Database = {
           ativo: boolean
           bairro: string | null
           banheiros: number | null
+          caracteristicas_extras: string[] | null
           cidade: string | null
+          condicao_geral: string | null
           condominio: number | null
           corretor_id: string
           created_at: string
           descricao: string | null
+          entrega_prevista: string | null
           featured_until: string | null
           foto_capa: string | null
           fotos: string[] | null
@@ -263,6 +266,7 @@ export type Database = {
           quartos: number | null
           slug: string | null
           status: Database["public"]["Enums"]["imovel_status"] | null
+          status_construcao: string | null
           tags: Json | null
           tipo: string
           titulo: string
@@ -270,6 +274,7 @@ export type Database = {
           updated_at: string
           vagas: number | null
           views_count: number | null
+          vista: string | null
           walk_score: number | null
         }
         Insert: {
@@ -277,11 +282,14 @@ export type Database = {
           ativo?: boolean
           bairro?: string | null
           banheiros?: number | null
+          caracteristicas_extras?: string[] | null
           cidade?: string | null
+          condicao_geral?: string | null
           condominio?: number | null
           corretor_id: string
           created_at?: string
           descricao?: string | null
+          entrega_prevista?: string | null
           featured_until?: string | null
           foto_capa?: string | null
           fotos?: string[] | null
@@ -296,6 +304,7 @@ export type Database = {
           quartos?: number | null
           slug?: string | null
           status?: Database["public"]["Enums"]["imovel_status"] | null
+          status_construcao?: string | null
           tags?: Json | null
           tipo: string
           titulo: string
@@ -303,6 +312,7 @@ export type Database = {
           updated_at?: string
           vagas?: number | null
           views_count?: number | null
+          vista?: string | null
           walk_score?: number | null
         }
         Update: {
@@ -310,11 +320,14 @@ export type Database = {
           ativo?: boolean
           bairro?: string | null
           banheiros?: number | null
+          caracteristicas_extras?: string[] | null
           cidade?: string | null
+          condicao_geral?: string | null
           condominio?: number | null
           corretor_id?: string
           created_at?: string
           descricao?: string | null
+          entrega_prevista?: string | null
           featured_until?: string | null
           foto_capa?: string | null
           fotos?: string[] | null
@@ -329,6 +342,7 @@ export type Database = {
           quartos?: number | null
           slug?: string | null
           status?: Database["public"]["Enums"]["imovel_status"] | null
+          status_construcao?: string | null
           tags?: Json | null
           tipo?: string
           titulo?: string
@@ -336,6 +350,7 @@ export type Database = {
           updated_at?: string
           vagas?: number | null
           views_count?: number | null
+          vista?: string | null
           walk_score?: number | null
         }
         Relationships: [
