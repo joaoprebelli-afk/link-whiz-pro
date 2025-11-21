@@ -12,6 +12,7 @@ import { Plus, Loader2, Pencil, Trash2, Home, X, Upload, Eye, EyeOff, Star } fro
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { PremiumFeatureReminder } from "./PremiumFeatureReminder";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -60,6 +61,47 @@ const tiposImoveis = [
   "Comercial",
   "Outro"
 ];
+
+const caracteristicasExtrasOptions = {
+  "Tecnologia & Mobilidade": [
+    { value: "carregador_carro_eletrico", label: "Carregador Carro Elétrico" },
+    { value: "portaria_digital", label: "Portaria Digital" },
+    { value: "fechadura_eletronica", label: "Fechadura Eletrônica" },
+    { value: "wifi_areas_comuns", label: "WiFi Áreas Comuns" },
+    { value: "coworking", label: "Coworking" },
+    { value: "bicicletario", label: "Bicicletário" },
+    { value: "maker_space", label: "Maker Space" }
+  ],
+  "Lazer & Conforto": [
+    { value: "academia", label: "Academia" },
+    { value: "piscina", label: "Piscina" },
+    { value: "piscina_aquecida", label: "Piscina Aquecida" },
+    { value: "sauna", label: "Sauna" },
+    { value: "spa", label: "Spa" },
+    { value: "sala_massagem", label: "Sala de Massagem" },
+    { value: "quadra", label: "Quadra" },
+    { value: "churrasqueira", label: "Churrasqueira" },
+    { value: "salao_festas", label: "Salão de Festas" },
+    { value: "brinquedoteca", label: "Brinquedoteca" },
+    { value: "playground", label: "Playground" },
+    { value: "pet_place", label: "Pet Place" },
+    { value: "pet_wash", label: "Pet Wash" }
+  ],
+  "Áreas Sociais": [
+    { value: "rooftop", label: "Rooftop" },
+    { value: "lounge", label: "Lounge" },
+    { value: "fire_pit", label: "Fire Pit" },
+    { value: "varanda_gourmet", label: "Varanda Gourmet" },
+    { value: "deck", label: "Deck" },
+    { value: "cinema", label: "Cinema" },
+    { value: "game_room", label: "Game Room" }
+  ],
+  "Segurança": [
+    { value: "portaria_24h", label: "Portaria 24h" },
+    { value: "monitoramento", label: "Monitoramento" },
+    { value: "acesso_biometrico", label: "Acesso Biométrico" }
+  ]
+};
 
 export const ImoveisManager = ({ userId, userPlan = 'gratuito' }: ImoveisManagerProps) => {
   const [imoveis, setImoveis] = useState<Imovel[]>([]);
@@ -792,19 +834,38 @@ const handlePhotoUpload = async (files: FileList) => {
                       </div>
 
                       <div>
-                        <Label htmlFor="caracteristicas_extras">Características Extras</Label>
-                        <Input
-                          id="caracteristicas_extras"
-                          value={formData.caracteristicas_extras.join(", ")}
-                          onChange={(e) => {
-                            const value = e.target.value;
-                            const extras = value ? value.split(",").map(item => item.trim()).filter(Boolean) : [];
-                            setFormData({ ...formData, caracteristicas_extras: extras });
-                          }}
-                          placeholder="Ex: varanda gourmet, academia, rooftop (separados por vírgula)"
-                        />
-                        <p className="text-xs text-muted-foreground mt-1">
-                          Separe múltiplas características com vírgulas
+                        <Label>Características Extras</Label>
+                        <div className="mt-3 space-y-4 max-h-80 overflow-y-auto border rounded-lg p-4">
+                          {Object.entries(caracteristicasExtrasOptions).map(([grupo, opcoes]) => (
+                            <div key={grupo}>
+                              <h4 className="font-medium text-sm mb-2 text-foreground">{grupo}</h4>
+                              <div className="grid grid-cols-2 gap-3">
+                                {opcoes.map((opcao) => (
+                                  <div key={opcao.value} className="flex items-center space-x-2">
+                                    <Checkbox
+                                      id={opcao.value}
+                                      checked={formData.caracteristicas_extras.includes(opcao.value)}
+                                      onCheckedChange={(checked) => {
+                                        const newExtras = checked
+                                          ? [...formData.caracteristicas_extras, opcao.value]
+                                          : formData.caracteristicas_extras.filter(item => item !== opcao.value);
+                                        setFormData({ ...formData, caracteristicas_extras: newExtras });
+                                      }}
+                                    />
+                                    <Label
+                                      htmlFor={opcao.value}
+                                      className="text-sm font-normal cursor-pointer"
+                                    >
+                                      {opcao.label}
+                                    </Label>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                        <p className="text-xs text-muted-foreground mt-2">
+                          {formData.caracteristicas_extras.length} característica(s) selecionada(s)
                         </p>
                       </div>
                     </div>
