@@ -275,6 +275,51 @@ const ImovelPublico = () => {
                 )}
               </div>
 
+              {/* Detalhes Adicionais */}
+              {(imovel.status_construcao || imovel.condicao_geral || imovel.vista || imovel.entrega_prevista || (imovel.caracteristicas_extras && imovel.caracteristicas_extras.length > 0)) && (
+                <div className="space-y-4">
+                  {imovel.status_construcao && (
+                    <div>
+                      <p className="text-sm text-muted-foreground mb-1">Status da construção:</p>
+                      <p className="text-foreground font-medium capitalize">{imovel.status_construcao.replace(/_/g, ' ')}</p>
+                    </div>
+                  )}
+                  {imovel.condicao_geral && (
+                    <div>
+                      <p className="text-sm text-muted-foreground mb-1">Condição geral:</p>
+                      <p className="text-foreground font-medium capitalize">{imovel.condicao_geral.replace(/_/g, ' ')}</p>
+                    </div>
+                  )}
+                  {imovel.vista && (
+                    <div>
+                      <p className="text-sm text-muted-foreground mb-1">Vista:</p>
+                      <p className="text-foreground font-medium">{imovel.vista}</p>
+                    </div>
+                  )}
+                  {imovel.entrega_prevista && (
+                    <div>
+                      <p className="text-sm text-muted-foreground mb-1">Entrega prevista:</p>
+                      <p className="text-foreground font-medium">{imovel.entrega_prevista}</p>
+                    </div>
+                  )}
+                  {imovel.caracteristicas_extras && imovel.caracteristicas_extras.length > 0 && (
+                    <div>
+                      <p className="text-sm text-muted-foreground mb-2">Características extras:</p>
+                      <div className="flex flex-wrap gap-2">
+                        {imovel.caracteristicas_extras.map((caracteristica: string, index: number) => (
+                          <span 
+                            key={index}
+                            className="inline-flex items-center px-3 py-1 rounded-full text-sm bg-primary/10 text-primary border border-primary/20"
+                          >
+                            {caracteristica}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+
               {/* Descrição */}
               {imovel.descricao && (
                 <div>
