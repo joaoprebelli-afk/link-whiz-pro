@@ -117,6 +117,13 @@ const ImovelPublico = () => {
     setIsLightboxOpen(true);
   };
 
+  const formatCaracteristica = (key: string): string => {
+    return key
+      .split('_')
+      .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+      .join(' ');
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
@@ -306,13 +313,14 @@ const ImovelPublico = () => {
                     <div>
                       <p className="text-sm text-muted-foreground mb-2">Características extras:</p>
                       <div className="flex flex-wrap gap-2">
-                        {imovel.caracteristicas_extras.map((caracteristica: string, index: number) => (
-                          <span 
+                        {[...new Set(imovel.caracteristicas_extras)].map((caracteristica: string, index: number) => (
+                          <Badge 
                             key={index}
-                            className="inline-flex items-center px-3 py-1 rounded-full text-sm bg-primary/10 text-primary border border-primary/20"
+                            variant="secondary"
+                            className="bg-primary/10 text-primary hover:bg-primary/20 border border-primary/20"
                           >
-                            {caracteristica}
-                          </span>
+                            {formatCaracteristica(caracteristica)}
+                          </Badge>
                         ))}
                       </div>
                     </div>
