@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import type { User } from "@supabase/supabase-js";
 import { toast } from "sonner";
+import { usePushNotifications } from "@/hooks/usePushNotifications";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -51,6 +52,9 @@ const AppPage = () => {
   const [profileProgress, setProfileProgress] = useState(0);
   const [showQrCode, setShowQrCode] = useState(false);
   const [hasImovel, setHasImovel] = useState(false);
+
+  // Inicializar push notifications
+  usePushNotifications(user?.id);
 
   // Preview mode detection
   const isPreviewMode = window.location.hostname.includes('lovable.app') || import.meta.env.DEV;

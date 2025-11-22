@@ -300,6 +300,54 @@ serve(async (req) => {
       console.error('Error sending email notification:', emailError);
     }
 
+    // Enviar Push Notification
+    try {
+      // Reusar dados já buscados ou buscar novamente se necessário
+      const { data: linkData } = await supabase
+        .from('links')
+        .select('slug')
+        .eq('user_id', corretor_id)
+        .eq('is_primary', true)
+        .single();
+
+      const corretorSlug = linkData?.slug || "app";
+
+      let notificationBody = `${nome} acabou de demonstrar interesse`;
+      if (imovel_id) {
+        const { data: imovelData } = await supabase
+          .from('imoveis')
+          .select('titulo')
+          .eq('id', imovel_id)
+          .single();
+        
+        if (imovelData) {
+          notificationBody += ` no imóvel ${imovelData.titulo}`;
+        }
+      }
+      notificationBody += ".";
+
+      await fetch(
+        `${Deno.env.get("SUPABASE_URL")}/functions/v1/send_push_notification`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")}`
+          },
+          body: JSON.stringify({
+            user_id: corretor_id,
+            title: "📣 Novo cliente interessado!",
+            body: notificationBody,
+            url: `https://imobizap.app/${corretorSlug}`
+          })
+        }
+      );
+      console.log("Push notification enviada com sucesso");
+    } catch (pushError) {
+      console.error("Erro ao enviar push notification:", pushError);
+      // Não quebrar o fluxo se o push falhar
+    }
+
     return new Response(
       JSON.stringify({ success: true, lead_id: data.id }),
       { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
