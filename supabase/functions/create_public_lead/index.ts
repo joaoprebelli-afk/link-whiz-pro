@@ -227,77 +227,85 @@ serve(async (req) => {
 
     // Send email notification to corretor
     try {
-      // Fetch corretor details
-      const { data: corretorData, error: corretorError } = await supabase
-        .from('profiles')
-        .select('email, full_name, email_profissional')
-        .eq('id', corretor_id)
-        .single();
-
-      if (corretorError) {
-        console.error('Error fetching corretor:', corretorError);
+      // Check if RESEND_API_KEY is configured
+      const resendApiKey = Deno.env.get('RESEND_API_KEY');
+      if (!resendApiKey) {
+        console.error('RESEND_API_KEY not configured - skipping email notification');
       } else {
-        // Fetch corretor slug from links
-        const { data: linkData } = await supabase
-          .from('links')
-          .select('slug')
-          .eq('user_id', corretor_id)
-          .eq('is_primary', true)
+        // Fetch corretor details
+        const { data: corretorData, error: corretorError } = await supabase
+          .from('profiles')
+          .select('email, full_name, email_profissional')
+          .eq('id', corretor_id)
           .single();
 
-        const corretor = {
-          ...corretorData,
-          slug: linkData?.slug || null,
-        };
-
-        // Fetch imovel details if provided
-        let imovel = null;
-        if (imovel_id) {
-          const { data: imovelData } = await supabase
-            .from('imoveis')
-            .select('titulo, preco, bairro, cidade, metragem, quartos, banheiros, vagas, slug')
-            .eq('id', imovel_id)
-            .single();
-          
-          imovel = imovelData;
-        }
-
-        // Determine email recipient
-        const recipientEmail = corretor.email_profissional || corretor.email;
-
-        if (recipientEmail) {
-          const resend = new Resend(Deno.env.get('RESEND_API_KEY'));
-          
-          const emailSubject = imovel 
-            ? `🔔 Novo cliente interessado no imóvel: ${imovel.titulo}`
-            : '🔔 Novo cliente interessado';
-
-          const emailHTML = createEmailHTML(
-            {
-              nome,
-              telefone,
-              origem: 'Página pública - Quero ser contactado',
-              observacoes,
-            },
-            corretor,
-            imovel
-          );
-
-          const emailResult = await resend.emails.send({
-            from: 'ImobiZap <no-reply@imobizap.app>',
-            to: recipientEmail,
-            subject: emailSubject,
-            html: emailHTML,
-          });
-
-          console.log('Email sent successfully:', emailResult);
+        if (corretorError) {
+          console.error('Error fetching corretor:', corretorError);
         } else {
-          console.warn('No email found for corretor:', corretor_id);
+          // Fetch corretor slug from links
+          const { data: linkData } = await supabase
+            .from('links')
+            .select('slug')
+            .eq('user_id', corretor_id)
+            .eq('is_primary', true)
+            .single();
+
+          const corretor = {
+            ...corretorData,
+            slug: linkData?.slug || null,
+          };
+
+          // Fetch imovel details if provided
+          let imovel = null;
+          if (imovel_id) {
+            const { data: imovelData } = await supabase
+              .from('imoveis')
+              .select('titulo, preco, bairro, cidade, metragem, quartos, banheiros, vagas, slug')
+              .eq('id', imovel_id)
+              .single();
+            
+            imovel = imovelData;
+          }
+
+          // Determine email recipient
+          const recipientEmail = corretor.email_profissional || corretor.email;
+
+          if (recipientEmail) {
+            console.log('Sending lead email via Resend para', recipientEmail);
+            
+            const resend = new Resend(resendApiKey);
+            
+            const emailSubject = imovel 
+              ? `🔔 Novo cliente interessado no imóvel: ${imovel.titulo}`
+              : '🔔 Novo cliente interessado';
+
+            const emailHTML = createEmailHTML(
+              {
+                nome,
+                telefone,
+                origem: 'Página pública - Quero ser contactado',
+                observacoes,
+              },
+              corretor,
+              imovel
+            );
+
+            const emailResult = await resend.emails.send({
+              from: 'ImobiZap <no-reply@imobizap.app>',
+              to: recipientEmail,
+              subject: emailSubject,
+              html: emailHTML,
+            });
+
+            console.log('Resend email response', emailResult);
+          } else {
+            console.warn('No email found for corretor:', corretor_id);
+          }
         }
       }
     } catch (emailError) {
       // Log email error but don't fail the request
-      console.error('Error sending email notification:', emailError);
+      console.error('Erro ao enviar email via Resend', emailError);
     }
 
     // Enviar Push Notification
