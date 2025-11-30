@@ -26,6 +26,7 @@ const ImovelPublico = () => {
   const [imovel, setImovel] = useState<any>(null);
   const [corretor, setCorretor] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<'not_found' | 'network_error' | null>(null);
   const [showLeadModal, setShowLeadModal] = useState(false);
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState(0);
@@ -36,11 +37,14 @@ const ImovelPublico = () => {
 
   const fetchImovelData = async () => {
     if (!corretorSlug || !imovelSlug) {
+      setError('not_found');
       setLoading(false);
       return;
     }
 
     try {
+      console.log('[ImovelPublico] Buscando imóvel:', { corretorSlug, imovelSlug });
+
       // Buscar corretor pelo slug
       const { data: linkData, error: linkError } = await supabase
         .from('links')
@@ -49,11 +53,21 @@ const ImovelPublico = () => {
         .in('type', ['primary', 'vanity'])
         .maybeSingle();
 
-      if (linkError || !linkData) {
-        console.error('Corretor não encontrado:', linkError);
+      if (linkError) {
+        console.error('[ImovelPublico] Erro ao buscar link do corretor:', linkError);
+        setError('network_error');
         setLoading(false);
         return;
       }
+
+      if (!linkData) {
+        console.error('[ImovelPublico] Corretor não encontrado - slug não existe:', corretorSlug);
+        setError('not_found');
+        setLoading(false);
+        return;
+      }
+
+      console.log('[ImovelPublico] Corretor encontrado:', linkData.user_id);
 
       // Buscar perfil do corretor
       const { data: profileData, error: profileError } = await supabase
@@ -62,13 +76,23 @@ const ImovelPublico = () => {
         .eq('id', linkData.user_id)
         .single();
 
-      if (profileError || !profileData) {
-        console.error('Perfil não encontrado:', profileError);
+      if (profileError) {
+        console.error('[ImovelPublico] Erro ao buscar perfil do corretor:', profileError);
+        setError('network_error');
         setLoading(false);
         return;
       }
 
-      // Buscar imóvel pelo slug do corretor
+      if (!profileData) {
+        console.error('[ImovelPublico] Perfil do corretor não encontrado');
+        setError('not_found');
+        setLoading(false);
+        return;
+      }
+
+      console.log('[ImovelPublico] Perfil encontrado:', profileData.full_name);
+
+      // Buscar imóvel pelo slug + corretor_id + ativo
       const { data: imovelData, error: imovelError } = await supabase
         .from('imoveis')
         .select('*')
@@ -77,16 +101,38 @@ const ImovelPublico = () => {
         .eq('ativo', true)
         .maybeSingle();
 
-      if (imovelError || !imovelData) {
-        console.error('Imóvel não encontrado:', imovelError);
+      if (imovelError) {
+        console.error('[ImovelPublico] Erro ao buscar imóvel (RLS/Network):', {
+          error: imovelError,
+          code: imovelError.code,
+          message: imovelError.message,
+          details: imovelError.details,
+          hint: imovelError.hint,
+        });
+        setError('network_error');
         setLoading(false);
         return;
       }
 
+      if (!imovelData) {
+        console.error('[ImovelPublico] Imóvel não encontrado na base:', {
+          corretor_id: linkData.user_id,
+          slug: imovelSlug,
+          corretorSlug,
+        });
+        setError('not_found');
+        setLoading(false);
+        return;
+      }
+
+      console.log('[ImovelPublico] Imóvel encontrado:', imovelData.titulo);
+
       setCorretor(profileData);
       setImovel(imovelData);
+      setError(null);
     } catch (error) {
-      console.error('Erro ao buscar dados:', error);
+      console.error('[ImovelPublico] Erro inesperado ao buscar dados:', error);
+      setError('network_error');
     } finally {
       setLoading(false);
     }
@@ -132,12 +178,41 @@ const ImovelPublico = () => {
     );
   }
 
-  if (!imovel || !corretor) {
+  // Erro de rede/RLS/timeout
+  if (error === 'network_error') {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center bg-background p-4">
+        <div className="text-center max-w-md">
+          <div className="h-16 w-16 rounded-full bg-destructive/10 flex items-center justify-center mx-auto mb-4">
+            <Home className="h-8 w-8 text-destructive" />
+          </div>
+          <h1 className="text-2xl font-bold text-foreground mb-2">Erro ao carregar imóvel</h1>
+          <p className="text-muted-foreground mb-6">
+            Não foi possível carregar os dados do imóvel. Isso pode ser um problema temporário de conexão.
+          </p>
+          <div className="flex flex-col sm:flex-row gap-3 justify-center">
+            <Button onClick={() => window.location.reload()}>
+              Tentar novamente
+            </Button>
+            <Button variant="outline" onClick={() => navigate(`/${corretorSlug}`)}>
+              <ArrowLeft className="mr-2 h-4 w-4" />
+              Ver perfil do corretor
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Imóvel não encontrado na base
+  if (error === 'not_found' || !imovel || !corretor) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-background p-4">
         <Home className="h-16 w-16 text-muted-foreground mb-4" />
         <h1 className="text-2xl font-bold text-foreground mb-2">Imóvel não encontrado</h1>
-        <p className="text-muted-foreground mb-6">O imóvel que você procura não existe ou não está mais disponível.</p>
+        <p className="text-muted-foreground mb-6">
+          O imóvel que você procura não existe ou não está mais disponível.
+        </p>
         <Button onClick={() => navigate(`/${corretorSlug}`)}>
           <ArrowLeft className="mr-2 h-4 w-4" />
           Ver perfil do corretor
