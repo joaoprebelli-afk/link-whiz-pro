@@ -48,17 +48,20 @@ export const WebhookTester = ({ userPlan, userId }: WebhookTesterProps) => {
     await new Promise(resolve => setTimeout(resolve, 1500));
 
     try {
-      // Para Free/Starter: criar um lead simulado
-      const { error } = await supabase.from('leads').insert({
-        corretor_id: userId,
-        nome: testData.nome,
-        telefone: testData.telefone,
-        mensagem_inicial: testData.mensagem,
-        origem: 'Simulação',
-        status: 'Novo'
+      // Para Free/Starter: criar um lead simulado via edge function
+      const { data, error } = await supabase.functions.invoke('create_public_lead', {
+        body: {
+          corretor_id: userId,
+          nome: testData.nome,
+          telefone: testData.telefone,
+          observacoes: testData.mensagem,
+        }
       });
 
       if (error) throw error;
+      if (!data || !(data as any).success) {
+        throw new Error('Falha ao criar lead');
+      }
 
       setTestResult({
         success: true,

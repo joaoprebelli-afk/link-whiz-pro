@@ -151,6 +151,10 @@ function createEmailHTML(lead: any, corretor: any, imovel: any | null): string {
 }
 
 serve(async (req) => {
+  console.log('[create_public_lead] função chamada');
+  const hasKey = !!Deno.env.get('RESEND_API_KEY');
+  console.log('[create_public_lead] RESEND_API_KEY existe?', hasKey);
+
   // Handle CORS preflight requests
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
