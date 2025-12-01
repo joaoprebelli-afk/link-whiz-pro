@@ -45,64 +45,66 @@ const ImovelPublico = () => {
     try {
       console.log('[ImovelPublico] Buscando imóvel:', { corretorSlug, imovelSlug });
 
-      // Buscar corretor pelo slug
-      const { data: linkData, error: linkError } = await supabase
-        .from('links')
-        .select('user_id')
-        .eq('slug', corretorSlug)
-        .in('type', ['primary', 'vanity'])
-        .maybeSingle();
+      // Usar RPC público para buscar corretor (mesmo método que Redirect.tsx)
+      // Isso contorna o RLS que bloqueia queries diretas na tabela links
+      const { data: rpcData, error: rpcError } = await supabase.rpc('get_public_link_and_profile', {
+        slug_text: corretorSlug,
+        alias_text: null
+      });
 
-      if (linkError) {
-        console.error('[ImovelPublico] Erro ao buscar link do corretor:', linkError);
+      if (rpcError) {
+        console.error('[ImovelPublico] Erro ao buscar corretor via RPC:', rpcError);
         setError('network_error');
         setLoading(false);
         return;
       }
 
-      if (!linkData) {
+      if (!rpcData || rpcData.length === 0) {
         console.error('[ImovelPublico] Corretor não encontrado - slug não existe:', corretorSlug);
         setError('not_found');
         setLoading(false);
         return;
       }
 
-      console.log('[ImovelPublico] Corretor encontrado:', linkData.user_id);
+      const linkInfo = rpcData[0];
+      console.log('[ImovelPublico] Corretor encontrado via RPC:', linkInfo.full_name, 'profile_id:', linkInfo.profile_id);
 
-      // Buscar perfil do corretor
-      const { data: profileData, error: profileError } = await supabase
-        .from('profiles')
-        .select('*')
-        .eq('id', linkData.user_id)
-        .single();
-
-      if (profileError) {
-        console.error('[ImovelPublico] Erro ao buscar perfil do corretor:', profileError);
-        setError('network_error');
-        setLoading(false);
-        return;
-      }
-
-      if (!profileData) {
-        console.error('[ImovelPublico] Perfil do corretor não encontrado');
-        setError('not_found');
-        setLoading(false);
-        return;
-      }
-
-      console.log('[ImovelPublico] Perfil encontrado:', profileData.full_name);
+      // Montar objeto do corretor a partir dos dados do RPC
+      const profileData = {
+        id: linkInfo.profile_id,
+        full_name: linkInfo.full_name,
+        avatar_url: linkInfo.avatar_url,
+        cidade: linkInfo.cidade,
+        plan: linkInfo.plan,
+        creci: linkInfo.creci,
+        gender: linkInfo.gender,
+        areas_atuacao: linkInfo.areas_atuacao,
+        segmentos: linkInfo.segmentos,
+        bio_text: linkInfo.bio_text,
+        redes: linkInfo.redes,
+        profile_photo: linkInfo.profile_photo,
+        banner_photo: linkInfo.banner_photo,
+        headline: linkInfo.headline,
+        verified: linkInfo.verified,
+        response_time: linkInfo.response_time,
+        video_url: linkInfo.video_url,
+        badges: linkInfo.badges,
+        whatsapp_number: linkInfo.whatsapp_number || linkInfo.phone_number,
+        badge_type: linkInfo.badge_type
+      };
 
       // Buscar imóvel pelo slug + corretor_id + ativo
+      // A tabela imoveis tem RLS que permite visualização de imóveis ativos publicamente
       const { data: imovelData, error: imovelError } = await supabase
         .from('imoveis')
         .select('*')
-        .eq('corretor_id', linkData.user_id)
+        .eq('corretor_id', linkInfo.profile_id)
         .eq('slug', imovelSlug)
         .eq('ativo', true)
         .maybeSingle();
 
       if (imovelError) {
-        console.error('[ImovelPublico] Erro ao buscar imóvel (RLS/Network):', {
+        console.error('[ImovelPublico] Erro ao buscar imóvel:', {
           error: imovelError,
           code: imovelError.code,
           message: imovelError.message,
@@ -116,7 +118,7 @@ const ImovelPublico = () => {
 
       if (!imovelData) {
         console.error('[ImovelPublico] Imóvel não encontrado na base:', {
-          corretor_id: linkData.user_id,
+          corretor_id: linkInfo.profile_id,
           slug: imovelSlug,
           corretorSlug,
         });
