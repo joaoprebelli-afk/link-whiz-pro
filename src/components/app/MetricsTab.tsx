@@ -1,8 +1,9 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { BarChart3 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
+import { format, subDays, startOfDay, endOfDay } from 'date-fns';
+import { ptBR } from 'date-fns/locale';
 
 interface MetricsTabProps {
   userId: string;
@@ -13,6 +14,7 @@ interface ChartDataPoint {
   date: string;
   visualizacoes: number;
   cliques: number;
+  leads: number;
 }
 
 export const MetricsTab = ({ userId, linkId }: MetricsTabProps) => {
@@ -33,14 +35,14 @@ export const MetricsTab = ({ userId, linkId }: MetricsTabProps) => {
       }
 
       try {
-        // Buscar métricas atuais
+        // Buscar métricas totais
         const { data } = await supabase
           .from('analytics')
           .select('whatsapp_clicks, total_page_views, vcard_downloads')
           .eq('link_id', linkId)
           .maybeSingle();
 
-        // Buscar contagem de leads
+        // Buscar contagem total de leads
         const { count: leadsCount } = await supabase
           .from('leads')
           .select('*', { count: 'exact', head: true })
@@ -53,31 +55,52 @@ export const MetricsTab = ({ userId, linkId }: MetricsTabProps) => {
             vcardDownloads: data.vcard_downloads || 0,
             totalLeads: leadsCount || 0
           });
+        } else {
+          setMetrics({
+            whatsappClicks: 0,
+            pageViews: 0,
+            vcardDownloads: 0,
+            totalLeads: leadsCount || 0
+          });
         }
 
-        // Gerar dados dos últimos 7 dias (mock por enquanto, pode ser expandido com histórico real)
-        const last7Days: ChartDataPoint[] = [];
+        // Buscar leads dos últimos 7 dias para o gráfico
         const today = new Date();
+        const sevenDaysAgo = startOfDay(subDays(today, 6));
+        
+        const { data: leadsData } = await supabase
+          .from('leads')
+          .select('created_at')
+          .eq('corretor_id', userId)
+          .gte('created_at', sevenDaysAgo.toISOString())
+          .lte('created_at', endOfDay(today).toISOString());
+
+        // Gerar dados dos últimos 7 dias
+        const last7Days: ChartDataPoint[] = [];
         
         for (let i = 6; i >= 0; i--) {
-          const date = new Date(today);
-          date.setDate(date.getDate() - i);
-          const dateStr = date.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+          const date = subDays(today, i);
+          const dateStr = format(date, 'dd/MM', { locale: ptBR });
+          const dayStart = startOfDay(date);
+          const dayEnd = endOfDay(date);
           
-          // Se for hoje, usar dados reais, senão 0
-          if (i === 0) {
-            last7Days.push({
-              date: dateStr,
-              visualizacoes: data?.total_page_views || 0,
-              cliques: data?.whatsapp_clicks || 0
-            });
-          } else {
-            last7Days.push({
-              date: dateStr,
-              visualizacoes: 0,
-              cliques: 0
-            });
-          }
+          // Contar leads criados nesse dia
+          const leadsOnDay = leadsData?.filter(lead => {
+            const leadDate = new Date(lead.created_at);
+            return leadDate >= dayStart && leadDate <= dayEnd;
+          }).length || 0;
+
+          // Para visualizações e cliques, distribuir proporcionalmente se só temos totais
+          // Como não temos histórico diário real, mostramos 0 para dias passados
+          // e os totais apenas se for hoje (para indicar que são totais acumulados)
+          const isToday = i === 0;
+          
+          last7Days.push({
+            date: dateStr,
+            visualizacoes: isToday ? (data?.total_page_views || 0) : 0,
+            cliques: isToday ? (data?.whatsapp_clicks || 0) : 0,
+            leads: leadsOnDay
+          });
         }
         
         setChartData(last7Days);
@@ -124,95 +147,112 @@ export const MetricsTab = ({ userId, linkId }: MetricsTabProps) => {
     );
   }
 
+  const hasAnyData = chartData.some(d => d.visualizacoes > 0 || d.cliques > 0 || d.leads > 0);
+
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-2 gap-4">
-        <Card>
-          <CardHeader className="pb-3">
-            <CardDescription className="text-xs">Visualizações</CardDescription>
-            <CardTitle className="text-2xl">{metrics.pageViews}</CardTitle>
+      {/* Cards de Métricas - Números maiores no mobile */}
+      <div className="grid grid-cols-2 gap-3 md:gap-4">
+        <Card className="border-l-4 border-l-blue-500">
+          <CardHeader className="pb-2 pt-4 px-4">
+            <CardDescription className="text-xs text-muted-foreground">Visualizações</CardDescription>
           </CardHeader>
-          <CardContent>
-            <p className="text-xs text-muted-foreground">Total de visitas</p>
+          <CardContent className="px-4 pb-4">
+            <p className="text-3xl md:text-4xl font-bold text-blue-600">{metrics.pageViews}</p>
+            <p className="text-xs text-muted-foreground mt-1">Total acumulado</p>
           </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader className="pb-3">
-            <CardDescription className="text-xs">Cliques WhatsApp</CardDescription>
-            <CardTitle className="text-2xl">{metrics.whatsappClicks}</CardTitle>
+        <Card className="border-l-4 border-l-green-500">
+          <CardHeader className="pb-2 pt-4 px-4">
+            <CardDescription className="text-xs text-muted-foreground">Cliques WhatsApp</CardDescription>
           </CardHeader>
-          <CardContent>
-            <p className="text-xs text-muted-foreground">Contatos iniciados</p>
+          <CardContent className="px-4 pb-4">
+            <p className="text-3xl md:text-4xl font-bold text-green-600">{metrics.whatsappClicks}</p>
+            <p className="text-xs text-muted-foreground mt-1">Contatos iniciados</p>
           </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader className="pb-3">
-            <CardDescription className="text-xs">vCards</CardDescription>
-            <CardTitle className="text-2xl">{metrics.vcardDownloads}</CardTitle>
+        <Card className="border-l-4 border-l-purple-500">
+          <CardHeader className="pb-2 pt-4 px-4">
+            <CardDescription className="text-xs text-muted-foreground">vCards</CardDescription>
           </CardHeader>
-          <CardContent>
-            <p className="text-xs text-muted-foreground">Downloads</p>
+          <CardContent className="px-4 pb-4">
+            <p className="text-3xl md:text-4xl font-bold text-purple-600">{metrics.vcardDownloads}</p>
+            <p className="text-xs text-muted-foreground mt-1">Downloads</p>
           </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader className="pb-3">
-            <CardDescription className="text-xs">Leads</CardDescription>
-            <CardTitle className="text-2xl">{metrics.totalLeads}</CardTitle>
+        <Card className="border-l-4 border-l-cyan-500">
+          <CardHeader className="pb-2 pt-4 px-4">
+            <CardDescription className="text-xs text-muted-foreground">Leads</CardDescription>
           </CardHeader>
-          <CardContent>
-            <p className="text-xs text-muted-foreground">Total cadastrados</p>
+          <CardContent className="px-4 pb-4">
+            <p className="text-3xl md:text-4xl font-bold text-cyan-600">{metrics.totalLeads}</p>
+            <p className="text-xs text-muted-foreground mt-1">Total cadastrados</p>
           </CardContent>
         </Card>
       </div>
 
-      {/* Gráfico de Evolução */}
+      {/* Gráfico de Evolução - Últimos 7 dias */}
       <Card>
         <CardHeader>
-          <CardTitle className="text-lg">📈 Evolução (Últimos 7 dias)</CardTitle>
+          <CardTitle className="text-lg flex items-center gap-2">
+            📈 Evolução (Últimos 7 dias)
+          </CardTitle>
+          <CardDescription>
+            Leads criados por dia • Visualizações e cliques são totais acumulados
+          </CardDescription>
         </CardHeader>
         <CardContent>
-          {chartData.every(d => d.visualizacoes === 0 && d.cliques === 0) ? (
+          {!hasAnyData ? (
             <div className="h-[250px] flex items-center justify-center">
               <p className="text-sm text-muted-foreground text-center max-w-md">
-                Sem dados ainda. O gráfico aparecerá quando houver visualizações no seu link.
+                Sem dados ainda. O gráfico aparecerá quando houver visualizações ou leads no seu perfil.
               </p>
             </div>
           ) : (
-            <div className="h-[250px] w-full">
+            <div className="h-[280px] w-full">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={chartData}>
+                <BarChart data={chartData} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
                   <XAxis 
                     dataKey="date" 
-                    className="text-xs"
-                    tick={{ fill: 'hsl(var(--muted-foreground))' }}
+                    tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }}
+                    tickLine={false}
                   />
                   <YAxis 
-                    className="text-xs"
-                    tick={{ fill: 'hsl(var(--muted-foreground))' }}
+                    tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }}
+                    tickLine={false}
+                    axisLine={false}
+                    allowDecimals={false}
                   />
                   <Tooltip 
                     contentStyle={{ 
                       backgroundColor: 'hsl(var(--card))',
                       border: '1px solid hsl(var(--border))',
-                      borderRadius: '8px'
+                      borderRadius: '8px',
+                      fontSize: '12px'
                     }}
                   />
-                  <Legend />
+                  <Legend wrapperStyle={{ fontSize: '12px' }} />
+                  <Bar 
+                    dataKey="leads" 
+                    name="Leads" 
+                    fill="#06b6d4" 
+                    radius={[4, 4, 0, 0]}
+                  />
                   <Bar 
                     dataKey="visualizacoes" 
                     name="Visualizações" 
                     fill="#3b82f6" 
-                    radius={[8, 8, 0, 0]}
+                    radius={[4, 4, 0, 0]}
                   />
                   <Bar 
                     dataKey="cliques" 
                     name="Cliques WhatsApp" 
                     fill="#22c55e" 
-                    radius={[8, 8, 0, 0]}
+                    radius={[4, 4, 0, 0]}
                   />
                 </BarChart>
               </ResponsiveContainer>
@@ -224,7 +264,7 @@ export const MetricsTab = ({ userId, linkId }: MetricsTabProps) => {
       <div className="px-4 py-3 bg-muted/30 rounded-lg border border-border">
         <p className="text-xs text-muted-foreground">
           💡 <strong>Nota:</strong> Direcionar ao WhatsApp não significa que a conversa foi iniciada.
-          Isso apenas indica que o visitante clicou no botão e foi redirecionado.
+          O gráfico mostra leads por dia (dados reais) e totais acumulados de visualizações/cliques.
         </p>
       </div>
     </div>

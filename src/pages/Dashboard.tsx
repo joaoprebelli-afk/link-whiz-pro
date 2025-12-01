@@ -131,45 +131,78 @@ const Dashboard = () => {
 
       setAnalytics(formattedData);
 
-      // Não gerar dados mock - apenas mostrar dados reais
-      setChartData([]);
-
       // Busca estatísticas de leads
       const { data: { session } } = await supabase.auth.getSession();
       if (session) {
+        // Buscar leads com created_at para o gráfico de 7 dias
+        const today = new Date();
+        const sevenDaysAgo = new Date(today);
+        sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 6);
+        sevenDaysAgo.setHours(0, 0, 0, 0);
+        
         const { data: leadsData } = await supabase
           .from('leads')
-          .select('status, budget, financiamento_aprovado')
+          .select('status, budget, financiamento_aprovado, created_at')
           .eq('corretor_id', session.user.id);
 
         if (leadsData) {
           const total = leadsData.length;
-          const active = leadsData.filter(l => l.status === 'Em andamento').length;
-          const closed = leadsData.filter(l => l.status === 'Fechado').length;
+          const active = leadsData.filter(l => l.status === 'Em contato').length;
+          const closed = leadsData.filter(l => l.status === 'Vendido').length;
           const novo = leadsData.filter(l => l.status === 'Novo').length;
           const perdido = leadsData.filter(l => l.status === 'Perdido').length;
-          
-          // Calcula média de orçamento
-          const leadsWithBudget = leadsData.filter(l => l.budget && l.budget > 0);
-          const avgBudget = leadsWithBudget.length > 0
-            ? leadsWithBudget.reduce((sum, l) => sum + (l.budget || 0), 0) / leadsWithBudget.length
-            : 0;
+          const prospect = leadsData.filter(l => l.status === 'Prospect').length;
+          const agendado = leadsData.filter(l => l.status === 'Agendado').length;
 
           // Conta leads com financiamento aprovado
           const financiamentoAprovado = leadsData.filter(l => l.financiamento_aprovado).length;
 
           setTotalLeads(total);
-          setActiveLeads(active);
+          setActiveLeads(active + prospect + agendado);
           setClosedLeads(closed);
 
-          // Dados para o gráfico de pizza - incluindo financiamento aprovado
+          // Dados para o gráfico de pizza
           setLeadsStatusData([
-            { name: 'Novo', value: novo, color: '#22c55e' },
-            { name: 'Em andamento', value: active, color: '#eab308' },
-            { name: 'Fechado', value: closed, color: '#3b82f6' },
-            { name: 'Perdido', value: perdido, color: '#ef4444' },
-            { name: 'Financiamento Aprovado', value: financiamentoAprovado, color: '#10b981' }
+            { name: 'Novo', value: novo, color: '#6b7280' },
+            { name: 'Prospect', value: prospect, color: '#3b82f6' },
+            { name: 'Em contato', value: active, color: '#eab308' },
+            { name: 'Agendado', value: agendado, color: '#a855f7' },
+            { name: 'Vendido', value: closed, color: '#22c55e' },
+            { name: 'Perdido', value: perdido, color: '#ef4444' }
           ].filter(item => item.value > 0));
+
+          // Gerar dados do gráfico de 7 dias baseado em leads criados por dia
+          const last7Days: ChartDataPoint[] = [];
+          const totalPageViews = formattedData.reduce((sum, item) => sum + item.page_views, 0);
+          const totalClicks = formattedData.reduce((sum, item) => sum + item.whatsapp_clicks, 0);
+          
+          for (let i = 6; i >= 0; i--) {
+            const date = new Date(today);
+            date.setDate(date.getDate() - i);
+            const dateStr = date.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+            
+            // Contar leads criados nesse dia
+            const dayStart = new Date(date);
+            dayStart.setHours(0, 0, 0, 0);
+            const dayEnd = new Date(date);
+            dayEnd.setHours(23, 59, 59, 999);
+            
+            const leadsOnDay = leadsData.filter(lead => {
+              const leadDate = new Date(lead.created_at);
+              return leadDate >= dayStart && leadDate <= dayEnd;
+            }).length;
+
+            // Para visualizações e cliques, mostrar totais apenas no dia de hoje
+            const isToday = i === 0;
+            
+            last7Days.push({
+              date: dateStr,
+              visualizacoes: isToday ? totalPageViews : 0,
+              cliques: isToday ? totalClicks : 0,
+            });
+          }
+          
+          setChartData(last7Days);
         }
       }
     } catch (error) {

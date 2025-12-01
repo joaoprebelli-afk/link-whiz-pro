@@ -398,32 +398,82 @@ export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
         notes={notesLead?.observacoes || null}
       />
       
-      {/* Lead Counts */}
-      <div className="bg-card rounded-lg p-4 border">
-        <h3 className="text-sm font-medium mb-3">📊 Resumo de Leads</h3>
-        <div className="flex flex-wrap gap-2 text-xs">
-          {STATUS_ORDER.map(status => (
-            <span key={status} className="flex items-center gap-1">
-              <span className="font-medium">{leadCounts[status]}</span>
-              <span className="text-muted-foreground">{status}</span>
-            </span>
-          )).reduce((prev, curr) => <>{prev} <span className="text-muted-foreground">|</span> {curr}</>)}
+      {/* Lead Counts - Resumo melhorado para mobile */}
+      <div className="bg-card rounded-xl p-4 border shadow-sm">
+        <h3 className="text-sm font-medium mb-4 flex items-center gap-2">
+          📊 Resumo de Leads
+          <span className="text-xs text-muted-foreground font-normal">
+            ({leads.length} total)
+          </span>
+        </h3>
+        <div className="grid grid-cols-4 sm:grid-cols-7 gap-2">
+          {STATUS_ORDER.map(status => {
+            const count = leadCounts[status];
+            const isActive = statusFilter === status;
+            const colorClass = statusColors[status as keyof typeof statusColors] || '';
+            
+            return (
+              <button
+                key={status}
+                onClick={() => setStatusFilter(status === statusFilter ? 'all' : status)}
+                className={`
+                  flex flex-col items-center justify-center p-2 rounded-lg border transition-all
+                  ${isActive 
+                    ? 'ring-2 ring-primary ring-offset-1 bg-primary/5' 
+                    : 'hover:bg-muted/50'
+                  }
+                  ${colorClass.replace('text-', 'border-').split(' ')[2] || 'border-border'}
+                `}
+              >
+                <span className={`text-2xl md:text-3xl font-bold ${colorClass.split(' ')[1] || 'text-foreground'}`}>
+                  {count}
+                </span>
+                <span className="text-[10px] md:text-xs text-muted-foreground text-center leading-tight mt-1 truncate w-full">
+                  {status}
+                </span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      {/* Status Filter Chips */}
+      {/* Status Filter Chips - Melhorado com realce visual */}
       <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
-        {['all', ...STATUS_ORDER].map((status) => (
-          <Button
-            key={status}
-            variant={statusFilter === status ? "default" : "outline"}
-            size="sm"
-            onClick={() => setStatusFilter(status)}
-            className="flex-shrink-0"
-          >
-            {status === 'all' ? 'Todos' : status}
-          </Button>
-        ))}
+        <button
+          onClick={() => setStatusFilter('all')}
+          className={`
+            flex-shrink-0 px-4 py-2 rounded-full text-sm font-medium transition-all
+            ${statusFilter === 'all' 
+              ? 'bg-primary text-primary-foreground shadow-md' 
+              : 'bg-muted hover:bg-muted/80 text-muted-foreground'
+            }
+          `}
+        >
+          Todos ({leads.length})
+        </button>
+        {STATUS_ORDER.map((status) => {
+          const count = leadCounts[status];
+          const isActive = statusFilter === status;
+          const colorClass = statusColors[status as keyof typeof statusColors] || '';
+          
+          return (
+            <button
+              key={status}
+              onClick={() => setStatusFilter(status)}
+              className={`
+                flex-shrink-0 px-3 py-2 rounded-full text-sm font-medium transition-all
+                flex items-center gap-1.5
+                ${isActive 
+                  ? `${colorClass} ring-2 ring-offset-1 shadow-md` 
+                  : `bg-muted hover:bg-muted/80 text-muted-foreground`
+                }
+              `}
+            >
+              <span className="font-bold">{count}</span>
+              <span>{status}</span>
+            </button>
+          );
+        })}
       </div>
 
       {/* Leads List */}
