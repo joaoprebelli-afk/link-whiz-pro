@@ -280,13 +280,20 @@ export const ImovelPatrocinado = ({ imovel, corretorPhone, corretorId, corretorN
                   </Button>
                   <Button
                     variant="outline"
-                    onClick={(e) => {
+                    onClick={async (e) => {
                       e.stopPropagation();
                       const cleanPhone = corretorPhone.replace(/\D/g, '');
                       const imovelUrl = `https://imobizap.app/${slug}/${imovel.slug || imovel.id}`;
                       const mensagem = `Olá! Vi o imóvel "${imovel.titulo}"${imovel.bairro ? ` em ${imovel.bairro}` : ''} por ${formatPrice(imovel.preco)} e gostaria de mais informações.\n\n${imovelUrl}`;
                       const whatsappUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(mensagem)}`;
-                      window.open(whatsappUrl, '_blank');
+                      
+                      await openExternalLink(whatsappUrl, async () => {
+                        await trackWhatsAppClick({
+                          link_slug: slug,
+                          link_alias: alias,
+                          utm_source_param: utmSource,
+                        });
+                      });
                     }}
                     className="w-full h-10 md:h-11 text-sm font-medium border-green-500 text-green-600 hover:bg-green-50 hover:text-green-700 rounded-xl"
                   >
