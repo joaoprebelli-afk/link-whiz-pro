@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
@@ -19,6 +19,12 @@ import {
   CheckCircle2
 } from "lucide-react";
 import { Helmet } from "react-helmet";
+import { 
+  trackPageView, 
+  trackWhatsAppClick, 
+  getUtmSource, 
+  openExternalLink 
+} from "@/lib/analyticsUtils";
 
 const ImovelPublico = () => {
   const { corretorSlug, imovelSlug } = useParams();
@@ -30,10 +36,34 @@ const ImovelPublico = () => {
   const [showLeadModal, setShowLeadModal] = useState(false);
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState(0);
+  
+  // Ref to prevent duplicate page view tracking
+  const hasTrackedView = useRef(false);
 
   useEffect(() => {
     fetchImovelData();
   }, [corretorSlug, imovelSlug]);
+
+  /**
+   * Track page view for property page.
+   * Uses the same link_slug (corretor slug) as the profile page,
+   * so all views are aggregated in analytics.total_page_views for the corretor's link.
+   * 
+   * NOTE: When daily event logging is implemented, this can be extended to track
+   * property-specific views separately while still counting toward corretor totals.
+   */
+  useEffect(() => {
+    if (corretorSlug && !loading && !error && !hasTrackedView.current) {
+      hasTrackedView.current = true;
+      const utmSource = getUtmSource();
+      trackPageView({
+        link_slug: corretorSlug,
+        link_alias: null,
+        utm_source_param: utmSource
+      }).catch(console.warn);
+      console.log('[ImovelPublico] Page view tracked for slug:', corretorSlug);
+    }
+  }, [corretorSlug, loading, error]);
 
   const fetchImovelData = async () => {
     if (!corretorSlug || !imovelSlug) {
@@ -149,15 +179,29 @@ const ImovelPublico = () => {
     }).format(price);
   };
 
-  const handleWhatsAppClick = () => {
-    if (!corretor?.whatsapp_number) return;
+  /**
+   * Handle WhatsApp click with analytics tracking.
+   * Uses the same tracking method as the profile page (/slug),
+   * so all WhatsApp clicks are aggregated in analytics.whatsapp_clicks for the corretor's link.
+   */
+  const handleWhatsAppClick = async () => {
+    if (!corretor?.whatsapp_number || !corretorSlug) return;
     
     const sanitized = corretor.whatsapp_number.replace(/[^0-9+]/g, "");
     const normalized = sanitized.replace(/^\+/, "");
-    const message = `Olá! Vi o imóvel "${imovel?.titulo}" e gostaria de mais informações.`;
-    const encodedMessage = encodeURIComponent(message);
-    const whatsappUrl = `https://api.whatsapp.com/send?phone=${normalized}&text=${encodedMessage}`;
-    window.open(whatsappUrl, "_blank");
+    const imovelUrl = `https://imobizap.app/${corretorSlug}/${imovel?.slug || imovel?.id}`;
+    const message = `Olá! Vi o imóvel "${imovel?.titulo}"${imovel?.bairro ? ` em ${imovel.bairro}` : ''} por ${formatPrice(imovel?.preco)} e gostaria de mais informações.\n\n${imovelUrl}`;
+    const whatsappUrl = `https://wa.me/${normalized}?text=${encodeURIComponent(message)}`;
+    
+    const utmSource = getUtmSource();
+    await openExternalLink(whatsappUrl, async () => {
+      await trackWhatsAppClick({
+        link_slug: corretorSlug,
+        link_alias: null,
+        utm_source_param: utmSource
+      });
+      console.log('[ImovelPublico] WhatsApp click tracked for slug:', corretorSlug);
+    });
   };
 
   const openLightbox = (index: number) => {
