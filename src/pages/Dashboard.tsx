@@ -103,6 +103,12 @@ const Dashboard = () => {
 
   const fetchAnalytics = async () => {
     try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) return;
+
+      const userId = session.user.id;
+
+      // Buscar analytics apenas dos links do corretor logado
       const { data: linksData, error: linksError } = await supabase
         .from('links')
         .select(`
@@ -115,11 +121,12 @@ const Dashboard = () => {
             badge_clicks,
             last_view_at
           )
-        `);
+        `)
+        .eq('user_id', userId);
 
       if (linksError) throw linksError;
 
-      const formattedData: AnalyticsData[] = linksData.map((link: any) => ({
+      const formattedData: AnalyticsData[] = (linksData || []).map((link: any) => ({
         slug: link.slug,
         page_views: link.analytics?.total_page_views || 0,
         whatsapp_clicks: link.analytics?.whatsapp_clicks || 0,
@@ -130,73 +137,71 @@ const Dashboard = () => {
 
       setAnalytics(formattedData);
 
-      // Busca estatísticas de leads
-      const { data: { session } } = await supabase.auth.getSession();
-      if (session) {
-        // Buscar leads com created_at para o gráfico de 7 dias
-        const today = new Date();
-        const sevenDaysAgo = new Date(today);
-        sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 6);
-        sevenDaysAgo.setHours(0, 0, 0, 0);
+      // Buscar leads com created_at para o gráfico de 7 dias
+      const today = new Date();
+      const sevenDaysAgo = new Date(today);
+      sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 6);
+      sevenDaysAgo.setHours(0, 0, 0, 0);
+      
+      const { data: leadsData } = await supabase
+        .from('leads')
+        .select('status, budget, financiamento_aprovado, created_at')
+        .eq('corretor_id', userId);
+
+      if (leadsData) {
+        const total = leadsData.length;
+        const active = leadsData.filter(l => l.status === 'Em contato').length;
+        const closed = leadsData.filter(l => l.status === 'Vendido').length;
+        const novo = leadsData.filter(l => l.status === 'Novo').length;
+        const perdido = leadsData.filter(l => l.status === 'Perdido').length;
+        const prospect = leadsData.filter(l => l.status === 'Prospect').length;
+        const agendado = leadsData.filter(l => l.status === 'Agendado').length;
+
+        // Conta leads com financiamento aprovado
+        const financiamentoAprovado = leadsData.filter(l => l.financiamento_aprovado).length;
+
+        setTotalLeads(total);
+        setActiveLeads(active + prospect + agendado);
+        setClosedLeads(closed);
+
+        // Dados para o gráfico de pizza
+        setLeadsStatusData([
+          { name: 'Novo', value: novo, color: '#6b7280' },
+          { name: 'Prospect', value: prospect, color: '#3b82f6' },
+          { name: 'Em contato', value: active, color: '#eab308' },
+          { name: 'Agendado', value: agendado, color: '#a855f7' },
+          { name: 'Vendido', value: closed, color: '#22c55e' },
+          { name: 'Perdido', value: perdido, color: '#ef4444' }
+        ].filter(item => item.value > 0));
+
+        // Gerar dados do gráfico de 7 dias baseado apenas em leads criados por dia
+        // NOTA: Quando houver uma tabela de eventos diários (daily_events), 
+        // poderemos adicionar séries de visualizações e cliques por dia aqui
+        const last7Days: ChartDataPoint[] = [];
         
-        const { data: leadsData } = await supabase
-          .from('leads')
-          .select('status, budget, financiamento_aprovado, created_at')
-          .eq('corretor_id', session.user.id);
-
-        if (leadsData) {
-          const total = leadsData.length;
-          const active = leadsData.filter(l => l.status === 'Em contato').length;
-          const closed = leadsData.filter(l => l.status === 'Vendido').length;
-          const novo = leadsData.filter(l => l.status === 'Novo').length;
-          const perdido = leadsData.filter(l => l.status === 'Perdido').length;
-          const prospect = leadsData.filter(l => l.status === 'Prospect').length;
-          const agendado = leadsData.filter(l => l.status === 'Agendado').length;
-
-          // Conta leads com financiamento aprovado
-          const financiamentoAprovado = leadsData.filter(l => l.financiamento_aprovado).length;
-
-          setTotalLeads(total);
-          setActiveLeads(active + prospect + agendado);
-          setClosedLeads(closed);
-
-          // Dados para o gráfico de pizza
-          setLeadsStatusData([
-            { name: 'Novo', value: novo, color: '#6b7280' },
-            { name: 'Prospect', value: prospect, color: '#3b82f6' },
-            { name: 'Em contato', value: active, color: '#eab308' },
-            { name: 'Agendado', value: agendado, color: '#a855f7' },
-            { name: 'Vendido', value: closed, color: '#22c55e' },
-            { name: 'Perdido', value: perdido, color: '#ef4444' }
-          ].filter(item => item.value > 0));
-
-          // Gerar dados do gráfico de 7 dias baseado apenas em leads criados por dia
-          const last7Days: ChartDataPoint[] = [];
+        for (let i = 6; i >= 0; i--) {
+          const date = new Date(today);
+          date.setDate(date.getDate() - i);
+          const dateStr = date.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
           
-          for (let i = 6; i >= 0; i--) {
-            const date = new Date(today);
-            date.setDate(date.getDate() - i);
-            const dateStr = date.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
-            
-            // Contar leads criados nesse dia
-            const dayStart = new Date(date);
-            dayStart.setHours(0, 0, 0, 0);
-            const dayEnd = new Date(date);
-            dayEnd.setHours(23, 59, 59, 999);
-            
-            const leadsOnDay = leadsData.filter(lead => {
-              const leadDate = new Date(lead.created_at);
-              return leadDate >= dayStart && leadDate <= dayEnd;
-            }).length;
-            
-            last7Days.push({
-              date: dateStr,
-              leads: leadsOnDay,
-            });
-          }
+          // Contar leads criados nesse dia
+          const dayStart = new Date(date);
+          dayStart.setHours(0, 0, 0, 0);
+          const dayEnd = new Date(date);
+          dayEnd.setHours(23, 59, 59, 999);
           
-          setChartData(last7Days);
+          const leadsOnDay = leadsData.filter(lead => {
+            const leadDate = new Date(lead.created_at);
+            return leadDate >= dayStart && leadDate <= dayEnd;
+          }).length;
+          
+          last7Days.push({
+            date: dateStr,
+            leads: leadsOnDay,
+          });
         }
+        
+        setChartData(last7Days);
       }
     } catch (error) {
       console.error('Error fetching analytics:', error);
