@@ -137,34 +137,43 @@ const Dashboard = () => {
 
       setAnalytics(formattedData);
 
-      // Buscar leads com created_at para o gráfico de 7 dias
+      // Buscar TODOS os leads para cards de totais
+      const { data: allLeadsData } = await supabase
+        .from('leads')
+        .select('status, budget, financiamento_aprovado, created_at, imovel_id')
+        .eq('corretor_id', userId);
+
+      // Buscar apenas LEADS PÚBLICOS (com imovel_id) para o gráfico de 7 dias
+      // REGRA DE PRODUTO (Plano Corretor Autônomo):
+      // O gráfico de evolução mostra apenas leads originados das páginas públicas
+      // (/slug e /slug/imovel-slug), identificados por terem imovel_id preenchido.
+      // Leads manuais (sem imovel_id) aparecem apenas nos totais dos cards.
       const today = new Date();
       const sevenDaysAgo = new Date(today);
       sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 6);
       sevenDaysAgo.setHours(0, 0, 0, 0);
       
-      const { data: leadsData } = await supabase
+      const { data: publicLeadsData } = await supabase
         .from('leads')
-        .select('status, budget, financiamento_aprovado, created_at')
-        .eq('corretor_id', userId);
+        .select('created_at')
+        .eq('corretor_id', userId)
+        .not('imovel_id', 'is', null)
+        .gte('created_at', sevenDaysAgo.toISOString());
 
-      if (leadsData) {
-        const total = leadsData.length;
-        const active = leadsData.filter(l => l.status === 'Em contato').length;
-        const closed = leadsData.filter(l => l.status === 'Vendido').length;
-        const novo = leadsData.filter(l => l.status === 'Novo').length;
-        const perdido = leadsData.filter(l => l.status === 'Perdido').length;
-        const prospect = leadsData.filter(l => l.status === 'Prospect').length;
-        const agendado = leadsData.filter(l => l.status === 'Agendado').length;
-
-        // Conta leads com financiamento aprovado
-        const financiamentoAprovado = leadsData.filter(l => l.financiamento_aprovado).length;
+      if (allLeadsData) {
+        const total = allLeadsData.length;
+        const active = allLeadsData.filter(l => l.status === 'Em contato').length;
+        const closed = allLeadsData.filter(l => l.status === 'Vendido').length;
+        const novo = allLeadsData.filter(l => l.status === 'Novo').length;
+        const perdido = allLeadsData.filter(l => l.status === 'Perdido').length;
+        const prospect = allLeadsData.filter(l => l.status === 'Prospect').length;
+        const agendado = allLeadsData.filter(l => l.status === 'Agendado').length;
 
         setTotalLeads(total);
         setActiveLeads(active + prospect + agendado);
         setClosedLeads(closed);
 
-        // Dados para o gráfico de pizza
+        // Dados para o gráfico de pizza (todos os leads)
         setLeadsStatusData([
           { name: 'Novo', value: novo, color: '#6b7280' },
           { name: 'Prospect', value: prospect, color: '#3b82f6' },
@@ -173,36 +182,37 @@ const Dashboard = () => {
           { name: 'Vendido', value: closed, color: '#22c55e' },
           { name: 'Perdido', value: perdido, color: '#ef4444' }
         ].filter(item => item.value > 0));
-
-        // Gerar dados do gráfico de 7 dias baseado apenas em leads criados por dia
-        // NOTA: Quando houver uma tabela de eventos diários (daily_events), 
-        // poderemos adicionar séries de visualizações e cliques por dia aqui
-        const last7Days: ChartDataPoint[] = [];
-        
-        for (let i = 6; i >= 0; i--) {
-          const date = new Date(today);
-          date.setDate(date.getDate() - i);
-          const dateStr = date.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
-          
-          // Contar leads criados nesse dia
-          const dayStart = new Date(date);
-          dayStart.setHours(0, 0, 0, 0);
-          const dayEnd = new Date(date);
-          dayEnd.setHours(23, 59, 59, 999);
-          
-          const leadsOnDay = leadsData.filter(lead => {
-            const leadDate = new Date(lead.created_at);
-            return leadDate >= dayStart && leadDate <= dayEnd;
-          }).length;
-          
-          last7Days.push({
-            date: dateStr,
-            leads: leadsOnDay,
-          });
-        }
-        
-        setChartData(last7Days);
       }
+
+      // Gerar dados do gráfico de 7 dias baseado APENAS em LEADS PÚBLICOS
+      // NOTA: Visualizações e cliques permanecem como totais acumulados nos cards.
+      // Quando houver tabela daily_events, poderemos adicionar séries extras aqui.
+      const last7Days: ChartDataPoint[] = [];
+      const publicLeads = publicLeadsData || [];
+      
+      for (let i = 6; i >= 0; i--) {
+        const date = new Date(today);
+        date.setDate(date.getDate() - i);
+        const dateStr = date.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+        
+        // Contar leads públicos criados nesse dia
+        const dayStart = new Date(date);
+        dayStart.setHours(0, 0, 0, 0);
+        const dayEnd = new Date(date);
+        dayEnd.setHours(23, 59, 59, 999);
+        
+        const leadsOnDay = publicLeads.filter(lead => {
+          const leadDate = new Date(lead.created_at);
+          return leadDate >= dayStart && leadDate <= dayEnd;
+        }).length;
+        
+        last7Days.push({
+          date: dateStr,
+          leads: leadsOnDay,
+        });
+      }
+      
+      setChartData(last7Days);
     } catch (error) {
       console.error('Error fetching analytics:', error);
     } finally {
@@ -408,11 +418,16 @@ const Dashboard = () => {
         <div className="mb-6">
           <h2 className="text-2xl font-bold mb-6">📈 Métricas Detalhadas</h2>
           
-          {/* Gráfico Evolução */}
+          {/* Gráfico Evolução - Apenas leads públicos (com imovel_id) */}
           <Card className="mb-6">
             <CardHeader>
               <div className="flex items-center justify-between">
-                <CardTitle>Leads nos últimos 7 dias</CardTitle>
+                <div>
+                  <CardTitle>Leads públicos por dia</CardTitle>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    Leads gerados nas páginas públicas (últimos 7 dias)
+                  </p>
+                </div>
                 <span className="text-xs text-muted-foreground bg-muted px-3 py-1 rounded-full">
                   🔄 Atualização em tempo real
                 </span>
@@ -449,7 +464,7 @@ const Dashboard = () => {
                       <Legend />
                       <Bar 
                         dataKey="leads" 
-                        name="Novos Leads"
+                        name="Leads Públicos"
                         fill="#3b82f6" 
                         radius={[8, 8, 0, 0]}
                       />
