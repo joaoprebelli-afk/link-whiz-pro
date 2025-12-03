@@ -21,8 +21,7 @@ interface AnalyticsData {
 
 interface ChartDataPoint {
   date: string;
-  visualizacoes: number;
-  cliques: number;
+  leads: number;
 }
 
 const Dashboard = () => {
@@ -171,10 +170,8 @@ const Dashboard = () => {
             { name: 'Perdido', value: perdido, color: '#ef4444' }
           ].filter(item => item.value > 0));
 
-          // Gerar dados do gráfico de 7 dias baseado em leads criados por dia
+          // Gerar dados do gráfico de 7 dias baseado apenas em leads criados por dia
           const last7Days: ChartDataPoint[] = [];
-          const totalPageViews = formattedData.reduce((sum, item) => sum + item.page_views, 0);
-          const totalClicks = formattedData.reduce((sum, item) => sum + item.whatsapp_clicks, 0);
           
           for (let i = 6; i >= 0; i--) {
             const date = new Date(today);
@@ -191,14 +188,10 @@ const Dashboard = () => {
               const leadDate = new Date(lead.created_at);
               return leadDate >= dayStart && leadDate <= dayEnd;
             }).length;
-
-            // Para visualizações e cliques, mostrar totais apenas no dia de hoje
-            const isToday = i === 0;
             
             last7Days.push({
               date: dateStr,
-              visualizacoes: isToday ? totalPageViews : 0,
-              cliques: isToday ? totalClicks : 0,
+              leads: leadsOnDay,
             });
           }
           
@@ -414,7 +407,7 @@ const Dashboard = () => {
           <Card className="mb-6">
             <CardHeader>
               <div className="flex items-center justify-between">
-                <CardTitle>Evolução dos últimos 7 dias</CardTitle>
+                <CardTitle>Leads nos últimos 7 dias</CardTitle>
                 <span className="text-xs text-muted-foreground bg-muted px-3 py-1 rounded-full">
                   🔄 Atualização em tempo real
                 </span>
@@ -450,15 +443,9 @@ const Dashboard = () => {
                       />
                       <Legend />
                       <Bar 
-                        dataKey="visualizacoes" 
-                        name="Visualizações"
+                        dataKey="leads" 
+                        name="Novos Leads"
                         fill="#3b82f6" 
-                        radius={[8, 8, 0, 0]}
-                      />
-                      <Bar 
-                        dataKey="cliques" 
-                        name="Cliques WhatsApp" 
-                        fill="#22c55e" 
                         radius={[8, 8, 0, 0]}
                       />
                     </BarChart>
