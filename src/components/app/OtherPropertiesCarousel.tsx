@@ -22,6 +22,7 @@ interface OtherPropertiesCarouselProps {
   imoveis: Imovel[];
   corretorPhone: string;
   corretorId: string;
+  corretorName?: string;
   slug: string;
   alias?: string | null;
   utmSource?: string | null;
@@ -32,6 +33,7 @@ export const OtherPropertiesCarousel = ({
   imoveis,
   corretorPhone,
   corretorId,
+  corretorName,
   slug,
   alias,
   utmSource,
@@ -167,6 +169,7 @@ export const OtherPropertiesCarousel = ({
                   corretorId={corretorId}
                   corretorPhone={corretorPhone}
                   corretorSlug={slug}
+                  corretorName={corretorName}
                   onImageClick={(imageIndex) => openLightbox(imovel, imageIndex)}
                   isInView={slidesInView.includes(index)}
                   alias={alias}

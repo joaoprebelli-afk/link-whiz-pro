@@ -39,13 +39,14 @@ interface ImovelPatrocinadoProps {
   imovel: Imovel | null;
   corretorPhone: string;
   corretorId: string;
+  corretorName?: string;
   slug: string;
   alias?: string | null;
   utmSource?: string | null;
   onLightboxChange?: (isOpen: boolean) => void;
 }
 
-export const ImovelPatrocinado = ({ imovel, corretorPhone, corretorId, slug, alias, utmSource, onLightboxChange }: ImovelPatrocinadoProps) => {
+export const ImovelPatrocinado = ({ imovel, corretorPhone, corretorId, corretorName, slug, alias, utmSource, onLightboxChange }: ImovelPatrocinadoProps) => {
   const navigate = useNavigate();
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
@@ -327,7 +328,7 @@ export const ImovelPatrocinado = ({ imovel, corretorPhone, corretorId, slug, ali
         isOpen={showLeadModal}
         onClose={() => setShowLeadModal(false)}
         corretorId={corretorId}
-        corretorName=""
+        corretorName={corretorName || ""}
         imovelId={imovel.id}
       />
     </div>

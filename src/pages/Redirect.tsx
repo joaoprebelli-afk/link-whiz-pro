@@ -671,6 +671,7 @@ const Redirect = () => {
                       imovel={imovelPatrocinado}
                       corretorPhone={whatsappNumber}
                       corretorId={profile.id}
+                      corretorName={profile?.full_name}
                       slug={currentSlug}
                       alias={currentAlias}
                       utmSource={utmSource}
@@ -689,6 +690,7 @@ const Redirect = () => {
                     imoveis={imoveis.slice(1)}
                     corretorPhone={whatsappNumber}
                     corretorId={profile?.id || ''}
+                    corretorName={profile?.full_name}
                     slug={currentSlug}
                     alias={currentAlias}
                     utmSource={utmSource}
