@@ -688,6 +688,7 @@ const Redirect = () => {
                   <OtherPropertiesCarousel
                     imoveis={imoveis.slice(1)}
                     corretorPhone={whatsappNumber}
+                    corretorId={profile?.id || ''}
                     slug={currentSlug}
                     alias={currentAlias}
                     utmSource={utmSource}
