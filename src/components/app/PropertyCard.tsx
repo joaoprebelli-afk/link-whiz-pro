@@ -24,6 +24,7 @@ interface PropertyCardProps {
   corretorId: string;
   corretorPhone: string;
   corretorSlug: string;
+  corretorName?: string;
   onImageClick: (imageIndex: number) => void;
   isInView?: boolean;
   alias?: string | null;
@@ -35,6 +36,7 @@ export const PropertyCard = ({
   corretorId,
   corretorPhone,
   corretorSlug,
+  corretorName,
   onImageClick,
   isInView = true,
   alias,
@@ -296,7 +298,7 @@ export const PropertyCard = ({
       isOpen={showLeadModal}
       onClose={() => setShowLeadModal(false)}
       corretorId={corretorId}
-      corretorName=""
+      corretorName={corretorName || ""}
       imovelId={imovel.id}
     />
     </motion.div>
