@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Loader2, ArrowLeft, MessageCircle, Eye, Download, FileDown, Users, UserCheck, UserX, ExternalLink, Star, CheckCircle, Diamond, Plus } from "lucide-react";
+import { Loader2, ArrowLeft, MessageCircle, Eye, Download, FileDown, Users, UserCheck, UserX, ExternalLink, Star, CheckCircle, Diamond, Plus, Trophy, MapPin } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 import { ImovelListItem } from "@/components/app/ImovelListItem";
 import { ReviewsManagerTab } from "@/components/app/ReviewsManagerTab";
@@ -24,6 +24,14 @@ interface ChartDataPoint {
   leads: number;
 }
 
+interface TopImovelData {
+  id: string;
+  titulo: string;
+  bairro: string | null;
+  cidade: string | null;
+  leadCount: number;
+}
+
 const Dashboard = () => {
   const navigate = useNavigate();
   const [analytics, setAnalytics] = useState<AnalyticsData[]>([]);
@@ -38,6 +46,7 @@ const Dashboard = () => {
   const [leadsStatusData, setLeadsStatusData] = useState<any[]>([]);
   const [imoveis, setImoveis] = useState<any[]>([]);
   const [userSlug, setUserSlug] = useState<string>("");
+  const [topImoveis, setTopImoveis] = useState<TopImovelData[]>([]);
 
   useEffect(() => {
     const checkAuth = async () => {
@@ -213,6 +222,55 @@ const Dashboard = () => {
       }
       
       setChartData(last7Days);
+
+      // Buscar TOP 5 imóveis por leads públicos
+      // Agrupa leads por imovel_id e conta, depois busca detalhes dos imóveis
+      const { data: leadsForRanking } = await supabase
+        .from('leads')
+        .select('imovel_id')
+        .eq('corretor_id', userId)
+        .not('imovel_id', 'is', null);
+
+      if (leadsForRanking && leadsForRanking.length > 0) {
+        // Agrupar por imovel_id e contar
+        const countsByImovel: Record<string, number> = {};
+        leadsForRanking.forEach(lead => {
+          if (lead.imovel_id) {
+            countsByImovel[lead.imovel_id] = (countsByImovel[lead.imovel_id] || 0) + 1;
+          }
+        });
+
+        // Ordenar por contagem e pegar top 5
+        const topIds = Object.entries(countsByImovel)
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 5);
+
+        if (topIds.length > 0) {
+          // Buscar detalhes dos imóveis
+          const { data: imoveisDetails } = await supabase
+            .from('imoveis')
+            .select('id, titulo, bairro, cidade')
+            .in('id', topIds.map(([id]) => id));
+
+          if (imoveisDetails) {
+            const topImoveisData: TopImovelData[] = topIds.map(([id, count]) => {
+              const imovel = imoveisDetails.find(i => i.id === id);
+              return {
+                id,
+                titulo: imovel?.titulo || 'Imóvel',
+                bairro: imovel?.bairro || null,
+                cidade: imovel?.cidade || null,
+                leadCount: count
+              };
+            });
+            setTopImoveis(topImoveisData);
+          }
+        } else {
+          setTopImoveis([]);
+        }
+      } else {
+        setTopImoveis([]);
+      }
     } catch (error) {
       console.error('Error fetching analytics:', error);
     } finally {
@@ -597,6 +655,68 @@ const Dashboard = () => {
               </CardContent>
             </Card>
           )}
+
+          {/* Top imóveis por leads públicos */}
+          <Card className="mb-6">
+            <CardHeader>
+              <div className="flex items-center gap-2">
+                <Trophy className="w-5 h-5 text-amber-500" />
+                <CardTitle>Top imóveis por leads (página pública)</CardTitle>
+              </div>
+              <p className="text-xs text-muted-foreground mt-1">
+                Imóveis que mais geraram interesse de clientes
+              </p>
+            </CardHeader>
+            <CardContent>
+              {topImoveis.length === 0 ? (
+                <div className="text-center py-8 text-muted-foreground">
+                  <Trophy className="w-12 h-12 mx-auto mb-3 opacity-30" />
+                  <p className="text-sm">
+                    Ainda não há leads públicos vinculados a imóveis.
+                  </p>
+                  <p className="text-xs mt-1">
+                    Divulgue seus imóveis para começar a ver este ranking!
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {topImoveis.map((imovel, index) => (
+                    <div 
+                      key={imovel.id}
+                      className="flex items-center gap-4 p-3 rounded-lg bg-muted/50 hover:bg-muted transition-colors"
+                    >
+                      <div className={`
+                        flex items-center justify-center w-8 h-8 rounded-full font-bold text-sm
+                        ${index === 0 ? 'bg-amber-500 text-white' : 
+                          index === 1 ? 'bg-gray-400 text-white' : 
+                          index === 2 ? 'bg-amber-700 text-white' : 
+                          'bg-muted-foreground/20 text-muted-foreground'}
+                      `}>
+                        {index + 1}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="font-medium truncate">{imovel.titulo}</p>
+                        {(imovel.cidade || imovel.bairro) && (
+                          <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                            <MapPin className="w-3 h-3" />
+                            <span className="truncate">
+                              {[imovel.bairro, imovel.cidade].filter(Boolean).join(' – ')}
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                      <div className="text-right">
+                        <span className="text-lg font-bold text-primary">{imovel.leadCount}</span>
+                        <span className="text-xs text-muted-foreground ml-1">
+                          {imovel.leadCount === 1 ? 'lead' : 'leads'}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
         </div>
 
         {/* Imóveis */}
