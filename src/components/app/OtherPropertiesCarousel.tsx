@@ -2,7 +2,6 @@ import { useState, useCallback, useEffect } from "react";
 import useEmblaCarousel from "embla-carousel-react";
 import { PropertyCard } from "./PropertyCard";
 import { ImageGalleryLightbox } from "./ImageGalleryLightbox";
-import { trackWhatsAppClick, openExternalLink } from "@/lib/analyticsUtils";
 import { Home } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -22,6 +21,7 @@ interface Imovel {
 interface OtherPropertiesCarouselProps {
   imoveis: Imovel[];
   corretorPhone: string;
+  corretorId: string;
   slug: string;
   alias?: string | null;
   utmSource?: string | null;
@@ -31,6 +31,7 @@ interface OtherPropertiesCarouselProps {
 export const OtherPropertiesCarousel = ({
   imoveis,
   corretorPhone,
+  corretorId,
   slug,
   alias,
   utmSource,
@@ -113,24 +114,6 @@ export const OtherPropertiesCarousel = ({
     onLightboxChange?.(true);
   };
 
-  const handleWhatsAppClick = async (imovel: Imovel) => {
-    const cleanPhone = corretorPhone.replace(/\D/g, '');
-    const mensagem = `Olá! Estou interessado no imóvel "${imovel.titulo}"${
-      imovel.bairro ? ` em ${imovel.bairro}` : ''
-    }.`;
-    const whatsappUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(
-      mensagem
-    )}`;
-
-    await openExternalLink(whatsappUrl, async () => {
-      await trackWhatsAppClick({
-        link_slug: slug,
-        link_alias: alias,
-        utm_source_param: utmSource,
-      });
-    });
-  };
-
   // Sort: featured first, then by creation
   const sortedImoveis = [...imoveis].sort((a, b) => {
     if (a.is_featured && !b.is_featured) return -1;
@@ -181,10 +164,13 @@ export const OtherPropertiesCarousel = ({
               >
                 <PropertyCard
                   imovel={imovel}
-                  onWhatsAppClick={() => handleWhatsAppClick(imovel)}
+                  corretorId={corretorId}
+                  corretorPhone={corretorPhone}
+                  corretorSlug={slug}
                   onImageClick={(imageIndex) => openLightbox(imovel, imageIndex)}
                   isInView={slidesInView.includes(index)}
-                  corretorSlug={slug}
+                  alias={alias}
+                  utmSource={utmSource}
                 />
               </div>
             ))}
@@ -228,7 +214,6 @@ export const OtherPropertiesCarousel = ({
             localizacao: [selectedImovel.bairro, selectedImovel.cidade]
               .filter(Boolean)
               .join(', '),
-            onWhatsAppClick: () => handleWhatsAppClick(selectedImovel),
           }}
         />
       )}

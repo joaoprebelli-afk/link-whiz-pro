@@ -5,6 +5,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { MessageSquare, MapPin, Home, Camera, Star } from "lucide-react";
 import { cn } from "@/lib/utils";
+import PublicLeadModal from "./PublicLeadModal";
+import { trackWhatsAppClick, openExternalLink } from "@/lib/analyticsUtils";
 
 interface PropertyCardProps {
   imovel: {
@@ -19,24 +21,31 @@ interface PropertyCardProps {
     is_featured?: boolean;
     slug?: string;
   };
-  onWhatsAppClick: () => void;
+  corretorId: string;
+  corretorPhone: string;
+  corretorSlug: string;
   onImageClick: (imageIndex: number) => void;
   isInView?: boolean;
-  corretorSlug?: string;
+  alias?: string | null;
+  utmSource?: string | null;
 }
 
 export const PropertyCard = ({ 
   imovel, 
-  onWhatsAppClick, 
+  corretorId,
+  corretorPhone,
+  corretorSlug,
   onImageClick,
   isInView = true,
-  corretorSlug
+  alias,
+  utmSource
 }: PropertyCardProps) => {
   const navigate = useNavigate();
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [isImageLoaded, setIsImageLoaded] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
+  const [showLeadModal, setShowLeadModal] = useState(false);
   const imageRef = useRef<HTMLImageElement>(null);
 
   const formatPrice = (price: number) => {
@@ -46,6 +55,27 @@ export const PropertyCard = ({
       minimumFractionDigits: 0,
       maximumFractionDigits: 0
     }).format(price);
+  };
+
+  const handleLeadModalOpen = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setShowLeadModal(true);
+  };
+
+  const handleWhatsAppClick = async (e: React.MouseEvent) => {
+    e.stopPropagation();
+    const cleanPhone = corretorPhone.replace(/\D/g, '');
+    const imovelUrl = `https://imobizap.app/${corretorSlug}/${imovel.slug || imovel.id}`;
+    const mensagem = `Olá! Vi o imóvel "${imovel.titulo}"${imovel.bairro ? ` em ${imovel.bairro}` : ''} por ${formatPrice(imovel.preco)} e gostaria de mais informações.\n\n${imovelUrl}`;
+    const whatsappUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(mensagem)}`;
+
+    await openExternalLink(whatsappUrl, async () => {
+      await trackWhatsAppClick({
+        link_slug: corretorSlug,
+        link_alias: alias,
+        utm_source_param: utmSource,
+      });
+    });
   };
 
   // Reset image loaded state when image changes
@@ -240,20 +270,35 @@ export const PropertyCard = ({
               </p>
             </div>
 
-            <Button
-              onClick={(e) => {
-                e.stopPropagation();
-                onWhatsAppClick();
-              }}
-              className="w-full h-10 md:h-12 text-sm md:text-base font-semibold transition-all hover:scale-[1.02]"
-            >
-              <MessageSquare className="w-4 h-4 mr-2" />
-              📲 Tenho interesse
-            </Button>
+            <div className="flex flex-col gap-2">
+              <Button
+                onClick={handleLeadModalOpen}
+                className="w-full h-10 md:h-12 text-sm md:text-base font-semibold transition-all hover:scale-[1.02]"
+              >
+                <MessageSquare className="w-4 h-4 mr-2" />
+                Tenho interesse
+              </Button>
+              <Button
+                variant="outline"
+                onClick={handleWhatsAppClick}
+                className="w-full h-9 md:h-10 text-sm font-medium border-green-500 text-green-600 hover:bg-green-50 hover:text-green-700"
+              >
+                📲 WhatsApp
+              </Button>
+            </div>
           </div>
         </div>
       </CardContent>
     </Card>
+
+    {/* Modal de Lead */}
+    <PublicLeadModal
+      isOpen={showLeadModal}
+      onClose={() => setShowLeadModal(false)}
+      corretorId={corretorId}
+      corretorName=""
+      imovelId={imovel.id}
+    />
     </motion.div>
   );
 };

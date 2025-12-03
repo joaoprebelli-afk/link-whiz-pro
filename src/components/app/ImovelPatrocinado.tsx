@@ -261,7 +261,7 @@ export const ImovelPatrocinado = ({ imovel, corretorPhone, corretorId, slug, ali
                 </div>
               )}
 
-              {/* Preço e botão */}
+              {/* Preço e botões */}
               <div className="space-y-3 pt-2">
                 <div>
                   <p className="text-2xl sm:text-3xl font-bold text-primary">
@@ -269,14 +269,29 @@ export const ImovelPatrocinado = ({ imovel, corretorPhone, corretorId, slug, ali
                   </p>
                 </div>
 
-                <Button
-                  onClick={handleLeadModalOpen}
-                  className="w-full h-11 md:h-12 text-sm md:text-base rounded-xl shadow-md hover:shadow-lg"
-                >
-                  <MessageSquare className="w-4 h-4 md:w-5 md:h-5 mr-2" />
-                  <span className="hidden sm:inline">💬 Falar sobre este imóvel</span>
-                  <span className="sm:hidden">💬 Falar sobre</span>
-                </Button>
+                <div className="flex flex-col gap-2">
+                  <Button
+                    onClick={handleLeadModalOpen}
+                    className="w-full h-11 md:h-12 text-sm md:text-base rounded-xl shadow-md hover:shadow-lg"
+                  >
+                    <MessageSquare className="w-4 h-4 md:w-5 md:h-5 mr-2" />
+                    Tenho interesse
+                  </Button>
+                  <Button
+                    variant="outline"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      const cleanPhone = corretorPhone.replace(/\D/g, '');
+                      const imovelUrl = `https://imobizap.app/${slug}/${imovel.slug || imovel.id}`;
+                      const mensagem = `Olá! Vi o imóvel "${imovel.titulo}"${imovel.bairro ? ` em ${imovel.bairro}` : ''} por ${formatPrice(imovel.preco)} e gostaria de mais informações.\n\n${imovelUrl}`;
+                      const whatsappUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(mensagem)}`;
+                      window.open(whatsappUrl, '_blank');
+                    }}
+                    className="w-full h-10 md:h-11 text-sm font-medium border-green-500 text-green-600 hover:bg-green-50 hover:text-green-700 rounded-xl"
+                  >
+                    📲 WhatsApp
+                  </Button>
+                </div>
 
                 <p className="text-xs text-center text-gray-500">
                   Imóvel em destaque — atualizado automaticamente pelo painel ImobiZap
