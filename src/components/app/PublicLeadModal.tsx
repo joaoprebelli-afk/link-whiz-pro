@@ -109,7 +109,20 @@ export const PublicLeadModal = ({ isOpen, onClose, corretorId, corretorName, imo
         return;
       }
 
-      toast.success("Contato enviado com sucesso!");
+      const displayName = corretorName || "O corretor";
+      toast.success(`Contato enviado com sucesso! ${displayName} entrará em contato com você pelo WhatsApp.`);
+      
+      // Reset form data
+      setFormData({
+        nome: "",
+        telefone: "",
+        cidade: "",
+        bairro: "",
+        tipo_imovel: "",
+        budget: "",
+        observacoes: ""
+      });
+      setIsAdvancedOpen(false);
       onClose();
     } catch (err) {
       console.error("PublicLeadModal handleSubmit exception", err);
@@ -131,7 +144,7 @@ export const PublicLeadModal = ({ isOpen, onClose, corretorId, corretorName, imo
         <DialogHeader>
           <DialogTitle>Solicitar Contato</DialogTitle>
           <DialogDescription>
-            Preencha seus dados e {corretorName} entrará em contato com você em breve.
+            {corretorName || "O corretor"} entrará em contato com você através do WhatsApp.
           </DialogDescription>
         </DialogHeader>
 
