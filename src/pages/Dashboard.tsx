@@ -518,6 +518,8 @@ const Dashboard = () => {
                           border: '1px solid hsl(var(--border))',
                           borderRadius: '8px'
                         }}
+                        formatter={(value: number) => [`${value} leads públicos`, '']}
+                        labelFormatter={(label) => `Dia ${label}`}
                       />
                       <Legend />
                       <Bar 
@@ -530,6 +532,11 @@ const Dashboard = () => {
                   </ResponsiveContainer>
                 </div>
               )}
+              {/* Nota explicativa sobre os dados do gráfico */}
+              <p className="text-xs text-muted-foreground mt-4 text-center">
+                Nota: o gráfico acima mostra apenas leads públicos gerados pelas páginas da ImobiZap nos últimos 7 dias. 
+                As métricas totais de visualizações e cliques WhatsApp aparecem nos cards de "Métricas Gerais".
+              </p>
             </CardContent>
           </Card>
 
