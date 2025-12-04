@@ -30,7 +30,8 @@ export const MetricsTab = ({ userId, linkId }: MetricsTabProps) => {
     whatsappClicks: 0,
     pageViews: 0,
     vcardDownloads: 0,
-    totalLeads: 0
+    totalLeads: 0,
+    publicLeads: 0
   });
   const [chartData, setChartData] = useState<ChartDataPoint[]>([]);
   const [topImoveis, setTopImoveis] = useState<TopImovelData[]>([]);
@@ -57,19 +58,28 @@ export const MetricsTab = ({ userId, linkId }: MetricsTabProps) => {
           .select('*', { count: 'exact', head: true })
           .eq('corretor_id', userId);
 
+        // Buscar contagem de leads públicos (com imovel_id)
+        const { count: publicLeadsCount } = await supabase
+          .from('leads')
+          .select('*', { count: 'exact', head: true })
+          .eq('corretor_id', userId)
+          .not('imovel_id', 'is', null);
+
         if (data) {
           setMetrics({
             whatsappClicks: data.whatsapp_clicks || 0,
             pageViews: data.total_page_views || 0,
             vcardDownloads: data.vcard_downloads || 0,
-            totalLeads: leadsCount || 0
+            totalLeads: leadsCount || 0,
+            publicLeads: publicLeadsCount || 0
           });
         } else {
           setMetrics({
             whatsappClicks: 0,
             pageViews: 0,
             vcardDownloads: 0,
-            totalLeads: leadsCount || 0
+            totalLeads: leadsCount || 0,
+            publicLeads: publicLeadsCount || 0
           });
         }
 
@@ -205,7 +215,7 @@ export const MetricsTab = ({ userId, linkId }: MetricsTabProps) => {
   return (
     <div className="space-y-6">
       {/* Cards de Métricas - Números maiores no mobile */}
-      <div className="grid grid-cols-2 gap-3 md:gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 md:gap-4">
         <Card className="border-l-4 border-l-blue-500">
           <CardHeader className="pb-2 pt-4 px-4">
             <CardDescription className="text-xs text-muted-foreground">Visualizações</CardDescription>
@@ -243,6 +253,16 @@ export const MetricsTab = ({ userId, linkId }: MetricsTabProps) => {
           <CardContent className="px-4 pb-4">
             <p className="text-3xl md:text-4xl font-bold text-cyan-600">{metrics.totalLeads}</p>
             <p className="text-xs text-muted-foreground mt-1">Total cadastrados</p>
+          </CardContent>
+        </Card>
+
+        <Card className="border-l-4 border-l-teal-500">
+          <CardHeader className="pb-2 pt-4 px-4">
+            <CardDescription className="text-xs text-muted-foreground">Leads Públicos</CardDescription>
+          </CardHeader>
+          <CardContent className="px-4 pb-4">
+            <p className="text-3xl md:text-4xl font-bold text-teal-600">{metrics.publicLeads}</p>
+            <p className="text-xs text-muted-foreground mt-1">Total público</p>
           </CardContent>
         </Card>
       </div>
