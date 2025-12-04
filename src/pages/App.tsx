@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams, useLocation } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import type { User } from "@supabase/supabase-js";
 import { toast } from "sonner";
@@ -42,7 +42,26 @@ interface Link {
 
 const AppPage = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const [searchParams] = useSearchParams();
+
+  // Map pathname to tab value
+  const getTabFromPath = () => {
+    const path = location.pathname;
+    if (path === '/app/leads') return 'leads';
+    if (path === '/app/metricas') return 'metricas';
+    if (path === '/app/imoveis') return 'imoveis';
+    if (path === '/app/destaques') return 'destaques';
+    return 'resumo';
+  };
+
+  const handleTabChange = (value: string) => {
+    if (value === 'resumo') {
+      navigate('/app');
+    } else {
+      navigate(`/app/${value}`);
+    }
+  };
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [primaryLink, setPrimaryLink] = useState<Link | null>(null);
@@ -382,7 +401,7 @@ const AppPage = () => {
         </Card>
 
         {/* Sistema de Tabs */}
-        <Tabs defaultValue="resumo" className="space-y-6">
+        <Tabs value={getTabFromPath()} onValueChange={handleTabChange} className="space-y-6">
           <TabsList className="grid w-full grid-cols-5 bg-muted">
             <TabsTrigger value="resumo" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
               <Home className="w-4 h-4 mr-2" />

@@ -29,6 +29,10 @@ const App = () => (
           <Route path="/login" element={<Login />} />
           <Route path="/auth/callback" element={<AuthCallback />} />
           <Route path="/app" element={<AppPage />} />
+          <Route path="/app/leads" element={<AppPage />} />
+          <Route path="/app/metricas" element={<AppPage />} />
+          <Route path="/app/imoveis" element={<AppPage />} />
+          <Route path="/app/destaques" element={<AppPage />} />
           <Route path="/planos" element={<Planos />} />
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/dashboard-pro" element={<DashboardPro />} />
