@@ -10,10 +10,10 @@ interface MetricsTabProps {
   linkId?: string;
 }
 
+// Interface para dados do gráfico - apenas leads públicos por dia
+// Visualizações e cliques são totais acumulados nos cards (não há granularidade diária)
 interface ChartDataPoint {
   date: string;
-  visualizacoes: number;
-  cliques: number;
   leads: number;
 }
 
@@ -75,7 +75,8 @@ export const MetricsTab = ({ userId, linkId }: MetricsTabProps) => {
           .gte('created_at', sevenDaysAgo.toISOString())
           .lte('created_at', endOfDay(today).toISOString());
 
-        // Gerar dados dos últimos 7 dias
+        // Gerar dados dos últimos 7 dias - APENAS LEADS PÚBLICOS
+        // Visualizações e cliques continuam como totais nos cards acima
         const last7Days: ChartDataPoint[] = [];
         
         for (let i = 6; i >= 0; i--) {
@@ -89,16 +90,9 @@ export const MetricsTab = ({ userId, linkId }: MetricsTabProps) => {
             const leadDate = new Date(lead.created_at);
             return leadDate >= dayStart && leadDate <= dayEnd;
           }).length || 0;
-
-          // Para visualizações e cliques, distribuir proporcionalmente se só temos totais
-          // Como não temos histórico diário real, mostramos 0 para dias passados
-          // e os totais apenas se for hoje (para indicar que são totais acumulados)
-          const isToday = i === 0;
           
           last7Days.push({
             date: dateStr,
-            visualizacoes: isToday ? (data?.total_page_views || 0) : 0,
-            cliques: isToday ? (data?.whatsapp_clicks || 0) : 0,
             leads: leadsOnDay
           });
         }
@@ -147,7 +141,7 @@ export const MetricsTab = ({ userId, linkId }: MetricsTabProps) => {
     );
   }
 
-  const hasAnyData = chartData.some(d => d.visualizacoes > 0 || d.cliques > 0 || d.leads > 0);
+  const hasAnyData = chartData.some(d => d.leads > 0);
 
   return (
     <div className="space-y-6">
@@ -194,21 +188,21 @@ export const MetricsTab = ({ userId, linkId }: MetricsTabProps) => {
         </Card>
       </div>
 
-      {/* Gráfico de Evolução - Últimos 7 dias */}
+      {/* Gráfico de Evolução - Últimos 7 dias - APENAS LEADS PÚBLICOS */}
       <Card>
         <CardHeader>
           <CardTitle className="text-lg flex items-center gap-2">
-            📈 Evolução (Últimos 7 dias)
+            📈 Leads públicos por dia
           </CardTitle>
           <CardDescription>
-            Leads criados por dia • Visualizações e cliques são totais acumulados
+            Leads gerados nas páginas públicas (últimos 7 dias)
           </CardDescription>
         </CardHeader>
         <CardContent>
           {!hasAnyData ? (
             <div className="h-[250px] flex items-center justify-center">
               <p className="text-sm text-muted-foreground text-center max-w-md">
-                Sem dados ainda. O gráfico aparecerá quando houver visualizações ou leads no seu perfil.
+                Sem leads públicos ainda. O gráfico aparecerá quando houver leads gerados nas suas páginas públicas.
               </p>
             </div>
           ) : (
@@ -234,24 +228,14 @@ export const MetricsTab = ({ userId, linkId }: MetricsTabProps) => {
                       borderRadius: '8px',
                       fontSize: '12px'
                     }}
+                    formatter={(value: number) => [`${value} leads públicos`, '']}
+                    labelFormatter={(label) => `Dia ${label}`}
                   />
                   <Legend wrapperStyle={{ fontSize: '12px' }} />
                   <Bar 
                     dataKey="leads" 
-                    name="Leads" 
+                    name="Leads Públicos" 
                     fill="#06b6d4" 
-                    radius={[4, 4, 0, 0]}
-                  />
-                  <Bar 
-                    dataKey="visualizacoes" 
-                    name="Visualizações" 
-                    fill="#3b82f6" 
-                    radius={[4, 4, 0, 0]}
-                  />
-                  <Bar 
-                    dataKey="cliques" 
-                    name="Cliques WhatsApp" 
-                    fill="#22c55e" 
                     radius={[4, 4, 0, 0]}
                   />
                 </BarChart>
@@ -263,8 +247,8 @@ export const MetricsTab = ({ userId, linkId }: MetricsTabProps) => {
 
       <div className="px-4 py-3 bg-muted/30 rounded-lg border border-border">
         <p className="text-xs text-muted-foreground">
-          💡 <strong>Nota:</strong> Direcionar ao WhatsApp não significa que a conversa foi iniciada.
-          O gráfico mostra leads por dia (dados reais) e totais acumulados de visualizações/cliques.
+          💡 <strong>Nota:</strong> O gráfico acima mostra apenas leads públicos gerados pelas páginas da ImobiZap nos últimos 7 dias.
+          As métricas totais de visualizações e cliques WhatsApp aparecem nos cards acima.
         </p>
       </div>
     </div>
