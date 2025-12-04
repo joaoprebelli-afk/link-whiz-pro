@@ -4,17 +4,25 @@ import { supabase } from "@/integrations/supabase/client";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import { format, subDays, startOfDay, endOfDay } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import { Badge } from "@/components/ui/badge";
+import { Trophy, Medal, Award } from "lucide-react";
 
 interface MetricsTabProps {
   userId: string;
   linkId?: string;
 }
 
-// Interface para dados do gráfico - apenas leads públicos por dia
-// Visualizações e cliques são totais acumulados nos cards (não há granularidade diária)
 interface ChartDataPoint {
   date: string;
   leads: number;
+}
+
+interface TopImovelData {
+  imovelId: string;
+  titulo: string;
+  cidade: string | null;
+  bairro: string | null;
+  leadsCount: number;
 }
 
 export const MetricsTab = ({ userId, linkId }: MetricsTabProps) => {
@@ -25,6 +33,7 @@ export const MetricsTab = ({ userId, linkId }: MetricsTabProps) => {
     totalLeads: 0
   });
   const [chartData, setChartData] = useState<ChartDataPoint[]>([]);
+  const [topImoveis, setTopImoveis] = useState<TopImovelData[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -98,6 +107,56 @@ export const MetricsTab = ({ userId, linkId }: MetricsTabProps) => {
         }
         
         setChartData(last7Days);
+
+        // Buscar top imóveis por leads públicos (últimos 7 dias)
+        const { data: publicLeadsForRanking } = await supabase
+          .from('leads')
+          .select('imovel_id')
+          .eq('corretor_id', userId)
+          .not('imovel_id', 'is', null)
+          .gte('created_at', sevenDaysAgo.toISOString())
+          .lte('created_at', endOfDay(today).toISOString());
+
+        if (publicLeadsForRanking && publicLeadsForRanking.length > 0) {
+          // Agrupar por imovel_id e contar
+          const countsByImovel: Record<string, number> = {};
+          publicLeadsForRanking.forEach(lead => {
+            if (lead.imovel_id) {
+              countsByImovel[lead.imovel_id] = (countsByImovel[lead.imovel_id] || 0) + 1;
+            }
+          });
+
+          // Ordenar por contagem e pegar top 5
+          const topIds = Object.entries(countsByImovel)
+            .sort((a, b) => b[1] - a[1])
+            .slice(0, 5);
+
+          if (topIds.length > 0) {
+            // Buscar dados dos imóveis
+            const { data: imoveisData } = await supabase
+              .from('imoveis')
+              .select('id, titulo, cidade, bairro')
+              .in('id', topIds.map(([id]) => id));
+
+            if (imoveisData) {
+              const ranking: TopImovelData[] = topIds.map(([imovelId, count]) => {
+                const imovel = imoveisData.find(i => i.id === imovelId);
+                return {
+                  imovelId,
+                  titulo: imovel?.titulo || 'Imóvel',
+                  cidade: imovel?.cidade || null,
+                  bairro: imovel?.bairro || null,
+                  leadsCount: count
+                };
+              });
+              setTopImoveis(ranking);
+            }
+          } else {
+            setTopImoveis([]);
+          }
+        } else {
+          setTopImoveis([]);
+        }
       } catch (error) {
         console.error('Erro ao carregar métricas:', error);
       } finally {
@@ -240,6 +299,64 @@ export const MetricsTab = ({ userId, linkId }: MetricsTabProps) => {
                   />
                 </BarChart>
               </ResponsiveContainer>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Top Imóveis por Leads */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg flex items-center gap-2">
+            <Trophy className="h-5 w-5 text-amber-500" />
+            Top imóveis por leads (últimos 7 dias)
+          </CardTitle>
+          <CardDescription>
+            Ranking dos imóveis que mais geraram leads pelas páginas públicas
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          {topImoveis.length === 0 ? (
+            <div className="py-6 px-4 bg-muted/30 rounded-lg border border-border text-center">
+              <p className="text-sm text-muted-foreground">
+                Ainda nenhum imóvel recebeu leads pelas páginas públicas nos últimos 7 dias.
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {topImoveis.map((imovel, index) => {
+                const position = index + 1;
+                const getMedalIcon = () => {
+                  if (position === 1) return <Medal className="h-5 w-5 text-amber-500" />;
+                  if (position === 2) return <Medal className="h-5 w-5 text-slate-400" />;
+                  if (position === 3) return <Medal className="h-5 w-5 text-amber-700" />;
+                  return <span className="w-5 h-5 flex items-center justify-center text-sm font-medium text-muted-foreground">#{position}</span>;
+                };
+                
+                const location = [imovel.bairro, imovel.cidade].filter(Boolean).join(', ');
+                
+                return (
+                  <div 
+                    key={imovel.imovelId} 
+                    className={`flex items-center gap-3 p-3 rounded-lg border ${
+                      position <= 3 ? 'bg-muted/50 border-border' : 'bg-background border-border/50'
+                    }`}
+                  >
+                    <div className="flex-shrink-0">
+                      {getMedalIcon()}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="font-medium text-sm truncate">{imovel.titulo}</p>
+                      {location && (
+                        <p className="text-xs text-muted-foreground truncate">{location}</p>
+                      )}
+                    </div>
+                    <Badge variant="secondary" className="flex-shrink-0 bg-cyan-100 text-cyan-700 dark:bg-cyan-900/30 dark:text-cyan-400">
+                      {imovel.leadsCount} {imovel.leadsCount === 1 ? 'lead' : 'leads'}
+                    </Badge>
+                  </div>
+                );
+              })}
             </div>
           )}
         </CardContent>
