@@ -19,6 +19,17 @@ function createEmailHTML(lead: any, corretor: any, imovel: any | null): string {
     ? `https://imobizap.app/${corretor.slug}/${imovel.slug}`
     : null;
 
+  // Detalhes adicionais do lead (só mostrar se existirem)
+  const detalhesAdicionais: string[] = [];
+  if (lead.cidade) detalhesAdicionais.push(`<tr style="background-color: #f9fafb;"><td style="padding: 12px; color: #6b7280; font-size: 14px; font-weight: 500; border-bottom: 1px solid #e5e7eb;">Cidade</td><td style="padding: 12px; color: #1f2937; font-size: 14px; border-bottom: 1px solid #e5e7eb;">${lead.cidade}</td></tr>`);
+  if (lead.bairro) detalhesAdicionais.push(`<tr><td style="padding: 12px; color: #6b7280; font-size: 14px; font-weight: 500; border-bottom: 1px solid #e5e7eb;">Bairro / Região</td><td style="padding: 12px; color: #1f2937; font-size: 14px; border-bottom: 1px solid #e5e7eb;">${lead.bairro}</td></tr>`);
+  if (lead.tipo_imovel) detalhesAdicionais.push(`<tr style="background-color: #f9fafb;"><td style="padding: 12px; color: #6b7280; font-size: 14px; font-weight: 500; border-bottom: 1px solid #e5e7eb;">Tipo de Imóvel</td><td style="padding: 12px; color: #1f2937; font-size: 14px; border-bottom: 1px solid #e5e7eb;">${lead.tipo_imovel}</td></tr>`);
+  if (lead.budget) detalhesAdicionais.push(`<tr><td style="padding: 12px; color: #6b7280; font-size: 14px; font-weight: 500; border-bottom: 1px solid #e5e7eb;">Orçamento</td><td style="padding: 12px; color: #1f2937; font-size: 14px; border-bottom: 1px solid #e5e7eb;">${formatCurrency(lead.budget)}</td></tr>`);
+
+  const origemTexto = imovel 
+    ? `Página do imóvel: ${imovel.titulo}`
+    : 'Página pública do seu perfil';
+
   return `
     <!DOCTYPE html>
     <html lang="pt-BR">
@@ -42,32 +53,53 @@ function createEmailHTML(lead: any, corretor: any, imovel: any | null): string {
                 </td>
               </tr>
 
+              <!-- Saudação -->
+              <tr>
+                <td style="padding: 30px 40px 0 40px;">
+                  <p style="margin: 0; color: #1f2937; font-size: 16px; line-height: 1.6;">
+                    Olá${corretor?.full_name ? `, <strong>${corretor.full_name.split(' ')[0]}</strong>` : ''}! Você recebeu um novo lead pelo ImobiZap.
+                  </p>
+                </td>
+              </tr>
+
               <!-- Content -->
               <tr>
-                <td style="padding: 40px;">
+                <td style="padding: 30px 40px 40px 40px;">
                   
-                  <!-- Lead Info -->
+                  <!-- Lead Info - Resumo Rápido -->
                   <div style="margin-bottom: 30px;">
                     <h2 style="margin: 0 0 20px 0; color: #1f2937; font-size: 18px; font-weight: 600;">
-                      Informações do Cliente
+                      Resumo do Lead
                     </h2>
                     <table width="100%" cellpadding="8" cellspacing="0" style="border: 1px solid #e5e7eb; border-radius: 6px;">
                       <tr style="background-color: #f9fafb;">
                         <td style="padding: 12px; color: #6b7280; font-size: 14px; font-weight: 500; border-bottom: 1px solid #e5e7eb;">Nome</td>
-                        <td style="padding: 12px; color: #1f2937; font-size: 14px; border-bottom: 1px solid #e5e7eb;">${lead.nome}</td>
+                        <td style="padding: 12px; color: #1f2937; font-size: 14px; font-weight: 600; border-bottom: 1px solid #e5e7eb;">${lead.nome}</td>
                       </tr>
                       <tr>
-                        <td style="padding: 12px; color: #6b7280; font-size: 14px; font-weight: 500; border-bottom: 1px solid #e5e7eb;">Telefone</td>
+                        <td style="padding: 12px; color: #6b7280; font-size: 14px; font-weight: 500; border-bottom: 1px solid #e5e7eb;">WhatsApp</td>
                         <td style="padding: 12px; color: #1f2937; font-size: 14px; border-bottom: 1px solid #e5e7eb;">
-                          <a href="tel:${lead.telefone}" style="color: #16a34a; text-decoration: none;">${lead.telefone}</a>
+                          <a href="https://wa.me/${lead.telefone.replace(/\D/g, '')}" style="color: #16a34a; text-decoration: none; font-weight: 500;">${lead.telefone}</a>
                         </td>
                       </tr>
                       <tr style="background-color: #f9fafb;">
                         <td style="padding: 12px; color: #6b7280; font-size: 14px; font-weight: 500;">Origem</td>
-                        <td style="padding: 12px; color: #1f2937; font-size: 14px;">${lead.origem}</td>
+                        <td style="padding: 12px; color: #1f2937; font-size: 14px;">${origemTexto}</td>
                       </tr>
                     </table>
                   </div>
+
+                  ${detalhesAdicionais.length > 0 ? `
+                  <!-- Detalhes Adicionais -->
+                  <div style="margin-bottom: 30px;">
+                    <h2 style="margin: 0 0 20px 0; color: #1f2937; font-size: 18px; font-weight: 600;">
+                      Detalhes Adicionais
+                    </h2>
+                    <table width="100%" cellpadding="8" cellspacing="0" style="border: 1px solid #e5e7eb; border-radius: 6px;">
+                      ${detalhesAdicionais.join('')}
+                    </table>
+                  </div>
+                  ` : ''}
 
                   ${imovel ? `
                   <!-- Property Info -->
@@ -87,7 +119,7 @@ function createEmailHTML(lead: any, corretor: any, imovel: any | null): string {
                           📍 ${[imovel.bairro, imovel.cidade].filter(Boolean).join(' - ')}
                         </p>
                       ` : ''}
-                      <div style="display: flex; gap: 16px; margin-top: 12px;">
+                      <div style="display: flex; gap: 16px; margin-top: 12px; flex-wrap: wrap;">
                         ${imovel.metragem ? `<span style="color: #6b7280; font-size: 14px;">📐 ${imovel.metragem}m²</span>` : ''}
                         ${imovel.quartos ? `<span style="color: #6b7280; font-size: 14px;">🛏️ ${imovel.quartos} quartos</span>` : ''}
                         ${imovel.banheiros ? `<span style="color: #6b7280; font-size: 14px;">🚿 ${imovel.banheiros} banheiros</span>` : ''}
@@ -105,10 +137,10 @@ function createEmailHTML(lead: any, corretor: any, imovel: any | null): string {
                   ` : ''}
 
                   ${lead.observacoes ? `
-                  <!-- Additional Notes -->
+                  <!-- Observações -->
                   <div style="margin-bottom: 30px;">
                     <h2 style="margin: 0 0 12px 0; color: #1f2937; font-size: 18px; font-weight: 600;">
-                      Observações
+                      Observações do Cliente
                     </h2>
                     <p style="margin: 0; color: #6b7280; font-size: 14px; line-height: 1.6; padding: 16px; background-color: #f9fafb; border-left: 4px solid #16a34a; border-radius: 4px;">
                       ${lead.observacoes}
@@ -117,26 +149,27 @@ function createEmailHTML(lead: any, corretor: any, imovel: any | null): string {
                   ` : ''}
 
                   <!-- CTA -->
-                  <div style="text-align: center; padding: 20px; background-color: #f0fdf4; border-radius: 6px;">
-                    <p style="margin: 0 0 12px 0; color: #15803d; font-size: 14px; font-weight: 500;">
-                      Entre em contato o quanto antes!
+                  <div style="text-align: center; padding: 24px; background-color: #f0fdf4; border-radius: 6px;">
+                    <p style="margin: 0 0 16px 0; color: #15803d; font-size: 15px; font-weight: 500;">
+                      ⚡ Responda rápido! Leads contactados em até 5 minutos têm muito mais chance de fechar negócio.
                     </p>
-                    <a href="https://wa.me/${lead.telefone.replace(/\D/g, '')}" style="display: inline-block; background-color: #16a34a; color: #ffffff; padding: 12px 32px; border-radius: 6px; text-decoration: none; font-weight: 600; font-size: 14px;">
-                      Enviar WhatsApp
+                    <a href="https://wa.me/${lead.telefone.replace(/\D/g, '')}" style="display: inline-block; background-color: #25D366; color: #ffffff; padding: 14px 36px; border-radius: 6px; text-decoration: none; font-weight: 600; font-size: 15px;">
+                      💬 Enviar WhatsApp Agora
                     </a>
                   </div>
 
                 </td>
               </tr>
 
-              <!-- Footer -->
+              <!-- Footer Premium -->
               <tr>
                 <td style="background-color: #f9fafb; padding: 30px 40px; text-align: center; border-top: 1px solid #e5e7eb;">
-                  <p style="margin: 0 0 8px 0; color: #1f2937; font-size: 16px; font-weight: 600;">
+                  <p style="margin: 0 0 12px 0; color: #1f2937; font-size: 16px; font-weight: 600;">
                     ImobiZap
                   </p>
-                  <p style="margin: 0; color: #6b7280; font-size: 13px;">
-                    Novos clientes chegando até você automaticamente.
+                  <p style="margin: 0; color: #6b7280; font-size: 13px; line-height: 1.6;">
+                    Este lead foi gerado automaticamente pelo ImobiZap – Plano Autônomo.<br/>
+                    Em breve você terá ainda mais recursos de automação e IA para acelerar suas vendas.
                   </p>
                 </td>
               </tr>
@@ -236,20 +269,20 @@ serve(async (req) => {
       if (!resendApiKey) {
         console.error('RESEND_API_KEY not configured - skipping email notification');
       } else {
-        // Fetch corretor details
+        // Fetch corretor details from profiles
         const { data: corretorData, error: corretorError } = await supabase
           .from('profiles')
-          .select('email, full_name, email_profissional')
+          .select('email, full_name')
           .eq('id', corretor_id)
           .single();
 
         if (corretorError) {
           console.error('Error fetching corretor:', corretorError);
         } else {
-          // Fetch corretor slug from links
+          // Fetch corretor slug and email_profissional from links
           const { data: linkData } = await supabase
             .from('links')
-            .select('slug')
+            .select('slug, email_profissional')
             .eq('user_id', corretor_id)
             .eq('is_primary', true)
             .single();
@@ -257,6 +290,7 @@ serve(async (req) => {
           const corretor = {
             ...corretorData,
             slug: linkData?.slug || null,
+            email_profissional: linkData?.email_profissional || null,
           };
 
           // Fetch imovel details if provided
@@ -271,7 +305,7 @@ serve(async (req) => {
             imovel = imovelData;
           }
 
-          // Determine email recipient
+          // Determine email recipient: prefer email_profissional from link, fallback to profile email
           const recipientEmail = corretor.email_profissional || corretor.email;
 
           if (recipientEmail) {
@@ -287,7 +321,10 @@ serve(async (req) => {
               {
                 nome,
                 telefone,
-                origem: 'Página pública - Quero ser contactado',
+                cidade: cidade || null,
+                bairro: bairro || null,
+                tipo_imovel: tipo_imovel || null,
+                budget: budgetNumeric || null,
                 observacoes,
               },
               corretor,
