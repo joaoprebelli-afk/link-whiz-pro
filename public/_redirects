@@ -1,2 +1,5 @@
 # Proxy share-property requests to edge function (200 = rewrite, not redirect)
 /share/property/*  https://oymyrhrmimaeqjzowbcy.supabase.co/functions/v1/share-property/:splat  200
+
+# SPA fallback - all other routes go to index.html (must come AFTER specific rules)
+/*  /index.html  200
