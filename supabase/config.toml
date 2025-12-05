@@ -8,3 +8,6 @@ verify_jwt = false
 
 [functions.send_push_notification]
 verify_jwt = false
+
+[functions.share-property]
+verify_jwt = false
