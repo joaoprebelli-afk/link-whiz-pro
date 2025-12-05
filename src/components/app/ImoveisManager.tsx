@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Plus, Loader2, Pencil, Trash2, Home, X, Upload, Eye, EyeOff, Star } from "lucide-react";
+import { Plus, Loader2, Pencil, Trash2, Home, X, Upload, Eye, EyeOff, Star, ExternalLink, Copy, MessageCircle } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
@@ -42,6 +42,7 @@ interface Imovel {
   condicao_geral?: string | null;
   caracteristicas_extras?: string[] | null;
   entrega_prevista?: string | null;
+  slug?: string | null;
 }
 
 interface ImoveisManagerProps {
@@ -109,6 +110,7 @@ export const ImoveisManager = ({ userId, userPlan = 'gratuito' }: ImoveisManager
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingImovel, setEditingImovel] = useState<Imovel | null>(null);
   const [uploadingPhotos, setUploadingPhotos] = useState(false);
+  const [profileSlug, setProfileSlug] = useState<string | null>(null);
   const [previewUrls, setPreviewUrls] = useState<string[]>([]);
   const [formData, setFormData] = useState({
     titulo: "",
@@ -136,13 +138,30 @@ export const ImoveisManager = ({ userId, userPlan = 'gratuito' }: ImoveisManager
 
   useEffect(() => {
     fetchImoveis();
+    fetchProfileSlug();
   }, [userId]);
+
+  const fetchProfileSlug = async () => {
+    try {
+      const { data, error } = await supabase
+        .from('links')
+        .select('slug')
+        .eq('user_id', userId)
+        .eq('type', 'primary')
+        .single();
+
+      if (error) throw error;
+      setProfileSlug(data?.slug || null);
+    } catch (error) {
+      console.error('Error fetching profile slug:', error);
+    }
+  };
 
   const fetchImoveis = async () => {
     try {
       const { data, error } = await supabase
         .from('imoveis')
-        .select('*')
+        .select('*, slug')
         .eq('corretor_id', userId)
         .order('is_featured', { ascending: false })
         .order('created_at', { ascending: false });
@@ -987,7 +1006,7 @@ const handlePhotoUpload = async (files: FileList) => {
                     <TableHead className="min-w-[120px]">Preço</TableHead>
                     <TableHead className="min-w-[100px]">Status</TableHead>
                     <TableHead className="w-[100px]">Destaque</TableHead>
-                    <TableHead className="w-[120px] text-right">Ações</TableHead>
+                    <TableHead className="w-[200px] text-right">Ações</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -1058,23 +1077,111 @@ const handlePhotoUpload = async (files: FileList) => {
                         </TooltipProvider>
                       </TableCell>
                       <TableCell className="text-right">
-                        <div className="flex gap-1 justify-end">
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            onClick={() => handleEdit(imovel)}
-                            className="h-8 w-8"
-                          >
-                            <Pencil className="w-4 h-4" />
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            onClick={() => handleDelete(imovel.id)}
-                            className="h-8 w-8 text-destructive hover:text-destructive"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </Button>
+                        <div className="flex gap-1 justify-end flex-wrap">
+                          {/* Ver página pública */}
+                          {profileSlug && imovel.slug && (
+                            <TooltipProvider>
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    onClick={() => window.open(`https://imobizap.app/${profileSlug}/${imovel.slug}`, '_blank')}
+                                    className="h-8 w-8 text-blue-600 hover:text-blue-700"
+                                  >
+                                    <ExternalLink className="w-4 h-4" />
+                                  </Button>
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                  <p className="text-xs">Ver página pública do imóvel</p>
+                                </TooltipContent>
+                              </Tooltip>
+                            </TooltipProvider>
+                          )}
+                          {/* Copiar link do imóvel */}
+                          {profileSlug && imovel.slug && (
+                            <TooltipProvider>
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    onClick={() => {
+                                      const publicUrl = `https://imobizap.app/${profileSlug}/${imovel.slug}`;
+                                      navigator.clipboard.writeText(publicUrl);
+                                      toast.success("Link do imóvel copiado!");
+                                    }}
+                                    className="h-8 w-8 text-green-600 hover:text-green-700"
+                                  >
+                                    <Copy className="w-4 h-4" />
+                                  </Button>
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                  <p className="text-xs">Copiar link público do imóvel</p>
+                                </TooltipContent>
+                              </Tooltip>
+                            </TooltipProvider>
+                          )}
+                          {/* Compartilhar no WhatsApp */}
+                          {profileSlug && imovel.slug && (
+                            <TooltipProvider>
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    onClick={() => {
+                                      const publicUrl = `https://imobizap.app/${profileSlug}/${imovel.slug}`;
+                                      const shareUrl = `https://wa.me/?text=${encodeURIComponent(publicUrl)}`;
+                                      window.open(shareUrl, '_blank');
+                                    }}
+                                    className="h-8 w-8 text-[#25D366] hover:text-[#128C7E]"
+                                  >
+                                    <MessageCircle className="w-4 h-4" />
+                                  </Button>
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                  <p className="text-xs">Compartilhar imóvel no WhatsApp</p>
+                                </TooltipContent>
+                              </Tooltip>
+                            </TooltipProvider>
+                          )}
+                          {/* Editar */}
+                          <TooltipProvider>
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  onClick={() => handleEdit(imovel)}
+                                  className="h-8 w-8"
+                                >
+                                  <Pencil className="w-4 h-4" />
+                                </Button>
+                              </TooltipTrigger>
+                              <TooltipContent>
+                                <p className="text-xs">Editar imóvel</p>
+                              </TooltipContent>
+                            </Tooltip>
+                          </TooltipProvider>
+                          {/* Deletar */}
+                          <TooltipProvider>
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  onClick={() => handleDelete(imovel.id)}
+                                  className="h-8 w-8 text-destructive hover:text-destructive"
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                </Button>
+                              </TooltipTrigger>
+                              <TooltipContent>
+                                <p className="text-xs">Excluir imóvel</p>
+                              </TooltipContent>
+                            </Tooltip>
+                          </TooltipProvider>
                         </div>
                       </TableCell>
                     </TableRow>
