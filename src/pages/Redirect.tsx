@@ -278,12 +278,21 @@ const Redirect = () => {
   return (
     <>
       <Helmet>
-        <title>{profile?.full_name ? `${profile.full_name} - Corretor(a) de Imóveis` : 'Corretor(a) de Imóveis'}</title>
-        <meta name="description" content={profile?.headline || profile?.bio_text?.substring(0, 160) || `Perfil de ${profile?.full_name || 'corretor'} de imóveis em ${profile?.cidade || ''}`} />
-        <meta property="og:title" content={`${profile?.full_name || 'Corretor(a)'} - ImobiZap`} />
-        <meta property="og:description" content={profile?.headline || profile?.bio_text?.substring(0, 160)} />
-        {profile?.banner_photo && <meta property="og:image" content={profile.banner_photo} />}
+        <title>{profile?.full_name ? `${profile.full_name} | Corretor de Imóveis` : 'Corretor de Imóveis | ImobiZap'}</title>
+        <meta name="description" content={profile?.bio_text?.substring(0, 160) || `Fale com ${profile?.full_name || 'corretor'} e encontre o imóvel ideal pelo WhatsApp.`} />
+        {/* Open Graph / Facebook */}
         <meta property="og:type" content="profile" />
+        <meta property="og:url" content={`https://imobizap.app/${currentSlug}`} />
+        <meta property="og:title" content={`${profile?.full_name || 'Corretor'} | Corretor de Imóveis`} />
+        <meta property="og:description" content={profile?.bio_text?.substring(0, 160) || `Fale com ${profile?.full_name || 'corretor'} e encontre o imóvel ideal pelo WhatsApp.`} />
+        <meta property="og:image" content={profilePhoto || 'https://imobizap.app/og-default-profile.png'} />
+        <meta property="og:site_name" content="ImobiZap" />
+        {/* Twitter */}
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:url" content={`https://imobizap.app/${currentSlug}`} />
+        <meta name="twitter:title" content={`${profile?.full_name || 'Corretor'} | Corretor de Imóveis`} />
+        <meta name="twitter:description" content={profile?.bio_text?.substring(0, 160) || `Fale com ${profile?.full_name || 'corretor'} e encontre o imóvel ideal pelo WhatsApp.`} />
+        <meta name="twitter:image" content={profilePhoto || 'https://imobizap.app/og-default-profile.png'} />
       </Helmet>
 
       <motion.div 
