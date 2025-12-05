@@ -272,24 +272,49 @@ const ImovelPublico = () => {
   // OG Image: foto de capa do imóvel, ou fallback
   const ogImage = imovel.foto_capa || (fotos.length > 0 ? fotos[0] : 'https://imobizap.app/og-default-property.png');
   
-  // OG Title: "<título do imóvel> – R$ <preço formatado>"
-  const ogTitle = `${imovel.titulo} – ${formatPrice(imovel.preco)}`;
+  // Formatar preço em BRL
+  const formattedPrice = imovel.preco 
+    ? imovel.preco.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 })
+    : '';
   
-  // OG Description: "X banheiro(s) • X vaga(s) • Xm² – bairro, cidade"
-  const descriptionParts: string[] = [];
+  // Texto do tipo baseado em quartos
+  let tipoTexto = '';
+  if (imovel.tipo) {
+    if (imovel.quartos === 0 || imovel.quartos === 1) {
+      tipoTexto = 'Studio';
+    } else if (imovel.quartos && imovel.quartos >= 2) {
+      tipoTexto = `Apartamento de ${imovel.quartos} quartos`;
+    } else {
+      tipoTexto = imovel.tipo;
+    }
+  }
+  
+  // OG Title: "${titulo}! ${tipoTexto} a ${preço}, venha conferir!"
+  let ogTitle = imovel.titulo;
+  if (tipoTexto && formattedPrice) {
+    ogTitle = `${imovel.titulo}! ${tipoTexto} a ${formattedPrice}, venha conferir!`;
+  } else if (formattedPrice) {
+    ogTitle = `${imovel.titulo} – ${formattedPrice}`;
+  }
+  
+  // OG Description: "${tipo} em ${local} • X banheiros • Y vagas • Zm²"
+  const locationText = [imovel.bairro, imovel.cidade].filter(Boolean).join(', ');
+  const detalhes: string[] = [];
   if (imovel.banheiros) {
-    descriptionParts.push(`${imovel.banheiros} ${imovel.banheiros === 1 ? 'banheiro' : 'banheiros'}`);
+    detalhes.push(`${imovel.banheiros} ${imovel.banheiros === 1 ? 'banheiro' : 'banheiros'}`);
   }
   if (imovel.vagas) {
-    descriptionParts.push(`${imovel.vagas} ${imovel.vagas === 1 ? 'vaga' : 'vagas'}`);
+    detalhes.push(`${imovel.vagas} ${imovel.vagas === 1 ? 'vaga' : 'vagas'}`);
   }
   if (imovel.metragem) {
-    descriptionParts.push(`${imovel.metragem}m²`);
+    detalhes.push(`${imovel.metragem}m²`);
   }
-  const locationParts = [imovel.bairro, imovel.cidade].filter(Boolean).join(', ');
-  const ogDescription = descriptionParts.length > 0 
-    ? `${descriptionParts.join(' • ')}${locationParts ? ` – ${locationParts}` : ''}`
-    : locationParts || imovel.tipo || 'Imóvel disponível';
+  
+  const ogDescriptionParts = [
+    tipoTexto && locationText ? `${tipoTexto} em ${locationText}` : (tipoTexto || locationText),
+    detalhes.join(' • ')
+  ].filter(Boolean);
+  const ogDescription = ogDescriptionParts.join(' • ') || 'Imóvel disponível';
   
   const ogUrl = `https://imobizap.app/${corretorSlug}/${imovelSlug}`;
   
