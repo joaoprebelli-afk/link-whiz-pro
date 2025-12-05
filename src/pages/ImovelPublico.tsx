@@ -268,9 +268,31 @@ const ImovelPublico = () => {
   }
 
   const fotos = [imovel.foto_capa, ...(imovel.fotos || [])].filter(Boolean);
-  const ogImage = fotos.length > 0 ? fotos[0] : 'https://imobizap.app/og-default-property.png';
-  const ogDescription = imovel.descricao?.substring(0, 160) || 
-    `${imovel.tipo}${imovel.quartos ? ` com ${imovel.quartos} quartos` : ''}${imovel.metragem ? `, ${imovel.metragem}m²` : ''} em ${imovel.cidade || 'localização privilegiada'}. ${formatPrice(imovel.preco)}`;
+  
+  // OG Image: foto de capa do imóvel, ou fallback
+  const ogImage = imovel.foto_capa || (fotos.length > 0 ? fotos[0] : 'https://imobizap.app/og-default-property.png');
+  
+  // OG Title: "<título do imóvel> – R$ <preço formatado>"
+  const ogTitle = `${imovel.titulo} – ${formatPrice(imovel.preco)}`;
+  
+  // OG Description: "X banheiro(s) • X vaga(s) • Xm² – bairro, cidade"
+  const descriptionParts: string[] = [];
+  if (imovel.banheiros) {
+    descriptionParts.push(`${imovel.banheiros} ${imovel.banheiros === 1 ? 'banheiro' : 'banheiros'}`);
+  }
+  if (imovel.vagas) {
+    descriptionParts.push(`${imovel.vagas} ${imovel.vagas === 1 ? 'vaga' : 'vagas'}`);
+  }
+  if (imovel.metragem) {
+    descriptionParts.push(`${imovel.metragem}m²`);
+  }
+  const locationParts = [imovel.bairro, imovel.cidade].filter(Boolean).join(', ');
+  const ogDescription = descriptionParts.length > 0 
+    ? `${descriptionParts.join(' • ')}${locationParts ? ` – ${locationParts}` : ''}`
+    : locationParts || imovel.tipo || 'Imóvel disponível';
+  
+  const ogUrl = `https://imobizap.app/${corretorSlug}/${imovelSlug}`;
+  
   const statusLabels: Record<string, string> = {
     disponivel: 'Disponível',
     vendido: 'Vendido',
@@ -281,19 +303,19 @@ const ImovelPublico = () => {
   return (
     <>
       <Helmet>
-        <title>{`${imovel.titulo} em ${imovel.cidade || imovel.bairro || 'Brasil'} | ${corretor.full_name || 'ImobiZap'}`}</title>
+        <title>{ogTitle}</title>
         <meta name="description" content={ogDescription} />
         {/* Open Graph / Facebook */}
         <meta property="og:type" content="website" />
-        <meta property="og:url" content={`https://imobizap.app/${corretorSlug}/${imovelSlug}`} />
-        <meta property="og:title" content={`${imovel.titulo} em ${imovel.cidade || imovel.bairro || 'Brasil'} | ${corretor.full_name || 'ImobiZap'}`} />
+        <meta property="og:url" content={ogUrl} />
+        <meta property="og:title" content={ogTitle} />
         <meta property="og:description" content={ogDescription} />
         <meta property="og:image" content={ogImage} />
         <meta property="og:site_name" content="ImobiZap" />
         {/* Twitter */}
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:url" content={`https://imobizap.app/${corretorSlug}/${imovelSlug}`} />
-        <meta name="twitter:title" content={`${imovel.titulo} em ${imovel.cidade || imovel.bairro || 'Brasil'} | ${corretor.full_name || 'ImobiZap'}`} />
+        <meta name="twitter:url" content={ogUrl} />
+        <meta name="twitter:title" content={ogTitle} />
         <meta name="twitter:description" content={ogDescription} />
         <meta name="twitter:image" content={ogImage} />
       </Helmet>
