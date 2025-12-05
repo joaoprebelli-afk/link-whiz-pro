@@ -1099,7 +1099,7 @@ const handlePhotoUpload = async (files: FileList) => {
                             </TooltipProvider>
                           )}
                           {/* Copiar link do imóvel */}
-                          {profileSlug && imovel.slug && (
+                          {imovel.slug && (
                             <TooltipProvider>
                               <Tooltip>
                                 <TooltipTrigger asChild>
@@ -1107,8 +1107,8 @@ const handlePhotoUpload = async (files: FileList) => {
                                     variant="ghost"
                                     size="icon"
                                     onClick={() => {
-                                      const publicUrl = `https://imobizap.app/${profileSlug}/${imovel.slug}`;
-                                      navigator.clipboard.writeText(publicUrl);
+                                      const shareUrl = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/share-property/${imovel.slug}`;
+                                      navigator.clipboard.writeText(shareUrl);
                                       toast.success("Link do imóvel copiado!");
                                     }}
                                     className="h-8 w-8 text-green-600 hover:text-green-700"
@@ -1123,7 +1123,7 @@ const handlePhotoUpload = async (files: FileList) => {
                             </TooltipProvider>
                           )}
                           {/* Compartilhar no WhatsApp */}
-                          {profileSlug && imovel.slug && (
+                          {imovel.slug && (
                             <TooltipProvider>
                               <Tooltip>
                                 <TooltipTrigger asChild>
@@ -1131,9 +1131,9 @@ const handlePhotoUpload = async (files: FileList) => {
                                     variant="ghost"
                                     size="icon"
                                     onClick={() => {
-                                      const publicUrl = `https://imobizap.app/${profileSlug}/${imovel.slug}`;
-                                      const shareUrl = `https://wa.me/?text=${encodeURIComponent(publicUrl)}`;
-                                      window.open(shareUrl, '_blank');
+                                      const shareUrl = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/share-property/${imovel.slug}`;
+                                      const waUrl = `https://wa.me/?text=${encodeURIComponent(shareUrl)}`;
+                                      window.open(waUrl, '_blank');
                                     }}
                                     className="h-8 w-8 text-[#25D366] hover:text-[#128C7E]"
                                   >
