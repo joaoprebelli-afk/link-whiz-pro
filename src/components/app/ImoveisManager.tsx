@@ -1106,8 +1106,8 @@ const handlePhotoUpload = async (files: FileList) => {
                                   <Button
                                     variant="ghost"
                                     size="icon"
-                                    onClick={() => {
-                                      const shareUrl = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/share-property/${imovel.slug}`;
+                          onClick={() => {
+                                      const shareUrl = `https://imobizap.app/share/property/${imovel.slug}`;
                                       navigator.clipboard.writeText(shareUrl);
                                       toast.success("Link do imóvel copiado!");
                                     }}
@@ -1131,7 +1131,7 @@ const handlePhotoUpload = async (files: FileList) => {
                                     variant="ghost"
                                     size="icon"
                                     onClick={() => {
-                                      const shareUrl = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/share-property/${imovel.slug}`;
+                                      const shareUrl = `https://imobizap.app/share/property/${imovel.slug}`;
                                       const waUrl = `https://wa.me/?text=${encodeURIComponent(shareUrl)}`;
                                       window.open(waUrl, '_blank');
                                     }}
