@@ -11,3 +11,6 @@ verify_jwt = false
 
 [functions.share-property]
 verify_jwt = false
+
+[functions.share-profile]
+verify_jwt = false
