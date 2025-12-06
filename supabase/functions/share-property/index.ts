@@ -72,10 +72,13 @@ serve(async (req) => {
     console.log('Generated share page for:', propertySlug, 'redirecting to:', ogData.redirectUrl);
 
     return new Response(html, {
-      headers: {
-        ...corsHeaders,
+      status: 200,
+      headers: new Headers({
         'Content-Type': 'text/html; charset=utf-8',
-      },
+        'Cache-Control': 'public, max-age=300',
+        'Access-Control-Allow-Origin': '*',
+        'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+      }),
     });
 
   } catch (error) {
