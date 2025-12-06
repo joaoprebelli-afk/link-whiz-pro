@@ -17,7 +17,11 @@ serve(async (req) => {
     const pathParts = url.pathname.split('/');
     const propertySlug = pathParts[pathParts.length - 1];
 
-    console.log('Share property request for slug:', propertySlug);
+    // Detect social media crawlers via User-Agent
+    const userAgent = req.headers.get('user-agent') || '';
+    const isSocialCrawler = /WhatsApp|facebookexternalhit|Facebot|Twitterbot|LinkedInBot|Discordbot|Slackbot|TelegramBot|Pinterest|Googlebot/i.test(userAgent);
+
+    console.log('Share property request for slug:', propertySlug, '| User-Agent:', userAgent.substring(0, 100), '| Is crawler:', isSocialCrawler);
 
     if (!propertySlug) {
       return new Response('Property slug is required', { status: 400 });
@@ -42,7 +46,14 @@ serve(async (req) => {
 
     if (!imovel) {
       console.log('Property not found:', propertySlug);
-      return generateNotFoundHtml();
+      // For crawlers, return not found HTML; for humans, redirect to home
+      if (isSocialCrawler) {
+        return generateNotFoundHtml();
+      }
+      return new Response(null, {
+        status: 302,
+        headers: { 'Location': 'https://imobizap.app' },
+      });
     }
 
     // Fetch corretor's profile slug
@@ -62,14 +73,32 @@ serve(async (req) => {
     
     if (!profileSlug) {
       console.log('Corretor profile slug not found for corretor_id:', imovel.corretor_id);
-      return generateNotFoundHtml();
+      if (isSocialCrawler) {
+        return generateNotFoundHtml();
+      }
+      return new Response(null, {
+        status: 302,
+        headers: { 'Location': 'https://imobizap.app' },
+      });
     }
 
-    // Generate OG metadata
+    // Build the public SPA URL
+    const publicUrl = `https://imobizap.app/${profileSlug}/${propertySlug}`;
+
+    // For human users (normal browsers), immediately redirect to SPA
+    if (!isSocialCrawler) {
+      console.log('Human user detected, redirecting to:', publicUrl);
+      return new Response(null, {
+        status: 302,
+        headers: { 'Location': publicUrl },
+      });
+    }
+
+    // For social media crawlers, return HTML with OG tags
     const ogData = generateOgData(imovel, profileSlug, propertySlug);
     const html = generateHtml(ogData);
 
-    console.log('Generated share page for:', propertySlug, 'redirecting to:', ogData.redirectUrl);
+    console.log('Crawler detected, returning OG HTML for:', propertySlug);
 
     return new Response(html, {
       status: 200,
