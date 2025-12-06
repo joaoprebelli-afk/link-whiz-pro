@@ -241,19 +241,19 @@ const AppPage = () => {
   };
 
   const handleCopyLink = () => {
-    const publicUrl = `https://imobizap.app/${primaryLink?.slug || ''}`;
-    navigator.clipboard.writeText(publicUrl);
+    const shareUrl = `https://oymyrhmrimaeqizowbcy.supabase.co/functions/v1/share-profile/${primaryLink?.slug || ''}`;
+    navigator.clipboard.writeText(shareUrl);
     toast.success("Link copiado para a área de transferência!");
   };
 
   const handleShareLink = async () => {
-    const publicUrl = `https://imobizap.app/${primaryLink?.slug || ''}`;
+    const shareUrl = `https://oymyrhmrimaeqizowbcy.supabase.co/functions/v1/share-profile/${primaryLink?.slug || ''}`;
     if (navigator.share) {
       try {
         await navigator.share({
           title: `Perfil de ${profile?.full_name || 'ImobiZap'}`,
           text: 'Confira meu perfil profissional no ImobiZap',
-          url: publicUrl
+          url: shareUrl
         });
       } catch (err) {
         console.log('Share cancelled');
