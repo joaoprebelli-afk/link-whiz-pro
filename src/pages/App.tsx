@@ -163,7 +163,7 @@ const AppPage = () => {
       const { data: linkData } = await supabase
         .from('links')
         .select('*')
-        .eq('user_id', session.user.id)
+        .eq('corretor_id', session.user.id)
         .eq('is_primary', true)
         .maybeSingle();
 
@@ -177,7 +177,7 @@ const AppPage = () => {
         const { data: retryLinkData } = await supabase
           .from('links')
           .select('*')
-          .eq('user_id', session.user.id)
+          .eq('corretor_id', session.user.id)
           .eq('is_primary', true)
           .maybeSingle();
         

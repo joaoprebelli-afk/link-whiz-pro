@@ -31,10 +31,10 @@ serve(async (req) => {
     const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
-    // Find the link by slug to get user_id
+    // Find the link by slug to get corretor_id
     const { data: link, error: linkError } = await supabase
       .from('links')
-      .select('user_id, slug')
+      .select('corretor_id, slug')
       .eq('slug', profileSlug)
       .in('type', ['primary', 'vanity'])
       .maybeSingle();
@@ -60,7 +60,7 @@ serve(async (req) => {
     const { data: profile, error: profileError } = await supabase
       .from('profiles')
       .select('id, full_name, cidade, avatar_url, profile_photo')
-      .eq('id', link.user_id)
+      .eq('id', link.corretor_id)
       .maybeSingle();
 
     if (profileError) {
@@ -69,7 +69,7 @@ serve(async (req) => {
     }
 
     if (!profile) {
-      console.log('Profile not found for user_id:', link.user_id);
+      console.log('Profile not found for corretor_id:', link.corretor_id);
       if (isSocialCrawler) {
         return generateNotFoundHtml();
       }

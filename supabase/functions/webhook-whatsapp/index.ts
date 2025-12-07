@@ -123,7 +123,7 @@ Deno.serve(async (req) => {
     // Find corretor_id by matching phone number in links table
     const { data: linkData, error: linkError } = await supabase
       .from('links')
-      .select('user_id')
+      .select('corretor_id')
       .eq('phone_number', normalizedPhone)
       .maybeSingle();
 
@@ -152,7 +152,7 @@ Deno.serve(async (req) => {
       );
     }
 
-    const corretorId = linkData.user_id;
+    const corretorId = linkData.corretor_id;
     console.log('[webhook-whatsapp] Found corretor_id:', corretorId);
 
     // Validar se a mensagem é profissional

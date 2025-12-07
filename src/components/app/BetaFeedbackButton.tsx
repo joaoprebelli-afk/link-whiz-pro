@@ -43,7 +43,7 @@ export default function BetaFeedbackButton({
 
     try {
       const { error } = await supabase.from("feedbacks").insert({
-        user_id: userId,
+        corretor_id: userId,
         nome: userName,
         email: userEmail,
         plano: userPlan,

@@ -7,7 +7,7 @@ const corsHeaders = {
 };
 
 interface PushPayload {
-  user_id: string;
+  corretor_id: string;
   title: string;
   body: string;
   url?: string;
@@ -25,15 +25,15 @@ serve(async (req) => {
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
     );
 
-    const { user_id, title, body, url }: PushPayload = await req.json();
+    const { corretor_id, title, body, url }: PushPayload = await req.json();
 
-    console.log("Enviando push notification para:", user_id);
+    console.log("Enviando push notification para:", corretor_id);
 
     // Buscar tokens do usuário
     const { data: tokens, error: tokensError } = await supabase
       .from("push_tokens")
       .select("token")
-      .eq("user_id", user_id);
+      .eq("corretor_id", corretor_id);
 
     if (tokensError) {
       console.error("Erro ao buscar tokens:", tokensError);

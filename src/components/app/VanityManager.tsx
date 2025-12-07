@@ -44,7 +44,7 @@ export const VanityManager = ({ userId, userPlan, primarySlug, aliases }: Vanity
     const { data, error } = await supabase
       .from('links')
       .select('id, slug, target_path')
-      .eq('user_id', userId)
+      .eq('corretor_id', userId)
       .eq('type', 'vanity')
       .order('created_at', { ascending: true });
 
@@ -89,7 +89,7 @@ export const VanityManager = ({ userId, userPlan, primarySlug, aliases }: Vanity
       const { data, error } = await supabase
         .from('links')
         .insert({
-          user_id: userId,
+          corretor_id: userId,
           type: 'vanity',
           slug: normalizedSlug,
           target_path: targetPath,
