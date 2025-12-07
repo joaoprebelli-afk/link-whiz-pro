@@ -42,7 +42,7 @@ export const AliasManager = ({ userId, userPlan, primarySlug, onAliasesChange }:
     const { data, error } = await supabase
       .from('links')
       .select('id, alias, slug')
-      .eq('user_id', userId)
+      .eq('corretor_id', userId)
       .eq('type', 'alias')
       .order('created_at', { ascending: true });
 
@@ -81,7 +81,7 @@ export const AliasManager = ({ userId, userPlan, primarySlug, onAliasesChange }:
       const { data, error } = await supabase
         .from('links')
         .insert({
-          user_id: userId,
+          corretor_id: userId,
           type: 'alias',
           slug: primarySlug,
           alias: normalizedAlias,

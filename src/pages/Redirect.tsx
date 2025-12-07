@@ -163,7 +163,7 @@ const Redirect = () => {
           const { data: reviewsData } = await supabase
             .from('feedbacks')
             .select('id, reviewer_name, reviewer_photo, rating, comment, created_at')
-            .eq('user_id', userId)
+            .eq('corretor_id', userId)
             .eq('approved', true)
             .order('created_at', { ascending: false })
             .limit(10);

@@ -60,7 +60,7 @@ serve(async (req) => {
     const { data: link, error: linkError } = await supabase
       .from('links')
       .select('slug')
-      .eq('user_id', imovel.corretor_id)
+      .eq('corretor_id', imovel.corretor_id)
       .eq('type', 'primary')
       .maybeSingle();
 

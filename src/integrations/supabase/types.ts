@@ -95,6 +95,7 @@ export type Database = {
           auto_generated: boolean | null
           budget: number | null
           clicks: number
+          corretor_id: string
           created_at: string
           fee: number
           id: string
@@ -104,13 +105,13 @@ export type Database = {
           plan: string
           platform: string | null
           roi_estimated: number
-          user_id: string
         }
         Insert: {
           amount_invested?: number
           auto_generated?: boolean | null
           budget?: number | null
           clicks?: number
+          corretor_id: string
           created_at?: string
           fee?: number
           id?: string
@@ -120,13 +121,13 @@ export type Database = {
           plan: string
           platform?: string | null
           roi_estimated?: number
-          user_id: string
         }
         Update: {
           amount_invested?: number
           auto_generated?: boolean | null
           budget?: number | null
           clicks?: number
+          corretor_id?: string
           created_at?: string
           fee?: number
           id?: string
@@ -136,12 +137,11 @@ export type Database = {
           plan?: string
           platform?: string | null
           roi_estimated?: number
-          user_id?: string
         }
         Relationships: [
           {
             foreignKeyName: "campaigns_user_id_fkey"
-            columns: ["user_id"]
+            columns: ["corretor_id"]
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
@@ -188,6 +188,7 @@ export type Database = {
         Row: {
           approved: boolean | null
           comment: string | null
+          corretor_id: string
           created_at: string
           data_envio: string
           email: string
@@ -200,11 +201,11 @@ export type Database = {
           rating: number | null
           reviewer_name: string | null
           reviewer_photo: string | null
-          user_id: string
         }
         Insert: {
           approved?: boolean | null
           comment?: string | null
+          corretor_id: string
           created_at?: string
           data_envio?: string
           email: string
@@ -217,11 +218,11 @@ export type Database = {
           rating?: number | null
           reviewer_name?: string | null
           reviewer_photo?: string | null
-          user_id: string
         }
         Update: {
           approved?: boolean | null
           comment?: string | null
+          corretor_id?: string
           created_at?: string
           data_envio?: string
           email?: string
@@ -234,7 +235,6 @@ export type Database = {
           rating?: number | null
           reviewer_name?: string | null
           reviewer_photo?: string | null
-          user_id?: string
         }
         Relationships: []
       }
@@ -466,6 +466,7 @@ export type Database = {
         Row: {
           alias: string | null
           click_count: number
+          corretor_id: string
           created_at: string
           email_profissional: string | null
           expires_at: string | null
@@ -477,13 +478,13 @@ export type Database = {
           slug: string
           target_path: string | null
           type: Database["public"]["Enums"]["link_type"]
-          user_id: string
           vcard_url: string | null
           whatsapp_number: string
         }
         Insert: {
           alias?: string | null
           click_count?: number
+          corretor_id: string
           created_at?: string
           email_profissional?: string | null
           expires_at?: string | null
@@ -495,13 +496,13 @@ export type Database = {
           slug: string
           target_path?: string | null
           type?: Database["public"]["Enums"]["link_type"]
-          user_id: string
           vcard_url?: string | null
           whatsapp_number: string
         }
         Update: {
           alias?: string | null
           click_count?: number
+          corretor_id?: string
           created_at?: string
           email_profissional?: string | null
           expires_at?: string | null
@@ -513,7 +514,6 @@ export type Database = {
           slug?: string
           target_path?: string | null
           type?: Database["public"]["Enums"]["link_type"]
-          user_id?: string
           vcard_url?: string | null
           whatsapp_number?: string
         }
@@ -620,30 +620,30 @@ export type Database = {
       }
       push_tokens: {
         Row: {
+          corretor_id: string
           created_at: string
           id: string
           token: string
           updated_at: string
-          user_id: string
         }
         Insert: {
+          corretor_id: string
           created_at?: string
           id?: string
           token: string
           updated_at?: string
-          user_id: string
         }
         Update: {
+          corretor_id?: string
           created_at?: string
           id?: string
           token?: string
           updated_at?: string
-          user_id?: string
         }
         Relationships: [
           {
             foreignKeyName: "push_tokens_user_id_fkey"
-            columns: ["user_id"]
+            columns: ["corretor_id"]
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]

@@ -24,7 +24,7 @@ interface CreateLinkRequest {
   email_profissional?: string;
   email?: string;
   type?: "primary" | "alias" | "vanity";
-  user_id?: string; // ignored - derived from auth token
+  corretor_id?: string; // ignored - derived from auth token
   full_name?: string;
   profissao?: string;
   photo_url?: string;
@@ -68,7 +68,7 @@ Deno.serve(async (req) => {
       has_whatsapp: !!body.whatsapp_number,
       has_profissao: !!body.profissao,
       has_photo_url: !!body.photo_url,
-      user_id: user.id
+      corretor_id: user.id
     });
     
     try {
@@ -180,7 +180,7 @@ Deno.serve(async (req) => {
     const { data: newLink, error: insertError } = await supabase
       .from("links")
       .insert({
-        user_id: user.id,
+        corretor_id: user.id,
         slug: normalizedSlug,
         whatsapp_number,
         message: linkMessage,

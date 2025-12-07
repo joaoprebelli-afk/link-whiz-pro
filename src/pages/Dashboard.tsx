@@ -73,7 +73,7 @@ const Dashboard = () => {
       const { data: linkData } = await supabase
         .from('links')
         .select('slug')
-        .eq('user_id', session.user.id)
+        .eq('corretor_id', session.user.id)
         .eq('type', 'primary')
         .maybeSingle();
       
@@ -131,7 +131,7 @@ const Dashboard = () => {
             last_view_at
           )
         `)
-        .eq('user_id', userId);
+        .eq('corretor_id', userId);
 
       if (linksError) throw linksError;
 

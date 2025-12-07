@@ -21,7 +21,7 @@ export const ReviewsWidget = ({ slug, maxReviews = 3, showAverage = true }: Revi
     // Get profile from slug
     const { data: linkData } = await supabase
       .from("links")
-      .select("user_id")
+      .select("corretor_id")
       .eq("slug", slug)
       .eq("type", "primary")
       .single();
@@ -35,7 +35,7 @@ export const ReviewsWidget = ({ slug, maxReviews = 3, showAverage = true }: Revi
     const { data: reviewsData } = await supabase
       .from("reviews")
       .select("*")
-      .eq("corretor_id", linkData.user_id)
+      .eq("corretor_id", linkData.corretor_id)
       .eq("approved", true)
       .order("submitted_at", { ascending: false })
       .limit(maxReviews);

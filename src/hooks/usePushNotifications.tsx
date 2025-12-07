@@ -46,7 +46,7 @@ export const usePushNotifications = (userId: string | undefined) => {
 
         // Salvar o token no Supabase
         const { error } = await supabase.from("push_tokens").upsert({
-          user_id: userId,
+          corretor_id: userId,
           token: JSON.stringify(subscription),
         });
 

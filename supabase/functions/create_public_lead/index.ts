@@ -330,7 +330,7 @@ serve(async (req) => {
           const { data: linkData } = await supabase
             .from('links')
             .select('slug, email_profissional')
-            .eq('user_id', corretor_id)
+            .eq('corretor_id', corretor_id)
             .eq('is_primary', true)
             .single();
 
@@ -398,7 +398,7 @@ serve(async (req) => {
       const { data: linkData } = await supabase
         .from('links')
         .select('slug')
-        .eq('user_id', corretor_id)
+        .eq('corretor_id', corretor_id)
         .eq('is_primary', true)
         .single();
 
@@ -427,7 +427,7 @@ serve(async (req) => {
             "Authorization": `Bearer ${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")}`
           },
           body: JSON.stringify({
-            user_id: corretor_id,
+            corretor_id: corretor_id,
             title: "Novo cliente interessado!",
             body: notificationBody,
             url: `https://imobizap.app/${corretorSlug}`

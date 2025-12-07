@@ -146,7 +146,7 @@ export const ImoveisManager = ({ userId, userPlan = 'gratuito' }: ImoveisManager
       const { data, error } = await supabase
         .from('links')
         .select('slug')
-        .eq('user_id', userId)
+        .eq('corretor_id', userId)
         .eq('type', 'primary')
         .single();
 
