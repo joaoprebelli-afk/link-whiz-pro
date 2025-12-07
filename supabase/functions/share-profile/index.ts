@@ -59,7 +59,7 @@ serve(async (req) => {
     // Fetch profile data
     const { data: profile, error: profileError } = await supabase
       .from('profiles')
-      .select('full_name, cidade, avatar_url, profile_photo')
+      .select('id, full_name, cidade, avatar_url, profile_photo')
       .eq('id', link.user_id)
       .maybeSingle();
 
@@ -79,6 +79,24 @@ serve(async (req) => {
       });
     }
 
+    // Fetch real reviews data for this corretor
+    const { data: reviews, error: reviewsError } = await supabase
+      .from('reviews')
+      .select('rating')
+      .eq('corretor_id', profile.id)
+      .eq('approved', true);
+
+    let reviewsCount = 0;
+    let averageRating = 0;
+
+    if (!reviewsError && reviews && reviews.length > 0) {
+      reviewsCount = reviews.length;
+      const totalRating = reviews.reduce((sum, r) => sum + (r.rating || 0), 0);
+      averageRating = totalRating / reviewsCount;
+    }
+
+    console.log('Reviews data for profile:', profile.id, '| Count:', reviewsCount, '| Average:', averageRating.toFixed(1));
+
     // Build the public SPA URL
     const publicUrl = `https://imobizap.app/${profileSlug}`;
 
@@ -92,7 +110,7 @@ serve(async (req) => {
     }
 
     // For social media crawlers, return HTML with OG tags
-    const ogData = generateOgData(profile, profileSlug);
+    const ogData = generateOgData(profile, profileSlug, reviewsCount, averageRating);
     const html = generateHtml(ogData);
 
     console.log('Crawler detected, returning OG HTML for profile:', profileSlug);
@@ -120,7 +138,7 @@ interface OgData {
   canonicalUrl: string;
 }
 
-function generateOgData(profile: any, profileSlug: string): OgData {
+function generateOgData(profile: any, profileSlug: string, reviewsCount: number, averageRating: number): OgData {
   const baseUrl = 'https://imobizap.app';
   const name = profile.full_name || 'Corretor';
   
@@ -132,8 +150,14 @@ function generateOgData(profile: any, profileSlug: string): OgData {
     title = `${name} • Corretor de Imóveis`;
   }
 
-  // Fixed description format
-  const description = `Conheça o corretor ${name}. Veja avaliações, contatos e todos os imóveis anunciados.`;
+  // Build description based on reviews count
+  let description: string;
+  if (reviewsCount >= 5) {
+    const ratingFormatted = averageRating.toFixed(1).replace('.', ',');
+    description = `⭐ ${ratingFormatted} • ${reviewsCount} avaliações verificadas\nConheça o corretor ${name}. Veja avaliações, contatos e todos os imóveis anunciados.`;
+  } else {
+    description = `Conheça o corretor ${name}. Veja avaliações, contatos e todos os imóveis anunciados.`;
+  }
 
   // Get profile image: prefer avatar_url, then profile_photo, then fallback
   const imageUrl = profile.avatar_url 
