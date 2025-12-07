@@ -440,7 +440,8 @@ const Dashboard = () => {
                   className="h-auto flex-col gap-3 py-6 hover:bg-accent transition-all"
                   onClick={async () => {
                     const shareUrl = `https://oymyrhmrimaeqizowbcy.supabase.co/functions/v1/share-profile/${userSlug}`;
-                    const shareText = `Oi! Esse é meu perfil profissional no ImobiZap 👇\n${shareUrl}`;
+                    // Texto com link isolado na última linha para compatibilidade com WhatsApp iOS
+                    const shareText = `Confira meu perfil profissional no ImobiZap 👇\n\n${shareUrl}`;
                     
                     if (navigator.share) {
                       try {
@@ -451,13 +452,13 @@ const Dashboard = () => {
                         toast.success("Perfil compartilhado!");
                       } catch (err) {
                         if ((err as Error).name !== 'AbortError') {
-                          navigator.clipboard.writeText(shareUrl);
-                          toast.success("Link copiado!");
+                          navigator.clipboard.writeText(shareText);
+                          toast.success("Texto copiado!");
                         }
                       }
                     } else {
-                      navigator.clipboard.writeText(shareUrl);
-                      toast.success("Link copiado com sucesso!");
+                      navigator.clipboard.writeText(shareText);
+                      toast.success("Texto copiado com sucesso!");
                     }
                   }}
                 >

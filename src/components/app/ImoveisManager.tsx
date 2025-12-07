@@ -1132,7 +1132,9 @@ const handlePhotoUpload = async (files: FileList) => {
                                     size="icon"
                                     onClick={() => {
                                       const shareUrl = `https://oymyrhmrimaeqizowbcy.supabase.co/functions/v1/share-property/${imovel.slug}`;
-                                      const waUrl = `https://wa.me/?text=${encodeURIComponent(shareUrl)}`;
+                                      // Texto com link isolado na última linha para compatibilidade com WhatsApp iOS
+                                      const shareText = `Confira este imóvel no ImobiZap 👇\n\n${shareUrl}`;
+                                      const waUrl = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
                                       window.open(waUrl, '_blank');
                                     }}
                                     className="h-8 w-8 text-[#25D366] hover:text-[#128C7E]"
