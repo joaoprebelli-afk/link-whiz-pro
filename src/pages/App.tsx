@@ -248,12 +248,13 @@ const AppPage = () => {
 
   const handleShareLink = async () => {
     const shareUrl = `https://oymyrhmrimaeqizowbcy.supabase.co/functions/v1/share-profile/${primaryLink?.slug || ''}`;
+    // Texto com link isolado na última linha para compatibilidade com WhatsApp iOS
+    const shareText = `Confira meu perfil profissional no ImobiZap 👇\n\n${shareUrl}`;
     if (navigator.share) {
       try {
         await navigator.share({
           title: `Perfil de ${profile?.full_name || 'ImobiZap'}`,
-          text: 'Confira meu perfil profissional no ImobiZap',
-          url: shareUrl
+          text: shareText,
         });
       } catch (err) {
         console.log('Share cancelled');
