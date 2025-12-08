@@ -129,6 +129,23 @@ Deno.serve(async (req) => {
       });
     }
 
+    // Check if WhatsApp is already registered (prevent duplicates)
+    if (whatsapp_number) {
+      const { data: existingWhatsApp } = await supabase
+        .from("links")
+        .select("whatsapp_number")
+        .eq("whatsapp_number", whatsapp_number)
+        .maybeSingle();
+
+      if (existingWhatsApp) {
+        console.log('WhatsApp already exists:', whatsapp_number);
+        return new Response(JSON.stringify({ error: "whatsapp_exists" }), {
+          status: 409,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+    }
+
     // Get email, prioritizing explicit param
     let finalEmail = email_profissional || email || null;
     if (!finalEmail) {
