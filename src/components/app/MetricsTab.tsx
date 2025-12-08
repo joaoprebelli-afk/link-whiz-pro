@@ -5,11 +5,15 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, Responsive
 import { format, subDays, startOfDay, endOfDay } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { Badge } from "@/components/ui/badge";
-import { Trophy, Medal, Award } from "lucide-react";
+import { Trophy, Medal } from "lucide-react";
+import { MetricsKPISkeleton, ChartSkeleton, RankingSkeleton } from "./LoadingSkeletons";
+import { MetricsEmptyState } from "./EmptyStates";
+import { toast } from "sonner";
 
 interface MetricsTabProps {
   userId: string;
   linkId?: string;
+  profileSlug?: string;
 }
 
 interface ChartDataPoint {
@@ -25,7 +29,7 @@ interface TopImovelData {
   leadsCount: number;
 }
 
-export const MetricsTab = ({ userId, linkId }: MetricsTabProps) => {
+export const MetricsTab = ({ userId, linkId, profileSlug }: MetricsTabProps) => {
   const [metrics, setMetrics] = useState({
     whatsappClicks: 0,
     pageViews: 0,
@@ -202,15 +206,31 @@ export const MetricsTab = ({ userId, linkId }: MetricsTabProps) => {
     };
   }, [linkId, userId]);
 
+  const handleCopyLink = () => {
+    if (profileSlug) {
+      const url = `https://imobizap.app/${profileSlug}`;
+      navigator.clipboard.writeText(url);
+      toast.success("Link copiado!");
+    }
+  };
+
   if (loading) {
     return (
-      <div className="flex items-center justify-center p-8">
-        <div className="animate-pulse text-muted-foreground">Carregando métricas...</div>
+      <div className="space-y-6">
+        <MetricsKPISkeleton />
+        <ChartSkeleton />
+        <RankingSkeleton />
       </div>
     );
   }
 
   const hasAnyData = chartData.some(d => d.leads > 0);
+  const hasAnyMetrics = metrics.pageViews > 0 || metrics.whatsappClicks > 0 || metrics.totalLeads > 0;
+
+  // Empty state quando não há métricas
+  if (!hasAnyMetrics && !hasAnyData) {
+    return <MetricsEmptyState onCopyLink={profileSlug ? handleCopyLink : undefined} />;
+  }
 
   return (
     <div className="space-y-6">

@@ -16,6 +16,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { PremiumFeatureReminder } from "./PremiumFeatureReminder";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ImoveisGridSkeleton } from "./LoadingSkeletons";
+import { ImoveisEmptyState } from "./EmptyStates";
 
 interface Imovel {
   id: string;
@@ -487,11 +489,61 @@ const handlePhotoUpload = async (files: FileList) => {
     }).format(price);
   };
 
+  const handleOpenNewDialog = () => {
+    resetForm();
+    setIsDialogOpen(true);
+  };
+
   if (loading) {
     return (
-      <Card>
-        <CardContent className="py-12 flex justify-center">
-          <Loader2 className="w-8 h-8 animate-spin text-primary" />
+      <Card className="shadow-sm rounded-xl">
+        <CardHeader>
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+              <CardTitle className="flex items-center gap-2 font-semibold">
+                🏠 Meus Imóveis
+              </CardTitle>
+              <CardDescription>
+                Gerencie até 5 imóveis no seu portfólio (Plano Corretor Autônomo)
+              </CardDescription>
+            </div>
+            <div className="h-10 w-32 bg-muted animate-pulse rounded" />
+          </div>
+        </CardHeader>
+        <CardContent>
+          <ImoveisGridSkeleton />
+        </CardContent>
+      </Card>
+    );
+  }
+
+  // Empty state quando não há imóveis
+  if (imoveis.length === 0) {
+    return (
+      <Card className="shadow-sm rounded-xl">
+        <CardHeader>
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+              <CardTitle className="flex items-center gap-2 font-semibold">
+                🏠 Meus Imóveis
+              </CardTitle>
+              <CardDescription>
+                Gerencie até 5 imóveis no seu portfólio (Plano Corretor Autônomo)
+              </CardDescription>
+            </div>
+            <Dialog open={isDialogOpen} onOpenChange={handleDialogOpenChange}>
+              <DialogTrigger asChild>
+                <Button className="w-full sm:w-auto">
+                  <Plus className="w-4 h-4 mr-2" />
+                  Novo Imóvel
+                </Button>
+              </DialogTrigger>
+              {/* Dialog content will be rendered when open */}
+            </Dialog>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <ImoveisEmptyState onAddProperty={handleOpenNewDialog} />
         </CardContent>
       </Card>
     );

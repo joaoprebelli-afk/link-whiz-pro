@@ -14,6 +14,8 @@ import { VideoModal } from "@/components/app/VideoModal";
 import { ProfileBadge } from "@/components/app/ProfileBadge";
 import { ProfilePremiumBadges } from "@/components/app/ProfilePremiumBadges";
 import PublicLeadModal from "@/components/app/PublicLeadModal";
+import { PublicProfileSkeleton } from "@/components/app/LoadingSkeletons";
+import { ProfileNotFoundState, ProfileNoPropertiesState } from "@/components/app/EmptyStates";
 
 import { MessageSquare, Download, CheckCircle2, Video, Eye, Instagram, Facebook, Linkedin, Globe, Music, Star, UserPlus } from "lucide-react";
 import { Helmet } from "react-helmet";
@@ -245,25 +247,11 @@ const Redirect = () => {
   };
 
   if (loading) {
-    return (
-      <div className="min-h-screen bg-white flex items-center justify-center">
-        <div className="animate-pulse text-gray-600">Carregando...</div>
-      </div>
-    );
+    return <PublicProfileSkeleton />;
   }
 
   if (!linkData) {
-    return (
-      <div className="min-h-screen bg-white flex items-center justify-center p-4">
-        <div className="text-center space-y-4">
-          <h1 className="text-2xl font-bold text-gray-900">Link não encontrado</h1>
-          <p className="text-gray-600">Este link não existe ou foi removido.</p>
-          <Button onClick={() => navigate('/')} variant="outline">
-            Voltar à página inicial
-          </Button>
-        </div>
-      </div>
-    );
+    return <ProfileNotFoundState onGoHome={() => navigate('/')} />;
   }
 
   const initials = profile?.full_name
@@ -671,8 +659,8 @@ const Redirect = () => {
               </MotionWrapper>
             )}
 
-            {/* Seção "Imóvel em Destaque" (primeiro) */}
-            {imovelPatrocinado && (
+            {/* Seção "Imóvel em Destaque" ou Empty State */}
+            {imovelPatrocinado ? (
               <MotionWrapper delay={0.15}>
                 <div className="bg-white rounded-2xl shadow-sm p-6 md:p-8 hover:shadow-lg transition-all group">
                   <div className="transition-transform group-hover:scale-[1.01]">
@@ -687,6 +675,12 @@ const Redirect = () => {
                       onLightboxChange={setIsLightboxOpen}
                     />
                   </div>
+                </div>
+              </MotionWrapper>
+            ) : (
+              <MotionWrapper delay={0.15}>
+                <div className="bg-white rounded-2xl shadow-sm p-6 md:p-8">
+                  <ProfileNoPropertiesState />
                 </div>
               </MotionWrapper>
             )}

@@ -16,6 +16,8 @@ import { ptBR } from "date-fns/locale";
 import { z } from "zod";
 import { LeadNotesModal } from "./LeadNotesModal";
 import { WhatsAppModal } from "./WhatsAppModal";
+import { LeadsListSkeleton } from "./LoadingSkeletons";
+import { LeadsEmptyState } from "./EmptyStates";
 
 // Zod validation schema
 const leadSchema = z.object({
@@ -46,6 +48,7 @@ interface Lead {
 
 interface LeadsManagerTabProps {
   userId: string;
+  profileSlug?: string;
 }
 
 const statusColors = {
@@ -60,7 +63,7 @@ const statusColors = {
 
 const STATUS_ORDER = ['Novo', 'Prospect', 'Em contato', 'Agendado', 'Vendido', 'Perdido', 'Curioso'];
 
-export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
+export const LeadsManagerTab = ({ userId, profileSlug }: LeadsManagerTabProps) => {
   const [leads, setLeads] = useState<Lead[]>([]);
   const [filteredLeads, setFilteredLeads] = useState<Lead[]>([]);
   const [imoveis, setImoveis] = useState<any[]>([]); // Initialize with empty array
@@ -381,10 +384,28 @@ export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
     return <Badge variant="outline" className="bg-green-500/10 text-green-700 border-green-500/20 text-xs">🟢 Enviar próxima mensagem em</Badge>;
   };
 
+  const handleViewProfile = () => {
+    if (profileSlug) {
+      window.open(`https://imobizap.app/${profileSlug}`, '_blank');
+    }
+  };
+
   if (loading || !corretor) {
     return (
-      <div className="py-12 flex justify-center">
-        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+      <div className="space-y-4">
+        {/* Summary skeleton */}
+        <div className="bg-card rounded-xl p-4 border shadow-sm">
+          <div className="h-4 w-32 bg-muted animate-pulse rounded mb-4" />
+          <div className="grid grid-cols-4 sm:grid-cols-7 gap-2">
+            {[...Array(7)].map((_, i) => (
+              <div key={i} className="flex flex-col items-center p-2 rounded-lg border">
+                <div className="h-8 w-8 bg-muted animate-pulse rounded mb-1" />
+                <div className="h-3 w-12 bg-muted animate-pulse rounded" />
+              </div>
+            ))}
+          </div>
+        </div>
+        <LeadsListSkeleton />
       </div>
     );
   }
@@ -479,17 +500,21 @@ export const LeadsManagerTab = ({ userId }: LeadsManagerTabProps) => {
       {/* Leads List */}
       <div className="space-y-3">
         {filteredLeads.length === 0 ? (
-          <div className="text-center py-12">
-            <p className="text-muted-foreground mb-4">
-              {statusFilter === 'all' 
-                ? "Você ainda não tem nenhum lead cadastrado"
-                : `Nenhum lead com status "${statusFilter}"`
-              }
-            </p>
-            <p className="text-sm text-muted-foreground">
-              Clique no botão + para adicionar seu primeiro lead
-            </p>
-          </div>
+          statusFilter === 'all' && leads.length === 0 ? (
+            <LeadsEmptyState onViewProfile={profileSlug ? handleViewProfile : undefined} />
+          ) : (
+            <div className="text-center py-12">
+              <p className="text-muted-foreground mb-4">
+                {statusFilter === 'all' 
+                  ? "Você ainda não tem nenhum lead cadastrado"
+                  : `Nenhum lead com status "${statusFilter}"`
+                }
+              </p>
+              <p className="text-sm text-muted-foreground">
+                Clique no botão + para adicionar seu primeiro lead
+              </p>
+            </div>
+          )
         ) : (
           filteredLeads.map((lead) => (
             <Card key={lead.id} className="p-4">
