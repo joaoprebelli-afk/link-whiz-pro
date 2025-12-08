@@ -154,7 +154,7 @@ function generateOgData(profile: any, profileSlug: string, reviewsCount: number,
   let description: string;
   if (reviewsCount >= 5) {
     const ratingFormatted = averageRating.toFixed(1).replace('.', ',');
-    description = `⭐ ${ratingFormatted} • ${reviewsCount} avaliações verificadas\nConheça o corretor ${name}. Veja avaliações, contatos e todos os imóveis anunciados.`;
+    description = `⭐ ${ratingFormatted} • ${reviewsCount} avaliações\nConheça o corretor ${name}. Veja avaliações, contatos e todos os imóveis anunciados.`;
   } else {
     description = `Conheça o corretor ${name}. Veja avaliações, contatos e todos os imóveis anunciados.`;
   }
