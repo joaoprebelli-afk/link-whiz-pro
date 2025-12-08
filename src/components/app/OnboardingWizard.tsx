@@ -84,6 +84,8 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
   const [loading, setLoading] = useState(false);
   const [checkingSlug, setCheckingSlug] = useState(false);
   const [slugExists, setSlugExists] = useState(false);
+  const [checkingWhatsApp, setCheckingWhatsApp] = useState(false);
+  const [whatsAppExists, setWhatsAppExists] = useState(false);
   const [skippedProperty, setSkippedProperty] = useState(false);
   const [hasProperty, setHasProperty] = useState(false);
   const [createdSlug, setCreatedSlug] = useState("");
@@ -167,6 +169,51 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
     const timeoutId = setTimeout(checkSlug, 500);
     return () => clearTimeout(timeoutId);
   }, [formData.slug]);
+
+  // Check WhatsApp availability
+  useEffect(() => {
+    const checkWhatsApp = async () => {
+      const cleanNumber = formData.whatsapp_number.replace(/\D/g, '');
+      if (cleanNumber.length < 10) {
+        setWhatsAppExists(false);
+        return;
+      }
+
+      const fullNumber = `${formData.country_code}${cleanNumber}`;
+      
+      setCheckingWhatsApp(true);
+      try {
+        // Check in links table (primary source of WhatsApp numbers)
+        const { data: linkData } = await supabase
+          .from('links')
+          .select('whatsapp_number')
+          .eq('whatsapp_number', fullNumber)
+          .maybeSingle();
+        
+        if (linkData) {
+          setWhatsAppExists(true);
+          setCheckingWhatsApp(false);
+          return;
+        }
+
+        // Also check in profiles table
+        const { data: profileData } = await supabase
+          .from('profiles')
+          .select('whatsapp_number')
+          .eq('whatsapp_number', fullNumber)
+          .maybeSingle();
+        
+        setWhatsAppExists(!!profileData);
+      } catch (error) {
+        console.error("Erro ao verificar WhatsApp:", error);
+      } finally {
+        setCheckingWhatsApp(false);
+      }
+    };
+
+    const timeoutId = setTimeout(checkWhatsApp, 500);
+    return () => clearTimeout(timeoutId);
+  }, [formData.whatsapp_number, formData.country_code]);
 
   // Convert HEIC to JPEG
   const convertHeicIfNeeded = async (file: File): Promise<File> => {
@@ -272,12 +319,13 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
       case 0:
         return true;
       case 1:
-        const fullNumber = `${formData.country_code}${formData.whatsapp_number.replace(/\D/g, '')}`;
+        const cleanNumber = formData.whatsapp_number.replace(/\D/g, '');
         return formData.full_name.length >= 3 && 
-               formData.whatsapp_number.length >= 10 && 
+               cleanNumber.length >= 10 && 
                formData.cidade.length >= 2 &&
                formData.slug.length >= 3 &&
-               !slugExists;
+               !slugExists &&
+               !whatsAppExists;
       case 2:
         return true; // Optional fields
       case 3:
@@ -669,7 +717,20 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
                     placeholder="11999999999"
                     className="flex-1"
                   />
+                  {checkingWhatsApp && <Loader2 className="h-4 w-4 animate-spin self-center" />}
+                  {!checkingWhatsApp && formData.whatsapp_number.replace(/\D/g, '').length >= 10 && (
+                    whatsAppExists ? (
+                      <XCircle className="h-5 w-5 text-red-500 self-center" />
+                    ) : (
+                      <CheckCircle2 className="h-5 w-5 text-green-500 self-center" />
+                    )
+                  )}
                 </div>
+                {formData.whatsapp_number.replace(/\D/g, '').length >= 10 && (
+                  <p className={`text-sm ${whatsAppExists ? 'text-red-600' : 'text-green-600'}`}>
+                    {whatsAppExists ? '✗ Este WhatsApp já está cadastrado' : '✓ WhatsApp disponível'}
+                  </p>
+                )}
               </div>
 
               {/* Cidade e Estado */}
