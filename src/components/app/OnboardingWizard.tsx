@@ -8,10 +8,12 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Progress } from "@/components/ui/progress";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { 
   Loader2, Upload, X, CheckCircle2, XCircle, HelpCircle, 
   ArrowRight, ArrowLeft, Copy, ExternalLink, Sparkles,
-  User, Phone, MapPin, Award, Camera, FileText, Home, Check
+  User, Phone, MapPin, Award, Camera, FileText, Home, Check,
+  Instagram, Linkedin, Facebook, Wand2, RefreshCw
 } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -24,19 +26,6 @@ interface OnboardingWizardProps {
   userName?: string;
   onComplete: () => void;
 }
-
-// Validation schemas
-const step1Schema = z.object({
-  full_name: z.string().min(3, "Nome deve ter no mínimo 3 caracteres").max(100, "Nome muito longo"),
-  whatsapp_number: z.string().regex(/^\+\d{1,4}\d{10,11}$/, "WhatsApp deve estar no formato +DDIDDDNNNNNNNNN"),
-  cidade: z.string().min(2, "Cidade obrigatória"),
-});
-
-const step2Schema = z.object({
-  creci: z.string().optional(),
-  areas_atuacao: z.array(z.string()).optional(),
-  segmentos: z.array(z.string()).optional(),
-});
 
 const ESTADOS_BRASILEIROS = [
   { value: "AC", label: "Acre" },
@@ -89,6 +78,12 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
   const [skippedProperty, setSkippedProperty] = useState(false);
   const [hasProperty, setHasProperty] = useState(false);
   const [createdSlug, setCreatedSlug] = useState("");
+  const [retryCount, setRetryCount] = useState(0);
+
+  // AI Bio states
+  const [refiningBio, setRefiningBio] = useState(false);
+  const [bioVersions, setBioVersions] = useState<{ profissional: string; humana: string } | null>(null);
+  const [showBioVersions, setShowBioVersions] = useState(false);
 
   // Form data
   const [formData, setFormData] = useState({
@@ -106,8 +101,13 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
     areas_atuacao: [] as string[],
     segmentos: [] as string[],
     
-    // Step 3 - Photo and bio
+    // Step 3 - Photo, bio and social
     bio_text: "",
+    redes: {
+      instagram: "",
+      linkedin: "",
+      facebook: "",
+    },
     
     // Step 4 - First property
     imovel_titulo: "",
@@ -142,7 +142,7 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
     }
   }, [formData.full_name]);
 
-  // Check slug availability
+  // Check slug availability with debounce
   useEffect(() => {
     const checkSlug = async () => {
       if (formData.slug.length < 3) {
@@ -152,15 +152,21 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
 
       setCheckingSlug(true);
       try {
-        const { data } = await supabase
+        const { data, error } = await supabase
           .from('links')
           .select('slug')
           .eq('slug', formData.slug)
           .maybeSingle();
         
-        setSlugExists(!!data);
+        if (error) {
+          console.error("Erro ao verificar slug:", error);
+          setSlugExists(false);
+        } else {
+          setSlugExists(!!data);
+        }
       } catch (error) {
         console.error("Erro ao verificar slug:", error);
+        setSlugExists(false);
       } finally {
         setCheckingSlug(false);
       }
@@ -170,7 +176,7 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
     return () => clearTimeout(timeoutId);
   }, [formData.slug]);
 
-  // Check WhatsApp availability
+  // Check WhatsApp availability with debounce
   useEffect(() => {
     const checkWhatsApp = async () => {
       const cleanNumber = formData.whatsapp_number.replace(/\D/g, '');
@@ -183,13 +189,20 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
       
       setCheckingWhatsApp(true);
       try {
-        // Check in links table (primary source of WhatsApp numbers)
-        const { data: linkData } = await supabase
+        // Check in links table
+        const { data: linkData, error: linkError } = await supabase
           .from('links')
           .select('whatsapp_number')
           .eq('whatsapp_number', fullNumber)
           .maybeSingle();
         
+        if (linkError) {
+          console.error("Erro ao verificar WhatsApp:", linkError);
+          setWhatsAppExists(false);
+          setCheckingWhatsApp(false);
+          return;
+        }
+
         if (linkData) {
           setWhatsAppExists(true);
           setCheckingWhatsApp(false);
@@ -197,15 +210,21 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
         }
 
         // Also check in profiles table
-        const { data: profileData } = await supabase
+        const { data: profileData, error: profileError } = await supabase
           .from('profiles')
           .select('whatsapp_number')
           .eq('whatsapp_number', fullNumber)
           .maybeSingle();
         
-        setWhatsAppExists(!!profileData);
+        if (profileError) {
+          console.error("Erro ao verificar WhatsApp em profiles:", profileError);
+          setWhatsAppExists(false);
+        } else {
+          setWhatsAppExists(!!profileData);
+        }
       } catch (error) {
         console.error("Erro ao verificar WhatsApp:", error);
+        setWhatsAppExists(false);
       } finally {
         setCheckingWhatsApp(false);
       }
@@ -282,22 +301,67 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
     }
 
     try {
+      toast.loading("Processando foto...", { id: "photo-process" });
       const ensured = await convertHeicIfNeeded(file);
       const resizedBlob = await resizeImage(ensured);
       const resizedFile = new File([resizedBlob], ensured.name.replace(/\.(heic|heif)$/i, '.jpg'), { type: 'image/jpeg' });
       setPhotoFile(resizedFile);
       const previewUrl = URL.createObjectURL(resizedFile);
       setPhotoPreview(previewUrl);
+      toast.success("Foto pronta!", { id: "photo-process" });
       setTimeout(() => URL.revokeObjectURL(previewUrl), 15000);
     } catch (error) {
       console.error("Erro ao processar imagem:", error);
-      toast.error("Erro ao processar imagem. Tente outra foto.");
+      toast.error("Erro ao processar imagem. Tente outra foto.", { id: "photo-process" });
     }
   };
 
   const removePhoto = () => {
     setPhotoFile(null);
     setPhotoPreview("");
+  };
+
+  // AI Bio refinement
+  const handleRefineBio = async () => {
+    if (!formData.bio_text.trim()) {
+      toast.error("Escreva uma bio primeiro para melhorar");
+      return;
+    }
+
+    setRefiningBio(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('refine-bio', {
+        body: { 
+          bioText: formData.bio_text,
+          cidade: formData.cidade 
+        }
+      });
+
+      if (error) throw error;
+
+      if (data?.profissional && data?.humana) {
+        setBioVersions({
+          profissional: data.profissional,
+          humana: data.humana
+        });
+        setShowBioVersions(true);
+        toast.success("Duas versões geradas com IA!");
+      }
+    } catch (error: any) {
+      console.error("Erro ao refinar bio:", error);
+      toast.error(error.message || "Erro ao refinar bio. Tente novamente.");
+    } finally {
+      setRefiningBio(false);
+    }
+  };
+
+  const useBioVersion = (version: 'profissional' | 'humana') => {
+    if (bioVersions) {
+      setFormData(prev => ({ ...prev, bio_text: bioVersions[version] }));
+      setShowBioVersions(false);
+      setBioVersions(null);
+      toast.success(`Versão ${version === 'profissional' ? 'profissional' : 'humana'} aplicada!`);
+    }
   };
 
   // Calculate progress percentage
@@ -325,7 +389,9 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
                formData.cidade.length >= 2 &&
                formData.slug.length >= 3 &&
                !slugExists &&
-               !whatsAppExists;
+               !whatsAppExists &&
+               !checkingSlug &&
+               !checkingWhatsApp;
       case 2:
         return true; // Optional fields
       case 3:
@@ -339,52 +405,98 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
     }
   };
 
+  // Retry wrapper for API calls
+  const withRetry = async <T,>(
+    fn: () => Promise<T>, 
+    maxRetries: number = 3, 
+    delay: number = 1000
+  ): Promise<T> => {
+    let lastError: any;
+    for (let i = 0; i < maxRetries; i++) {
+      try {
+        return await fn();
+      } catch (error) {
+        lastError = error;
+        console.warn(`Tentativa ${i + 1} falhou:`, error);
+        if (i < maxRetries - 1) {
+          await new Promise(resolve => setTimeout(resolve, delay * (i + 1)));
+        }
+      }
+    }
+    throw lastError;
+  };
+
   // Handle step 1 save (basic data + create link)
-  const handleSaveStep1 = async () => {
+  const handleSaveStep1 = async (): Promise<boolean> => {
     const fullNumber = `${formData.country_code}${formData.whatsapp_number.replace(/\D/g, '')}`;
     const normalizedSlug = normalizeSlug(formData.slug);
     const cidadeCompleta = formData.estado ? `${formData.cidade} - ${formData.estado}` : formData.cidade;
 
     setLoading(true);
     try {
-      // Create link via edge function
-      const { data: linkData, error: linkError } = await supabase.functions.invoke("create-link-v2", {
-        body: {
-          slug: normalizedSlug,
-          whatsapp_number: fullNumber,
-          message: "Olá! Estou interessado em saber mais sobre seus imóveis.",
-          type: "primary",
-          full_name: formData.full_name,
-          profissao: "Corretor de Imóveis",
-          gender: formData.gender
-        },
-      });
+      // Use retry wrapper for edge function call
+      const result = await withRetry(async () => {
+        const { data: linkData, error: linkError } = await supabase.functions.invoke("create-link-v2", {
+          body: {
+            slug: normalizedSlug,
+            whatsapp_number: fullNumber,
+            message: "Olá! Estou interessado em saber mais sobre seus imóveis.",
+            type: "primary",
+            full_name: formData.full_name,
+            profissao: "Corretor de Imóveis",
+            gender: formData.gender
+          },
+        });
 
-      if (linkError) {
-        if (linkError.message?.includes("slug_exists")) {
-          toast.error("Este link já está em uso. Tente outro.");
-        } else {
-          toast.error(`Erro: ${linkError.message || "Erro ao criar link"}`);
+        if (linkError) {
+          throw linkError;
         }
-        setLoading(false);
-        return false;
-      }
 
-      // Update profile with cidade
-      await supabase
-        .from('profiles')
-        .update({ 
-          cidade: cidadeCompleta,
-          whatsapp_number: fullNumber
-        })
-        .eq('id', userId);
+        // Check for API-level errors
+        if (linkData?.error) {
+          if (linkData.error === "slug_exists") {
+            throw new Error("Este link já está em uso. Tente outro.");
+          }
+          if (linkData.error === "whatsapp_exists") {
+            throw new Error("Este WhatsApp já está cadastrado.");
+          }
+          throw new Error(linkData.error);
+        }
+
+        return linkData;
+      }, 3, 1500);
+
+      // Update profile with cidade using retry
+      await withRetry(async () => {
+        const { error } = await supabase
+          .from('profiles')
+          .update({ 
+            cidade: cidadeCompleta,
+            whatsapp_number: fullNumber
+          })
+          .eq('id', userId);
+        
+        if (error) throw error;
+      }, 2, 1000);
 
       setCreatedSlug(normalizedSlug);
+      setRetryCount(0);
       toast.success("Dados salvos com sucesso!");
       return true;
     } catch (error: any) {
       console.error("Erro ao salvar:", error);
-      toast.error("Erro ao salvar. Tente novamente.");
+      setRetryCount(prev => prev + 1);
+      
+      const errorMsg = error?.message || "Erro ao criar link";
+      if (errorMsg.includes("link já está em uso")) {
+        setSlugExists(true);
+        toast.error("Este link já está em uso. Escolha outro.");
+      } else if (errorMsg.includes("WhatsApp já está cadastrado")) {
+        setWhatsAppExists(true);
+        toast.error("Este WhatsApp já está cadastrado.");
+      } else {
+        toast.error(`Erro ao salvar. ${retryCount >= 2 ? 'Verifique sua conexão.' : 'Tente novamente.'}`);
+      }
       return false;
     } finally {
       setLoading(false);
@@ -392,17 +504,21 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
   };
 
   // Handle step 2 save (professional identity)
-  const handleSaveStep2 = async () => {
+  const handleSaveStep2 = async (): Promise<boolean> => {
     setLoading(true);
     try {
-      await supabase
-        .from('profiles')
-        .update({
-          creci: formData.creci || null,
-          areas_atuacao: formData.areas_atuacao.length > 0 ? formData.areas_atuacao : null,
-          segmentos: formData.segmentos.length > 0 ? formData.segmentos : null
-        })
-        .eq('id', userId);
+      await withRetry(async () => {
+        const { error } = await supabase
+          .from('profiles')
+          .update({
+            creci: formData.creci || null,
+            areas_atuacao: formData.areas_atuacao.length > 0 ? formData.areas_atuacao : null,
+            segmentos: formData.segmentos.length > 0 ? formData.segmentos : null
+          })
+          .eq('id', userId);
+        
+        if (error) throw error;
+      }, 2, 1000);
 
       toast.success("Identidade profissional salva!");
       return true;
@@ -415,8 +531,39 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
     }
   };
 
-  // Handle step 3 save (photo and bio)
-  const handleSaveStep3 = async () => {
+  // Normalize social links
+  const normalizeSocialLinks = (redes: typeof formData.redes) => {
+    const normalize = (url: string, platform: string) => {
+      if (!url) return "";
+      url = url.trim();
+      
+      // If it's just a username
+      if (!url.includes('/') && !url.includes('.')) {
+        const username = url.replace('@', '');
+        switch (platform) {
+          case 'instagram': return `https://instagram.com/${username}`;
+          case 'linkedin': return `https://linkedin.com/in/${username}`;
+          case 'facebook': return `https://facebook.com/${username}`;
+        }
+      }
+      
+      // Add https if missing
+      if (!url.startsWith('http://') && !url.startsWith('https://')) {
+        return `https://${url}`;
+      }
+      
+      return url;
+    };
+
+    return {
+      instagram: normalize(redes.instagram, 'instagram'),
+      linkedin: normalize(redes.linkedin, 'linkedin'),
+      facebook: normalize(redes.facebook, 'facebook'),
+    };
+  };
+
+  // Handle step 3 save (photo, bio and social)
+  const handleSaveStep3 = async (): Promise<boolean> => {
     setLoading(true);
     try {
       let photoUrl = "";
@@ -428,18 +575,16 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
         const timestamp = Date.now();
         const filePath = `${userId}/avatar-${timestamp}.jpg`;
 
-        const { error: uploadError } = await supabase.storage
-          .from('avatars')
-          .upload(filePath, photoFile, {
-            contentType: 'image/jpeg',
-            upsert: true
-          });
+        await withRetry(async () => {
+          const { error: uploadError } = await supabase.storage
+            .from('avatars')
+            .upload(filePath, photoFile, {
+              contentType: 'image/jpeg',
+              upsert: true
+            });
 
-        if (uploadError) {
-          toast.error("Erro ao enviar foto", { id: "photo-upload" });
-          setLoading(false);
-          return false;
-        }
+          if (uploadError) throw uploadError;
+        }, 2, 1500);
 
         const { data: { publicUrl } } = supabase.storage
           .from('avatars')
@@ -449,8 +594,11 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
         toast.success("Foto enviada!", { id: "photo-upload" });
       }
 
+      const normalizedRedes = normalizeSocialLinks(formData.redes);
+
       const updateData: any = {
-        bio_text: formData.bio_text || null
+        bio_text: formData.bio_text || null,
+        redes: normalizedRedes
       };
 
       if (photoUrl) {
@@ -458,12 +606,16 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
         updateData.avatar_url = photoUrl;
       }
 
-      await supabase
-        .from('profiles')
-        .update(updateData)
-        .eq('id', userId);
+      await withRetry(async () => {
+        const { error } = await supabase
+          .from('profiles')
+          .update(updateData)
+          .eq('id', userId);
+        
+        if (error) throw error;
+      }, 2, 1000);
 
-      toast.success("Foto e biografia salvos!");
+      toast.success("Perfil salvo!");
       return true;
     } catch (error) {
       console.error("Erro ao salvar:", error);
@@ -475,26 +627,28 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
   };
 
   // Handle step 4 save (first property)
-  const handleSaveStep4 = async () => {
+  const handleSaveStep4 = async (): Promise<boolean> => {
     setLoading(true);
     try {
       const preco = parseFloat(formData.imovel_preco.replace(/\D/g, '')) || 0;
       
-      const { error } = await supabase
-        .from('imoveis')
-        .insert({
-          corretor_id: userId,
-          titulo: formData.imovel_titulo,
-          tipo: formData.imovel_tipo,
-          cidade: formData.imovel_cidade || null,
-          bairro: formData.imovel_bairro || null,
-          preco: preco,
-          quartos: formData.imovel_quartos ? parseInt(formData.imovel_quartos) : null,
-          vagas: formData.imovel_vagas ? parseInt(formData.imovel_vagas) : null,
-          ativo: true
-        });
+      await withRetry(async () => {
+        const { error } = await supabase
+          .from('imoveis')
+          .insert({
+            corretor_id: userId,
+            titulo: formData.imovel_titulo,
+            tipo: formData.imovel_tipo,
+            cidade: formData.imovel_cidade || null,
+            bairro: formData.imovel_bairro || null,
+            preco: preco,
+            quartos: formData.imovel_quartos ? parseInt(formData.imovel_quartos) : null,
+            vagas: formData.imovel_vagas ? parseInt(formData.imovel_vagas) : null,
+            ativo: true
+          });
 
-      if (error) throw error;
+        if (error) throw error;
+      }, 2, 1000);
 
       setHasProperty(true);
       toast.success("Imóvel cadastrado com sucesso!");
@@ -582,6 +736,7 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
   };
 
   const slugAvailable = !slugExists && formData.slug.length >= 3;
+  const whatsAppAvailable = !whatsAppExists && formData.whatsapp_number.replace(/\D/g, '').length >= 10;
 
   // Render steps
   const renderStep = () => {
@@ -594,7 +749,7 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
               Bem-vindo ao ImobiZap
             </h1>
             <p className="text-lg text-muted-foreground max-w-md mx-auto">
-              Em menos de 1 minuto, vamos deixar seu perfil pronto para receber leads pelo WhatsApp.
+              Em menos de 2 minutos, vamos deixar seu perfil pronto para receber leads pelo WhatsApp.
             </p>
             
             <div className="space-y-3 text-left max-w-sm mx-auto pt-4">
@@ -719,16 +874,16 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
                   />
                   {checkingWhatsApp && <Loader2 className="h-4 w-4 animate-spin self-center" />}
                   {!checkingWhatsApp && formData.whatsapp_number.replace(/\D/g, '').length >= 10 && (
-                    whatsAppExists ? (
-                      <XCircle className="h-5 w-5 text-red-500 self-center" />
-                    ) : (
+                    whatsAppAvailable ? (
                       <CheckCircle2 className="h-5 w-5 text-green-500 self-center" />
+                    ) : (
+                      <XCircle className="h-5 w-5 text-red-500 self-center" />
                     )
                   )}
                 </div>
                 {formData.whatsapp_number.replace(/\D/g, '').length >= 10 && (
-                  <p className={`text-sm ${whatsAppExists ? 'text-red-600' : 'text-green-600'}`}>
-                    {whatsAppExists ? '✗ Este WhatsApp já está cadastrado' : '✓ WhatsApp disponível'}
+                  <p className={`text-sm ${whatsAppAvailable ? 'text-green-600' : 'text-red-600'}`}>
+                    {whatsAppAvailable ? '✓ WhatsApp disponível' : '✗ Este WhatsApp já está cadastrado'}
                   </p>
                 )}
               </div>
@@ -828,6 +983,9 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
                   onChange={(e) => setFormData({ ...formData, creci: e.target.value })}
                   placeholder="12345-F/SP"
                 />
+                <p className="text-xs text-muted-foreground">
+                  Ter o CRECI no perfil aumenta a confiança dos clientes em você.
+                </p>
               </div>
 
               {/* Áreas de atuação */}
@@ -879,7 +1037,7 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
                 <Camera className="w-5 h-5 text-primary" />
               </div>
               <div>
-                <h2 className="text-xl font-semibold">Foto e Biografia</h2>
+                <h2 className="text-xl font-semibold">Foto, Bio e Redes Sociais</h2>
                 <p className="text-sm text-muted-foreground">Etapa 3 de 4</p>
               </div>
             </div>
@@ -899,7 +1057,7 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
             <div className="space-y-4">
               {/* Foto */}
               <div className="space-y-2">
-                <Label>Foto Profissional</Label>
+                <Label>Foto Profissional (opcional)</Label>
                 <div className="flex items-center gap-4">
                   {photoPreview ? (
                     <div className="relative">
@@ -919,28 +1077,95 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
                       <Upload className="h-8 w-8 text-muted-foreground" />
                     </div>
                   )}
-                  <Input
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp,image/heic,image/heif"
-                    onChange={handlePhotoChange}
-                    className="flex-1"
-                  />
+                  <div className="flex-1">
+                    <Input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp,image/heic,image/heif"
+                      onChange={handlePhotoChange}
+                    />
+                    <p className="text-xs text-muted-foreground mt-1">
+                      Use uma foto profissional. Formato quadrado recomendado.
+                    </p>
+                  </div>
                 </div>
               </div>
 
               {/* Biografia */}
               <div className="space-y-2">
-                <Label htmlFor="bio_text">Biografia</Label>
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="bio_text">Biografia (opcional)</Label>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={handleRefineBio}
+                    disabled={refiningBio || !formData.bio_text.trim()}
+                    className="gap-2"
+                  >
+                    {refiningBio ? (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    ) : (
+                      <Wand2 className="w-4 h-4" />
+                    )}
+                    Melhorar com IA
+                  </Button>
+                </div>
                 <Textarea
                   id="bio_text"
                   value={formData.bio_text}
                   onChange={(e) => setFormData({ ...formData, bio_text: e.target.value })}
-                  placeholder="Exemplo: Corretora há 8 anos na zona sul de Fortaleza, especialista em Minha Casa Minha Vida e financiamento bancário."
+                  placeholder="Exemplo: Corretor há 8 anos na zona sul de São Paulo, especialista em Minha Casa Minha Vida e financiamento bancário. Já ajudei mais de 100 famílias a realizarem o sonho da casa própria."
                   rows={4}
                 />
                 <p className="text-xs text-muted-foreground">
-                  Dica: Mencione sua experiência, região de atuação e especialidades.
+                  Dica: Mencione sua experiência, região de atuação e especialidades. Depois clique em "Melhorar com IA".
                 </p>
+              </div>
+
+              {/* Redes Sociais */}
+              <div className="space-y-3 pt-2">
+                <Label className="flex items-center gap-2">
+                  Redes Sociais (opcional)
+                  <span className="text-xs text-muted-foreground font-normal">
+                    - Aparecem no seu perfil público
+                  </span>
+                </Label>
+                
+                <div className="grid gap-3">
+                  <div className="flex items-center gap-2">
+                    <Instagram className="w-4 h-4 text-muted-foreground" />
+                    <Input
+                      value={formData.redes.instagram}
+                      onChange={(e) => setFormData({ 
+                        ...formData, 
+                        redes: { ...formData.redes, instagram: e.target.value } 
+                      })}
+                      placeholder="@usuario ou instagram.com/usuario"
+                    />
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Linkedin className="w-4 h-4 text-muted-foreground" />
+                    <Input
+                      value={formData.redes.linkedin}
+                      onChange={(e) => setFormData({ 
+                        ...formData, 
+                        redes: { ...formData.redes, linkedin: e.target.value } 
+                      })}
+                      placeholder="linkedin.com/in/seunome"
+                    />
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Facebook className="w-4 h-4 text-muted-foreground" />
+                    <Input
+                      value={formData.redes.facebook}
+                      onChange={(e) => setFormData({ 
+                        ...formData, 
+                        redes: { ...formData.redes, facebook: e.target.value } 
+                      })}
+                      placeholder="facebook.com/seunome"
+                    />
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -1263,6 +1488,55 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
             )}
           </CardContent>
         </Card>
+
+        {/* Bio Versions Dialog */}
+        <Dialog open={showBioVersions} onOpenChange={setShowBioVersions}>
+          <DialogContent className="max-w-lg">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <Wand2 className="w-5 h-5 text-primary" />
+                Escolha uma versão para sua bio
+              </DialogTitle>
+              <DialogDescription>
+                A IA gerou duas versões para você escolher. Clique em uma para aplicar.
+              </DialogDescription>
+            </DialogHeader>
+            
+            {bioVersions && (
+              <div className="space-y-4">
+                <div 
+                  className="border rounded-lg p-4 cursor-pointer hover:border-primary transition-colors"
+                  onClick={() => useBioVersion('profissional')}
+                >
+                  <h4 className="font-medium mb-2 flex items-center gap-2">
+                    <Award className="w-4 h-4" />
+                    Versão Profissional
+                  </h4>
+                  <p className="text-sm text-muted-foreground">{bioVersions.profissional}</p>
+                </div>
+                
+                <div 
+                  className="border rounded-lg p-4 cursor-pointer hover:border-primary transition-colors"
+                  onClick={() => useBioVersion('humana')}
+                >
+                  <h4 className="font-medium mb-2 flex items-center gap-2">
+                    <User className="w-4 h-4" />
+                    Versão Humana
+                  </h4>
+                  <p className="text-sm text-muted-foreground">{bioVersions.humana}</p>
+                </div>
+                
+                <Button 
+                  variant="ghost" 
+                  className="w-full"
+                  onClick={() => setShowBioVersions(false)}
+                >
+                  Manter minha bio original
+                </Button>
+              </div>
+            )}
+          </DialogContent>
+        </Dialog>
       </div>
     </TooltipProvider>
   );
