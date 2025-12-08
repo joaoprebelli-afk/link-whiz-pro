@@ -1,0 +1,1208 @@
+import { useState, useEffect } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Progress } from "@/components/ui/progress";
+import { 
+  Loader2, Upload, X, CheckCircle2, XCircle, HelpCircle, 
+  ArrowRight, ArrowLeft, Copy, ExternalLink, Sparkles,
+  User, Phone, MapPin, Award, Camera, FileText, Home, Check
+} from "lucide-react";
+import { toast } from "sonner";
+import { z } from "zod";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { useNavigate } from "react-router-dom";
+
+interface OnboardingWizardProps {
+  userId: string;
+  userEmail: string;
+  userName?: string;
+  onComplete: () => void;
+}
+
+// Validation schemas
+const step1Schema = z.object({
+  full_name: z.string().min(3, "Nome deve ter no mínimo 3 caracteres").max(100, "Nome muito longo"),
+  whatsapp_number: z.string().regex(/^\+\d{1,4}\d{10,11}$/, "WhatsApp deve estar no formato +DDIDDDNNNNNNNNN"),
+  cidade: z.string().min(2, "Cidade obrigatória"),
+});
+
+const step2Schema = z.object({
+  creci: z.string().optional(),
+  areas_atuacao: z.array(z.string()).optional(),
+  segmentos: z.array(z.string()).optional(),
+});
+
+const ESTADOS_BRASILEIROS = [
+  { value: "AC", label: "Acre" },
+  { value: "AL", label: "Alagoas" },
+  { value: "AP", label: "Amapá" },
+  { value: "AM", label: "Amazonas" },
+  { value: "BA", label: "Bahia" },
+  { value: "CE", label: "Ceará" },
+  { value: "DF", label: "Distrito Federal" },
+  { value: "ES", label: "Espírito Santo" },
+  { value: "GO", label: "Goiás" },
+  { value: "MA", label: "Maranhão" },
+  { value: "MT", label: "Mato Grosso" },
+  { value: "MS", label: "Mato Grosso do Sul" },
+  { value: "MG", label: "Minas Gerais" },
+  { value: "PA", label: "Pará" },
+  { value: "PB", label: "Paraíba" },
+  { value: "PR", label: "Paraná" },
+  { value: "PE", label: "Pernambuco" },
+  { value: "PI", label: "Piauí" },
+  { value: "RJ", label: "Rio de Janeiro" },
+  { value: "RN", label: "Rio Grande do Norte" },
+  { value: "RS", label: "Rio Grande do Sul" },
+  { value: "RO", label: "Rondônia" },
+  { value: "RR", label: "Roraima" },
+  { value: "SC", label: "Santa Catarina" },
+  { value: "SP", label: "São Paulo" },
+  { value: "SE", label: "Sergipe" },
+  { value: "TO", label: "Tocantins" }
+];
+
+const AREAS_OPCOES = ["Zona Sul", "Zona Norte", "Zona Leste", "Zona Oeste", "Centro"];
+const SEGMENTOS_OPCOES = ["Minha Casa Minha Vida", "Alto Padrão", "Lançamentos", "Locação", "Comerciais"];
+const TIPOS_IMOVEL = ["Apartamento", "Casa", "Terreno", "Comercial", "Sala", "Galpão", "Cobertura", "Studio"];
+
+const countryOptions = [
+  { code: "+55", country: "Brasil", flag: "🇧🇷" },
+  { code: "+1", country: "EUA", flag: "🇺🇸" },
+  { code: "+351", country: "Portugal", flag: "🇵🇹" },
+];
+
+export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: OnboardingWizardProps) => {
+  const navigate = useNavigate();
+  const [currentStep, setCurrentStep] = useState(0);
+  const [loading, setLoading] = useState(false);
+  const [checkingSlug, setCheckingSlug] = useState(false);
+  const [slugExists, setSlugExists] = useState(false);
+  const [skippedProperty, setSkippedProperty] = useState(false);
+  const [hasProperty, setHasProperty] = useState(false);
+  const [createdSlug, setCreatedSlug] = useState("");
+
+  // Form data
+  const [formData, setFormData] = useState({
+    // Step 1 - Basic data
+    full_name: userName || "",
+    slug: "",
+    country_code: "+55",
+    whatsapp_number: "",
+    cidade: "",
+    estado: "",
+    gender: null as "M" | "F" | null,
+    
+    // Step 2 - Professional identity
+    creci: "",
+    areas_atuacao: [] as string[],
+    segmentos: [] as string[],
+    
+    // Step 3 - Photo and bio
+    bio_text: "",
+    
+    // Step 4 - First property
+    imovel_titulo: "",
+    imovel_tipo: "",
+    imovel_cidade: "",
+    imovel_bairro: "",
+    imovel_preco: "",
+    imovel_quartos: "",
+    imovel_vagas: "",
+  });
+
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [photoPreview, setPhotoPreview] = useState<string>("");
+
+  // Normalize slug
+  const normalizeSlug = (text: string): string => {
+    return text
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/\s+/g, "-")
+      .replace(/[^a-z0-9\-_.]/g, "")
+      .replace(/-+/g, "-")
+      .trim();
+  };
+
+  // Auto-generate slug from name
+  useEffect(() => {
+    if (formData.full_name && !formData.slug) {
+      const generatedSlug = normalizeSlug(formData.full_name);
+      setFormData(prev => ({ ...prev, slug: generatedSlug }));
+    }
+  }, [formData.full_name]);
+
+  // Check slug availability
+  useEffect(() => {
+    const checkSlug = async () => {
+      if (formData.slug.length < 3) {
+        setSlugExists(false);
+        return;
+      }
+
+      setCheckingSlug(true);
+      try {
+        const { data } = await supabase
+          .from('links')
+          .select('slug')
+          .eq('slug', formData.slug)
+          .maybeSingle();
+        
+        setSlugExists(!!data);
+      } catch (error) {
+        console.error("Erro ao verificar slug:", error);
+      } finally {
+        setCheckingSlug(false);
+      }
+    };
+
+    const timeoutId = setTimeout(checkSlug, 500);
+    return () => clearTimeout(timeoutId);
+  }, [formData.slug]);
+
+  // Convert HEIC to JPEG
+  const convertHeicIfNeeded = async (file: File): Promise<File> => {
+    const isHeic = /heic|heif/i.test(file.type) || /\.(heic|heif)$/i.test(file.name);
+    if (!isHeic) return file;
+    try {
+      const mod: any = await import('heic2any');
+      const heic2any = mod?.default || mod;
+      const converted = await heic2any({ blob: file, toType: 'image/jpeg', quality: 0.9 });
+      const blob: Blob = Array.isArray(converted) ? converted[0] : converted;
+      const newName = file.name.replace(/\.(heic|heif)$/i, '.jpg');
+      return new File([blob], newName, { type: 'image/jpeg' });
+    } catch (e) {
+      console.warn('HEIC conversion failed', e);
+      return file;
+    }
+  };
+
+  // Resize image
+  const resizeImage = (file: File): Promise<Blob> => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            if (!ctx) {
+              reject(new Error('Canvas context not available'));
+              return;
+            }
+            canvas.width = 500;
+            canvas.height = 500;
+            const size = Math.min(img.width, img.height);
+            const x = (img.width - size) / 2;
+            const y = (img.height - size) / 2;
+            ctx.drawImage(img, x, y, size, size, 0, 0, 500, 500);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+            const byteString = atob(dataUrl.split(',')[1]);
+            const ab = new ArrayBuffer(byteString.length);
+            const ia = new Uint8Array(ab);
+            for (let i = 0; i < byteString.length; i++) {
+              ia[i] = byteString.charCodeAt(i);
+            }
+            resolve(new Blob([ab], { type: 'image/jpeg' }));
+          } catch (error) {
+            reject(error);
+          }
+        };
+        img.onerror = () => reject(new Error('Failed to load image'));
+        img.src = e.target?.result as string;
+      };
+      reader.onerror = () => reject(new Error('Failed to read file'));
+      reader.readAsDataURL(file);
+    });
+  };
+
+  const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (file.size > 10 * 1024 * 1024) {
+      toast.error("Foto muito grande! Máximo 10MB");
+      return;
+    }
+
+    try {
+      const ensured = await convertHeicIfNeeded(file);
+      const resizedBlob = await resizeImage(ensured);
+      const resizedFile = new File([resizedBlob], ensured.name.replace(/\.(heic|heif)$/i, '.jpg'), { type: 'image/jpeg' });
+      setPhotoFile(resizedFile);
+      const previewUrl = URL.createObjectURL(resizedFile);
+      setPhotoPreview(previewUrl);
+      setTimeout(() => URL.revokeObjectURL(previewUrl), 15000);
+    } catch (error) {
+      console.error("Erro ao processar imagem:", error);
+      toast.error("Erro ao processar imagem. Tente outra foto.");
+    }
+  };
+
+  const removePhoto = () => {
+    setPhotoFile(null);
+    setPhotoPreview("");
+  };
+
+  // Calculate progress percentage
+  const getProgress = () => {
+    switch (currentStep) {
+      case 0: return 0;
+      case 1: return 35;
+      case 2: return 60;
+      case 3: return 75;
+      case 4: return 90;
+      case 5: return 100;
+      default: return 0;
+    }
+  };
+
+  // Step validation
+  const canProceed = () => {
+    switch (currentStep) {
+      case 0:
+        return true;
+      case 1:
+        const fullNumber = `${formData.country_code}${formData.whatsapp_number.replace(/\D/g, '')}`;
+        return formData.full_name.length >= 3 && 
+               formData.whatsapp_number.length >= 10 && 
+               formData.cidade.length >= 2 &&
+               formData.slug.length >= 3 &&
+               !slugExists;
+      case 2:
+        return true; // Optional fields
+      case 3:
+        return true; // Optional fields
+      case 4:
+        return formData.imovel_titulo.length >= 3 && 
+               formData.imovel_tipo.length > 0 &&
+               formData.imovel_preco.length > 0;
+      default:
+        return true;
+    }
+  };
+
+  // Handle step 1 save (basic data + create link)
+  const handleSaveStep1 = async () => {
+    const fullNumber = `${formData.country_code}${formData.whatsapp_number.replace(/\D/g, '')}`;
+    const normalizedSlug = normalizeSlug(formData.slug);
+    const cidadeCompleta = formData.estado ? `${formData.cidade} - ${formData.estado}` : formData.cidade;
+
+    setLoading(true);
+    try {
+      // Create link via edge function
+      const { data: linkData, error: linkError } = await supabase.functions.invoke("create-link-v2", {
+        body: {
+          slug: normalizedSlug,
+          whatsapp_number: fullNumber,
+          message: "Olá! Estou interessado em saber mais sobre seus imóveis.",
+          type: "primary",
+          full_name: formData.full_name,
+          profissao: "Corretor de Imóveis",
+          gender: formData.gender
+        },
+      });
+
+      if (linkError) {
+        if (linkError.message?.includes("slug_exists")) {
+          toast.error("Este link já está em uso. Tente outro.");
+        } else {
+          toast.error(`Erro: ${linkError.message || "Erro ao criar link"}`);
+        }
+        setLoading(false);
+        return false;
+      }
+
+      // Update profile with cidade
+      await supabase
+        .from('profiles')
+        .update({ 
+          cidade: cidadeCompleta,
+          whatsapp_number: fullNumber
+        })
+        .eq('id', userId);
+
+      setCreatedSlug(normalizedSlug);
+      toast.success("Dados salvos com sucesso!");
+      return true;
+    } catch (error: any) {
+      console.error("Erro ao salvar:", error);
+      toast.error("Erro ao salvar. Tente novamente.");
+      return false;
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Handle step 2 save (professional identity)
+  const handleSaveStep2 = async () => {
+    setLoading(true);
+    try {
+      await supabase
+        .from('profiles')
+        .update({
+          creci: formData.creci || null,
+          areas_atuacao: formData.areas_atuacao.length > 0 ? formData.areas_atuacao : null,
+          segmentos: formData.segmentos.length > 0 ? formData.segmentos : null
+        })
+        .eq('id', userId);
+
+      toast.success("Identidade profissional salva!");
+      return true;
+    } catch (error) {
+      console.error("Erro ao salvar:", error);
+      toast.error("Erro ao salvar. Tente novamente.");
+      return false;
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Handle step 3 save (photo and bio)
+  const handleSaveStep3 = async () => {
+    setLoading(true);
+    try {
+      let photoUrl = "";
+
+      // Upload photo if provided
+      if (photoFile) {
+        toast.loading("Enviando foto...", { id: "photo-upload" });
+        
+        const timestamp = Date.now();
+        const filePath = `${userId}/avatar-${timestamp}.jpg`;
+
+        const { error: uploadError } = await supabase.storage
+          .from('avatars')
+          .upload(filePath, photoFile, {
+            contentType: 'image/jpeg',
+            upsert: true
+          });
+
+        if (uploadError) {
+          toast.error("Erro ao enviar foto", { id: "photo-upload" });
+          setLoading(false);
+          return false;
+        }
+
+        const { data: { publicUrl } } = supabase.storage
+          .from('avatars')
+          .getPublicUrl(filePath);
+        
+        photoUrl = publicUrl;
+        toast.success("Foto enviada!", { id: "photo-upload" });
+      }
+
+      const updateData: any = {
+        bio_text: formData.bio_text || null
+      };
+
+      if (photoUrl) {
+        updateData.profile_photo = photoUrl;
+        updateData.avatar_url = photoUrl;
+      }
+
+      await supabase
+        .from('profiles')
+        .update(updateData)
+        .eq('id', userId);
+
+      toast.success("Foto e biografia salvos!");
+      return true;
+    } catch (error) {
+      console.error("Erro ao salvar:", error);
+      toast.error("Erro ao salvar. Tente novamente.");
+      return false;
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Handle step 4 save (first property)
+  const handleSaveStep4 = async () => {
+    setLoading(true);
+    try {
+      const preco = parseFloat(formData.imovel_preco.replace(/\D/g, '')) || 0;
+      
+      const { error } = await supabase
+        .from('imoveis')
+        .insert({
+          corretor_id: userId,
+          titulo: formData.imovel_titulo,
+          tipo: formData.imovel_tipo,
+          cidade: formData.imovel_cidade || null,
+          bairro: formData.imovel_bairro || null,
+          preco: preco,
+          quartos: formData.imovel_quartos ? parseInt(formData.imovel_quartos) : null,
+          vagas: formData.imovel_vagas ? parseInt(formData.imovel_vagas) : null,
+          ativo: true
+        });
+
+      if (error) throw error;
+
+      setHasProperty(true);
+      toast.success("Imóvel cadastrado com sucesso!");
+      return true;
+    } catch (error: any) {
+      console.error("Erro ao cadastrar imóvel:", error);
+      toast.error("Erro ao cadastrar imóvel. Tente novamente.");
+      return false;
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Handle next step
+  const handleNext = async () => {
+    if (!canProceed()) {
+      toast.error("Preencha todos os campos obrigatórios");
+      return;
+    }
+
+    let success = true;
+
+    switch (currentStep) {
+      case 1:
+        success = await handleSaveStep1();
+        break;
+      case 2:
+        success = await handleSaveStep2();
+        break;
+      case 3:
+        success = await handleSaveStep3();
+        break;
+      case 4:
+        success = await handleSaveStep4();
+        break;
+    }
+
+    if (success) {
+      setCurrentStep(prev => prev + 1);
+    }
+  };
+
+  // Handle skip property step
+  const handleSkipProperty = () => {
+    setSkippedProperty(true);
+    setCurrentStep(5); // Go to summary
+  };
+
+  // Copy link to clipboard
+  const handleCopyLink = () => {
+    const url = `https://imobizap.app/${createdSlug}`;
+    navigator.clipboard.writeText(url);
+    toast.success("Link copiado! Envie para seus clientes no WhatsApp agora mesmo.");
+  };
+
+  // Toggle checkbox arrays
+  const toggleArea = (area: string) => {
+    setFormData(prev => ({
+      ...prev,
+      areas_atuacao: prev.areas_atuacao.includes(area)
+        ? prev.areas_atuacao.filter(a => a !== area)
+        : [...prev.areas_atuacao, area]
+    }));
+  };
+
+  const toggleSegmento = (segmento: string) => {
+    setFormData(prev => ({
+      ...prev,
+      segmentos: prev.segmentos.includes(segmento)
+        ? prev.segmentos.filter(s => s !== segmento)
+        : [...prev.segmentos, segmento]
+    }));
+  };
+
+  // Format price input
+  const formatPrice = (value: string) => {
+    const numericValue = value.replace(/\D/g, '');
+    if (!numericValue) return '';
+    const number = parseInt(numericValue);
+    return new Intl.NumberFormat('pt-BR', {
+      style: 'currency',
+      currency: 'BRL',
+      minimumFractionDigits: 0
+    }).format(number);
+  };
+
+  const slugAvailable = !slugExists && formData.slug.length >= 3;
+
+  // Render steps
+  const renderStep = () => {
+    switch (currentStep) {
+      case 0:
+        return (
+          <div className="text-center space-y-6 py-8">
+            <div className="text-6xl mb-4">👋</div>
+            <h1 className="text-3xl font-bold text-foreground">
+              Bem-vindo ao ImobiZap
+            </h1>
+            <p className="text-lg text-muted-foreground max-w-md mx-auto">
+              Em menos de 1 minuto, vamos deixar seu perfil pronto para receber leads pelo WhatsApp.
+            </p>
+            
+            <div className="space-y-3 text-left max-w-sm mx-auto pt-4">
+              <div className="flex items-center gap-3">
+                <CheckCircle2 className="w-5 h-5 text-primary flex-shrink-0" />
+                <span className="text-foreground">Seu link profissional pronto para compartilhar</span>
+              </div>
+              <div className="flex items-center gap-3">
+                <CheckCircle2 className="w-5 h-5 text-primary flex-shrink-0" />
+                <span className="text-foreground">Imóveis organizados em um só lugar</span>
+              </div>
+              <div className="flex items-center gap-3">
+                <CheckCircle2 className="w-5 h-5 text-primary flex-shrink-0" />
+                <span className="text-foreground">Clientes falando direto com você pelo WhatsApp</span>
+              </div>
+            </div>
+
+            <Button 
+              size="lg" 
+              className="mt-8"
+              onClick={() => setCurrentStep(1)}
+            >
+              Começar agora
+              <ArrowRight className="ml-2 w-5 h-5" />
+            </Button>
+          </div>
+        );
+
+      case 1:
+        return (
+          <div className="space-y-6">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+                <User className="w-5 h-5 text-primary" />
+              </div>
+              <div>
+                <h2 className="text-xl font-semibold">Seus dados básicos</h2>
+                <p className="text-sm text-muted-foreground">Etapa 1 de 4</p>
+              </div>
+            </div>
+
+            {/* Educational tip */}
+            <div className="bg-primary/5 border border-primary/20 rounded-lg p-4">
+              <h4 className="font-medium text-foreground flex items-center gap-2 mb-1">
+                <Sparkles className="w-4 h-4 text-primary" />
+                Por que isso importa?
+              </h4>
+              <p className="text-sm text-muted-foreground">
+                Esses são os dados que vão aparecer no seu cartão de visitas digital.
+                É com esse número que os leads vão falar com você pelo WhatsApp.
+              </p>
+            </div>
+
+            <div className="space-y-4">
+              {/* Nome */}
+              <div className="space-y-2">
+                <Label htmlFor="full_name">Nome Completo *</Label>
+                <Input
+                  id="full_name"
+                  value={formData.full_name}
+                  onChange={(e) => setFormData({ ...formData, full_name: e.target.value })}
+                  placeholder="João da Silva"
+                />
+              </div>
+
+              {/* Link personalizado */}
+              <div className="space-y-2">
+                <Label htmlFor="slug">Seu Link Personalizado *</Label>
+                <div className="flex items-center gap-2">
+                  <span className="text-sm text-muted-foreground whitespace-nowrap">imobizap.app/</span>
+                  <Input
+                    id="slug"
+                    value={formData.slug}
+                    onChange={(e) => setFormData({ ...formData, slug: normalizeSlug(e.target.value) })}
+                    placeholder="joao-silva"
+                    className="flex-1"
+                  />
+                  {checkingSlug && <Loader2 className="h-4 w-4 animate-spin" />}
+                  {!checkingSlug && formData.slug.length >= 3 && (
+                    slugAvailable ? (
+                      <CheckCircle2 className="h-5 w-5 text-green-500" />
+                    ) : (
+                      <XCircle className="h-5 w-5 text-red-500" />
+                    )
+                  )}
+                </div>
+                {formData.slug.length >= 3 && (
+                  <p className={`text-sm ${slugAvailable ? 'text-green-600' : 'text-red-600'}`}>
+                    {slugAvailable ? '✓ Link disponível!' : '✗ Link já está em uso'}
+                  </p>
+                )}
+              </div>
+
+              {/* WhatsApp */}
+              <div className="space-y-2">
+                <Label htmlFor="whatsapp">WhatsApp *</Label>
+                <div className="flex gap-2">
+                  <Select
+                    value={formData.country_code}
+                    onValueChange={(value) => setFormData({ ...formData, country_code: value })}
+                  >
+                    <SelectTrigger className="w-28">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {countryOptions.map((option) => (
+                        <SelectItem key={option.code} value={option.code}>
+                          <span className="flex items-center gap-2">
+                            <span>{option.flag}</span>
+                            <span>{option.code}</span>
+                          </span>
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <Input
+                    id="whatsapp"
+                    value={formData.whatsapp_number}
+                    onChange={(e) => setFormData({ ...formData, whatsapp_number: e.target.value })}
+                    placeholder="11999999999"
+                    className="flex-1"
+                  />
+                </div>
+              </div>
+
+              {/* Cidade e Estado */}
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="cidade">Cidade *</Label>
+                  <Input
+                    id="cidade"
+                    value={formData.cidade}
+                    onChange={(e) => setFormData({ ...formData, cidade: e.target.value })}
+                    placeholder="São Paulo"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="estado">Estado</Label>
+                  <Select
+                    value={formData.estado}
+                    onValueChange={(value) => setFormData({ ...formData, estado: value })}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Selecione" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {ESTADOS_BRASILEIROS.map((estado) => (
+                        <SelectItem key={estado.value} value={estado.value}>
+                          {estado.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+
+              {/* Gênero */}
+              <div className="space-y-2">
+                <Label className="text-sm">Gênero (para ajustar textos)</Label>
+                <div className="flex gap-4">
+                  {[
+                    { value: "M", label: "Masculino" },
+                    { value: "F", label: "Feminino" },
+                    { value: null, label: "Não informar" }
+                  ].map((option) => (
+                    <div key={option.label} className="flex items-center space-x-2">
+                      <input
+                        type="radio"
+                        id={`gender-${option.value}`}
+                        name="gender"
+                        checked={formData.gender === option.value}
+                        onChange={() => setFormData({ ...formData, gender: option.value as any })}
+                        className="w-4 h-4 text-primary"
+                      />
+                      <label htmlFor={`gender-${option.value}`} className="text-sm cursor-pointer">
+                        {option.label}
+                      </label>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+
+      case 2:
+        return (
+          <div className="space-y-6">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+                <Award className="w-5 h-5 text-primary" />
+              </div>
+              <div>
+                <h2 className="text-xl font-semibold">Sua identidade profissional</h2>
+                <p className="text-sm text-muted-foreground">Etapa 2 de 4</p>
+              </div>
+            </div>
+
+            {/* Educational tip */}
+            <div className="bg-primary/5 border border-primary/20 rounded-lg p-4">
+              <h4 className="font-medium text-foreground flex items-center gap-2 mb-1">
+                <Sparkles className="w-4 h-4 text-primary" />
+                Mostre que você é especialista
+              </h4>
+              <p className="text-sm text-muted-foreground">
+                Aqui é onde você se diferencia de corretores genéricos.
+                Quanto mais claro o seu foco, mais fácil do cliente confiar em você.
+              </p>
+            </div>
+
+            <div className="space-y-4">
+              {/* CRECI */}
+              <div className="space-y-2">
+                <Label htmlFor="creci">CRECI (opcional)</Label>
+                <Input
+                  id="creci"
+                  value={formData.creci}
+                  onChange={(e) => setFormData({ ...formData, creci: e.target.value })}
+                  placeholder="12345-F/SP"
+                />
+              </div>
+
+              {/* Áreas de atuação */}
+              <div className="space-y-2">
+                <Label>Áreas de atuação (opcional)</Label>
+                <div className="grid grid-cols-2 gap-2">
+                  {AREAS_OPCOES.map((area) => (
+                    <div key={area} className="flex items-center space-x-2">
+                      <Checkbox
+                        id={`area-${area}`}
+                        checked={formData.areas_atuacao.includes(area)}
+                        onCheckedChange={() => toggleArea(area)}
+                      />
+                      <label htmlFor={`area-${area}`} className="text-sm cursor-pointer">
+                        {area}
+                      </label>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Especialidades */}
+              <div className="space-y-2">
+                <Label>Especialidades (opcional)</Label>
+                <div className="grid grid-cols-2 gap-2">
+                  {SEGMENTOS_OPCOES.map((segmento) => (
+                    <div key={segmento} className="flex items-center space-x-2">
+                      <Checkbox
+                        id={`segmento-${segmento}`}
+                        checked={formData.segmentos.includes(segmento)}
+                        onCheckedChange={() => toggleSegmento(segmento)}
+                      />
+                      <label htmlFor={`segmento-${segmento}`} className="text-sm cursor-pointer">
+                        {segmento}
+                      </label>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+
+      case 3:
+        return (
+          <div className="space-y-6">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+                <Camera className="w-5 h-5 text-primary" />
+              </div>
+              <div>
+                <h2 className="text-xl font-semibold">Foto e Biografia</h2>
+                <p className="text-sm text-muted-foreground">Etapa 3 de 4</p>
+              </div>
+            </div>
+
+            {/* Educational tip */}
+            <div className="bg-primary/5 border border-primary/20 rounded-lg p-4">
+              <h4 className="font-medium text-foreground flex items-center gap-2 mb-1">
+                <Sparkles className="w-4 h-4 text-primary" />
+                Seu rosto e sua história vendem por você
+              </h4>
+              <p className="text-sm text-muted-foreground">
+                Clientes querem saber com quem estão falando. Use esse espaço para se apresentar de forma humana:
+                há quanto tempo atua, regiões onde atende, tipo de cliente que você ajuda.
+              </p>
+            </div>
+
+            <div className="space-y-4">
+              {/* Foto */}
+              <div className="space-y-2">
+                <Label>Foto Profissional</Label>
+                <div className="flex items-center gap-4">
+                  {photoPreview ? (
+                    <div className="relative">
+                      <img src={photoPreview} alt="Preview" className="h-20 w-20 rounded-full object-cover" />
+                      <Button
+                        type="button"
+                        variant="destructive"
+                        size="icon"
+                        className="absolute -top-2 -right-2 h-6 w-6 rounded-full"
+                        onClick={removePhoto}
+                      >
+                        <X className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  ) : (
+                    <div className="h-20 w-20 rounded-full bg-muted flex items-center justify-center">
+                      <Upload className="h-8 w-8 text-muted-foreground" />
+                    </div>
+                  )}
+                  <Input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,image/heic,image/heif"
+                    onChange={handlePhotoChange}
+                    className="flex-1"
+                  />
+                </div>
+              </div>
+
+              {/* Biografia */}
+              <div className="space-y-2">
+                <Label htmlFor="bio_text">Biografia</Label>
+                <Textarea
+                  id="bio_text"
+                  value={formData.bio_text}
+                  onChange={(e) => setFormData({ ...formData, bio_text: e.target.value })}
+                  placeholder="Exemplo: Corretora há 8 anos na zona sul de Fortaleza, especialista em Minha Casa Minha Vida e financiamento bancário."
+                  rows={4}
+                />
+                <p className="text-xs text-muted-foreground">
+                  Dica: Mencione sua experiência, região de atuação e especialidades.
+                </p>
+              </div>
+            </div>
+          </div>
+        );
+
+      case 4:
+        return (
+          <div className="space-y-6">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+                <Home className="w-5 h-5 text-primary" />
+              </div>
+              <div>
+                <h2 className="text-xl font-semibold">Seu primeiro imóvel</h2>
+                <p className="text-sm text-muted-foreground">Etapa 4 de 4</p>
+              </div>
+            </div>
+
+            {/* Educational tip */}
+            <div className="bg-primary/5 border border-primary/20 rounded-lg p-4">
+              <h4 className="font-medium text-foreground flex items-center gap-2 mb-1">
+                <Sparkles className="w-4 h-4 text-primary" />
+                Seu perfil só vira máquina de leads com imóveis cadastrados
+              </h4>
+              <p className="text-sm text-muted-foreground">
+                Esse será o primeiro imóvel do seu portfólio no ImobiZap.
+                Ele já pode aparecer como destaque no seu link profissional e te ajudar a gerar leads reais.
+              </p>
+            </div>
+
+            <div className="space-y-4">
+              {/* Título */}
+              <div className="space-y-2">
+                <Label htmlFor="imovel_titulo">Título do Imóvel *</Label>
+                <Input
+                  id="imovel_titulo"
+                  value={formData.imovel_titulo}
+                  onChange={(e) => setFormData({ ...formData, imovel_titulo: e.target.value })}
+                  placeholder="Apartamento 3 quartos no Centro"
+                />
+              </div>
+
+              {/* Tipo */}
+              <div className="space-y-2">
+                <Label htmlFor="imovel_tipo">Tipo do Imóvel *</Label>
+                <Select
+                  value={formData.imovel_tipo}
+                  onValueChange={(value) => setFormData({ ...formData, imovel_tipo: value })}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Selecione o tipo" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {TIPOS_IMOVEL.map((tipo) => (
+                      <SelectItem key={tipo} value={tipo}>
+                        {tipo}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {/* Cidade e Bairro */}
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="imovel_cidade">Cidade</Label>
+                  <Input
+                    id="imovel_cidade"
+                    value={formData.imovel_cidade}
+                    onChange={(e) => setFormData({ ...formData, imovel_cidade: e.target.value })}
+                    placeholder="São Paulo"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="imovel_bairro">Bairro</Label>
+                  <Input
+                    id="imovel_bairro"
+                    value={formData.imovel_bairro}
+                    onChange={(e) => setFormData({ ...formData, imovel_bairro: e.target.value })}
+                    placeholder="Centro"
+                  />
+                </div>
+              </div>
+
+              {/* Preço */}
+              <div className="space-y-2">
+                <Label htmlFor="imovel_preco">Preço *</Label>
+                <Input
+                  id="imovel_preco"
+                  value={formData.imovel_preco}
+                  onChange={(e) => setFormData({ ...formData, imovel_preco: formatPrice(e.target.value) })}
+                  placeholder="R$ 350.000"
+                />
+              </div>
+
+              {/* Quartos e Vagas */}
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="imovel_quartos">Quartos</Label>
+                  <Select
+                    value={formData.imovel_quartos}
+                    onValueChange={(value) => setFormData({ ...formData, imovel_quartos: value })}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Quartos" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {["1", "2", "3", "4", "5+"].map((n) => (
+                        <SelectItem key={n} value={n}>{n}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="imovel_vagas">Vagas</Label>
+                  <Select
+                    value={formData.imovel_vagas}
+                    onValueChange={(value) => setFormData({ ...formData, imovel_vagas: value })}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Vagas" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {["0", "1", "2", "3", "4+"].map((n) => (
+                        <SelectItem key={n} value={n}>{n}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+
+      case 5:
+        const profileComplete = hasProperty && !skippedProperty;
+        return (
+          <div className="space-y-6 py-4">
+            <div className="text-center">
+              <div className="text-5xl mb-4">{profileComplete ? '🎉' : '✅'}</div>
+              <h2 className="text-2xl font-bold text-foreground">
+                {profileComplete 
+                  ? 'Pronto! Seu perfil está completo!'
+                  : 'Seu perfil está quase pronto!'}
+              </h2>
+            </div>
+
+            {/* Checklist */}
+            <Card className="border-primary/20">
+              <CardContent className="pt-6">
+                <div className="space-y-3">
+                  <div className="flex items-center gap-3">
+                    <CheckCircle2 className="w-5 h-5 text-green-500" />
+                    <span>Nome e telefone</span>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <CheckCircle2 className="w-5 h-5 text-green-500" />
+                    <span>Cidade e áreas de atuação</span>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    {formData.creci || formData.segmentos.length > 0 ? (
+                      <CheckCircle2 className="w-5 h-5 text-green-500" />
+                    ) : (
+                      <div className="w-5 h-5 rounded-full border-2 border-muted-foreground" />
+                    )}
+                    <span>CRECI e especialidades</span>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    {photoPreview || formData.bio_text ? (
+                      <CheckCircle2 className="w-5 h-5 text-green-500" />
+                    ) : (
+                      <div className="w-5 h-5 rounded-full border-2 border-muted-foreground" />
+                    )}
+                    <span>Foto e biografia</span>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    {hasProperty ? (
+                      <CheckCircle2 className="w-5 h-5 text-green-500" />
+                    ) : (
+                      <div className="w-5 h-5 rounded-full border-2 border-muted-foreground" />
+                    )}
+                    <span>Pelo menos 1 imóvel</span>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Message */}
+            <div className="bg-muted/50 rounded-lg p-4">
+              {hasProperty ? (
+                <p className="text-sm text-muted-foreground">
+                  Seu link profissional já está pronto.
+                  Agora é só compartilhar com clientes, grupos e redes sociais – e deixar o ImobiZap organizar seus leads.
+                </p>
+              ) : (
+                <p className="text-sm text-muted-foreground">
+                  Seu perfil está configurado, mas você ainda não cadastrou nenhum imóvel.
+                  Você pode fazer isso agora no painel para deixar seu link mais forte e atrativo para os clientes.
+                </p>
+              )}
+            </div>
+
+            {/* Link preview */}
+            <div className="bg-primary/5 border border-primary/20 rounded-lg p-4">
+              <p className="text-xs text-muted-foreground mb-2">Seu link profissional:</p>
+              <p className="font-medium text-primary break-all">
+                imobizap.app/{createdSlug}
+              </p>
+            </div>
+
+            {/* CTAs */}
+            <div className="space-y-3">
+              <Button 
+                size="lg" 
+                className="w-full"
+                onClick={handleCopyLink}
+              >
+                <Copy className="mr-2 w-5 h-5" />
+                Copiar meu link profissional
+              </Button>
+              
+              <Button 
+                variant="outline" 
+                size="lg" 
+                className="w-full"
+                onClick={onComplete}
+              >
+                Ir para meu painel
+                <ArrowRight className="ml-2 w-5 h-5" />
+              </Button>
+
+              {!hasProperty && (
+                <Button 
+                  variant="ghost" 
+                  size="lg" 
+                  className="w-full"
+                  onClick={() => {
+                    onComplete();
+                    navigate('/app/imoveis');
+                  }}
+                >
+                  <Home className="mr-2 w-5 h-5" />
+                  Cadastrar meu primeiro imóvel agora
+                </Button>
+              )}
+            </div>
+          </div>
+        );
+
+      default:
+        return null;
+    }
+  };
+
+  return (
+    <TooltipProvider>
+      <div className="min-h-screen bg-background flex items-center justify-center p-4">
+        <Card className="w-full max-w-lg">
+          {/* Progress bar */}
+          {currentStep > 0 && currentStep < 5 && (
+            <div className="px-6 pt-6">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-sm font-medium text-foreground">
+                  {getProgress()}% completo
+                </span>
+                <span className="text-xs text-muted-foreground">
+                  Etapa {currentStep} de 4
+                </span>
+              </div>
+              <Progress value={getProgress()} className="h-2" />
+            </div>
+          )}
+
+          <CardContent className="p-6">
+            {renderStep()}
+
+            {/* Navigation buttons */}
+            {currentStep > 0 && currentStep < 5 && (
+              <div className="flex gap-3 mt-6 pt-4 border-t">
+                {currentStep > 1 && (
+                  <Button 
+                    variant="outline" 
+                    onClick={() => setCurrentStep(prev => prev - 1)}
+                    disabled={loading}
+                  >
+                    <ArrowLeft className="mr-2 w-4 h-4" />
+                    Voltar
+                  </Button>
+                )}
+                
+                {currentStep === 3 && (
+                  <Button 
+                    variant="ghost"
+                    onClick={handleSkipProperty}
+                    disabled={loading}
+                    className="ml-auto"
+                  >
+                    Pular por enquanto
+                  </Button>
+                )}
+
+                <Button 
+                  onClick={handleNext}
+                  disabled={loading || !canProceed()}
+                  className={currentStep === 3 ? '' : 'ml-auto'}
+                >
+                  {loading ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      Salvando...
+                    </>
+                  ) : (
+                    <>
+                      {currentStep === 4 ? 'Concluir e ver meu resumo' : 'Continuar'}
+                      <ArrowRight className="ml-2 w-4 h-4" />
+                    </>
+                  )}
+                </Button>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+    </TooltipProvider>
+  );
+};
