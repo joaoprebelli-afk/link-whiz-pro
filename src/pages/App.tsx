@@ -20,7 +20,7 @@ import { QRCodeDownload } from "@/components/app/QRCodeDownload";
 import { ReviewsManagerTab } from "@/components/app/ReviewsManagerTab";
 import { ClientPhotosManager } from "@/components/app/ClientPhotosManager";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { FirstLinkForm } from "@/components/app/FirstLinkForm";
+import { OnboardingWizard } from "@/components/app/OnboardingWizard";
 
 interface Profile {
   full_name: string | null;
@@ -277,19 +277,17 @@ const AppPage = () => {
   }
 
   if (!primaryLink) {
-    console.log("⚠️ No primary link found, showing FirstLinkForm");
+    console.log("⚠️ No primary link found, showing OnboardingWizard");
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center p-4">
-        <FirstLinkForm 
-          userId={user?.id || ''} 
-          userEmail={user?.email || ''} 
-          userName={user?.user_metadata?.full_name || user?.user_metadata?.name || ''}
-          onSuccess={() => {
-            console.log("✅ Link created successfully, reloading auth...");
-            checkAuth();
-          }}
-        />
-      </div>
+      <OnboardingWizard 
+        userId={user?.id || ''} 
+        userEmail={user?.email || ''} 
+        userName={user?.user_metadata?.full_name || user?.user_metadata?.name || ''}
+        onComplete={() => {
+          console.log("✅ Onboarding completed, reloading auth...");
+          checkAuth();
+        }}
+      />
     );
   }
 
