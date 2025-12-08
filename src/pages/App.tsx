@@ -512,7 +512,7 @@ const AppPage = () => {
           </TabsContent>
 
           <TabsContent value="leads" data-leads-section>
-            {user && <LeadsManagerTab userId={user.id} />}
+            {user && <LeadsManagerTab userId={user.id} profileSlug={primaryLink?.slug} />}
           </TabsContent>
 
           <TabsContent value="metricas">
@@ -522,7 +522,7 @@ const AppPage = () => {
                 <CardDescription>Acompanhe o desempenho do seu perfil profissional</CardDescription>
               </CardHeader>
               <CardContent>
-                <MetricsTab userId={user?.id || ''} linkId={primaryLink.id} />
+                <MetricsTab userId={user?.id || ''} linkId={primaryLink.id} profileSlug={primaryLink?.slug} />
               </CardContent>
             </Card>
           </TabsContent>
