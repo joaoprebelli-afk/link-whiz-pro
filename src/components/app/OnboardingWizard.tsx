@@ -924,33 +924,33 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
     switch (currentStep) {
       case 0:
         return (
-          <div className="text-center space-y-6 py-8">
-            <div className="text-6xl mb-4">👋</div>
-            <h1 className="text-3xl font-bold text-foreground">
+          <div className="text-center space-y-4 sm:space-y-6 py-4 sm:py-8">
+            <div className="text-5xl sm:text-6xl mb-2 sm:mb-4">👋</div>
+            <h1 className="text-2xl sm:text-3xl font-bold text-foreground px-2">
               Bem-vindo ao ImobiZap
             </h1>
-            <p className="text-lg text-muted-foreground max-w-md mx-auto">
+            <p className="text-base sm:text-lg text-muted-foreground max-w-md mx-auto px-2 leading-relaxed">
               Em menos de 2 minutos, vamos deixar seu perfil pronto para receber leads pelo WhatsApp.
             </p>
             
-            <div className="space-y-3 text-left max-w-sm mx-auto pt-4">
-              <div className="flex items-center gap-3">
-                <CheckCircle2 className="w-5 h-5 text-primary flex-shrink-0" />
-                <span className="text-foreground">Seu link profissional pronto para compartilhar</span>
+            <div className="space-y-2 sm:space-y-3 text-left max-w-sm mx-auto pt-2 sm:pt-4 px-2">
+              <div className="flex items-start gap-3">
+                <CheckCircle2 className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
+                <span className="text-foreground text-sm sm:text-base">Seu link profissional pronto para compartilhar</span>
               </div>
-              <div className="flex items-center gap-3">
-                <CheckCircle2 className="w-5 h-5 text-primary flex-shrink-0" />
-                <span className="text-foreground">Imóveis organizados em um só lugar</span>
+              <div className="flex items-start gap-3">
+                <CheckCircle2 className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
+                <span className="text-foreground text-sm sm:text-base">Imóveis organizados em um só lugar</span>
               </div>
-              <div className="flex items-center gap-3">
-                <CheckCircle2 className="w-5 h-5 text-primary flex-shrink-0" />
-                <span className="text-foreground">Clientes falando direto com você pelo WhatsApp</span>
+              <div className="flex items-start gap-3">
+                <CheckCircle2 className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
+                <span className="text-foreground text-sm sm:text-base">Clientes falando direto com você pelo WhatsApp</span>
               </div>
             </div>
 
             <Button 
               size="lg" 
-              className="mt-8"
+              className="mt-4 sm:mt-8 w-full sm:w-auto"
               onClick={() => setCurrentStep(1)}
             >
               Começar agora
@@ -961,27 +961,26 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
 
       case 1:
         return (
-          <div className="space-y-6">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
-                <User className="w-5 h-5 text-primary" />
+          <div className="space-y-4 sm:space-y-6">
+            <div className="flex items-center gap-3 mb-2 sm:mb-4">
+              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+                <User className="w-4 h-4 sm:w-5 sm:h-5 text-primary" />
               </div>
-              <div>
-                <h2 className="text-xl font-semibold">Seus dados básicos</h2>
-                <p className="text-sm text-muted-foreground">Etapa 1 de 4</p>
+              <div className="min-w-0">
+                <h2 className="text-lg sm:text-xl font-semibold truncate">Seus dados básicos</h2>
+                <p className="text-xs sm:text-sm text-muted-foreground">Etapa 1 de 4</p>
               </div>
             </div>
 
             {/* Educational tip */}
-            <div className="bg-primary/5 border border-primary/20 rounded-lg p-4">
-              <h4 className="font-medium text-foreground flex items-center gap-2 mb-2">
-                <Sparkles className="w-4 h-4 text-primary" />
+            <div className="bg-primary/5 border border-primary/20 rounded-lg p-3 sm:p-4">
+              <h4 className="font-medium text-foreground flex items-center gap-2 mb-2 text-sm sm:text-base">
+                <Sparkles className="w-4 h-4 text-primary flex-shrink-0" />
                 Por que isso importa?
               </h4>
-              <p className="text-sm text-muted-foreground leading-relaxed">
+              <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
                 Esses são os dados que vão aparecer no seu cartão de visitas digital.
                 É com esse número que os leads vão falar com você pelo WhatsApp.
-                Quanto mais claro estiver seu nome e sua cidade, mais fácil do cliente lembrar de você.
               </p>
             </div>
 
@@ -1809,16 +1808,16 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
 
   return (
     <TooltipProvider>
-      <div className="min-h-screen bg-background flex items-center justify-center p-4 py-8">
-        <Card className="w-full max-w-lg">
+      <div className="min-h-screen bg-background flex items-center justify-center p-4 py-6 sm:py-8 overflow-y-auto">
+        <Card className="w-full max-w-lg my-auto">
           {/* Progress bar */}
           {currentStep > 0 && currentStep < 5 && (
-            <div className="px-6 pt-6">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-medium text-foreground">
+            <div className="px-4 sm:px-6 pt-4 sm:pt-6">
+              <div className="flex items-center justify-between mb-2 gap-2">
+                <span className="text-xs sm:text-sm font-medium text-foreground">
                   {getProgress()}% completo
                 </span>
-                <span className="text-xs text-muted-foreground">
+                <span className="text-xs text-muted-foreground whitespace-nowrap">
                   Etapa {currentStep} de 4
                 </span>
               </div>
@@ -1826,23 +1825,44 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
             </div>
           )}
 
-          <CardContent className="p-6">
-            <div className="space-y-6">
+          <CardContent className="p-4 sm:p-6">
+            <div className="space-y-4 sm:space-y-6">
               {renderStep()}
             </div>
 
             {/* Navigation buttons */}
             {currentStep > 0 && currentStep < 5 && (
-              <div className="flex flex-col sm:flex-row gap-3 mt-8 pt-6 border-t">
-                <div className="flex gap-3 flex-1">
+              <div className="flex flex-col gap-3 mt-6 sm:mt-8 pt-4 sm:pt-6 border-t">
+                {/* Main action button first on mobile for better UX */}
+                <Button 
+                  onClick={handleNext}
+                  disabled={loading || !canProceed()}
+                  className="w-full order-first sm:order-last"
+                  size="lg"
+                >
+                  {loading ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      Salvando...
+                    </>
+                  ) : (
+                    <>
+                      {currentStep === 4 ? 'Concluir e ver resumo' : 'Continuar'}
+                      <ArrowRight className="ml-2 w-4 h-4" />
+                    </>
+                  )}
+                </Button>
+
+                <div className="flex flex-wrap gap-2 justify-between">
                   {currentStep > 1 && (
                     <Button 
                       variant="outline" 
                       onClick={() => setCurrentStep(prev => prev - 1)}
                       disabled={loading}
+                      size="sm"
                       className="flex-shrink-0"
                     >
-                      <ArrowLeft className="mr-2 w-4 h-4" />
+                      <ArrowLeft className="mr-1 w-4 h-4" />
                       Voltar
                     </Button>
                   )}
@@ -1852,30 +1872,13 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
                       variant="ghost"
                       onClick={handleSkipProperty}
                       disabled={loading}
-                      className="flex-shrink-0"
+                      size="sm"
+                      className="flex-shrink-0 text-muted-foreground"
                     >
                       Pular por enquanto
                     </Button>
                   )}
                 </div>
-
-                <Button 
-                  onClick={handleNext}
-                  disabled={loading || !canProceed()}
-                  className="w-full sm:w-auto"
-                >
-                  {loading ? (
-                    <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      Salvando...
-                    </>
-                  ) : (
-                    <>
-                      {currentStep === 4 ? 'Concluir e ver meu resumo' : 'Continuar'}
-                      <ArrowRight className="ml-2 w-4 h-4" />
-                    </>
-                  )}
-                </Button>
               </div>
             )}
           </CardContent>

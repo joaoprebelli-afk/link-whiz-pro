@@ -564,17 +564,19 @@ const handlePhotoUpload = async (files: FileList) => {
   return (
     <>
       <Card className="shadow-sm rounded-xl">
-      <CardHeader className="pb-4">
-        <div className="flex flex-col gap-4">
-          <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
-            <div className="space-y-1">
-              <CardTitle className="flex items-center gap-2 font-semibold">
-                🏠 Meus Imóveis
-                <Badge variant="outline" className="ml-1 font-normal">
+      <CardHeader className="pb-4 px-3 sm:px-6">
+        <div className="flex flex-col gap-3 sm:gap-4">
+          <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 sm:gap-4">
+            <div className="space-y-1 min-w-0">
+              <CardTitle className="flex flex-wrap items-center gap-2 font-semibold text-base sm:text-lg">
+                <span className="flex items-center gap-2">
+                  🏠 Meus Imóveis
+                </span>
+                <Badge variant="outline" className="font-normal text-xs">
                   {imoveis.length}/5
                 </Badge>
               </CardTitle>
-              <CardDescription className="text-sm">
+              <CardDescription className="text-xs sm:text-sm">
                 Gerencie até 5 imóveis no seu portfólio (Plano Corretor Autônomo)
               </CardDescription>
             </div>
@@ -583,17 +585,17 @@ const handlePhotoUpload = async (files: FileList) => {
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <DialogTrigger asChild>
-                      <Button className="w-full sm:w-auto flex-shrink-0" disabled={imoveis.length >= 5}>
+                      <Button className="w-full sm:w-auto flex-shrink-0" disabled={imoveis.length >= 5} size="sm">
                         <Plus className="w-4 h-4 mr-2" />
                         Novo Imóvel
                       </Button>
                     </DialogTrigger>
                   </TooltipTrigger>
-                  <TooltipContent side="bottom">
-                    <p className="text-xs max-w-xs">
+                  <TooltipContent side="bottom" className="max-w-[250px]">
+                    <p className="text-xs">
                       {imoveis.length >= 5 
-                        ? "Limite de 5 imóveis atingido no Plano Corretor Autônomo. Em breve o plano Profissional permitirá mais imóveis." 
-                        : "Adicione um imóvel para exibir na sua página pública e receber contatos diretos pelo WhatsApp."}
+                        ? "Limite de 5 imóveis atingido no Plano Corretor Autônomo." 
+                        : "Adicione um imóvel para exibir na sua página pública."}
                     </p>
                   </TooltipContent>
                 </Tooltip>
