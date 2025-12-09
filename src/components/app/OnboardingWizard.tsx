@@ -13,7 +13,7 @@ import {
   Loader2, Upload, X, CheckCircle2, XCircle, 
   ArrowRight, ArrowLeft, Copy, Sparkles,
   User, Award, Camera, Home, Circle,
-  Instagram, Linkedin, Facebook, Wand2, ExternalLink, HelpCircle
+  Instagram, Linkedin, Facebook, Youtube, Wand2, ExternalLink, HelpCircle
 } from "lucide-react";
 
 // TikTok icon component (lucide doesn't have it)
@@ -120,6 +120,7 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
       linkedin: "",
       facebook: "",
       tiktok: "",
+      youtube: "",
     },
     
     // Step 4 - First property
@@ -619,6 +620,7 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
       linkedin: normalize(redes.linkedin, 'linkedin'),
       facebook: normalize(redes.facebook, 'facebook'),
       tiktok: normalize(redes.tiktok, 'tiktok'),
+      youtube: normalize(redes.youtube, 'youtube'),
     };
   };
 
@@ -645,6 +647,11 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
       tiktok: [
         /^@?[a-z0-9._]+$/i, // username
         /tiktok\.com\/@?[a-z0-9._]+/i, // URL
+      ],
+      youtube: [
+        /^@?[a-z0-9._-]+$/i, // username/handle
+        /youtube\.com\/(@|channel\/|c\/)?[a-z0-9._-]+/i, // URL
+        /youtu\.be\/[a-z0-9._-]+/i, // short URL
       ],
     };
 
@@ -1406,6 +1413,38 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
                     >
                       <HelpCircle className="w-3 h-3" />
                       Onde encontro meu link? Clique aqui
+                    </a>
+                  </div>
+
+                  {/* YouTube */}
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2">
+                      <Youtube className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+                      <Input
+                        value={formData.redes.youtube}
+                        onChange={(e) => setFormData({ 
+                          ...formData, 
+                          redes: { ...formData.redes, youtube: e.target.value } 
+                        })}
+                        placeholder="@seucanal"
+                        className="flex-1"
+                      />
+                      {formData.redes.youtube && (
+                        validateSocialLink(formData.redes.youtube, 'youtube').valid ? (
+                          <CheckCircle2 className="w-4 h-4 text-green-500 flex-shrink-0" />
+                        ) : (
+                          <XCircle className="w-4 h-4 text-red-500 flex-shrink-0" />
+                        )
+                      )}
+                    </div>
+                    <a 
+                      href="https://www.youtube.com/account" 
+                      target="_blank" 
+                      rel="noopener noreferrer"
+                      className="text-xs text-primary hover:underline flex items-center gap-1 ml-6"
+                    >
+                      <HelpCircle className="w-3 h-3" />
+                      Onde encontro meu @? Clique aqui
                     </a>
                   </div>
                 </div>
