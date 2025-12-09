@@ -470,14 +470,14 @@ export const LeadsManagerTab = ({ userId, profileSlug }: LeadsManagerTabProps) =
       )}
       
       {/* Lead Counts - Resumo melhorado para mobile */}
-      <div className="bg-card rounded-xl p-4 border shadow-sm">
-        <h3 className="text-sm font-medium mb-4 flex items-center gap-2">
+      <div className="bg-card rounded-xl p-3 sm:p-4 border shadow-sm overflow-hidden">
+        <h3 className="text-xs sm:text-sm font-medium mb-3 sm:mb-4 flex items-center gap-2">
           📊 Resumo de Leads
           <span className="text-xs text-muted-foreground font-normal">
             ({leads.length} total)
           </span>
         </h3>
-        <div className="grid grid-cols-4 sm:grid-cols-7 gap-2">
+        <div className="grid grid-cols-4 sm:grid-cols-7 gap-1.5 sm:gap-2">
           {STATUS_ORDER.map(status => {
             const count = leadCounts[status];
             const isActive = statusFilter === status;

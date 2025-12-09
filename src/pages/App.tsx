@@ -299,39 +299,39 @@ const AppPage = () => {
     <div className="min-h-screen bg-background">
       {/* Header fixo */}
       <header className="sticky top-0 z-50 border-b bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/60">
-        <div className="container mx-auto px-4 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-4">
+        <div className="container mx-auto px-3 sm:px-4 h-14 sm:h-16 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 sm:gap-4 min-w-0 flex-shrink-0">
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center">
-                <span className="text-primary-foreground font-bold text-sm">IZ</span>
+              <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-primary flex items-center justify-center flex-shrink-0">
+                <span className="text-primary-foreground font-bold text-xs sm:text-sm">IZ</span>
               </div>
-              <span className="font-bold text-lg hidden sm:inline">ImobiZap</span>
+              <span className="font-bold text-base sm:text-lg hidden sm:inline">ImobiZap</span>
             </div>
-            <div className="hidden md:flex items-center gap-2">
-              <Avatar className="w-8 h-8">
+            <div className="hidden lg:flex items-center gap-2">
+              <Avatar className="w-8 h-8 flex-shrink-0">
                 <AvatarImage src={profile?.avatar_url || ''} />
                 <AvatarFallback className="bg-primary text-primary-foreground text-xs">
                   {profile?.full_name?.[0] || user?.email?.[0] || 'U'}
                 </AvatarFallback>
               </Avatar>
-              <div className="hidden lg:block">
-                <p className="text-sm font-medium">{profile?.full_name || user?.email}</p>
-                <p className="text-xs text-muted-foreground">{profile?.cidade || ''}</p>
+              <div className="hidden xl:block">
+                <p className="text-sm font-medium truncate max-w-[150px]">{profile?.full_name || user?.email}</p>
+                <p className="text-xs text-muted-foreground truncate max-w-[150px]">{profile?.cidade || ''}</p>
               </div>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
-            <Badge variant={planBadge.variant}>{planBadge.label}</Badge>
-            <Button variant="ghost" size="sm" onClick={() => window.open(publicUrl, '_blank')} title="Ver meu perfil público">
-              <Eye className="w-4 h-4 mr-2" />
-              <span className="hidden sm:inline">Ver Perfil Público</span>
+          <div className="flex items-center gap-1 sm:gap-2 flex-shrink-0">
+            <Badge variant={planBadge.variant} className="text-xs hidden sm:inline-flex">{planBadge.label}</Badge>
+            <Button variant="ghost" size="sm" onClick={() => window.open(publicUrl, '_blank')} title="Ver meu perfil público" className="px-2 sm:px-3">
+              <Eye className="w-4 h-4" />
+              <span className="hidden md:inline ml-2">Ver Perfil</span>
             </Button>
-            <Button variant="ghost" size="sm" onClick={() => setBioDialogOpen(true)}>
-              <Edit className="w-4 h-4 mr-2" />
-              <span className="hidden sm:inline">Editar Bio</span>
+            <Button variant="ghost" size="sm" onClick={() => setBioDialogOpen(true)} className="px-2 sm:px-3">
+              <Edit className="w-4 h-4" />
+              <span className="hidden md:inline ml-2">Editar</span>
             </Button>
-            <Button variant="ghost" size="sm" onClick={handleLogout}>
+            <Button variant="ghost" size="sm" onClick={handleLogout} className="px-2 sm:px-3">
               <LogOut className="w-4 h-4" />
             </Button>
           </div>
@@ -401,26 +401,26 @@ const AppPage = () => {
 
         {/* Sistema de Tabs */}
         <Tabs value={getTabFromPath()} onValueChange={handleTabChange} className="space-y-6">
-          <TabsList className="grid w-full grid-cols-5 bg-muted">
-            <TabsTrigger value="resumo" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-              <Home className="w-4 h-4 mr-2" />
-              Resumo
+          <TabsList className="grid w-full grid-cols-5 bg-muted h-auto p-1">
+            <TabsTrigger value="resumo" className="flex flex-col sm:flex-row items-center gap-1 sm:gap-2 py-2 px-1 sm:px-3 text-xs sm:text-sm data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+              <Home className="w-4 h-4 flex-shrink-0" />
+              <span className="hidden xs:inline sm:inline">Resumo</span>
             </TabsTrigger>
-            <TabsTrigger value="leads" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-              <Users className="w-4 h-4 mr-2" />
-              Leads
+            <TabsTrigger value="leads" className="flex flex-col sm:flex-row items-center gap-1 sm:gap-2 py-2 px-1 sm:px-3 text-xs sm:text-sm data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+              <Users className="w-4 h-4 flex-shrink-0" />
+              <span className="hidden xs:inline sm:inline">Leads</span>
             </TabsTrigger>
-            <TabsTrigger value="metricas" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-              <TrendingUp className="w-4 h-4 mr-2" />
-              Métricas
+            <TabsTrigger value="metricas" className="flex flex-col sm:flex-row items-center gap-1 sm:gap-2 py-2 px-1 sm:px-3 text-xs sm:text-sm data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+              <TrendingUp className="w-4 h-4 flex-shrink-0" />
+              <span className="hidden xs:inline sm:inline">Métricas</span>
             </TabsTrigger>
-            <TabsTrigger value="imoveis" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-              <Home className="w-4 h-4 mr-2" />
-              Imóveis
+            <TabsTrigger value="imoveis" className="flex flex-col sm:flex-row items-center gap-1 sm:gap-2 py-2 px-1 sm:px-3 text-xs sm:text-sm data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+              <Home className="w-4 h-4 flex-shrink-0" />
+              <span className="hidden xs:inline sm:inline">Imóveis</span>
             </TabsTrigger>
-            <TabsTrigger value="destaques" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-              <Award className="w-4 h-4 mr-2" />
-              Destaques
+            <TabsTrigger value="destaques" className="flex flex-col sm:flex-row items-center gap-1 sm:gap-2 py-2 px-1 sm:px-3 text-xs sm:text-sm data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+              <Award className="w-4 h-4 flex-shrink-0" />
+              <span className="hidden xs:inline sm:inline">Destaques</span>
             </TabsTrigger>
           </TabsList>
 
