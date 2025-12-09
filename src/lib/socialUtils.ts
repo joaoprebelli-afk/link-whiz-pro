@@ -4,7 +4,7 @@
  * Se inserir apenas username/perfil, converte para URL completa
  */
 
-export const normalizeSocialUrl = (platform: 'instagram' | 'website' | 'linkedin' | 'facebook' | 'tiktok', input: string): string => {
+export const normalizeSocialUrl = (platform: 'instagram' | 'website' | 'linkedin' | 'facebook' | 'tiktok' | 'youtube', input: string): string => {
   if (!input || input.trim() === '') return '';
   
   const trimmed = input.trim();
@@ -47,6 +47,13 @@ export const normalizeSocialUrl = (platform: 'instagram' | 'website' | 'linkedin
       }
       return `https://tiktok.com/@${username}`;
       
+    case 'youtube':
+      if (username.includes('youtube.com/')) {
+        username = username.replace(/^(https?:\/\/)?(www\.)?youtube\.com\/(@|channel\/|c\/)?/, '');
+        return `https://youtube.com/@${username}`;
+      }
+      return `https://youtube.com/@${username}`;
+      
     case 'website':
       return `https://${username}`;
       
@@ -64,12 +71,14 @@ export const normalizeSocialLinks = (redes: {
   linkedin?: string;
   facebook?: string;
   tiktok?: string;
+  youtube?: string;
 }) => {
   return {
     instagram: redes.instagram ? normalizeSocialUrl('instagram', redes.instagram) : '',
     website: redes.website ? normalizeSocialUrl('website', redes.website) : '',
     linkedin: redes.linkedin ? normalizeSocialUrl('linkedin', redes.linkedin) : '',
     facebook: redes.facebook ? normalizeSocialUrl('facebook', redes.facebook) : '',
-    tiktok: redes.tiktok ? normalizeSocialUrl('tiktok', redes.tiktok) : ''
+    tiktok: redes.tiktok ? normalizeSocialUrl('tiktok', redes.tiktok) : '',
+    youtube: redes.youtube ? normalizeSocialUrl('youtube', redes.youtube) : ''
   };
 };
