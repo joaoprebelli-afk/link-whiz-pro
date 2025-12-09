@@ -16,6 +16,7 @@ import { ProfilePremiumBadges } from "@/components/app/ProfilePremiumBadges";
 import PublicLeadModal from "@/components/app/PublicLeadModal";
 import { PublicProfileSkeleton } from "@/components/app/LoadingSkeletons";
 import { ProfileNotFoundState, ProfileNoPropertiesState } from "@/components/app/EmptyStates";
+import { CareSeal } from "@/components/app/CareSeal";
 
 import { MessageSquare, Download, CheckCircle2, Video, Eye, Instagram, Facebook, Linkedin, Globe, Music, Star, UserPlus } from "lucide-react";
 import { Helmet } from "react-helmet";
@@ -710,8 +711,13 @@ const Redirect = () => {
               </MotionWrapper>
             )}
 
+            {/* Care Seal - only for paying plans */}
+            {planNormalized === 'autonomo' && (
+              <CareSeal className="mt-8" />
+            )}
+
             {/* Footer */}
-            <p className="text-center text-gray-500 text-sm mt-8">
+            <p className="text-center text-gray-500 text-sm mt-4">
               Feito com 💚 pela <a href="https://imobizap.app" target="_blank" rel="noopener noreferrer" className="text-emerald-600 hover:underline">ImobiZap</a> — Plataforma para Corretores Modernos
             </p>
           </div>

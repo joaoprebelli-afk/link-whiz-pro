@@ -8,6 +8,7 @@ import Login from "./pages/Login";
 import AuthCallback from "./pages/AuthCallback";
 import AppPage from "./pages/App";
 import Planos from "./pages/Planos";
+import Care from "./pages/Care";
 import Redirect from "./pages/Redirect";
 import RedirectFast from "./pages/RedirectFast";
 import Dashboard from "./pages/Dashboard";
@@ -34,6 +35,7 @@ const App = () => (
           <Route path="/app/imoveis" element={<AppPage />} />
           <Route path="/app/destaques" element={<AppPage />} />
           <Route path="/planos" element={<Planos />} />
+          <Route path="/care" element={<Care />} />
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/dashboard-pro" element={<DashboardPro />} />
           {/* Review form route */}
