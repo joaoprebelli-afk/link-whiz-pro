@@ -11,6 +11,7 @@ import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { LogOut, Eye, Edit, ChevronDown, ChevronUp, Star, Upload, Home, TrendingUp, Users, Award, Copy, Download, Share2, QrCode } from "lucide-react";
+import { CareCard } from "@/components/app/CareCard";
 import { BioEditor } from "@/components/app/BioEditor";
 import { ImoveisManager } from "@/components/app/ImoveisManager";
 import { LeadsManagerTab } from "@/components/app/LeadsManagerTab";
@@ -425,6 +426,9 @@ const AppPage = () => {
           </TabsList>
 
           <TabsContent value="resumo" className="space-y-4">
+            {/* Card ImobiZap CARE */}
+            <CareCard />
+
             {/* Card do Link Profissional com botões */}
             <Card className="border-primary/20">
               <CardHeader>

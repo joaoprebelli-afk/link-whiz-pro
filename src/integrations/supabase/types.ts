@@ -238,6 +238,38 @@ export type Database = {
         }
         Relationships: []
       }
+      imobizap_care_contributions: {
+        Row: {
+          amount: number
+          corretor_id: string
+          created_at: string
+          id: string
+          payment_reference: string
+        }
+        Insert: {
+          amount: number
+          corretor_id: string
+          created_at?: string
+          id?: string
+          payment_reference: string
+        }
+        Update: {
+          amount?: number
+          corretor_id?: string
+          created_at?: string
+          id?: string
+          payment_reference?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "imobizap_care_contributions_corretor_id_fkey"
+            columns: ["corretor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       imoveis: {
         Row: {
           andar: string | null
