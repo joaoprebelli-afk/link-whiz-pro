@@ -1,5 +1,5 @@
 import { Badge } from "@/components/ui/badge";
-import { Globe, Instagram, Linkedin, Facebook } from "lucide-react";
+import { Globe, Instagram, Linkedin, Facebook, Youtube } from "lucide-react";
 import { normalizeSocialUrl } from "@/lib/socialUtils";
 import { Music2 } from "lucide-react";
 
@@ -14,6 +14,7 @@ interface BioSectionProps {
     linkedin?: string;
     facebook?: string;
     tiktok?: string;
+    youtube?: string;
   };
 }
 
@@ -24,7 +25,8 @@ export const BioSection = ({ creci, areas_atuacao, segmentos, bio_text, redes }:
     website: redes.website ? normalizeSocialUrl('website', redes.website) : '',
     linkedin: redes.linkedin ? normalizeSocialUrl('linkedin', redes.linkedin) : '',
     facebook: redes.facebook ? normalizeSocialUrl('facebook', redes.facebook) : '',
-    tiktok: redes.tiktok ? normalizeSocialUrl('tiktok', redes.tiktok) : ''
+    tiktok: redes.tiktok ? normalizeSocialUrl('tiktok', redes.tiktok) : '',
+    youtube: redes.youtube ? normalizeSocialUrl('youtube', redes.youtube) : ''
   } : null;
 
   return (
@@ -131,6 +133,17 @@ export const BioSection = ({ creci, areas_atuacao, segmentos, bio_text, redes }:
                 title="TikTok"
               >
                 <Music2 className="w-7 h-7 text-white" />
+              </a>
+            )}
+            {normalizedRedes.youtube && (
+              <a
+                href={normalizedRedes.youtube}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-14 h-14 rounded-full bg-[#FF0000] hover:scale-110 flex items-center justify-center transition-all shadow-lg"
+                title="YouTube"
+              >
+                <Youtube className="w-7 h-7 text-white" />
               </a>
             )}
             {normalizedRedes.website && (
