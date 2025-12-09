@@ -433,6 +433,18 @@ const handlePhotoUpload = async (files: FileList) => {
 
   const toggleFeatured = async (imovel: Imovel) => {
     try {
+      if (!imovel.is_featured) {
+        // When marking as featured, first remove featured from all other properties
+        const { error: unfeaturedError } = await supabase
+          .from('imoveis')
+          .update({ is_featured: false })
+          .eq('corretor_id', userId)
+          .neq('id', imovel.id);
+
+        if (unfeaturedError) throw unfeaturedError;
+      }
+
+      // Now toggle the current property
       const { error } = await supabase
         .from('imoveis')
         .update({ is_featured: !imovel.is_featured })
@@ -552,36 +564,40 @@ const handlePhotoUpload = async (files: FileList) => {
   return (
     <>
       <Card className="shadow-sm rounded-xl">
-      <CardHeader>
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div>
-            <CardTitle className="flex items-center gap-2 font-semibold">
-              🏠 Meus Imóveis
-            </CardTitle>
-            <CardDescription>
-              Gerencie até 5 imóveis no seu portfólio (Plano Corretor Autônomo)
-            </CardDescription>
-          </div>
-          <Dialog open={isDialogOpen} onOpenChange={handleDialogOpenChange}>
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <DialogTrigger asChild>
-                    <Button className="w-full sm:w-auto" disabled={imoveis.length >= 5}>
-                      <Plus className="w-4 h-4 mr-2" />
-                      Novo Imóvel
-                    </Button>
-                  </DialogTrigger>
-                </TooltipTrigger>
-                <TooltipContent>
-                  <p className="text-xs max-w-xs">
-                    {imoveis.length >= 5 
-                      ? "Limite de 5 imóveis atingido no Plano Corretor Autônomo. Edite ou exclua um imóvel existente para adicionar outro." 
-                      : "Adicione um imóvel para exibir na sua página pública e receber contatos diretos pelo WhatsApp."}
-                  </p>
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
+      <CardHeader className="pb-4">
+        <div className="flex flex-col gap-4">
+          <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+            <div className="space-y-1">
+              <CardTitle className="flex items-center gap-2 font-semibold">
+                🏠 Meus Imóveis
+                <Badge variant="outline" className="ml-1 font-normal">
+                  {imoveis.length}/5
+                </Badge>
+              </CardTitle>
+              <CardDescription className="text-sm">
+                Gerencie até 5 imóveis no seu portfólio (Plano Corretor Autônomo)
+              </CardDescription>
+            </div>
+            <Dialog open={isDialogOpen} onOpenChange={handleDialogOpenChange}>
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <DialogTrigger asChild>
+                      <Button className="w-full sm:w-auto flex-shrink-0" disabled={imoveis.length >= 5}>
+                        <Plus className="w-4 h-4 mr-2" />
+                        Novo Imóvel
+                      </Button>
+                    </DialogTrigger>
+                  </TooltipTrigger>
+                  <TooltipContent side="bottom">
+                    <p className="text-xs max-w-xs">
+                      {imoveis.length >= 5 
+                        ? "Limite de 5 imóveis atingido no Plano Corretor Autônomo. Em breve o plano Profissional permitirá mais imóveis." 
+                        : "Adicione um imóvel para exibir na sua página pública e receber contatos diretos pelo WhatsApp."}
+                    </p>
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
               <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
               <DialogHeader>
                 <DialogTitle>{editingImovel ? "Editar Imóvel" : "Novo Imóvel"}</DialogTitle>
@@ -1033,6 +1049,7 @@ const handlePhotoUpload = async (files: FileList) => {
               </form>
             </DialogContent>
           </Dialog>
+          </div>
         </div>
       </CardHeader>
       <CardContent>

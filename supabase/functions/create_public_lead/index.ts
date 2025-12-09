@@ -258,6 +258,27 @@ serve(async (req) => {
       );
     }
 
+    // Check leads limit (250 leads max for Plano Corretor Autônomo)
+    const PLAN_AUTONOMO_LEADS_LIMIT = 250;
+    const { count: currentLeadsCount, error: countError } = await supabase
+      .from('leads')
+      .select('*', { count: 'exact', head: true })
+      .eq('corretor_id', corretor_id);
+
+    if (countError) {
+      console.error('Error counting leads:', countError);
+    } else if (currentLeadsCount !== null && currentLeadsCount >= PLAN_AUTONOMO_LEADS_LIMIT) {
+      console.log(`Lead limit reached for corretor ${corretor_id}: ${currentLeadsCount}/${PLAN_AUTONOMO_LEADS_LIMIT}`);
+      return new Response(
+        JSON.stringify({ 
+          success: false, 
+          error: 'leads_limit_reached',
+          message: 'Este corretor atingiu o limite de leads do plano atual. Fale diretamente com ele pelo WhatsApp para continuar o atendimento.'
+        }),
+        { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
     // Build automatic mensagem_inicial
     let mensagem_inicial = 'Lead público pelo perfil: quer ser contactado';
     if (cidade) mensagem_inicial += `, cidade = ${cidade}`;
