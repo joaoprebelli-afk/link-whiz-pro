@@ -13,8 +13,19 @@ import {
   Loader2, Upload, X, CheckCircle2, XCircle, 
   ArrowRight, ArrowLeft, Copy, Sparkles,
   User, Award, Camera, Home, Circle,
-  Instagram, Linkedin, Facebook, Wand2, ExternalLink
+  Instagram, Linkedin, Facebook, Wand2, ExternalLink, HelpCircle
 } from "lucide-react";
+
+// TikTok icon component (lucide doesn't have it)
+const TikTokIcon = ({ className }: { className?: string }) => (
+  <svg 
+    viewBox="0 0 24 24" 
+    fill="currentColor" 
+    className={className}
+  >
+    <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/>
+  </svg>
+);
 import { toast } from "sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { useNavigate } from "react-router-dom";
@@ -108,6 +119,7 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
       instagram: "",
       linkedin: "",
       facebook: "",
+      tiktok: "",
     },
     
     // Step 4 - First property
@@ -590,6 +602,7 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
           case 'instagram': return `https://instagram.com/${username}`;
           case 'linkedin': return `https://linkedin.com/in/${username}`;
           case 'facebook': return `https://facebook.com/${username}`;
+          case 'tiktok': return `https://tiktok.com/@${username}`;
         }
       }
       
@@ -605,7 +618,44 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
       instagram: normalize(redes.instagram, 'instagram'),
       linkedin: normalize(redes.linkedin, 'linkedin'),
       facebook: normalize(redes.facebook, 'facebook'),
+      tiktok: normalize(redes.tiktok, 'tiktok'),
     };
+  };
+
+  // Validate social link format
+  const validateSocialLink = (url: string, platform: string): { valid: boolean; message: string } => {
+    if (!url || url.trim() === '') return { valid: true, message: '' };
+    
+    const trimmed = url.trim().toLowerCase();
+    
+    // Check if it's a valid username or URL format
+    const patterns: Record<string, RegExp[]> = {
+      instagram: [
+        /^@?[a-z0-9._]+$/i, // username
+        /instagram\.com\/[a-z0-9._]+/i, // URL
+      ],
+      linkedin: [
+        /^[a-z0-9-]+$/i, // username
+        /linkedin\.com\/(in|company)\/[a-z0-9-]+/i, // URL
+      ],
+      facebook: [
+        /^[a-z0-9.]+$/i, // username
+        /facebook\.com\/[a-z0-9.]+/i, // URL
+      ],
+      tiktok: [
+        /^@?[a-z0-9._]+$/i, // username
+        /tiktok\.com\/@?[a-z0-9._]+/i, // URL
+      ],
+    };
+
+    const platformPatterns = patterns[platform] || [];
+    const isValid = platformPatterns.some(pattern => pattern.test(trimmed));
+    
+    if (isValid) {
+      return { valid: true, message: 'Link válido!' };
+    }
+    
+    return { valid: false, message: 'Formato inválido. Verifique o link.' };
   };
 
   // Handle step 3 save (photo, bio and social)
@@ -1230,39 +1280,133 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
                   </span>
                 </Label>
                 
-                <div className="grid gap-3">
-                  <div className="flex items-center gap-2">
-                    <Instagram className="w-4 h-4 text-muted-foreground" />
-                    <Input
-                      value={formData.redes.instagram}
-                      onChange={(e) => setFormData({ 
-                        ...formData, 
-                        redes: { ...formData.redes, instagram: e.target.value } 
-                      })}
-                      placeholder="@usuario ou instagram.com/usuario"
-                    />
+                <div className="grid gap-4">
+                  {/* Instagram */}
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2">
+                      <Instagram className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+                      <Input
+                        value={formData.redes.instagram}
+                        onChange={(e) => setFormData({ 
+                          ...formData, 
+                          redes: { ...formData.redes, instagram: e.target.value } 
+                        })}
+                        placeholder="@seuperfil"
+                        className="flex-1"
+                      />
+                      {formData.redes.instagram && (
+                        validateSocialLink(formData.redes.instagram, 'instagram').valid ? (
+                          <CheckCircle2 className="w-4 h-4 text-green-500 flex-shrink-0" />
+                        ) : (
+                          <XCircle className="w-4 h-4 text-red-500 flex-shrink-0" />
+                        )
+                      )}
+                    </div>
+                    <a 
+                      href="https://www.instagram.com/accounts/edit/" 
+                      target="_blank" 
+                      rel="noopener noreferrer"
+                      className="text-xs text-primary hover:underline flex items-center gap-1 ml-6"
+                    >
+                      <HelpCircle className="w-3 h-3" />
+                      Onde encontro meu @? Clique aqui
+                    </a>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <Linkedin className="w-4 h-4 text-muted-foreground" />
-                    <Input
-                      value={formData.redes.linkedin}
-                      onChange={(e) => setFormData({ 
-                        ...formData, 
-                        redes: { ...formData.redes, linkedin: e.target.value } 
-                      })}
-                      placeholder="linkedin.com/in/seunome"
-                    />
+
+                  {/* TikTok */}
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2">
+                      <TikTokIcon className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+                      <Input
+                        value={formData.redes.tiktok}
+                        onChange={(e) => setFormData({ 
+                          ...formData, 
+                          redes: { ...formData.redes, tiktok: e.target.value } 
+                        })}
+                        placeholder="@seuperfil"
+                        className="flex-1"
+                      />
+                      {formData.redes.tiktok && (
+                        validateSocialLink(formData.redes.tiktok, 'tiktok').valid ? (
+                          <CheckCircle2 className="w-4 h-4 text-green-500 flex-shrink-0" />
+                        ) : (
+                          <XCircle className="w-4 h-4 text-red-500 flex-shrink-0" />
+                        )
+                      )}
+                    </div>
+                    <a 
+                      href="https://www.tiktok.com/setting" 
+                      target="_blank" 
+                      rel="noopener noreferrer"
+                      className="text-xs text-primary hover:underline flex items-center gap-1 ml-6"
+                    >
+                      <HelpCircle className="w-3 h-3" />
+                      Onde encontro meu @? Clique aqui
+                    </a>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <Facebook className="w-4 h-4 text-muted-foreground" />
-                    <Input
-                      value={formData.redes.facebook}
-                      onChange={(e) => setFormData({ 
-                        ...formData, 
-                        redes: { ...formData.redes, facebook: e.target.value } 
-                      })}
-                      placeholder="facebook.com/seunome"
-                    />
+
+                  {/* LinkedIn */}
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2">
+                      <Linkedin className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+                      <Input
+                        value={formData.redes.linkedin}
+                        onChange={(e) => setFormData({ 
+                          ...formData, 
+                          redes: { ...formData.redes, linkedin: e.target.value } 
+                        })}
+                        placeholder="linkedin.com/in/seunome"
+                        className="flex-1"
+                      />
+                      {formData.redes.linkedin && (
+                        validateSocialLink(formData.redes.linkedin, 'linkedin').valid ? (
+                          <CheckCircle2 className="w-4 h-4 text-green-500 flex-shrink-0" />
+                        ) : (
+                          <XCircle className="w-4 h-4 text-red-500 flex-shrink-0" />
+                        )
+                      )}
+                    </div>
+                    <a 
+                      href="https://www.linkedin.com/public-profile/settings" 
+                      target="_blank" 
+                      rel="noopener noreferrer"
+                      className="text-xs text-primary hover:underline flex items-center gap-1 ml-6"
+                    >
+                      <HelpCircle className="w-3 h-3" />
+                      Onde encontro meu link? Clique aqui
+                    </a>
+                  </div>
+
+                  {/* Facebook */}
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2">
+                      <Facebook className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+                      <Input
+                        value={formData.redes.facebook}
+                        onChange={(e) => setFormData({ 
+                          ...formData, 
+                          redes: { ...formData.redes, facebook: e.target.value } 
+                        })}
+                        placeholder="facebook.com/seunome"
+                        className="flex-1"
+                      />
+                      {formData.redes.facebook && (
+                        validateSocialLink(formData.redes.facebook, 'facebook').valid ? (
+                          <CheckCircle2 className="w-4 h-4 text-green-500 flex-shrink-0" />
+                        ) : (
+                          <XCircle className="w-4 h-4 text-red-500 flex-shrink-0" />
+                        )
+                      )}
+                    </div>
+                    <a 
+                      href="https://www.facebook.com/settings/?tab=account" 
+                      target="_blank" 
+                      rel="noopener noreferrer"
+                      className="text-xs text-primary hover:underline flex items-center gap-1 ml-6"
+                    >
+                      <HelpCircle className="w-3 h-3" />
+                      Onde encontro meu link? Clique aqui
+                    </a>
                   </div>
                 </div>
               </div>
