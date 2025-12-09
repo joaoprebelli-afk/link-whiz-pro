@@ -1310,13 +1310,13 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
                       )}
                     </div>
                     <a 
-                      href="https://www.instagram.com/accounts/edit/" 
+                      href="https://www.instagram.com/" 
                       target="_blank" 
                       rel="noopener noreferrer"
                       className="text-xs text-primary hover:underline flex items-center gap-1 ml-6"
                     >
                       <HelpCircle className="w-3 h-3" />
-                      Onde encontro meu @? Clique aqui
+                      Onde encontro meu @? Abra seu perfil e copie o nome de usuário
                     </a>
                   </div>
 
@@ -1342,13 +1342,13 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
                       )}
                     </div>
                     <a 
-                      href="https://www.tiktok.com/setting" 
+                      href="https://www.tiktok.com/" 
                       target="_blank" 
                       rel="noopener noreferrer"
                       className="text-xs text-primary hover:underline flex items-center gap-1 ml-6"
                     >
                       <HelpCircle className="w-3 h-3" />
-                      Onde encontro meu @? Clique aqui
+                      Onde encontro meu @? Abra seu perfil e copie o nome de usuário
                     </a>
                   </div>
 
@@ -1406,13 +1406,13 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
                       )}
                     </div>
                     <a 
-                      href="https://www.facebook.com/settings/?tab=account" 
+                      href="https://www.facebook.com/me" 
                       target="_blank" 
                       rel="noopener noreferrer"
                       className="text-xs text-primary hover:underline flex items-center gap-1 ml-6"
                     >
                       <HelpCircle className="w-3 h-3" />
-                      Onde encontro meu link? Clique aqui
+                      Onde encontro meu link? Abra seu perfil e copie a URL
                     </a>
                   </div>
 
@@ -1438,13 +1438,13 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
                       )}
                     </div>
                     <a 
-                      href="https://www.youtube.com/account" 
+                      href="https://www.youtube.com/" 
                       target="_blank" 
                       rel="noopener noreferrer"
                       className="text-xs text-primary hover:underline flex items-center gap-1 ml-6"
                     >
                       <HelpCircle className="w-3 h-3" />
-                      Onde encontro meu @? Clique aqui
+                      Onde encontro meu @? Abra seu canal e copie o nome de usuário
                     </a>
                   </div>
                 </div>
