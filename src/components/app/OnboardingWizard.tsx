@@ -4,20 +4,19 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Progress } from "@/components/ui/progress";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { 
-  Loader2, Upload, X, CheckCircle2, XCircle, HelpCircle, 
-  ArrowRight, ArrowLeft, Copy, ExternalLink, Sparkles,
-  User, Phone, MapPin, Award, Camera, FileText, Home, Check,
-  Instagram, Linkedin, Facebook, Wand2, RefreshCw
+  Loader2, Upload, X, CheckCircle2, XCircle, 
+  ArrowRight, ArrowLeft, Copy, Sparkles,
+  User, Award, Camera, Home, Circle,
+  Instagram, Linkedin, Facebook, Wand2, ExternalLink
 } from "lucide-react";
 import { toast } from "sonner";
-import { z } from "zod";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { TooltipProvider } from "@/components/ui/tooltip";
 import { useNavigate } from "react-router-dom";
 
 interface OnboardingWizardProps {
@@ -71,6 +70,7 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
   const navigate = useNavigate();
   const [currentStep, setCurrentStep] = useState(0);
   const [loading, setLoading] = useState(false);
+  const [initialLoading, setInitialLoading] = useState(true);
   const [checkingSlug, setCheckingSlug] = useState(false);
   const [slugExists, setSlugExists] = useState(false);
   const [checkingWhatsApp, setCheckingWhatsApp] = useState(false);
@@ -79,6 +79,7 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
   const [hasProperty, setHasProperty] = useState(false);
   const [createdSlug, setCreatedSlug] = useState("");
   const [retryCount, setRetryCount] = useState(0);
+  const [shouldSkipOnboarding, setShouldSkipOnboarding] = useState(false);
 
   // AI Bio states
   const [refiningBio, setRefiningBio] = useState(false);
@@ -121,6 +122,51 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
 
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState<string>("");
+
+  // Check if user already has complete profile on mount
+  useEffect(() => {
+    const checkExistingProfile = async () => {
+      try {
+        // Check profile data
+        const { data: profile, error: profileError } = await supabase
+          .from('profiles')
+          .select('full_name, whatsapp_number, cidade')
+          .eq('id', userId)
+          .maybeSingle();
+
+        if (profileError) throw profileError;
+
+        // Check if user has at least one active property
+        const { data: properties, error: propError } = await supabase
+          .from('imoveis')
+          .select('id')
+          .eq('corretor_id', userId)
+          .eq('ativo', true)
+          .limit(1);
+
+        if (propError) throw propError;
+
+        const hasCompleteProfile = profile?.full_name && 
+                                   profile?.whatsapp_number && 
+                                   profile?.cidade;
+        const hasActiveProperty = properties && properties.length > 0;
+
+        // If user has complete profile AND at least one property, skip onboarding
+        if (hasCompleteProfile && hasActiveProperty) {
+          setShouldSkipOnboarding(true);
+          onComplete();
+          navigate('/app');
+          return;
+        }
+      } catch (error) {
+        console.error("Erro ao verificar perfil existente:", error);
+      } finally {
+        setInitialLoading(false);
+      }
+    };
+
+    checkExistingProfile();
+  }, [userId, onComplete, navigate]);
 
   // Normalize slug
   const normalizeSlug = (text: string): string => {
@@ -368,8 +414,8 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
   const getProgress = () => {
     switch (currentStep) {
       case 0: return 0;
-      case 1: return 35;
-      case 2: return 60;
+      case 1: return 25;
+      case 2: return 50;
       case 3: return 75;
       case 4: return 90;
       case 5: return 100;
@@ -699,7 +745,8 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
 
   // Copy link to clipboard
   const handleCopyLink = () => {
-    const url = `https://imobizap.app/${createdSlug}`;
+    const slugToUse = createdSlug || formData.slug;
+    const url = `https://imobizap.app/${slugToUse}`;
     navigator.clipboard.writeText(url);
     toast.success("Link copiado! Envie para seus clientes no WhatsApp agora mesmo.");
   };
@@ -737,6 +784,29 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
 
   const slugAvailable = !slugExists && formData.slug.length >= 3;
   const whatsAppAvailable = !whatsAppExists && formData.whatsapp_number.replace(/\D/g, '').length >= 10;
+
+  // Checklist helpers for step 5
+  const hasBasicData = !!formData.full_name && !!formData.cidade && !!formData.whatsapp_number;
+  const hasProfessionalIdentity = !!formData.creci || (formData.areas_atuacao?.length > 0) || (formData.segmentos?.length > 0);
+  const hasBioOrPhoto = !!formData.bio_text || !!photoPreview;
+  const hasAnyProperty = hasProperty && !skippedProperty;
+
+  // Show loading while checking if should skip
+  if (initialLoading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="flex flex-col items-center gap-4">
+          <Loader2 className="w-8 h-8 animate-spin text-primary" />
+          <p className="text-muted-foreground">Carregando...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Don't render if should skip
+  if (shouldSkipOnboarding) {
+    return null;
+  }
 
   // Render steps
   const renderStep = () => {
@@ -793,13 +863,14 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
 
             {/* Educational tip */}
             <div className="bg-primary/5 border border-primary/20 rounded-lg p-4">
-              <h4 className="font-medium text-foreground flex items-center gap-2 mb-1">
+              <h4 className="font-medium text-foreground flex items-center gap-2 mb-2">
                 <Sparkles className="w-4 h-4 text-primary" />
                 Por que isso importa?
               </h4>
-              <p className="text-sm text-muted-foreground">
+              <p className="text-sm text-muted-foreground leading-relaxed">
                 Esses são os dados que vão aparecer no seu cartão de visitas digital.
                 É com esse número que os leads vão falar com você pelo WhatsApp.
+                Quanto mais claro estiver seu nome e sua cidade, mais fácil do cliente lembrar de você.
               </p>
             </div>
 
@@ -869,7 +940,7 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
                     id="whatsapp"
                     value={formData.whatsapp_number}
                     onChange={(e) => setFormData({ ...formData, whatsapp_number: e.target.value })}
-                    placeholder="11999999999"
+                    placeholder="Só o número, sem DDI (ex: 11999999999)"
                     className="flex-1"
                   />
                   {checkingWhatsApp && <Loader2 className="h-4 w-4 animate-spin self-center" />}
@@ -963,14 +1034,20 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
 
             {/* Educational tip */}
             <div className="bg-primary/5 border border-primary/20 rounded-lg p-4">
-              <h4 className="font-medium text-foreground flex items-center gap-2 mb-1">
+              <h4 className="font-medium text-foreground flex items-center gap-2 mb-2">
                 <Sparkles className="w-4 h-4 text-primary" />
                 Mostre que você é especialista
               </h4>
-              <p className="text-sm text-muted-foreground">
-                Aqui é onde você se diferencia de corretores genéricos.
-                Quanto mais claro o seu foco, mais fácil do cliente confiar em você.
-              </p>
+              <div className="text-sm text-muted-foreground leading-relaxed space-y-2">
+                <p>Aqui é onde você se diferencia de corretores genéricos.</p>
+                <p>Use o CRECI, as áreas de atuação e os segmentos para mostrar:</p>
+                <ul className="list-disc list-inside pl-2 space-y-1">
+                  <li>onde você trabalha,</li>
+                  <li>que tipo de imóvel você mais domina,</li>
+                  <li>e qual perfil de cliente você mais ajuda.</li>
+                </ul>
+                <p className="font-medium text-foreground">Isso aumenta MUITO a confiança do cliente no seu trabalho.</p>
+              </div>
             </div>
 
             <div className="space-y-4">
@@ -981,28 +1058,36 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
                   id="creci"
                   value={formData.creci}
                   onChange={(e) => setFormData({ ...formData, creci: e.target.value })}
-                  placeholder="12345-F/SP"
+                  placeholder="CRECI 12345-F"
                 />
                 <p className="text-xs text-muted-foreground">
-                  Ter o CRECI no perfil aumenta a confiança dos clientes em você.
+                  Ter o CRECI visível transmite confiança e profissionalismo.
                 </p>
               </div>
 
-              {/* Áreas de atuação */}
+              {/* Áreas de Atuação */}
               <div className="space-y-2">
-                <Label>Áreas de atuação (opcional)</Label>
-                <div className="grid grid-cols-2 gap-2">
+                <Label>Áreas de Atuação (opcional)</Label>
+                <p className="text-xs text-muted-foreground mb-2">
+                  Selecione as regiões onde você atua
+                </p>
+                <div className="flex flex-wrap gap-2">
                   {AREAS_OPCOES.map((area) => (
-                    <div key={area} className="flex items-center space-x-2">
-                      <Checkbox
-                        id={`area-${area}`}
-                        checked={formData.areas_atuacao.includes(area)}
-                        onCheckedChange={() => toggleArea(area)}
-                      />
-                      <label htmlFor={`area-${area}`} className="text-sm cursor-pointer">
-                        {area}
-                      </label>
-                    </div>
+                    <button
+                      key={area}
+                      type="button"
+                      onClick={() => toggleArea(area)}
+                      className={`px-3 py-1.5 rounded-full text-sm font-medium transition-colors ${
+                        formData.areas_atuacao.includes(area)
+                          ? 'bg-primary text-primary-foreground'
+                          : 'bg-muted hover:bg-muted/80 text-muted-foreground'
+                      }`}
+                    >
+                      {formData.areas_atuacao.includes(area) && (
+                        <CheckCircle2 className="w-3 h-3 inline mr-1" />
+                      )}
+                      {area}
+                    </button>
                   ))}
                 </div>
               </div>
@@ -1010,18 +1095,26 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
               {/* Especialidades */}
               <div className="space-y-2">
                 <Label>Especialidades (opcional)</Label>
-                <div className="grid grid-cols-2 gap-2">
+                <p className="text-xs text-muted-foreground mb-2">
+                  Que tipo de cliente você mais ajuda?
+                </p>
+                <div className="flex flex-wrap gap-2">
                   {SEGMENTOS_OPCOES.map((segmento) => (
-                    <div key={segmento} className="flex items-center space-x-2">
-                      <Checkbox
-                        id={`segmento-${segmento}`}
-                        checked={formData.segmentos.includes(segmento)}
-                        onCheckedChange={() => toggleSegmento(segmento)}
-                      />
-                      <label htmlFor={`segmento-${segmento}`} className="text-sm cursor-pointer">
-                        {segmento}
-                      </label>
-                    </div>
+                    <button
+                      key={segmento}
+                      type="button"
+                      onClick={() => toggleSegmento(segmento)}
+                      className={`px-3 py-1.5 rounded-full text-sm font-medium transition-colors ${
+                        formData.segmentos.includes(segmento)
+                          ? 'bg-primary text-primary-foreground'
+                          : 'bg-muted hover:bg-muted/80 text-muted-foreground'
+                      }`}
+                    >
+                      {formData.segmentos.includes(segmento) && (
+                        <CheckCircle2 className="w-3 h-3 inline mr-1" />
+                      )}
+                      {segmento}
+                    </button>
                   ))}
                 </div>
               </div>
@@ -1044,14 +1137,20 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
 
             {/* Educational tip */}
             <div className="bg-primary/5 border border-primary/20 rounded-lg p-4">
-              <h4 className="font-medium text-foreground flex items-center gap-2 mb-1">
+              <h4 className="font-medium text-foreground flex items-center gap-2 mb-2">
                 <Sparkles className="w-4 h-4 text-primary" />
                 Seu rosto e sua história vendem por você
               </h4>
-              <p className="text-sm text-muted-foreground">
-                Clientes querem saber com quem estão falando. Use esse espaço para se apresentar de forma humana:
-                há quanto tempo atua, regiões onde atende, tipo de cliente que você ajuda.
-              </p>
+              <div className="text-sm text-muted-foreground leading-relaxed space-y-2">
+                <p>Clientes querem saber com quem estão falando. Use sua foto e sua biografia para mostrar que você é humano, acessível e profissional.</p>
+                <p className="font-medium text-foreground">Dica de biografia:</p>
+                <ul className="list-disc list-inside pl-2 space-y-1">
+                  <li>há quanto tempo você atua,</li>
+                  <li>em quais regiões você atende,</li>
+                  <li>que tipo de imóvel/financiamento você domina.</li>
+                </ul>
+                <p className="italic">Exemplo: "Corretora há 8 anos na zona sul de Fortaleza, especialista em Minha Casa Minha Vida e financiamento bancário".</p>
+              </div>
             </div>
 
             <div className="space-y-4">
@@ -1073,8 +1172,8 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
                       </Button>
                     </div>
                   ) : (
-                    <div className="h-20 w-20 rounded-full bg-muted flex items-center justify-center">
-                      <Upload className="h-8 w-8 text-muted-foreground" />
+                    <div className="h-20 w-20 rounded-full bg-muted flex flex-col items-center justify-center">
+                      <Upload className="h-6 w-6 text-muted-foreground" />
                     </div>
                   )}
                   <div className="flex-1">
@@ -1084,7 +1183,7 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
                       onChange={handlePhotoChange}
                     />
                     <p className="text-xs text-muted-foreground mt-1">
-                      Use uma foto profissional. Formato quadrado recomendado.
+                      Adicione uma foto profissional (pode ser de celular mesmo).
                     </p>
                   </div>
                 </div>
@@ -1118,7 +1217,7 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
                   rows={4}
                 />
                 <p className="text-xs text-muted-foreground">
-                  Dica: Mencione sua experiência, região de atuação e especialidades. Depois clique em "Melhorar com IA".
+                  Escreva uma versão inicial e depois clique em "Melhorar com IA" para ter duas versões prontas.
                 </p>
               </div>
 
@@ -1186,14 +1285,14 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
 
             {/* Educational tip */}
             <div className="bg-primary/5 border border-primary/20 rounded-lg p-4">
-              <h4 className="font-medium text-foreground flex items-center gap-2 mb-1">
+              <h4 className="font-medium text-foreground flex items-center gap-2 mb-2">
                 <Sparkles className="w-4 h-4 text-primary" />
                 Seu perfil só vira máquina de leads com imóveis cadastrados
               </h4>
-              <p className="text-sm text-muted-foreground">
-                Esse será o primeiro imóvel do seu portfólio no ImobiZap.
-                Ele já pode aparecer como destaque no seu link profissional e te ajudar a gerar leads reais.
-              </p>
+              <div className="text-sm text-muted-foreground leading-relaxed space-y-2">
+                <p>Esse será o primeiro imóvel do seu portfólio no ImobiZap. Ele já pode aparecer no seu link profissional e te ajudar a gerar leads reais.</p>
+                <p><strong>Não precisa ser seu melhor imóvel:</strong> comece com um que você realmente consiga mostrar para o cliente hoje. Você pode adicionar outros depois no painel.</p>
+              </div>
             </div>
 
             <div className="space-y-4">
@@ -1296,58 +1395,86 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
                   </Select>
                 </div>
               </div>
+
+              {/* Skip message */}
+              <div className="pt-2 border-t">
+                <p className="text-xs text-muted-foreground">
+                  Se você ainda não tem um imóvel pronto para cadastrar, pode pular essa etapa agora e cadastrar depois no painel.
+                </p>
+              </div>
             </div>
           </div>
         );
 
       case 5:
-        const profileComplete = hasProperty && !skippedProperty;
+        const slugToUse = createdSlug || formData.slug;
         return (
           <div className="space-y-6 py-4">
             <div className="text-center">
-              <div className="text-5xl mb-4">{profileComplete ? '🎉' : '✅'}</div>
+              <div className="text-5xl mb-4">{hasAnyProperty ? '🎉' : '⚡'}</div>
               <h2 className="text-2xl font-bold text-foreground">
-                {profileComplete 
-                  ? 'Pronto! Seu perfil está completo!'
-                  : 'Seu perfil está quase pronto!'}
+                {hasAnyProperty 
+                  ? 'Pronto! Seu perfil está pronto para receber clientes'
+                  : 'Quase lá! Seu perfil está configurado, falta só cadastrar um imóvel'}
               </h2>
             </div>
 
             {/* Checklist */}
             <Card className="border-primary/20">
               <CardContent className="pt-6">
+                <h3 className="font-medium mb-4 text-sm text-muted-foreground uppercase tracking-wide">
+                  Checklist do seu perfil
+                </h3>
                 <div className="space-y-3">
                   <div className="flex items-center gap-3">
-                    <CheckCircle2 className="w-5 h-5 text-green-500" />
-                    <span>Nome e telefone</span>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <CheckCircle2 className="w-5 h-5 text-green-500" />
-                    <span>Cidade e áreas de atuação</span>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    {formData.creci || formData.segmentos.length > 0 ? (
-                      <CheckCircle2 className="w-5 h-5 text-green-500" />
+                    {hasBasicData ? (
+                      <CheckCircle2 className="w-5 h-5 text-green-500 flex-shrink-0" />
                     ) : (
-                      <div className="w-5 h-5 rounded-full border-2 border-muted-foreground" />
+                      <Circle className="w-5 h-5 text-muted-foreground flex-shrink-0" />
                     )}
-                    <span>CRECI e especialidades</span>
+                    <span className={hasBasicData ? 'text-foreground' : 'text-muted-foreground'}>
+                      Nome e WhatsApp
+                    </span>
                   </div>
                   <div className="flex items-center gap-3">
-                    {photoPreview || formData.bio_text ? (
-                      <CheckCircle2 className="w-5 h-5 text-green-500" />
+                    {hasBasicData ? (
+                      <CheckCircle2 className="w-5 h-5 text-green-500 flex-shrink-0" />
                     ) : (
-                      <div className="w-5 h-5 rounded-full border-2 border-muted-foreground" />
+                      <Circle className="w-5 h-5 text-muted-foreground flex-shrink-0" />
                     )}
-                    <span>Foto e biografia</span>
+                    <span className={hasBasicData ? 'text-foreground' : 'text-muted-foreground'}>
+                      Cidade / Estado
+                    </span>
                   </div>
                   <div className="flex items-center gap-3">
-                    {hasProperty ? (
-                      <CheckCircle2 className="w-5 h-5 text-green-500" />
+                    {hasProfessionalIdentity ? (
+                      <CheckCircle2 className="w-5 h-5 text-green-500 flex-shrink-0" />
                     ) : (
-                      <div className="w-5 h-5 rounded-full border-2 border-muted-foreground" />
+                      <Circle className="w-5 h-5 text-muted-foreground flex-shrink-0" />
                     )}
-                    <span>Pelo menos 1 imóvel</span>
+                    <span className={hasProfessionalIdentity ? 'text-foreground' : 'text-muted-foreground'}>
+                      CRECI, áreas de atuação e segmentos
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    {hasBioOrPhoto ? (
+                      <CheckCircle2 className="w-5 h-5 text-green-500 flex-shrink-0" />
+                    ) : (
+                      <Circle className="w-5 h-5 text-muted-foreground flex-shrink-0" />
+                    )}
+                    <span className={hasBioOrPhoto ? 'text-foreground' : 'text-muted-foreground'}>
+                      Foto e biografia
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    {hasAnyProperty ? (
+                      <CheckCircle2 className="w-5 h-5 text-green-500 flex-shrink-0" />
+                    ) : (
+                      <Circle className="w-5 h-5 text-amber-500 flex-shrink-0" />
+                    )}
+                    <span className={hasAnyProperty ? 'text-foreground' : 'text-amber-600 font-medium'}>
+                      Pelo menos 1 imóvel cadastrado
+                    </span>
                   </div>
                 </div>
               </CardContent>
@@ -1355,15 +1482,15 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
 
             {/* Message */}
             <div className="bg-muted/50 rounded-lg p-4">
-              {hasProperty ? (
-                <p className="text-sm text-muted-foreground">
-                  Seu link profissional já está pronto.
+              {hasAnyProperty ? (
+                <p className="text-sm text-muted-foreground leading-relaxed">
+                  Seu link profissional já está ativo.
                   Agora é só compartilhar com clientes, grupos e redes sociais – e deixar o ImobiZap organizar seus leads.
                 </p>
               ) : (
-                <p className="text-sm text-muted-foreground">
-                  Seu perfil está configurado, mas você ainda não cadastrou nenhum imóvel.
-                  Você pode fazer isso agora no painel para deixar seu link mais forte e atrativo para os clientes.
+                <p className="text-sm text-muted-foreground leading-relaxed">
+                  Você já tem seu link profissional e seus dados configurados.
+                  Para ter mais resultados, <strong>cadastre pelo menos um imóvel</strong> no painel e deixe seu link mais atrativo para os clientes.
                 </p>
               )}
             </div>
@@ -1371,9 +1498,19 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
             {/* Link preview */}
             <div className="bg-primary/5 border border-primary/20 rounded-lg p-4">
               <p className="text-xs text-muted-foreground mb-2">Seu link profissional:</p>
-              <p className="font-medium text-primary break-all">
-                imobizap.app/{createdSlug}
-              </p>
+              <div className="flex items-center gap-2">
+                <p className="font-medium text-primary break-all flex-1">
+                  imobizap.app/{slugToUse}
+                </p>
+                <a
+                  href={`https://imobizap.app/${slugToUse}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-muted-foreground hover:text-primary"
+                >
+                  <ExternalLink className="w-4 h-4" />
+                </a>
+              </div>
             </div>
 
             {/* CTAs */}
@@ -1391,15 +1528,18 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
                 variant="outline" 
                 size="lg" 
                 className="w-full"
-                onClick={onComplete}
+                onClick={() => {
+                  onComplete();
+                  navigate('/app');
+                }}
               >
                 Ir para meu painel
                 <ArrowRight className="ml-2 w-5 h-5" />
               </Button>
 
-              {!hasProperty && (
+              {!hasAnyProperty && (
                 <Button 
-                  variant="ghost" 
+                  variant="secondary" 
                   size="lg" 
                   className="w-full"
                   onClick={() => {
@@ -1456,7 +1596,7 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
                   </Button>
                 )}
                 
-                {currentStep === 3 && (
+                {currentStep === 4 && (
                   <Button 
                     variant="ghost"
                     onClick={handleSkipProperty}
@@ -1470,7 +1610,7 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
                 <Button 
                   onClick={handleNext}
                   disabled={loading || !canProceed()}
-                  className={currentStep === 3 ? '' : 'ml-auto'}
+                  className={currentStep === 4 ? '' : 'ml-auto'}
                 >
                   {loading ? (
                     <>
