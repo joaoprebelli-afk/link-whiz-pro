@@ -79,7 +79,18 @@ const countryOptions = [
 
 export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: OnboardingWizardProps) => {
   const navigate = useNavigate();
-  const [currentStep, setCurrentStep] = useState(0);
+  
+  // Get saved step from localStorage (for re-entry)
+  const getSavedStep = (): number => {
+    try {
+      const saved = localStorage.getItem(`onboarding_step_${userId}`);
+      return saved ? parseInt(saved, 10) : 0;
+    } catch {
+      return 0;
+    }
+  };
+  
+  const [currentStep, setCurrentStep] = useState(getSavedStep);
   const [loading, setLoading] = useState(false);
   const [initialLoading, setInitialLoading] = useState(true);
   const [checkingSlug, setCheckingSlug] = useState(false);
@@ -97,44 +108,85 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
   const [bioVersions, setBioVersions] = useState<{ profissional: string; humana: string } | null>(null);
   const [showBioVersions, setShowBioVersions] = useState(false);
 
+  // Get saved form data from localStorage (for re-entry)
+  const getSavedFormData = () => {
+    try {
+      const saved = localStorage.getItem(`onboarding_data_${userId}`);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        return {
+          ...parsed,
+          full_name: parsed.full_name || userName || "",
+        };
+      }
+    } catch {
+      // Ignore parse errors
+    }
+    return null;
+  };
+
   // Form data
-  const [formData, setFormData] = useState({
-    // Step 1 - Basic data
-    full_name: userName || "",
-    slug: "",
-    country_code: "+55",
-    whatsapp_number: "",
-    cidade: "",
-    estado: "",
-    gender: null as "M" | "F" | null,
-    
-    // Step 2 - Professional identity
-    creci: "",
-    areas_atuacao: [] as string[],
-    segmentos: [] as string[],
-    
-    // Step 3 - Photo, bio and social
-    bio_text: "",
-    redes: {
-      instagram: "",
-      linkedin: "",
-      facebook: "",
-      tiktok: "",
-      youtube: "",
-    },
-    
-    // Step 4 - First property
-    imovel_titulo: "",
-    imovel_tipo: "",
-    imovel_cidade: "",
-    imovel_bairro: "",
-    imovel_preco: "",
-    imovel_quartos: "",
-    imovel_vagas: "",
+  const [formData, setFormData] = useState(() => {
+    const saved = getSavedFormData();
+    return saved || {
+      // Step 1 - Basic data
+      full_name: userName || "",
+      slug: "",
+      country_code: "+55",
+      whatsapp_number: "",
+      cidade: "",
+      estado: "",
+      gender: null as "M" | "F" | null,
+      
+      // Step 2 - Professional identity
+      creci: "",
+      areas_atuacao: [] as string[],
+      segmentos: [] as string[],
+      
+      // Step 3 - Photo, bio and social
+      bio_text: "",
+      redes: {
+        instagram: "",
+        linkedin: "",
+        facebook: "",
+        tiktok: "",
+        youtube: "",
+      },
+      
+      // Step 4 - First property
+      imovel_titulo: "",
+      imovel_tipo: "",
+      imovel_cidade: "",
+      imovel_bairro: "",
+      imovel_preco: "",
+      imovel_quartos: "",
+      imovel_vagas: "",
+    };
   });
 
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState<string>("");
+
+  // Save current step and form data to localStorage
+  useEffect(() => {
+    if (currentStep > 0 && currentStep < 5) {
+      try {
+        localStorage.setItem(`onboarding_step_${userId}`, currentStep.toString());
+        localStorage.setItem(`onboarding_data_${userId}`, JSON.stringify(formData));
+      } catch {
+        // Ignore storage errors
+      }
+    }
+    // Clear storage when completed
+    if (currentStep === 5) {
+      try {
+        localStorage.removeItem(`onboarding_step_${userId}`);
+        localStorage.removeItem(`onboarding_data_${userId}`);
+      } catch {
+        // Ignore
+      }
+    }
+  }, [currentStep, formData, userId]);
 
   // Check if user already has complete profile on mount
   useEffect(() => {
@@ -593,10 +645,10 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
   // Normalize social links
   const normalizeSocialLinks = (redes: typeof formData.redes) => {
     const normalize = (url: string, platform: string) => {
-      if (!url) return "";
+      if (!url || url.trim() === '') return "";
       url = url.trim();
       
-      // If it's just a username
+      // If it's just a username (no / or .)
       if (!url.includes('/') && !url.includes('.')) {
         const username = url.replace('@', '');
         switch (platform) {
@@ -604,6 +656,7 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
           case 'linkedin': return `https://linkedin.com/in/${username}`;
           case 'facebook': return `https://facebook.com/${username}`;
           case 'tiktok': return `https://tiktok.com/@${username}`;
+          case 'youtube': return `https://youtube.com/@${username}`;
         }
       }
       
@@ -624,9 +677,10 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
     };
   };
 
-  // Validate social link format
-  const validateSocialLink = (url: string, platform: string): { valid: boolean; message: string } => {
-    if (!url || url.trim() === '') return { valid: true, message: '' };
+  // Validate social link format - returns null if empty (no validation needed)
+  const validateSocialLink = (url: string, platform: string): { valid: boolean; message: string } | null => {
+    // If empty, return null (not validated, no icon shown)
+    if (!url || url.trim() === '') return null;
     
     const trimmed = url.trim().toLowerCase();
     
@@ -1301,13 +1355,15 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
                         placeholder="@seuperfil"
                         className="flex-1"
                       />
-                      {formData.redes.instagram && (
-                        validateSocialLink(formData.redes.instagram, 'instagram').valid ? (
+                      {(() => {
+                        const validation = validateSocialLink(formData.redes.instagram, 'instagram');
+                        if (!validation) return null;
+                        return validation.valid ? (
                           <CheckCircle2 className="w-4 h-4 text-green-500 flex-shrink-0" />
                         ) : (
                           <XCircle className="w-4 h-4 text-red-500 flex-shrink-0" />
-                        )
-                      )}
+                        );
+                      })()}
                     </div>
                     <a 
                       href="https://www.instagram.com/" 
@@ -1333,13 +1389,15 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
                         placeholder="@seuperfil"
                         className="flex-1"
                       />
-                      {formData.redes.tiktok && (
-                        validateSocialLink(formData.redes.tiktok, 'tiktok').valid ? (
+                      {(() => {
+                        const validation = validateSocialLink(formData.redes.tiktok, 'tiktok');
+                        if (!validation) return null;
+                        return validation.valid ? (
                           <CheckCircle2 className="w-4 h-4 text-green-500 flex-shrink-0" />
                         ) : (
                           <XCircle className="w-4 h-4 text-red-500 flex-shrink-0" />
-                        )
-                      )}
+                        );
+                      })()}
                     </div>
                     <a 
                       href="https://www.tiktok.com/" 
@@ -1365,13 +1423,15 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
                         placeholder="linkedin.com/in/seunome"
                         className="flex-1"
                       />
-                      {formData.redes.linkedin && (
-                        validateSocialLink(formData.redes.linkedin, 'linkedin').valid ? (
+                      {(() => {
+                        const validation = validateSocialLink(formData.redes.linkedin, 'linkedin');
+                        if (!validation) return null;
+                        return validation.valid ? (
                           <CheckCircle2 className="w-4 h-4 text-green-500 flex-shrink-0" />
                         ) : (
                           <XCircle className="w-4 h-4 text-red-500 flex-shrink-0" />
-                        )
-                      )}
+                        );
+                      })()}
                     </div>
                     <a 
                       href="https://www.linkedin.com/public-profile/settings" 
@@ -1397,13 +1457,15 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
                         placeholder="facebook.com/seunome"
                         className="flex-1"
                       />
-                      {formData.redes.facebook && (
-                        validateSocialLink(formData.redes.facebook, 'facebook').valid ? (
+                      {(() => {
+                        const validation = validateSocialLink(formData.redes.facebook, 'facebook');
+                        if (!validation) return null;
+                        return validation.valid ? (
                           <CheckCircle2 className="w-4 h-4 text-green-500 flex-shrink-0" />
                         ) : (
                           <XCircle className="w-4 h-4 text-red-500 flex-shrink-0" />
-                        )
-                      )}
+                        );
+                      })()}
                     </div>
                     <a 
                       href="https://www.facebook.com/me" 
@@ -1429,13 +1491,15 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
                         placeholder="@seucanal"
                         className="flex-1"
                       />
-                      {formData.redes.youtube && (
-                        validateSocialLink(formData.redes.youtube, 'youtube').valid ? (
+                      {(() => {
+                        const validation = validateSocialLink(formData.redes.youtube, 'youtube');
+                        if (!validation) return null;
+                        return validation.valid ? (
                           <CheckCircle2 className="w-4 h-4 text-green-500 flex-shrink-0" />
                         ) : (
                           <XCircle className="w-4 h-4 text-red-500 flex-shrink-0" />
-                        )
-                      )}
+                        );
+                      })()}
                     </div>
                     <a 
                       href="https://www.youtube.com/" 
