@@ -1,12 +1,21 @@
 import { Helmet } from "react-helmet";
 import { useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
 import { Header } from "@/components/Header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Heart, Dog, Users, Baby, Dumbbell, ArrowRight, Shield, Eye } from "lucide-react";
+import { Heart, Dog, Users, Baby, Dumbbell, ArrowRight, Shield, Eye, ArrowLeft } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
 
 const Care = () => {
   const navigate = useNavigate();
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setIsLoggedIn(!!session?.user);
+    });
+  }, []);
 
   const causes = [
     {
@@ -49,8 +58,23 @@ const Care = () => {
       <div className="min-h-screen bg-background">
         <Header />
 
-        {/* Hero Section */}
-        <section className="relative pt-24 pb-16 px-4 overflow-hidden">
+        {/* Back Button for logged-in users */}
+        {isLoggedIn && (
+          <div className="container mx-auto px-4 pt-20">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => navigate('/app')}
+              className="gap-2 text-muted-foreground hover:text-foreground"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              Voltar ao painel
+            </Button>
+          </div>
+        )}
+
+        {/* Hero Section - adjusted padding when back button is shown */}
+        <section className={`relative ${isLoggedIn ? 'pt-8' : 'pt-24'} pb-16 px-4 overflow-hidden`}>
           <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-pink-500/5" />
           
           <div className="container mx-auto max-w-5xl relative">

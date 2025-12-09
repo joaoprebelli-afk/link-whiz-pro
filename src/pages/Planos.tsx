@@ -4,7 +4,7 @@ import { Header } from "@/components/Header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { CheckCircle, XCircle, Zap, Bot, ChartBar, Building2, MessageSquare } from "lucide-react";
+import { CheckCircle, XCircle, Zap, Bot, ChartBar, Building2, MessageSquare, ArrowLeft } from "lucide-react";
 import { CareBanner } from "@/components/app/CareBanner";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { supabase } from "@/integrations/supabase/client";
@@ -146,7 +146,22 @@ const Planos = () => {
         onLogout={handleLogout}
       />
       
-      <main className="container mx-auto px-4 pt-24 pb-16">
+      <main className="container mx-auto px-4 pt-20 pb-16">
+        {/* Back Button for logged-in users */}
+        {user && (
+          <div className="mb-4">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => navigate('/app')}
+              className="gap-2 text-muted-foreground hover:text-foreground"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              Voltar ao painel
+            </Button>
+          </div>
+        )}
+
         {/* Beta Banner */}
         {userPlan === "free" && (
           <div className="mb-8 px-6 py-4 bg-primary/10 border border-primary/30 rounded-lg">
