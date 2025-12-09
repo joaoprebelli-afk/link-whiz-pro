@@ -103,6 +103,13 @@ export const PublicLeadModal = ({ isOpen, onClose, corretorId, corretorName, imo
         return;
       }
 
+      // Check if leads limit was reached
+      if (data && (data as any).error === 'leads_limit_reached') {
+        setError((data as any).message);
+        toast.error("Este corretor atingiu o limite de leads. Fale diretamente pelo WhatsApp.");
+        return;
+      }
+
       if (!data || (data as any).success !== true) {
         console.error("create_public_lead unexpected response", data);
         toast.error("Erro ao enviar contato. Tente novamente.");
@@ -147,6 +154,15 @@ export const PublicLeadModal = ({ isOpen, onClose, corretorId, corretorName, imo
             {corretorName || "O corretor"} entrará em contato com você através do WhatsApp.
           </DialogDescription>
         </DialogHeader>
+
+        {/* Error message when leads limit reached */}
+        {error && (
+          <div className="p-4 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded-lg">
+            <p className="text-sm text-amber-800 dark:text-amber-200">
+              {error}
+            </p>
+          </div>
+        )}
 
         <form onSubmit={handleSubmit} className="space-y-3 mt-4">
           {/* Campos principais - sempre visíveis */}

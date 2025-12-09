@@ -1809,7 +1809,7 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
 
   return (
     <TooltipProvider>
-      <div className="min-h-screen bg-background flex items-center justify-center p-4">
+      <div className="min-h-screen bg-background flex items-center justify-center p-4 py-8">
         <Card className="w-full max-w-lg">
           {/* Progress bar */}
           {currentStep > 0 && currentStep < 5 && (
@@ -1827,37 +1827,42 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
           )}
 
           <CardContent className="p-6">
-            {renderStep()}
+            <div className="space-y-6">
+              {renderStep()}
+            </div>
 
             {/* Navigation buttons */}
             {currentStep > 0 && currentStep < 5 && (
-              <div className="flex gap-3 mt-6 pt-4 border-t">
-                {currentStep > 1 && (
-                  <Button 
-                    variant="outline" 
-                    onClick={() => setCurrentStep(prev => prev - 1)}
-                    disabled={loading}
-                  >
-                    <ArrowLeft className="mr-2 w-4 h-4" />
-                    Voltar
-                  </Button>
-                )}
-                
-                {currentStep === 4 && (
-                  <Button 
-                    variant="ghost"
-                    onClick={handleSkipProperty}
-                    disabled={loading}
-                    className="ml-auto"
-                  >
-                    Pular por enquanto
-                  </Button>
-                )}
+              <div className="flex flex-col sm:flex-row gap-3 mt-8 pt-6 border-t">
+                <div className="flex gap-3 flex-1">
+                  {currentStep > 1 && (
+                    <Button 
+                      variant="outline" 
+                      onClick={() => setCurrentStep(prev => prev - 1)}
+                      disabled={loading}
+                      className="flex-shrink-0"
+                    >
+                      <ArrowLeft className="mr-2 w-4 h-4" />
+                      Voltar
+                    </Button>
+                  )}
+                  
+                  {currentStep === 4 && (
+                    <Button 
+                      variant="ghost"
+                      onClick={handleSkipProperty}
+                      disabled={loading}
+                      className="flex-shrink-0"
+                    >
+                      Pular por enquanto
+                    </Button>
+                  )}
+                </div>
 
                 <Button 
                   onClick={handleNext}
                   disabled={loading || !canProceed()}
-                  className={currentStep === 4 ? '' : 'ml-auto'}
+                  className="w-full sm:w-auto"
                 >
                   {loading ? (
                     <>

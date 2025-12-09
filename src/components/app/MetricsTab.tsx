@@ -234,6 +234,14 @@ export const MetricsTab = ({ userId, linkId, profileSlug }: MetricsTabProps) => 
 
   return (
     <div className="space-y-6">
+      {/* Metrics Section Header */}
+      <div className="px-1">
+        <h2 className="text-lg font-semibold">Métricas Detalhadas</h2>
+        <p className="text-sm text-muted-foreground mt-1">
+          Acompanhe o desempenho do seu perfil profissional. Os gráficos mostram os últimos 7 dias de leads públicos; os totais acumulam desde o início.
+        </p>
+      </div>
+
       {/* Cards de Métricas - Números maiores no mobile */}
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 md:gap-4">
         <Card className="border-l-4 border-l-blue-500">
@@ -242,7 +250,7 @@ export const MetricsTab = ({ userId, linkId, profileSlug }: MetricsTabProps) => 
           </CardHeader>
           <CardContent className="px-4 pb-4">
             <p className="text-3xl md:text-4xl font-bold text-blue-600">{metrics.pageViews}</p>
-            <p className="text-xs text-muted-foreground mt-1">Total acumulado</p>
+            <p className="text-xs text-muted-foreground mt-1">Total desde o início</p>
           </CardContent>
         </Card>
 
@@ -252,7 +260,7 @@ export const MetricsTab = ({ userId, linkId, profileSlug }: MetricsTabProps) => 
           </CardHeader>
           <CardContent className="px-4 pb-4">
             <p className="text-3xl md:text-4xl font-bold text-green-600">{metrics.whatsappClicks}</p>
-            <p className="text-xs text-muted-foreground mt-1">Contatos iniciados</p>
+            <p className="text-xs text-muted-foreground mt-1">Total desde o início</p>
           </CardContent>
         </Card>
 
@@ -262,7 +270,7 @@ export const MetricsTab = ({ userId, linkId, profileSlug }: MetricsTabProps) => 
           </CardHeader>
           <CardContent className="px-4 pb-4">
             <p className="text-3xl md:text-4xl font-bold text-purple-600">{metrics.vcardDownloads}</p>
-            <p className="text-xs text-muted-foreground mt-1">Downloads</p>
+            <p className="text-xs text-muted-foreground mt-1">Downloads totais</p>
           </CardContent>
         </Card>
 
@@ -272,7 +280,7 @@ export const MetricsTab = ({ userId, linkId, profileSlug }: MetricsTabProps) => 
           </CardHeader>
           <CardContent className="px-4 pb-4">
             <p className="text-3xl md:text-4xl font-bold text-cyan-600">{metrics.totalLeads}</p>
-            <p className="text-xs text-muted-foreground mt-1">Total cadastrados</p>
+            <p className="text-xs text-muted-foreground mt-1">Públicos + manuais</p>
           </CardContent>
         </Card>
 
@@ -282,7 +290,7 @@ export const MetricsTab = ({ userId, linkId, profileSlug }: MetricsTabProps) => 
           </CardHeader>
           <CardContent className="px-4 pb-4">
             <p className="text-3xl md:text-4xl font-bold text-teal-600">{metrics.publicLeads}</p>
-            <p className="text-xs text-muted-foreground mt-1">Total público</p>
+            <p className="text-xs text-muted-foreground mt-1">Via páginas públicas</p>
           </CardContent>
         </Card>
       </div>
@@ -404,8 +412,8 @@ export const MetricsTab = ({ userId, linkId, profileSlug }: MetricsTabProps) => 
 
       <div className="px-4 py-3 bg-muted/30 rounded-lg border border-border">
         <p className="text-xs text-muted-foreground">
-          💡 <strong>Nota:</strong> O gráfico acima mostra apenas leads públicos gerados pelas páginas da ImobiZap nos últimos 7 dias.
-          As métricas totais de visualizações e cliques WhatsApp aparecem nos cards acima.
+          💡 <strong>Como ler as métricas:</strong> O gráfico acima mostra leads gerados nos últimos 7 dias.
+          Os números nos cards representam totais acumulados desde o início do seu perfil.
         </p>
       </div>
     </div>
