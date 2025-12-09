@@ -89,7 +89,7 @@ const Care = () => {
               <h2 className="text-3xl font-bold mb-4">Como funciona?</h2>
               <p className="text-muted-foreground max-w-2xl mx-auto">
                 Todos os assinantes do Plano Autônomo contribuem automaticamente com o ImobiZap CARE. 
-                Não existe opt-in, não existe custo adicional — a contribuição é automática e transparente.
+                Sem custo adicional — a contribuição é automática e transparente.
               </p>
             </div>
 
