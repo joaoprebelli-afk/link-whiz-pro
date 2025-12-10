@@ -52,14 +52,31 @@ interface LeadsManagerTabProps {
   profileSlug?: string;
 }
 
-const statusColors = {
-  'Novo': 'bg-gray-500/10 text-gray-700 dark:text-gray-400 border-gray-500/20',
-  'Prospect': 'bg-blue-400/10 text-blue-600 dark:text-blue-400 border-blue-400/20',
-  'Em contato': 'bg-yellow-500/10 text-yellow-700 dark:text-yellow-400 border-yellow-500/20',
-  'Agendado': 'bg-purple-500/10 text-purple-700 dark:text-purple-400 border-purple-500/20',
-  'Vendido': 'bg-green-500/10 text-green-700 dark:text-green-400 border-green-500/20',
-  'Perdido': 'bg-red-500/10 text-red-700 dark:text-red-400 border-red-500/20',
-  'Curioso': 'bg-orange-500/10 text-orange-700 dark:text-orange-400 border-orange-500/20'
+// Cores oficiais por status (HEX)
+const STATUS_COLORS_HEX: Record<string, string> = {
+  'Novo': '#22c55e',      // verde
+  'Prospect': '#3b82f6',  // azul
+  'Em contato': '#3b82f6', // azul
+  'Agendado': '#eab308',  // amarelo
+  'Vendido': '#10b981',   // esmeralda
+  'Perdido': '#ef4444',   // vermelho
+  'Curioso': '#f97316',   // laranja
+};
+
+// Classes para tags de status (pills)
+const statusColors: Record<string, string> = {
+  'Novo': 'bg-green-500/15 text-green-600 dark:text-green-400 border-green-500/30',
+  'Prospect': 'bg-blue-500/15 text-blue-600 dark:text-blue-400 border-blue-500/30',
+  'Em contato': 'bg-blue-500/15 text-blue-600 dark:text-blue-400 border-blue-500/30',
+  'Agendado': 'bg-yellow-500/15 text-yellow-700 dark:text-yellow-400 border-yellow-500/30',
+  'Vendido': 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30',
+  'Perdido': 'bg-red-500/15 text-red-600 dark:text-red-400 border-red-500/30',
+  'Curioso': 'bg-orange-500/15 text-orange-600 dark:text-orange-400 border-orange-500/30'
+};
+
+// Helper para cor da barra lateral
+const getStatusBarColor = (status: string): string => {
+  return STATUS_COLORS_HEX[status] || '#6b7280';
 };
 
 const STATUS_ORDER = ['Novo', 'Prospect', 'Em contato', 'Agendado', 'Vendido', 'Perdido', 'Curioso'];
@@ -567,48 +584,69 @@ export const LeadsManagerTab = ({ userId, profileSlug }: LeadsManagerTabProps) =
           )
         ) : (
           filteredLeads.map((lead) => (
-            <Card key={lead.id} className="p-4">
-              <div className="flex justify-between items-start mb-3">
-              <div className="flex-1">
-                <h3 className="font-semibold text-base">{lead.nome}</h3>
-                <div className="flex items-center gap-2 mt-1 text-sm text-muted-foreground">
-                  <Phone className="w-3 h-3" />
-                  <span>{lead.telefone}</span>
-                </div>
-                {lead.budget && (
-                  <div className="text-sm font-medium text-primary mt-1">
-                    {formatCurrency(lead.budget)}
+            <div 
+              key={lead.id} 
+              className="bg-card border border-border/50 rounded-lg overflow-hidden hover:border-border/80 hover:shadow-md transition-all duration-200 flex"
+            >
+              {/* Barra lateral colorida */}
+              <div 
+                className="w-1.5 flex-shrink-0 rounded-l-lg"
+                style={{ backgroundColor: getStatusBarColor(lead.status) }}
+              />
+              
+              {/* Conteúdo do card */}
+              <div className="flex-1 p-4">
+                <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-3">
+                  {/* Info principal */}
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <h3 className="font-semibold text-base truncate">{lead.nome}</h3>
+                      <Badge 
+                        variant="outline" 
+                        className={`${statusColors[lead.status as keyof typeof statusColors] || ''} text-xs font-medium px-2 py-0.5`}
+                      >
+                        {lead.status}
+                      </Badge>
+                    </div>
+                    
+                    <div className="flex items-center gap-2 mt-1.5 text-sm text-muted-foreground">
+                      <Phone className="w-3.5 h-3.5" />
+                      <span>{lead.telefone}</span>
+                    </div>
+                    
+                    {lead.budget && (
+                      <div className="flex items-center gap-1.5 text-sm font-medium text-primary mt-1.5">
+                        <DollarSign className="w-3.5 h-3.5" />
+                        {formatCurrency(lead.budget)}
+                      </div>
+                    )}
+                    
+                    {lead.origem && (
+                      <div className="flex items-center gap-2 mt-1.5 text-sm text-muted-foreground">
+                        <MapPin className="w-3.5 h-3.5" />
+                        <span>{lead.origem}</span>
+                      </div>
+                    )}
+                    
+                    {(lead.cidade || lead.bairro || lead.tipo_imovel) && (
+                      <div className="flex flex-wrap items-center gap-2 mt-1.5 text-xs text-muted-foreground">
+                        {lead.cidade && <span>📍 {lead.cidade}</span>}
+                        {lead.bairro && <span>• {lead.bairro}</span>}
+                        {lead.tipo_imovel && <span>• 🏠 {lead.tipo_imovel}</span>}
+                      </div>
+                    )}
+                    
+                    <div className="flex items-center gap-2 mt-2">
+                      {getFollowUpBadge((lead as any).next_follow_up)}
+                      {(lead as any).next_follow_up && (
+                        <span className="text-xs text-muted-foreground">
+                          {format(new Date((lead as any).next_follow_up), "dd/MM 'às' HH:mm", { locale: ptBR })}
+                        </span>
+                      )}
+                    </div>
                   </div>
-                )}
-                {lead.origem && (
-                  <div className="flex items-center gap-2 mt-1 text-sm text-muted-foreground">
-                    <MapPin className="w-3 h-3" />
-                    <span>{lead.origem}</span>
-                  </div>
-                )}
-                {(lead.cidade || lead.bairro || lead.tipo_imovel) && (
-                  <div className="flex flex-wrap items-center gap-2 mt-1 text-xs text-muted-foreground">
-                    {lead.cidade && <span>📍 {lead.cidade}</span>}
-                    {lead.bairro && <span>• {lead.bairro}</span>}
-                    {lead.tipo_imovel && <span>• 🏠 {lead.tipo_imovel}</span>}
-                  </div>
-                )}
-                <div className="flex items-center gap-2 mt-2">
-                  {getFollowUpBadge((lead as any).next_follow_up)}
-                  {(lead as any).next_follow_up && (
-                    <span className="text-xs text-muted-foreground">
-                      {format(new Date((lead as any).next_follow_up), "dd/MM 'às' HH:mm", { locale: ptBR })}
-                    </span>
-                  )}
-                </div>
-              </div>
-                <div className="flex flex-col gap-2 items-end">
-                  <Badge 
-                    variant="outline" 
-                    className={statusColors[lead.status as keyof typeof statusColors] || ''}
-                  >
-                    {lead.status}
-                  </Badge>
+                  
+                  {/* Notas - mobile e desktop */}
                   {lead.observacoes && (
                     <Button
                       variant="ghost"
@@ -617,59 +655,61 @@ export const LeadsManagerTab = ({ userId, profileSlug }: LeadsManagerTabProps) =
                         setNotesLead(lead);
                         setNotesModalOpen(true);
                       }}
-                      className="h-7 gap-1 text-xs"
+                      className="h-7 gap-1 text-xs self-start"
                     >
                       <FileText className="w-3 h-3" />
                       Notas
                     </Button>
                   )}
                 </div>
-              </div>
-              
-              <div className="flex justify-between items-center mt-3 pt-3 border-t">
-                <span className="text-xs text-muted-foreground">
-                  {format(new Date(lead.created_at), "dd/MM/yyyy", { locale: ptBR })}
-                </span>
-                <div className="flex gap-1">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => handleCallLead(lead.telefone)}
-                    disabled={isLeadInactive(lead.status)}
-                    className="gap-1"
-                  >
-                    <Phone className="w-3 h-3" />
-                    Ligar
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => handleOpenWhatsApp(lead)}
-                    disabled={isLeadInactive(lead.status)}
-                    className="gap-1"
-                  >
-                    <MessageCircle className="w-3 h-3" />
-                    WhatsApp
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => handleEdit(lead)}
-                    className="h-8 w-8"
-                  >
-                    <Pencil className="w-4 h-4" />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => handleDelete(lead.id)}
-                    className="h-8 w-8 text-destructive"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </Button>
+                
+                {/* Footer com data e ações */}
+                <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mt-4 pt-3 border-t border-border/50">
+                  <span className="text-xs text-muted-foreground">
+                    Criado em {format(new Date(lead.created_at), "dd/MM/yyyy", { locale: ptBR })}
+                  </span>
+                  
+                  <div className="flex gap-1.5 flex-wrap">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => handleCallLead(lead.telefone)}
+                      disabled={isLeadInactive(lead.status)}
+                      className="gap-1.5 h-8"
+                    >
+                      <Phone className="w-3.5 h-3.5" />
+                      <span className="hidden xs:inline">Ligar</span>
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => handleOpenWhatsApp(lead)}
+                      disabled={isLeadInactive(lead.status)}
+                      className="gap-1.5 h-8 text-green-600 border-green-600/30 hover:bg-green-600/10"
+                    >
+                      <MessageCircle className="w-3.5 h-3.5" />
+                      <span className="hidden xs:inline">WhatsApp</span>
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => handleEdit(lead)}
+                      className="h-8 w-8"
+                    >
+                      <Pencil className="w-4 h-4" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => handleDelete(lead.id)}
+                      className="h-8 w-8 text-destructive hover:text-destructive"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </Button>
+                  </div>
                 </div>
               </div>
-            </Card>
+            </div>
           ))
         )}
       </div>
