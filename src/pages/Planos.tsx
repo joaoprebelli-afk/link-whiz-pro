@@ -138,7 +138,7 @@ const Planos = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen min-h-screen-ios bg-background safe-bottom">
       <Header 
         isLoggedIn={!!user}
         userName={user?.user_metadata?.full_name}

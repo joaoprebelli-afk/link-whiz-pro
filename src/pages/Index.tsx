@@ -33,7 +33,7 @@ const Index = () => {
         <meta name="twitter:description" content="Transforme visitas em conversas no WhatsApp." />
         <meta name="twitter:image" content="https://imobizap.app/og-default.png" />
       </Helmet>
-      <div className="min-h-screen bg-background overflow-x-hidden">
+      <div className="min-h-screen min-h-screen-ios bg-background overflow-x-hidden">
       <Header />
       <Hero />
       <Problem />

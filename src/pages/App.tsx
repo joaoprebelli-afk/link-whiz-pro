@@ -299,9 +299,9 @@ const AppPage = () => {
   const publicUrl = `https://imobizap.app/${primaryLink?.slug || ''}`;
 
   return (
-    <div className="min-h-screen bg-background">
-      {/* Header fixo */}
-      <header className="sticky top-0 z-50 border-b bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/60">
+    <div className="min-h-screen min-h-screen-ios bg-background pb-safe-area-inset-bottom">
+      {/* Header fixo - with iOS safe area support */}
+      <header className="sticky top-0 z-50 border-b bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/60 safe-top">
         <div className="container mx-auto px-3 sm:px-4 h-14 sm:h-16 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 sm:gap-4 min-w-0 flex-shrink-0">
             <div className="flex items-center gap-2">

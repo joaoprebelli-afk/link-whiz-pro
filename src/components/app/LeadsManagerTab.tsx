@@ -792,6 +792,8 @@ export const LeadsManagerTab = ({ userId, profileSlug }: LeadsManagerTabProps) =
                 </Select>
                 <Input
                   id="telefone"
+                  type="tel"
+                  inputMode="tel"
                   value={formData.telefone}
                   onChange={(e) => setFormData({ ...formData, telefone: e.target.value })}
                   placeholder="11 99999-9999"
