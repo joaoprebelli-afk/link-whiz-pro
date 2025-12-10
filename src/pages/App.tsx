@@ -10,7 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
-import { LogOut, Eye, Edit, ChevronDown, ChevronUp, Star, Upload, Home, TrendingUp, Users, Award, Copy, Download, Share2, QrCode } from "lucide-react";
+import { LogOut, Eye, Edit, ChevronDown, ChevronUp, Star, Upload, Home, TrendingUp, Users, Award, Copy, Download, Share2, QrCode, Pencil } from "lucide-react";
 import { CareCard } from "@/components/app/CareCard";
 import { BioEditor } from "@/components/app/BioEditor";
 import { ImoveisManager } from "@/components/app/ImoveisManager";
@@ -22,6 +22,7 @@ import { ReviewsManagerTab } from "@/components/app/ReviewsManagerTab";
 import { ClientPhotosManager } from "@/components/app/ClientPhotosManager";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { OnboardingWizard } from "@/components/app/OnboardingWizard";
+import { WhatsAppEditModal } from "@/components/app/WhatsAppEditModal";
 
 interface Profile {
   full_name: string | null;
@@ -72,6 +73,7 @@ const AppPage = () => {
   const [profileProgress, setProfileProgress] = useState(0);
   const [showQrCode, setShowQrCode] = useState(false);
   const [hasImovel, setHasImovel] = useState(false);
+  const [whatsAppModalOpen, setWhatsAppModalOpen] = useState(false);
 
   // Inicializar push notifications
   usePushNotifications(user?.id);
@@ -492,7 +494,18 @@ const AppPage = () => {
             <div className="grid gap-4 md:grid-cols-2">
               <Card>
                 <CardHeader className="pb-3">
-                  <CardDescription className="text-xs">WhatsApp</CardDescription>
+                  <div className="flex items-center justify-between">
+                    <CardDescription className="text-xs">WhatsApp</CardDescription>
+                    <Button 
+                      variant="ghost" 
+                      size="sm" 
+                      onClick={() => setWhatsAppModalOpen(true)}
+                      className="h-6 px-2 text-xs text-muted-foreground hover:text-foreground"
+                    >
+                      <Pencil className="w-3 h-3 mr-1" />
+                      <span className="hidden sm:inline">Editar</span>
+                    </Button>
+                  </div>
                   <CardTitle className="text-lg">{primaryLink.whatsapp_number}</CardTitle>
                 </CardHeader>
                 <CardContent>
@@ -573,6 +586,19 @@ const AppPage = () => {
           {user && <BioEditor userId={user.id} userPlan={profile?.plan || 'gratuito'} />}
         </DialogContent>
       </Dialog>
+
+      {/* Modal de edição do WhatsApp */}
+      {user && (
+        <WhatsAppEditModal
+          isOpen={whatsAppModalOpen}
+          onClose={() => setWhatsAppModalOpen(false)}
+          userId={user.id}
+          currentNumber={primaryLink?.whatsapp_number || ''}
+          onSuccess={(newNumber) => {
+            setPrimaryLink(prev => prev ? { ...prev, whatsapp_number: newNumber } : null);
+          }}
+        />
+      )}
 
       {/* Footer */}
       <footer className="border-t mt-12 py-8">
