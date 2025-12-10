@@ -55,7 +55,7 @@ const Care = () => {
         <meta name="description" content="O ImobiZap destina 10% de todo o faturamento para causas sociais. Conheça nosso programa de impacto social." />
       </Helmet>
 
-      <div className="min-h-screen bg-background">
+      <div className="min-h-screen min-h-screen-ios bg-background safe-bottom">
         <Header />
 
         {/* Back Button for logged-in users */}

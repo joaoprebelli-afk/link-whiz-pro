@@ -47,6 +47,12 @@ All colors MUST be HSL.
     --gradient-hero: linear-gradient(135deg, hsl(162 100% 24% / 0.1), hsl(162 100% 24% / 0.05));
     --shadow-glow: 0 0 40px hsl(162 100% 24% / 0.2);
     --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    
+    /* iOS Safe Area Insets */
+    --safe-area-inset-top: env(safe-area-inset-top, 0px);
+    --safe-area-inset-right: env(safe-area-inset-right, 0px);
+    --safe-area-inset-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-area-inset-left: env(safe-area-inset-left, 0px);
   }
 }
 
@@ -55,12 +61,31 @@ All colors MUST be HSL.
     @apply border-border;
   }
 
+  /* iOS Safari height fix - use min-height instead of height for 100vh */
+  html {
+    height: -webkit-fill-available;
+  }
+
   body {
     @apply bg-background text-foreground font-sans antialiased overflow-x-hidden;
+    min-height: 100vh;
+    min-height: -webkit-fill-available;
+    /* Prevent iOS rubber-band scrolling on body */
+    overscroll-behavior-y: none;
   }
 
   h1, h2, h3, h4, h5, h6 {
     @apply font-bold tracking-tight;
+  }
+  
+  /* iOS input zoom prevention */
+  input, select, textarea {
+    font-size: 16px !important;
+  }
+  
+  /* iOS tap highlight removal */
+  button, a, input, select, textarea {
+    -webkit-tap-highlight-color: transparent;
   }
 }
 
@@ -72,5 +97,48 @@ All colors MUST be HSL.
   
   .scrollbar-hide::-webkit-scrollbar {
     display: none;
+  }
+  
+  /* iOS Safe Area utilities */
+  .safe-top {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+  
+  .safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  
+  .safe-left {
+    padding-left: env(safe-area-inset-left, 0px);
+  }
+  
+  .safe-right {
+    padding-right: env(safe-area-inset-right, 0px);
+  }
+  
+  .safe-x {
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
+  }
+  
+  .safe-y {
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  
+  .safe-all {
+    padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+  }
+  
+  /* iOS-safe min-height */
+  .min-h-screen-ios {
+    min-height: 100vh;
+    min-height: -webkit-fill-available;
+  }
+  
+  /* Touch-friendly tap targets (minimum 44px for iOS) */
+  .touch-target {
+    min-height: 44px;
+    min-width: 44px;
   }
 }

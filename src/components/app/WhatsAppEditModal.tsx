@@ -180,6 +180,8 @@ export const WhatsAppEditModal = ({
               </Select>
               <Input
                 id="whatsapp"
+                type="tel"
+                inputMode="tel"
                 value={phoneNumber}
                 onChange={(e) => handlePhoneChange(e.target.value)}
                 placeholder="Ex: 11999998888"

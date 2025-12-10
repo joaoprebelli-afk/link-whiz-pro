@@ -1048,6 +1048,8 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
                   </Select>
                   <Input
                     id="whatsapp"
+                    type="tel"
+                    inputMode="tel"
                     value={formData.whatsapp_number}
                     onChange={(e) => setFormData({ ...formData, whatsapp_number: e.target.value })}
                     placeholder="Só o número, sem DDI (ex: 11999999999)"
@@ -1808,8 +1810,8 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
 
   return (
     <TooltipProvider>
-      <div className="min-h-screen bg-background flex items-center justify-center p-4 py-6 sm:py-8 overflow-y-auto">
-        <Card className="w-full max-w-lg my-auto">
+      <div className="min-h-screen min-h-screen-ios bg-background flex items-center justify-center p-4 py-6 sm:py-8 overflow-y-auto safe-bottom">
+        <Card className="w-full max-w-lg my-auto mb-[max(1rem,env(safe-area-inset-bottom))]">
           {/* Progress bar */}
           {currentStep > 0 && currentStep < 5 && (
             <div className="px-4 sm:px-6 pt-4 sm:pt-6">

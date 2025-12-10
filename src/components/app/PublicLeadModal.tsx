@@ -199,6 +199,7 @@ export const PublicLeadModal = ({ isOpen, onClose, corretorId, corretorName, imo
               <Input
                 id="telefone"
                 type="tel"
+                inputMode="tel"
                 placeholder="11987654321"
                 value={formData.telefone}
                 onChange={(e) => setFormData({ ...formData, telefone: e.target.value })}

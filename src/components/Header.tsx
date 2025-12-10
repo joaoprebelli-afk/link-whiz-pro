@@ -41,8 +41,8 @@ export const Header = ({
   const planBadge = getPlanBadge(userPlan);
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 bg-card backdrop-blur-sm border-b border-border shadow-lg">
-      <div className="max-w-7xl mx-auto px-4 md:px-6 h-16 flex items-center justify-between">
+    <header className="fixed top-0 left-0 right-0 z-50 bg-card backdrop-blur-sm border-b border-border shadow-lg safe-top">
+      <div className="max-w-7xl mx-auto px-4 md:px-6 h-14 sm:h-16 flex items-center justify-between">
         <Link to="/" className="flex items-center gap-2 hover:opacity-80 transition-opacity">
           <MessageCircle className="w-7 h-7 text-primary" />
           <span className="text-xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
@@ -86,7 +86,7 @@ export const Header = ({
               </div>
 
               {/* Logout */}
-              <Button variant="ghost" size="sm" onClick={onLogout}>
+              <Button variant="ghost" size="sm" onClick={onLogout} className="min-h-[44px] min-w-[44px]">
                 Sair
               </Button>
             </div>
