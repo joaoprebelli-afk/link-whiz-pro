@@ -3,7 +3,6 @@ import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { MessageSquare, MapPin, Home, Bed, Bath, Maximize2, Building2, Car, Armchair, TrendingUp, Train, Camera } from "lucide-react";
-import { trackWhatsAppClick, openExternalLink } from "@/lib/analyticsUtils";
 import {
   Carousel,
   CarouselContent,
@@ -51,6 +50,8 @@ export const ImovelPatrocinado = ({ imovel, corretorPhone, corretorId, corretorN
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [showLeadModal, setShowLeadModal] = useState(false);
+  const [leadModalRedirectMode, setLeadModalRedirectMode] = useState(false);
+  const [whatsappUrlForModal, setWhatsappUrlForModal] = useState<string>('');
 
   const formatPrice = (price: number) => {
     return new Intl.NumberFormat('pt-BR', {
@@ -73,8 +74,19 @@ export const ImovelPatrocinado = ({ imovel, corretorPhone, corretorId, corretorN
     }
   };
 
-  const handleLeadModalOpen = (e: React.MouseEvent) => {
+  const handleLeadModalOpen = (e: React.MouseEvent, isWhatsAppRedirect: boolean = false) => {
     e.stopPropagation();
+    if (isWhatsAppRedirect && imovel) {
+      const cleanPhone = corretorPhone.replace(/\D/g, '');
+      const imovelUrl = `https://imobizap.app/${slug}/${imovel.slug || imovel.id}`;
+      const mensagem = `Olá! Vi o imóvel "${imovel.titulo}"${imovel.bairro ? ` em ${imovel.bairro}` : ''} por ${formatPrice(imovel.preco)} e gostaria de mais informações.\n\n${imovelUrl}`;
+      const whatsappUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(mensagem)}`;
+      setWhatsappUrlForModal(whatsappUrl);
+      setLeadModalRedirectMode(true);
+    } else {
+      setLeadModalRedirectMode(false);
+      setWhatsappUrlForModal('');
+    }
     setShowLeadModal(true);
   };
 
@@ -266,7 +278,7 @@ export const ImovelPatrocinado = ({ imovel, corretorPhone, corretorId, corretorN
 
                 <div className="flex flex-col gap-2">
                   <Button
-                    onClick={handleLeadModalOpen}
+                    onClick={(e) => handleLeadModalOpen(e, false)}
                     className="w-full h-11 md:h-12 text-sm md:text-base rounded-xl shadow-md hover:shadow-lg"
                   >
                     <MessageSquare className="w-4 h-4 md:w-5 md:h-5 mr-2" />
@@ -274,21 +286,7 @@ export const ImovelPatrocinado = ({ imovel, corretorPhone, corretorId, corretorN
                   </Button>
                   <Button
                     variant="outline"
-                    onClick={async (e) => {
-                      e.stopPropagation();
-                      const cleanPhone = corretorPhone.replace(/\D/g, '');
-                      const imovelUrl = `https://imobizap.app/${slug}/${imovel.slug || imovel.id}`;
-                      const mensagem = `Olá! Vi o imóvel "${imovel.titulo}"${imovel.bairro ? ` em ${imovel.bairro}` : ''} por ${formatPrice(imovel.preco)} e gostaria de mais informações.\n\n${imovelUrl}`;
-                      const whatsappUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(mensagem)}`;
-                      
-                      await openExternalLink(whatsappUrl, async () => {
-                        await trackWhatsAppClick({
-                          link_slug: slug,
-                          link_alias: alias,
-                          utm_source_param: utmSource,
-                        });
-                      });
-                    }}
+                    onClick={(e) => handleLeadModalOpen(e, true)}
                     className="w-full h-10 md:h-11 text-sm font-medium border-green-500 text-green-600 hover:bg-green-50 hover:text-green-700 rounded-xl"
                   >
                     📲 WhatsApp
@@ -319,7 +317,16 @@ export const ImovelPatrocinado = ({ imovel, corretorPhone, corretorId, corretorN
             tipo: imovel.tipo,
             preco: formatPrice(imovel.preco),
             localizacao: [imovel.bairro, imovel.cidade].filter(Boolean).join(', '),
-            onWhatsAppClick: () => setShowLeadModal(true),
+            onWhatsAppClick: () => {
+              // Open modal in redirect mode from lightbox
+              const cleanPhone = corretorPhone.replace(/\D/g, '');
+              const imovelUrl = `https://imobizap.app/${slug}/${imovel.slug || imovel.id}`;
+              const mensagem = `Olá! Vi o imóvel "${imovel.titulo}"${imovel.bairro ? ` em ${imovel.bairro}` : ''} por ${formatPrice(imovel.preco)} e gostaria de mais informações.\n\n${imovelUrl}`;
+              const whatsappUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(mensagem)}`;
+              setWhatsappUrlForModal(whatsappUrl);
+              setLeadModalRedirectMode(true);
+              setShowLeadModal(true);
+            },
           }}
         />
       )}
@@ -331,6 +338,8 @@ export const ImovelPatrocinado = ({ imovel, corretorPhone, corretorId, corretorN
         corretorId={corretorId}
         corretorName={corretorName || ""}
         imovelId={imovel.id}
+        redirectToWhatsApp={leadModalRedirectMode}
+        whatsappUrl={whatsappUrlForModal}
       />
     </div>
   );

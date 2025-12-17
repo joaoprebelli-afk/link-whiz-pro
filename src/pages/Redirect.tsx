@@ -43,6 +43,8 @@ const Redirect = () => {
   const [reviewsCount, setReviewsCount] = useState(0);
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
   const [showPublicLeadModal, setShowPublicLeadModal] = useState(false);
+  const [leadModalRedirectMode, setLeadModalRedirectMode] = useState(false);
+  const [whatsappUrlForModal, setWhatsappUrlForModal] = useState<string>('');
 
   // Slug from router params (alias not used here)
   const currentSlug = slug || null;
@@ -203,7 +205,7 @@ const Redirect = () => {
     }
   };
 
-  const handleWhatsAppClick = async () => {
+  const handleWhatsAppClick = () => {
     if (!whatsappNumber) return;
 
     const cleanPhone = whatsappNumber.replace(/\D/g, '');
@@ -213,14 +215,17 @@ const Redirect = () => {
       whatsappUrl += `?text=${encodeURIComponent(linkData.message)}`;
     }
 
-    // Track and open with cross-browser compatible method
-    await openExternalLink(whatsappUrl, async () => {
-      await trackWhatsAppClick({ 
-        link_slug: currentSlug || '',
-        link_alias: currentAlias,
-        utm_source_param: utmSource
-      });
-    });
+    // Open modal with redirect mode
+    setWhatsappUrlForModal(whatsappUrl);
+    setLeadModalRedirectMode(true);
+    setShowPublicLeadModal(true);
+  };
+
+  const handleLeadModalOpen = () => {
+    // Open modal without redirect mode (standard interest)
+    setLeadModalRedirectMode(false);
+    setWhatsappUrlForModal('');
+    setShowPublicLeadModal(true);
   };
 
   const handleDownloadVCard = async () => {
@@ -518,7 +523,7 @@ const Redirect = () => {
 
               {!isLightboxOpen && (
                 <Button
-                  onClick={() => setShowPublicLeadModal(true)}
+                  onClick={handleLeadModalOpen}
                   className="w-full h-11 md:h-12 text-sm md:text-base font-poppins font-medium rounded-xl shadow-sm transition-all hover:scale-[1.01] hover:shadow-md bg-[#E9F9ED] hover:bg-[#D5F4DB] text-[#0A8043]"
                 >
                   <UserPlus className="w-4 h-4 md:w-5 md:h-5 mr-2" />
@@ -722,6 +727,8 @@ const Redirect = () => {
           onClose={() => setShowPublicLeadModal(false)}
           corretorId={profile?.id || ''}
           corretorName={profile?.full_name || 'o corretor'}
+          redirectToWhatsApp={leadModalRedirectMode}
+          whatsappUrl={whatsappUrlForModal}
         />
 
       </motion.div>
