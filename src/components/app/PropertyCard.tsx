@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { MessageSquare, MapPin, Home, Camera, Star } from "lucide-react";
+import { MessageSquare, MapPin, Home, Camera } from "lucide-react";
 import { cn } from "@/lib/utils";
 import PublicLeadModal from "./PublicLeadModal";
 import { trackWhatsAppClick, openExternalLink } from "@/lib/analyticsUtils";
@@ -146,12 +146,6 @@ export const PropertyCard = ({
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
       >
-      {imovel.is_featured && (
-        <div className="absolute top-3 right-3 bg-gradient-to-r from-yellow-400 to-yellow-500 text-white text-xs px-3 py-1.5 rounded-full z-10 font-semibold flex items-center gap-1 shadow-lg animate-fade-in">
-          <Star className="w-3 h-3 fill-white" />
-          DESTAQUE
-        </div>
-      )}
 
       <CardContent className="p-0 flex-1 flex flex-col">
         {/* Image Section with Lazy Loading */}

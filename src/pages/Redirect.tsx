@@ -11,7 +11,6 @@ import { ImovelPatrocinado } from "@/components/app/ImovelPatrocinado";
 import { ReviewsSection } from "@/components/app/ReviewsSection";
 import { ReviewsPublicSection } from "@/components/app/ReviewsPublicSection";
 import { VideoModal } from "@/components/app/VideoModal";
-import { ProfileBadge } from "@/components/app/ProfileBadge";
 import { ProfilePremiumBadges } from "@/components/app/ProfilePremiumBadges";
 import PublicLeadModal from "@/components/app/PublicLeadModal";
 import { PublicProfileSkeleton } from "@/components/app/LoadingSkeletons";
@@ -262,7 +261,6 @@ const Redirect = () => {
   const profilePhoto = profile?.profile_photo || profile?.avatar_url;
   const whatsappNumber = profile?.whatsapp_number || linkData?.phone_number;
   const planNormalized = profile?.plan ? profile.plan.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase() : null;
-  const effectiveBadgeType = profile?.badge_type || (planNormalized === 'autonomo' ? 'destaque' : null);
 
   return (
     <>

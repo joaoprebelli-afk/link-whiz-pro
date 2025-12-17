@@ -87,7 +87,7 @@ export const ImovelPatrocinado = ({ imovel, corretorPhone, corretorId, corretorN
       <div className="space-y-4 w-full">
         <div className="text-center">
           <h2 className="text-xl sm:text-2xl font-playfair font-bold text-gray-900 mb-2 flex items-center justify-center gap-2">
-            ⭐ Imóvel em Destaque
+            Imóvel em Destaque
           </h2>
           <p className="text-sm sm:text-base font-poppins text-gray-600">
             Nenhum imóvel em destaque no momento
@@ -105,7 +105,7 @@ export const ImovelPatrocinado = ({ imovel, corretorPhone, corretorId, corretorN
     <div className="space-y-6 w-full">
       <div className="text-center">
         <h2 className="text-xl sm:text-2xl font-playfair font-bold text-gray-900 mb-2 flex items-center justify-center gap-2">
-          ⭐ Imóvel em Destaque
+          Imóvel em Destaque
         </h2>
         <p className="text-sm sm:text-base font-poppins text-gray-600">
           Oportunidade em destaque
@@ -120,12 +120,6 @@ export const ImovelPatrocinado = ({ imovel, corretorPhone, corretorId, corretorN
           touchAction: 'manipulation'
         }}
       >
-        <div className="absolute top-4 left-4 z-10 pointer-events-none">
-          <span className="bg-gradient-to-r from-yellow-400 to-orange-400 text-white px-3 py-1 rounded-full text-xs font-bold shadow-md">
-            ⭐ DESTAQUE
-          </span>
-        </div>
-        
         <CardContent className="p-0">
           <div className="flex flex-col w-full">
             {/* Carrossel de fotos */}
@@ -301,9 +295,9 @@ export const ImovelPatrocinado = ({ imovel, corretorPhone, corretorId, corretorN
                   </Button>
                 </div>
 
-                <p className="text-xs text-center text-gray-500">
-                  Imóvel em destaque — atualizado automaticamente pelo painel ImobiZap
-                </p>
+                 <p className="text-xs text-center text-gray-500">
+                   Imóvel selecionado — atualizado automaticamente pelo painel ImobiZap
+                 </p>
               </div>
             </div>
           </div>
