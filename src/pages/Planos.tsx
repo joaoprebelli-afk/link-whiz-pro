@@ -53,18 +53,18 @@ const Planos = () => {
     { name: "Botões: Salvar Contato e WhatsApp", free: true, starter: true, pro: true, master: true },
     { name: "Alterar foto de perfil", free: true, starter: true, pro: true, master: true },
     { name: "Métricas de 7 dias", free: true, starter: true, pro: true, master: true },
-    { name: "Bio profissional completa", free: false, starter: true, pro: true, master: true },
-    { name: "Cadastro de imóveis", free: false, starter: true, pro: true, master: true },
-    { name: "Imóveis ativos", free: "—", starter: "5", pro: "10", master: "30" },
-    { name: "Imóveis patrocinados", free: "—", starter: "1", pro: "5", master: "10" },
-    { name: "Leads manuais", free: "50", starter: "250", pro: "Ilimitado", master: "Ilimitado" },
-    { name: "Botões personalizados", free: false, starter: true, pro: true, master: true },
-    { name: "Redes sociais", free: false, starter: true, pro: true, master: true },
+    { name: "Bio profissional completa", free: true, starter: true, pro: true, master: true },
+    { name: "Cadastro de imóveis", free: true, starter: true, pro: true, master: true },
+    { name: "Imóveis ativos", free: "5", starter: "5", pro: "10", master: "30" },
+    { name: "Imóveis patrocinados", free: "1", starter: "1", pro: "5", master: "10" },
+    { name: "Leads manuais", free: "250", starter: "250", pro: "Ilimitado", master: "Ilimitado" },
+    { name: "Botões personalizados", free: true, starter: true, pro: true, master: true },
+    { name: "Redes sociais", free: true, starter: true, pro: true, master: true },
     { name: "Métricas detalhadas (30 dias)", free: false, starter: false, pro: true, master: true },
     { name: "Leads automáticos via ZAPI", free: false, starter: false, pro: true, master: true },
     { name: "Chatbot básico", free: false, starter: false, pro: true, master: true },
     { name: "Exportação de leads (CSV)", free: false, starter: false, pro: true, master: true },
-    { name: "Prioridade em suporte", free: false, starter: true, pro: true, master: true },
+    { name: "Prioridade em suporte", free: true, starter: true, pro: true, master: true },
     { name: "Chatbot com IA Agentic", free: false, starter: false, pro: false, master: true },
     { name: "Relatórios automáticos", free: false, starter: false, pro: false, master: true },
     { name: "Integração Meta Ads", free: false, starter: false, pro: false, master: true },
@@ -84,30 +84,17 @@ const Planos = () => {
 
   const plans = [
     {
-      id: "free",
-      name: "Gratuito",
-      price: 0,
-      period: "sempre",
-      description: "Link profissional com contador de cliques, vCard e botões de contato. Até 50 leads manuais.",
-      badge: null,
-      highlight: false,
-      icon: Zap,
-      cta: "current",
-      tooltip: "Você está usando o plano gratuito.",
-      ctaAction: null,
-    },
-    {
       id: "starter",
-      name: "Corretor Autônomo",
+      name: "Beta – Corretor Autônomo",
       price: 49,
       period: "mês",
       description: "Bio completa, até 5 imóveis (1 patrocinado), 250 leads manuais e métricas de 7 dias.",
-      badge: "🧪 Modo Beta ativo",
-      highlight: false,
+      badge: "✅ Beta ativo",
+      highlight: true,
       icon: Building2,
-      cta: "beta",
+      cta: "active",
       tooltip: null,
-      ctaAction: null,
+      ctaAction: () => navigate("/login"),
     },
     {
       id: "pro",
@@ -115,10 +102,10 @@ const Planos = () => {
       price: 99,
       period: "mês",
       description: "Leads automáticos via ZAPI, chatbot básico, 10 imóveis (5 patrocinados) e exportação CSV.",
-      badge: "🔥 Mais Popular",
-      highlight: true,
+      badge: "⏳ Em breve",
+      highlight: false,
       icon: ChartBar,
-      cta: "Em breve",
+      cta: "Em desenvolvimento",
       tooltip: "O plano Corretor Profissional será liberado junto à integração com Z-API.",
       ctaAction: null,
     },
@@ -128,10 +115,10 @@ const Planos = () => {
       price: 199,
       period: "mês",
       description: "IA Agentic, 30 imóveis (10 patrocinados), relatórios automáticos e consultor dedicado.",
-      badge: "🧠 IA Avançada",
+      badge: "⏳ Em breve",
       highlight: false,
       icon: Bot,
-      cta: "Em breve",
+      cta: "Em desenvolvimento",
       tooltip: "O plano Corretor Premium será lançado após a fase de IA avançada do ImobiZap.",
       ctaAction: null,
     },
@@ -163,26 +150,24 @@ const Planos = () => {
         )}
 
         {/* Beta Banner */}
-        {userPlan === "free" && (
-          <div className="mb-8 px-6 py-4 bg-primary/10 border border-primary/30 rounded-lg">
-            <p className="text-sm text-center">
-              🎁 <strong>Você está testando gratuitamente recursos do plano Corretor Autônomo (Beta).</strong> Após o lançamento oficial, esses recursos serão exclusivos dos planos pagos.
-            </p>
-          </div>
-        )}
+        <div className="mb-8 px-6 py-5 bg-primary/10 border border-primary/30 rounded-xl">
+          <p className="text-sm text-center">
+            🚀 <strong>ImobiZap está em fase Beta.</strong> Acesso antecipado para corretores que querem sair na frente. Recursos podem evoluir conforme seu feedback.
+          </p>
+        </div>
 
         {/* Header */}
         <div className="text-center mb-12 max-w-3xl mx-auto">
           <h1 className="text-4xl md:text-5xl font-bold mb-4">
-            💼 Encontre o plano certo para o seu momento.
+            🧪 Acesso antecipado ao ImobiZap
           </h1>
           <p className="text-lg text-muted-foreground">
-            Comece gratuito e evolua conforme sua operação cresce.
+            Um plano disponível agora. Mais opções em breve.
           </p>
         </div>
 
         {/* Plans Grid */}
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-16 max-w-7xl mx-auto">
+        <div className="grid md:grid-cols-3 gap-6 mb-16 max-w-5xl mx-auto">
           {plans.map((plan) => {
             const Icon = plan.icon;
             const isCurrentPlan = userPlan === plan.id;
@@ -222,29 +207,19 @@ const Planos = () => {
                     </div>
                   </div>
 
-                  {plan.cta === "beta" ? (
+                  {plan.cta === "active" ? (
                     <div className="w-full mb-6">
-                      <div className="bg-green-600 text-white px-4 py-3 rounded-xl text-center pointer-events-none">
-                        <div className="flex items-center justify-center gap-2 mb-1">
-                          🧪 <span className="font-semibold">Você está no modo Beta</span>
-                        </div>
-                        <p className="text-xs opacity-90">
-                          Algumas funcionalidades do plano Corretor Autônomo ainda estão em desenvolvimento.
-                        </p>
-                      </div>
+                      <Button 
+                        variant="default"
+                        className="w-full mb-2"
+                        onClick={plan.ctaAction!}
+                      >
+                        Entrar no Beta
+                      </Button>
+                      <p className="text-xs text-muted-foreground text-center">
+                        Plano disponível durante o beta. Recursos podem evoluir.
+                      </p>
                     </div>
-                   ) : plan.cta === "current" ? (
-                    <Button variant="secondary" disabled className="w-full mb-6 bg-green-600 text-white opacity-100 cursor-default">
-                      🟩 Plano atual
-                    </Button>
-                  ) : plan.ctaAction ? (
-                    <Button 
-                      variant={plan.highlight ? "default" : "outline"}
-                      className="w-full mb-6"
-                      onClick={plan.ctaAction}
-                    >
-                      {plan.cta}
-                    </Button>
                   ) : (
                     <TooltipProvider>
                       <Tooltip>
@@ -254,7 +229,7 @@ const Planos = () => {
                             disabled 
                             className="w-full mb-6 opacity-50 cursor-not-allowed"
                           >
-                            {plan.cta} ⏳
+                            {plan.cta}
                           </Button>
                         </TooltipTrigger>
                         <TooltipContent>
@@ -295,10 +270,10 @@ const Planos = () => {
         {/* Beta Notice */}
         <div className="text-center max-w-3xl mx-auto mb-8">
           <p className="text-sm text-muted-foreground mb-4">
-            💡 <strong>Durante o modo Beta, todas as funções do plano Corretor Autônomo estão liberadas gratuitamente, exceto métricas avançadas.</strong>
+            💡 <strong>Durante o Beta, o plano Corretor Autônomo está com valor promocional de R$49/mês.</strong>
           </p>
           <p className="text-xs text-muted-foreground">
-            💡 As funcionalidades de automação via ZAPI e IA avançada serão liberadas conforme o lançamento dos planos pagos.
+            Os planos Profissional e Premium serão liberados conforme novas funcionalidades forem lançadas.
           </p>
         </div>
       </main>

@@ -5,35 +5,37 @@ import { Button } from "@/components/ui/button";
 export const PricingComparison = () => {
   const plans = [
     {
-      name: "Corretor Autônomo",
+      name: "Beta – Corretor Autônomo",
       price: "R$ 49",
       period: "/mês",
       description: "Bio profissional + leads",
-      highlight: false,
-      badge: "Essencial",
+      highlight: true,
+      badge: "✅ Beta ativo",
+      active: true,
       features: [
         { text: "Bio profissional completa", included: true },
         { text: "Link + QR Code personalizado", included: true },
         { text: "Métricas básicas (7 dias)", included: true },
         { text: "Até 250 leads manuais", included: true }
       ],
-      cta: "Começar",
-      link: "/planos"
+      cta: "Entrar no Beta",
+      link: "/login"
     },
     {
       name: "Corretor Profissional",
       price: "R$ 99",
       period: "/mês",
       description: "Site completo + CRM",
-      highlight: true,
-      badge: "Recomendado",
+      highlight: false,
+      badge: "⏳ Em breve",
+      active: false,
       features: [
         { text: "Tudo do Corretor Autônomo +", included: true },
         { text: "Até 10 imóveis (5 patrocinados)", included: true },
         { text: "Leads automáticos via ZAPI", included: true },
         { text: "Métricas avançadas (30 dias)", included: true }
       ],
-      cta: "Assinar Pro",
+      cta: "Em desenvolvimento",
       link: "/planos"
     },
     {
@@ -42,14 +44,15 @@ export const PricingComparison = () => {
       period: "/mês",
       description: "Escale seus resultados",
       highlight: false,
-      badge: "Premium",
+      badge: "⏳ Em breve",
+      active: false,
       features: [
         { text: "Tudo do Corretor Profissional +", included: true },
         { text: "Até 30 imóveis (10 patrocinados)", included: true },
         { text: "IA Agentic avançada", included: true },
         { text: "Consultor dedicado", included: true }
       ],
-      cta: "Assinar Premium",
+      cta: "Em desenvolvimento",
       link: "/planos"
     }
   ];
@@ -59,10 +62,10 @@ export const PricingComparison = () => {
       <div className="container mx-auto max-w-7xl">
         <div className="text-center mb-8 sm:mb-12">
           <h2 className="text-2xl sm:text-3xl md:text-4xl mb-3 sm:mb-4 font-bold leading-tight px-2">
-            Escolha o plano ideal
+            🧪 Acesso antecipado ao ImobiZap
           </h2>
           <p className="text-sm sm:text-base md:text-lg text-muted-foreground mb-4 sm:mb-6 px-2">
-            Da bio ao site completo — evolua conforme cresce
+            Um plano disponível agora para corretores que querem sair na frente
           </p>
         </div>
 
@@ -106,9 +109,20 @@ export const PricingComparison = () => {
                 ))}
               </ul>
 
-              <Button disabled variant="secondary" className="w-full mb-6 opacity-50 cursor-not-allowed">
-                Em breve
-              </Button>
+              {plan.active ? (
+                <Button asChild variant="default" className="w-full mb-2">
+                  <Link to={plan.link}>{plan.cta}</Link>
+                </Button>
+              ) : (
+                <Button disabled variant="secondary" className="w-full mb-6 opacity-50 cursor-not-allowed">
+                  {plan.cta}
+                </Button>
+              )}
+              {plan.active && (
+                <p className="text-xs text-muted-foreground text-center mb-4">
+                  Plano disponível durante o beta
+                </p>
+              )}
             </div>
           ))}
         </div>
