@@ -291,27 +291,84 @@ const Redirect = () => {
         transition={{ duration: 0.35, ease: "easeOut" }}
       >
         <div className="max-w-4xl mx-auto">
-          {/* Header com Banner Premium e Profile Photo */}
+          {/* HERO - Featured Property or Realtor Fallback */}
           <div className="relative">
-            {/* Banner Photo - Premium Hero */}
-            <div className="relative w-full h-56 md:h-72 overflow-hidden">
-              {profile?.banner_photo ? (
+            {/* Hero Background - Featured property image or gradient */}
+            <div className="relative w-full h-[260px] md:h-[340px] overflow-hidden">
+              {imovelPatrocinado?.is_featured && (imovelPatrocinado?.foto_capa || imovelPatrocinado?.fotos?.[0]) ? (
                 <>
+                  {/* Featured Property Hero */}
                   <img 
-                    src={profile.banner_photo} 
-                    alt="Banner" 
+                    src={imovelPatrocinado.foto_capa || imovelPatrocinado.fotos[0]} 
+                    alt={imovelPatrocinado.titulo || 'Imóvel em Destaque'} 
                     className="w-full h-full object-cover"
                   />
                   {/* Dark overlay for readability */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/30 to-black/10" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/45 to-black/20" />
+                  
+                  {/* Featured Property Content */}
+                  <div className="absolute inset-0 flex flex-col justify-end p-5 md:p-8">
+                    {/* Label */}
+                    <div className="mb-3">
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-amber-400/90 text-amber-900 text-xs md:text-sm font-semibold rounded-full shadow-lg">
+                        <Star className="w-3.5 h-3.5 fill-current" />
+                        Lançamento em Destaque
+                      </span>
+                    </div>
+                    
+                    {/* Property Name */}
+                    <h1 className="text-2xl md:text-4xl font-playfair font-bold text-white tracking-tight mb-2 drop-shadow-lg">
+                      {imovelPatrocinado.titulo}
+                    </h1>
+                    
+                    {/* Location */}
+                    {(imovelPatrocinado.bairro || imovelPatrocinado.cidade) && (
+                      <p className="text-white/90 text-sm md:text-base font-poppins mb-4 md:mb-5 drop-shadow">
+                        📍 {[imovelPatrocinado.bairro, imovelPatrocinado.cidade].filter(Boolean).join(', ')}
+                      </p>
+                    )}
+                    
+                    {/* CTAs */}
+                    <div className="flex flex-wrap gap-3">
+                      <Button
+                        onClick={() => {
+                          if (imovelPatrocinado?.slug && currentSlug) {
+                            navigate(`/${currentSlug}/${imovelPatrocinado.slug}`);
+                          }
+                        }}
+                        className="h-11 md:h-12 px-5 md:px-6 text-sm md:text-base font-poppins font-semibold rounded-xl shadow-lg transition-all hover:scale-[1.02]"
+                      >
+                        Ver detalhes
+                      </Button>
+                      {whatsappNumber && (
+                        <Button
+                          onClick={handleWhatsAppClick}
+                          variant="outline"
+                          className="h-11 md:h-12 px-5 md:px-6 text-sm md:text-base font-poppins font-semibold rounded-xl bg-white/10 backdrop-blur-sm border-white/30 text-white hover:bg-white/20 hover:text-white shadow-lg transition-all"
+                        >
+                          <MessageSquare className="w-4 h-4 mr-2" />
+                          Falar no WhatsApp
+                        </Button>
+                      )}
+                    </div>
+                  </div>
                 </>
               ) : (
-                /* Elegant neutral gradient fallback - no solid green */
-                <div className="absolute inset-0 bg-gradient-to-br from-slate-800 via-slate-700 to-slate-600">
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
-                  {/* Subtle pattern overlay */}
-                  <div className="absolute inset-0 opacity-5" style={{ backgroundImage: 'url("data:image/svg+xml,%3Csvg width="60" height="60" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"%3E%3Cg fill="none" fill-rule="evenodd"%3E%3Cg fill="%23ffffff" fill-opacity="0.4"%3E%3Cpath d="M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z"/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")' }} />
-                </div>
+                <>
+                  {/* Fallback: Gradient with realtor name */}
+                  <div className="absolute inset-0 bg-gradient-to-br from-slate-800 via-slate-700 to-slate-600">
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
+                    {/* Subtle pattern overlay */}
+                    <div className="absolute inset-0 opacity-5" style={{ backgroundImage: 'url("data:image/svg+xml,%3Csvg width="60" height="60" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"%3E%3Cg fill="none" fill-rule="evenodd"%3E%3Cg fill="%23ffffff" fill-opacity="0.4"%3E%3Cpath d="M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z"/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")' }} />
+                  </div>
+                  
+                  {/* Realtor name centered in fallback hero */}
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <h1 className="text-3xl md:text-5xl font-playfair font-bold text-white tracking-tight text-center px-4 drop-shadow-lg">
+                      {profile?.full_name || 'Corretor(a)'}
+                    </h1>
+                  </div>
+                </>
               )}
               
               {/* Badge - Top left inside banner */}
@@ -327,177 +384,128 @@ const Redirect = () => {
                 </div>
               )}
             </div>
-
-            {/* Profile Photo Overlay + Reviews à direita */}
-            <div className="absolute -bottom-16 left-0 right-0 px-4">
-              <div className={`max-w-4xl mx-auto flex items-end ${reviewsAverage !== null && reviewsCount > 0 ? 'justify-center md:justify-between' : 'justify-center'}`}>
-                {/* Espaçador invisível no desktop para centralizar foto quando não há reviews */}
-                {reviewsAverage !== null && reviewsCount > 0 && (
-                  <div className="hidden md:block flex-1"></div>
-                )}
-                
-                {/* Foto de Perfil */}
-                <motion.div 
-                  className="relative flex-shrink-0"
-                  initial={{ scale: 0.92, opacity: 0 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  transition={{ type: "spring", stiffness: 120, damping: 12, delay: 0.1 }}
-                >
-                  <div className="w-32 h-32 rounded-full overflow-hidden border-4 border-white bg-slate-100 flex items-center justify-center shadow-xl">
-                    {profilePhoto ? (
-                      <img 
-                        src={profilePhoto} 
-                        alt={profile?.full_name || 'Perfil'} 
-                        className="w-full h-full object-cover"
-                        onError={(e) => {
-                          e.currentTarget.style.display = 'none';
-                          const parent = e.currentTarget.parentElement;
-                          if (parent) {
-                            parent.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-16 h-16 text-slate-400"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`;
-                          }
-                        }}
-                      />
-                    ) : (
-                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-16 h-16 text-slate-400">
-                        <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>
-                        <circle cx="12" cy="7" r="4"/>
-                      </svg>
-                    )}
-                  </div>
-                  {profile?.verified && (
-                    <div className="absolute -bottom-1 -right-1 bg-primary rounded-full p-1.5 shadow-lg">
-                      <CheckCircle2 className="w-5 h-5 text-white" />
-                    </div>
-                  )}
-                </motion.div>
-
-                {/* Reviews à direita (desktop) */}
-                {reviewsAverage !== null && reviewsCount > 0 && (
-                  <div className="hidden md:flex flex-1 items-end justify-start pl-6 pb-2">
-                    <div className="bg-gradient-to-b from-white to-gray-50 rounded-xl shadow-lg p-4 space-y-2 border border-gray-100">
-                      <div className="flex items-center gap-2">
-                        <span className="text-3xl font-bold text-slate-900">{reviewsAverage.toFixed(1)}</span>
-                        <div className="flex items-center gap-0.5">
-                          {[...Array(5)].map((_, i) => (
-                            <motion.div
-                              key={i}
-                              initial={{ opacity: 0, scale: 0.5 }}
-                              animate={{ opacity: 1, scale: 1 }}
-                              transition={{ delay: 0.2 + i * 0.05, duration: 0.2 }}
-                            >
-                              <Star
-                                className={`w-5 h-5 ${
-                                  i < Math.round(reviewsAverage)
-                                    ? "fill-yellow-400 text-yellow-400"
-                                    : "fill-slate-300 text-slate-300"
-                                }`}
-                              />
-                            </motion.div>
-                          ))}
-                        </div>
-                      </div>
-                      <p className="text-xs text-slate-600">
-                        Baseado em {reviewsCount} {reviewsCount === 1 ? 'avaliação' : 'avaliações'}
-                      </p>
-                      <Button onClick={scrollToReviews} size="sm" className="w-full h-8 text-xs">
-                        Ver reviews
-                      </Button>
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
           </div>
 
           {/* Main Content */}
           <div className="px-4 md:px-6 space-y-6 pb-20 md:pb-12">
-            {/* Reviews Card Mobile - Logo abaixo da foto */}
-            {reviewsAverage !== null && reviewsCount > 0 && (
-              <div className="md:hidden pt-20 flex justify-center">
-                <div className="bg-gradient-to-b from-white to-gray-50 rounded-xl shadow-lg p-4 space-y-2 w-full max-w-xs border border-gray-100">
-                  <div className="flex items-center justify-center gap-2">
-                    <span className="text-3xl font-bold text-slate-900">{reviewsAverage.toFixed(1)}</span>
-                    <div className="flex items-center gap-0.5">
-                      {[...Array(5)].map((_, i) => (
-                        <motion.div
-                          key={i}
-                          initial={{ opacity: 0, scale: 0.5 }}
-                          animate={{ opacity: 1, scale: 1 }}
-                          transition={{ delay: 0.2 + i * 0.05, duration: 0.2 }}
+            
+            {/* Realtor Block - Below Hero */}
+            <div className="pt-6 md:pt-8">
+              <div className="bg-white rounded-2xl shadow-md p-5 md:p-6 border border-gray-100">
+                <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
+                  {/* Profile Photo */}
+                  <motion.div 
+                    className="relative flex-shrink-0"
+                    initial={{ scale: 0.92, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    transition={{ type: "spring", stiffness: 120, damping: 12, delay: 0.1 }}
+                  >
+                    <div className="w-24 h-24 md:w-28 md:h-28 rounded-full overflow-hidden border-4 border-slate-100 bg-slate-100 flex items-center justify-center shadow-lg">
+                      {profilePhoto ? (
+                        <img 
+                          src={profilePhoto} 
+                          alt={profile?.full_name || 'Perfil'} 
+                          className="w-full h-full object-cover"
+                          onError={(e) => {
+                            e.currentTarget.style.display = 'none';
+                            const parent = e.currentTarget.parentElement;
+                            if (parent) {
+                              parent.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-12 h-12 text-slate-400"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`;
+                            }
+                          }}
+                        />
+                      ) : (
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-12 h-12 text-slate-400">
+                          <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>
+                          <circle cx="12" cy="7" r="4"/>
+                        </svg>
+                      )}
+                    </div>
+                    {profile?.verified && (
+                      <div className="absolute -bottom-1 -right-1 bg-primary rounded-full p-1.5 shadow-lg">
+                        <CheckCircle2 className="w-4 h-4 text-white" />
+                      </div>
+                    )}
+                  </motion.div>
+
+                  {/* Info */}
+                  <div className="flex-1 text-center sm:text-left space-y-2">
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
+                      <h2 className="text-xl md:text-2xl font-playfair font-bold text-slate-900">
+                        {profile?.full_name || 'Corretor(a)'}
+                      </h2>
+                      
+                      {/* Compact Reviews Badge */}
+                      {reviewsAverage !== null && reviewsCount > 0 && (
+                        <button 
+                          onClick={scrollToReviews}
+                          className="inline-flex items-center gap-1.5 px-3 py-1 bg-amber-50 hover:bg-amber-100 text-amber-700 text-sm font-medium rounded-full transition-colors cursor-pointer mx-auto sm:mx-0"
                         >
-                          <Star
-                            className={`w-5 h-5 ${
-                              i < Math.round(reviewsAverage)
-                                ? "fill-yellow-400 text-yellow-400"
-                                : "fill-slate-300 text-slate-300"
-                            }`}
-                          />
-                        </motion.div>
-                      ))}
+                          <Star className="w-4 h-4 fill-amber-400 text-amber-400" />
+                          <span>{reviewsAverage.toFixed(1)}</span>
+                          <span className="text-amber-600">•</span>
+                          <span>{reviewsCount} {reviewsCount === 1 ? 'avaliação' : 'avaliações'}</span>
+                        </button>
+                      )}
+                    </div>
+                    
+                    {profile?.headline && (
+                      <p className="text-sm md:text-base text-slate-600 font-poppins max-w-lg">
+                        {profile.headline}
+                      </p>
+                    )}
+                    
+                    <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 text-sm text-slate-500">
+                      {profile?.cidade && (
+                        <span className="flex items-center gap-1">
+                          📍 {profile.cidade}
+                        </span>
+                      )}
+                      {profile?.creci && (
+                        <span className="flex items-center gap-1 px-2 py-0.5 bg-slate-100 text-slate-600 rounded-full text-xs font-medium">
+                          CRECI {profile.creci}
+                        </span>
+                      )}
                     </div>
                   </div>
-                  <p className="text-xs text-slate-600 text-center">
-                    Baseado em {reviewsCount} {reviewsCount === 1 ? 'avaliação' : 'avaliações'}
-                  </p>
-                  <Button onClick={scrollToReviews} size="sm" className="w-full h-8 text-xs">
-                    Ver reviews
-                  </Button>
                 </div>
+              </div>
+            </div>
+
+            {/* Premium Badges - Lighter style */}
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.35, delay: 0.3, ease: "easeOut" }}
+              className="flex justify-center"
+            >
+              <ProfilePremiumBadges
+                plan={profile?.plan}
+                creci={null}
+                reviewsCount={0}
+                reviewsAverage={0}
+                gender={profile?.gender}
+              />
+            </motion.div>
+
+            {/* Custom Badges - Light pill style */}
+            {profile?.badges && profile.badges.length > 0 && (
+              <div className="flex flex-wrap gap-2 justify-center items-center">
+                {profile.badges.map((badge: string, idx: number) => (
+                  <Badge key={idx} variant="outline" className="px-3 py-1.5 font-poppins text-sm bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100">
+                    {badge}
+                  </Badge>
+                ))}
               </div>
             )}
 
-            {/* Name, Headline, Badges - Premium Typography */}
-            <div className={`${reviewsAverage !== null && reviewsCount > 0 ? 'pt-6 md:pt-24 md:pt-20' : 'pt-24 md:pt-20'} text-center space-y-5`}>
-              <div className="space-y-4 animate-fade-in">
-                <h1 className="text-3xl md:text-5xl font-playfair font-bold text-slate-900 tracking-tight">
-                  {profile?.full_name || 'Corretor(a)'}
-                </h1>
-                {profile?.headline && (
-                  <p className="text-lg md:text-xl text-slate-600 font-poppins font-normal max-w-2xl mx-auto leading-relaxed">
-                    {profile.headline}
-                  </p>
-                )}
-                {profile?.cidade && (
-                  <p className="text-base text-slate-500 font-poppins flex items-center justify-center gap-1.5">
-                    📍 {profile.cidade}
-                  </p>
-                )}
+            {/* Analytics - Page Views */}
+            {analytics?.total_page_views > 0 && (
+              <div className="flex items-center justify-center gap-2 text-sm text-slate-400">
+                <Eye className="w-4 h-4" />
+                <span>{analytics.total_page_views} visualizações de perfil</span>
               </div>
-
-              {/* Premium Badges - Lighter style */}
-              <motion.div
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.35, delay: 0.3, ease: "easeOut" }}
-              >
-                <ProfilePremiumBadges
-                  plan={profile?.plan}
-                  creci={profile?.creci}
-                  reviewsCount={reviewsCount}
-                  reviewsAverage={reviewsAverage || 0}
-                  gender={profile?.gender}
-                />
-              </motion.div>
-
-              {/* Custom Badges - Light pill style */}
-              {profile?.badges && profile.badges.length > 0 && (
-                <div className="flex flex-wrap gap-2 justify-center items-center">
-                  {profile.badges.map((badge: string, idx: number) => (
-                    <Badge key={idx} variant="outline" className="px-3 py-1.5 font-poppins text-sm bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100">
-                      {badge}
-                    </Badge>
-                  ))}
-                </div>
-              )}
-
-              {/* Analytics - Page Views */}
-              {analytics?.total_page_views > 0 && (
-                <div className="flex items-center justify-center gap-2 text-sm text-slate-400">
-                  <Eye className="w-4 h-4" />
-                  <span>{analytics.total_page_views} visualizações de perfil</span>
-                </div>
-              )}
-            </div>
+            )}
 
             {/* Action Buttons */}
             <motion.div 
