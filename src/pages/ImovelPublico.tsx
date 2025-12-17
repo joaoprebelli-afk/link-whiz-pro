@@ -345,7 +345,7 @@ const ImovelPublico = () => {
         <meta name="twitter:image" content={ogImage} />
       </Helmet>
 
-      <div className="min-h-screen min-h-screen-ios bg-background safe-bottom">
+      <div className="min-h-screen min-h-screen-ios bg-background pb-20 md:pb-0">
         {/* Header */}
         <header className="border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 sticky top-0 z-50">
           <div className="container max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
@@ -357,9 +357,10 @@ const ImovelPublico = () => {
               <ArrowLeft className="mr-2 h-4 w-4" />
               Voltar
             </Button>
-            <Badge variant="outline" className="text-xs">
+            {/* Status badge - light pill style */}
+            <span className="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 border border-slate-200">
               {statusLabels[imovel.status] || imovel.status}
-            </Badge>
+            </span>
           </div>
         </header>
 
@@ -409,58 +410,58 @@ const ImovelPublico = () => {
           </div>
         </div>
 
-        {/* Conteúdo Principal */}
-        <div className="container max-w-6xl mx-auto px-4 py-8">
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        {/* Conteúdo Principal - More whitespace */}
+        <div className="container max-w-6xl mx-auto px-4 py-10 md:py-12">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-10 md:gap-12">
             {/* Coluna Principal */}
-            <div className="lg:col-span-2 space-y-6">
-              {/* Título e Preço */}
-              <div>
-                <div className="flex items-start justify-between gap-4 mb-2">
-                  <h1 className="text-3xl font-bold text-foreground">{imovel.titulo}</h1>
+            <div className="lg:col-span-2 space-y-8">
+              {/* Título e Preço - Premium typography */}
+              <div className="space-y-4">
+                <div className="flex items-start justify-between gap-4">
+                  <h1 className="text-3xl md:text-4xl font-playfair font-bold text-foreground leading-tight">{imovel.titulo}</h1>
                   {imovel.status === 'disponivel' && (
-                    <Badge variant="default" className="flex items-center gap-1">
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-green-50 text-green-700 border border-green-200">
                       <CheckCircle2 className="h-3 w-3" />
                       Disponível
-                    </Badge>
+                    </span>
                   )}
                 </div>
-                <p className="text-4xl font-bold text-primary mb-4">
+                <p className="text-4xl md:text-5xl font-bold text-slate-900">
                   {formatPrice(imovel.preco)}
                 </p>
                 {imovel.cidade || imovel.bairro ? (
-                  <div className="flex items-center text-muted-foreground gap-1">
+                  <div className="flex items-center text-muted-foreground gap-1.5">
                     <MapPin className="h-4 w-4" />
-                    <span>
+                    <span className="text-base">
                       {[imovel.bairro, imovel.cidade].filter(Boolean).join(', ')}
                     </span>
                   </div>
                 ) : null}
               </div>
 
-              {/* Características */}
-              <div className="flex flex-wrap gap-6 py-4 border-y border-border">
+              {/* Características - Better spacing */}
+              <div className="flex flex-wrap gap-6 md:gap-8 py-6 border-y border-border">
                 {imovel.quartos && (
-                  <div className="flex items-center gap-2">
-                    <Bed className="h-5 w-5 text-muted-foreground" />
+                  <div className="flex items-center gap-2.5">
+                    <Bed className="h-5 w-5 text-slate-400" />
                     <span className="text-foreground font-medium">{imovel.quartos} {imovel.quartos === 1 ? 'quarto' : 'quartos'}</span>
                   </div>
                 )}
                 {imovel.banheiros && (
-                  <div className="flex items-center gap-2">
-                    <Bath className="h-5 w-5 text-muted-foreground" />
+                  <div className="flex items-center gap-2.5">
+                    <Bath className="h-5 w-5 text-slate-400" />
                     <span className="text-foreground font-medium">{imovel.banheiros} {imovel.banheiros === 1 ? 'banheiro' : 'banheiros'}</span>
                   </div>
                 )}
                 {imovel.vagas && (
-                  <div className="flex items-center gap-2">
-                    <Car className="h-5 w-5 text-muted-foreground" />
+                  <div className="flex items-center gap-2.5">
+                    <Car className="h-5 w-5 text-slate-400" />
                     <span className="text-foreground font-medium">{imovel.vagas} {imovel.vagas === 1 ? 'vaga' : 'vagas'}</span>
                   </div>
                 )}
                 {imovel.metragem && (
-                  <div className="flex items-center gap-2">
-                    <Square className="h-5 w-5 text-muted-foreground" />
+                  <div className="flex items-center gap-2.5">
+                    <Square className="h-5 w-5 text-slate-400" />
                     <span className="text-foreground font-medium">{imovel.metragem}m²</span>
                   </div>
                 )}
@@ -495,16 +496,15 @@ const ImovelPublico = () => {
                   )}
                   {imovel.caracteristicas_extras && imovel.caracteristicas_extras.length > 0 && (
                     <div>
-                      <p className="text-sm text-muted-foreground mb-2">Características extras:</p>
+                      <p className="text-sm text-muted-foreground mb-3">Características extras:</p>
                       <div className="flex flex-wrap gap-2">
                         {[...new Set(imovel.caracteristicas_extras)].map((caracteristica: string, index: number) => (
-                          <Badge 
+                          <span 
                             key={index}
-                            variant="secondary"
-                            className="bg-primary/10 text-primary hover:bg-primary/20 border border-primary/20"
+                            className="inline-flex items-center px-3 py-1.5 rounded-full text-sm font-medium bg-slate-50 text-slate-600 border border-slate-200"
                           >
                             {formatCaracteristica(caracteristica)}
-                          </Badge>
+                          </span>
                         ))}
                       </div>
                     </div>
@@ -547,28 +547,28 @@ const ImovelPublico = () => {
             {/* Sidebar - Card do Corretor */}
             <div className="lg:col-span-1">
               <div className="sticky top-24 space-y-4">
-                {/* Card do Corretor */}
+                {/* Card do Corretor - Premium */}
                 <motion.div 
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="bg-card border border-border rounded-lg p-6 shadow-lg"
+                  className="bg-card border border-border rounded-xl p-6 shadow-lg"
                 >
                   <div className="flex items-center gap-4 mb-6">
                     {corretor.avatar_url ? (
                       <img 
                         src={corretor.avatar_url} 
                         alt={corretor.full_name}
-                        className="w-16 h-16 rounded-full object-cover"
+                        className="w-16 h-16 rounded-full object-cover ring-2 ring-slate-100"
                       />
                     ) : (
-                      <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center">
-                        <span className="text-2xl font-bold text-primary">
+                      <div className="w-16 h-16 rounded-full bg-slate-100 flex items-center justify-center ring-2 ring-slate-100">
+                        <span className="text-2xl font-bold text-slate-600">
                           {corretor.full_name?.charAt(0).toUpperCase()}
                         </span>
                       </div>
                     )}
                     <div>
-                      <h3 className="font-semibold text-foreground">{corretor.full_name}</h3>
+                      <h3 className="font-playfair font-semibold text-foreground text-lg">{corretor.full_name}</h3>
                       {corretor.creci && (
                         <p className="text-sm text-muted-foreground">CRECI {corretor.creci}</p>
                       )}
@@ -576,36 +576,35 @@ const ImovelPublico = () => {
                   </div>
 
                   <div className="space-y-3">
+                    {/* Primary CTA: WhatsApp */}
+                    {corretor.whatsapp_number && (
+                      <Button 
+                        className="w-full h-12 bg-green-600 hover:bg-green-700 text-white font-semibold" 
+                        size="lg"
+                        onClick={handleWhatsAppClick}
+                      >
+                        <MessageSquare className="mr-2 h-5 w-5" />
+                        Chamar no WhatsApp
+                      </Button>
+                    )}
+                    
+                    {/* Secondary: Lead form */}
                     <Button 
-                      className="w-full" 
+                      variant="outline"
+                      className="w-full h-11" 
                       size="lg"
                       onClick={() => setShowLeadModal(true)}
                       disabled={imovel.status !== 'disponivel'}
                     >
-                      <MessageSquare className="mr-2 h-5 w-5" />
                       Tenho interesse
                     </Button>
-                    
-                    {corretor.whatsapp_number && (
-                      <Button 
-                        variant="outline" 
-                        className="w-full" 
-                        size="lg"
-                        onClick={handleWhatsAppClick}
-                      >
-                        <Phone className="mr-2 h-5 w-5" />
-                        WhatsApp
-                      </Button>
-                    )}
 
-                    <Button 
-                      variant="ghost" 
-                      className="w-full" 
-                      size="sm"
+                    <button 
+                      className="w-full text-sm font-medium text-slate-500 hover:text-slate-700 py-2 transition-colors"
                       onClick={() => navigate(`/${corretorSlug}`)}
                     >
-                      Ver perfil completo
-                    </Button>
+                      Ver perfil completo →
+                    </button>
                   </div>
                 </motion.div>
 
@@ -618,6 +617,23 @@ const ImovelPublico = () => {
                 )}
               </div>
             </div>
+          </div>
+        </div>
+
+        {/* Sticky CTA Bar - Mobile Only */}
+        <div className="md:hidden fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-lg border-t border-slate-200 px-4 py-3 z-50 safe-bottom">
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex-shrink-0">
+              <p className="text-xs text-slate-500">Preço</p>
+              <p className="text-lg font-bold text-slate-900">{formatPrice(imovel.preco)}</p>
+            </div>
+            <Button 
+              className="flex-1 h-12 bg-green-600 hover:bg-green-700 text-white font-semibold max-w-[200px]"
+              onClick={handleWhatsAppClick}
+            >
+              <MessageSquare className="mr-2 h-5 w-5" />
+              WhatsApp
+            </Button>
           </div>
         </div>
       </div>

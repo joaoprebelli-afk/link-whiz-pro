@@ -30,55 +30,55 @@ export const BioSection = ({ creci, areas_atuacao, segmentos, bio_text, redes }:
   } : null;
 
   return (
-    <div className="space-y-6 w-full">
-      {/* CRECI Badge */}
+    <div className="space-y-8 w-full">
+      {/* CRECI Badge - Light pill style */}
       {creci && (
         <div className="flex justify-start">
-          <Badge variant="outline" className="border-[#00ff7f] text-[#00ff7f] px-4 py-2 text-sm font-semibold">
+          <span className="inline-flex items-center px-4 py-2 rounded-full text-sm font-medium bg-slate-100 text-slate-700 border border-slate-200">
             CRECI: {creci}
-          </Badge>
+          </span>
         </div>
       )}
 
-      {/* Áreas de Atuação */}
+      {/* Áreas de Atuação - Light pills */}
       {areas_atuacao && areas_atuacao.length > 0 && (
-        <div className="space-y-3">
-          <h3 className="text-base font-bold text-gray-900 uppercase tracking-wide">
+        <div className="space-y-4">
+          <h3 className="text-sm font-semibold text-slate-800 uppercase tracking-wider">
             📍 Áreas de Atuação
           </h3>
           <div className="flex flex-wrap gap-2">
             {areas_atuacao.map((area, idx) => (
-              <Badge key={idx} className="bg-gray-100 text-gray-800 hover:bg-gray-200 px-3 py-1.5 text-sm rounded-full border-0">
+              <span key={idx} className="inline-flex items-center px-3.5 py-1.5 rounded-full text-sm font-medium bg-slate-50 text-slate-600 border border-slate-200 hover:bg-slate-100 transition-colors">
                 {area}
-              </Badge>
+              </span>
             ))}
           </div>
         </div>
       )}
 
-      {/* Segmentos */}
+      {/* Segmentos - Light pills */}
       {segmentos && segmentos.length > 0 && (
-        <div className="space-y-3">
-          <h3 className="text-base font-bold text-gray-900 uppercase tracking-wide">
+        <div className="space-y-4">
+          <h3 className="text-sm font-semibold text-slate-800 uppercase tracking-wider">
             ⭐ Especialidades
           </h3>
           <div className="flex flex-wrap gap-2">
             {segmentos.map((seg, idx) => (
-              <Badge key={idx} className="bg-gray-100 text-gray-800 hover:bg-gray-200 px-3 py-1.5 text-sm rounded-full border-0">
+              <span key={idx} className="inline-flex items-center px-3.5 py-1.5 rounded-full text-sm font-medium bg-slate-50 text-slate-600 border border-slate-200 hover:bg-slate-100 transition-colors">
                 {seg}
-              </Badge>
+              </span>
             ))}
           </div>
         </div>
       )}
 
-      {/* Sobre Mim */}
+      {/* Sobre Mim - Premium typography */}
       {bio_text && (
-        <div className="space-y-3">
-          <h3 className="text-base font-bold text-gray-900 uppercase tracking-wide">
+        <div className="space-y-4">
+          <h3 className="text-sm font-semibold text-slate-800 uppercase tracking-wider">
             💬 Sobre Mim
           </h3>
-          <p className="text-base leading-relaxed text-gray-700 bg-gray-50 p-4 rounded-xl">
+          <p className="text-base leading-relaxed text-slate-600 bg-slate-50/50 p-5 rounded-2xl border border-slate-100">
             {bio_text}
           </p>
         </div>
@@ -86,11 +86,11 @@ export const BioSection = ({ creci, areas_atuacao, segmentos, bio_text, redes }:
 
       {/* Redes Sociais */}
       {normalizedRedes && Object.values(normalizedRedes).some(url => url) && (
-        <div className="space-y-3">
-          <h3 className="text-base font-bold text-gray-900 uppercase tracking-wide">
+        <div className="space-y-4">
+          <h3 className="text-sm font-semibold text-slate-800 uppercase tracking-wider">
             🌐 Conecte-se
           </h3>
-          <div className="flex flex-wrap gap-4">
+          <div className="flex flex-wrap gap-3">
             {normalizedRedes.instagram && (
               <a
                 href={normalizedRedes.instagram}
