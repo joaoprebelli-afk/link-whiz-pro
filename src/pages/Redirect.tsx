@@ -363,19 +363,6 @@ const Redirect = () => {
                   </div>
                 </>
               )}
-              
-              {/* Badge - Top left inside banner */}
-              {effectiveBadgeType && (
-                <div className="absolute top-4 left-4 md:top-6 md:left-6 z-30">
-                  <ProfileBadge
-                    badgeType={effectiveBadgeType}
-                    slug={currentSlug}
-                    alias={currentAlias}
-                    utmSource={utmSource}
-                    clickable={true}
-                  />
-                </div>
-              )}
             </div>
           </div>
 
