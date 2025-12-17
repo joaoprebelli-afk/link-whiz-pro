@@ -246,15 +246,19 @@ export const PropertyCard = ({
           )}
         </div>
 
-        {/* Property Info */}
-        <div className="p-4 md:p-5 space-y-3 flex-1 flex flex-col">
-          <div className="flex-1">
-            <h3 className="font-bold text-gray-900 text-base md:text-lg line-clamp-2 mb-1 min-h-[3rem]">
+        {/* Property Info - Premium spacing */}
+        <div className="p-5 md:p-6 space-y-4 flex-1 flex flex-col">
+          <div className="flex-1 space-y-2">
+            {/* Light pill badge for property type */}
+            <span className="inline-block text-xs font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">
+              {imovel.tipo}
+            </span>
+            <h3 className="font-playfair font-bold text-slate-900 text-lg md:text-xl line-clamp-2 leading-tight">
               {imovel.titulo}
             </h3>
             {(imovel.bairro || imovel.cidade) && (
-              <p className="text-xs md:text-sm text-gray-600 flex items-center gap-1">
-                <MapPin className="w-3 h-3 flex-shrink-0" />
+              <p className="text-sm text-slate-500 flex items-center gap-1.5">
+                <MapPin className="w-3.5 h-3.5 flex-shrink-0 text-slate-400" />
                 <span className="line-clamp-1">
                   {[imovel.bairro, imovel.cidade].filter(Boolean).join(', ')}
                 </span>
@@ -262,31 +266,34 @@ export const PropertyCard = ({
             )}
           </div>
 
-          <div className="space-y-3">
-            <div>
-              <p className="text-xs text-gray-500 uppercase tracking-wide font-medium">
-                {imovel.tipo}
-              </p>
-              <p className="text-2xl md:text-3xl font-bold text-primary">
-                {formatPrice(imovel.preco)}
-              </p>
-            </div>
+          <div className="space-y-4 pt-2 border-t border-slate-100">
+            {/* Price - prominent */}
+            <p className="text-2xl md:text-3xl font-bold text-slate-900">
+              {formatPrice(imovel.preco)}
+            </p>
 
+            {/* Single dominant CTA: WhatsApp + Discrete secondary */}
             <div className="flex flex-col gap-2">
               <Button
-                onClick={handleLeadModalOpen}
-                className="w-full h-10 md:h-12 text-sm md:text-base font-semibold transition-all hover:scale-[1.02]"
-              >
-                <MessageSquare className="w-4 h-4 mr-2" />
-                Tenho interesse
-              </Button>
-              <Button
-                variant="outline"
                 onClick={handleWhatsAppClick}
-                className="w-full h-9 md:h-10 text-sm font-medium border-green-500 text-green-600 hover:bg-green-50 hover:text-green-700"
+                className="w-full h-12 md:h-14 text-base font-semibold bg-green-600 hover:bg-green-700 text-white transition-all hover:scale-[1.01] shadow-sm"
               >
-                📲 WhatsApp
+                <MessageSquare className="w-5 h-5 mr-2" />
+                Chamar no WhatsApp
               </Button>
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  if (corretorSlug && imovel.slug) {
+                    navigate(`/${corretorSlug}/${imovel.slug}`);
+                  } else {
+                    onImageClick(currentImageIndex);
+                  }
+                }}
+                className="w-full text-sm font-medium text-slate-500 hover:text-slate-700 py-2 transition-colors"
+              >
+                Ver detalhes →
+              </button>
             </div>
           </div>
         </div>

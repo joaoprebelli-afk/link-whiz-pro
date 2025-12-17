@@ -125,44 +125,44 @@ export const OtherPropertiesCarousel = ({
 
   if (sortedImoveis.length === 0) {
     return (
-      <div className="space-y-6 animate-fade-in">
+      <div className="space-y-8 animate-fade-in">
         <div className="text-center">
-          <h2 className="text-2xl md:text-3xl font-playfair font-bold text-gray-900 mb-2 flex items-center justify-center gap-2">
-            🏘️ Outros Imóveis
+          <h2 className="text-2xl md:text-3xl font-playfair font-bold text-slate-900 mb-3">
+            Outros Imóveis
           </h2>
-          <p className="text-sm md:text-base font-poppins text-gray-600">
+          <p className="text-base font-poppins text-slate-500">
             Nenhum outro imóvel ativo no momento
           </p>
         </div>
-        <div className="text-center py-12 text-gray-500">
-          <Home className="w-16 h-16 mx-auto mb-4 text-gray-300" />
-          <p className="text-lg">Este corretor ainda não cadastrou imóveis.</p>
-          <p className="text-sm mt-2">Entre em contato pelo WhatsApp para mais informações!</p>
+        <div className="text-center py-12 text-slate-400">
+          <Home className="w-16 h-16 mx-auto mb-4 text-slate-200" />
+          <p className="text-lg text-slate-500">Este corretor ainda não cadastrou imóveis.</p>
+          <p className="text-sm mt-2 text-slate-400">Entre em contato pelo WhatsApp para mais informações!</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="space-y-6 animate-fade-in">
-      {/* Header */}
+    <div className="space-y-8 animate-fade-in">
+      {/* Header - Premium typography */}
       <div className="text-center">
-        <h2 className="text-2xl md:text-3xl font-playfair font-bold text-gray-900 mb-2 flex items-center justify-center gap-2">
-          🏘️ Outros Imóveis
+        <h2 className="text-2xl md:text-3xl font-playfair font-bold text-slate-900 mb-3">
+          Outros Imóveis
         </h2>
-        <p className="text-sm md:text-base font-poppins text-gray-600">
+        <p className="text-base font-poppins text-slate-500">
           Confira mais oportunidades disponíveis
         </p>
       </div>
 
-      {/* Carousel */}
-      <div className="relative">
+      {/* Carousel - Show partial next card for scroll indication */}
+      <div className="relative -mx-4 px-4">
         <div className="overflow-hidden" ref={emblaRef}>
           <div className="flex gap-4 md:gap-6">
             {sortedImoveis.map((imovel, index) => (
               <div
                 key={imovel.id}
-                className="flex-[0_0_100%] min-w-0 md:flex-[0_0_calc(50%-12px)] lg:flex-[0_0_calc(33.333%-16px)]"
+                className="flex-[0_0_85%] min-w-0 md:flex-[0_0_calc(50%-12px)] lg:flex-[0_0_calc(33.333%-16px)]"
               >
                 <PropertyCard
                   imovel={imovel}

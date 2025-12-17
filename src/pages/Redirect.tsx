@@ -291,45 +291,42 @@ const Redirect = () => {
         transition={{ duration: 0.35, ease: "easeOut" }}
       >
         <div className="max-w-4xl mx-auto">
-          {/* Header com Banner e Profile Photo */}
+          {/* Header com Banner Premium e Profile Photo */}
           <div className="relative">
-            {/* Banner Photo */}
-            {profile?.banner_photo ? (
-              <div className="relative w-full h-48 md:h-64 overflow-hidden shadow-lg">
-                <img 
-                  src={profile.banner_photo} 
-                  alt="Banner" 
-                  className="w-full h-full object-cover"
-                />
-                {/* Badge - À esquerda dentro do banner */}
-                {effectiveBadgeType && (
-                  <div className="absolute top-4 left-4 md:top-6 md:left-6 z-30">
-                    <ProfileBadge
-                      badgeType={effectiveBadgeType}
-                      slug={currentSlug}
-                      alias={currentAlias}
-                      utmSource={utmSource}
-                      clickable={true}
-                    />
-                  </div>
-                )}
-              </div>
-            ) : (
-              <div className="relative w-full h-48 md:h-64 bg-gradient-to-r from-primary to-primary-light shadow-lg">
-                {/* Badge - Banner Verde Padrão - À esquerda */}
-                {effectiveBadgeType && (
-                  <div className="absolute top-4 left-4 md:top-6 md:left-6 z-30 drop-shadow-2xl">
-                    <ProfileBadge
-                      badgeType={effectiveBadgeType}
-                      slug={currentSlug}
-                      alias={currentAlias}
-                      utmSource={utmSource}
-                      clickable={true}
-                    />
-                  </div>
-                )}
-              </div>
-            )}
+            {/* Banner Photo - Premium Hero */}
+            <div className="relative w-full h-56 md:h-72 overflow-hidden">
+              {profile?.banner_photo ? (
+                <>
+                  <img 
+                    src={profile.banner_photo} 
+                    alt="Banner" 
+                    className="w-full h-full object-cover"
+                  />
+                  {/* Dark overlay for readability */}
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/30 to-black/10" />
+                </>
+              ) : (
+                /* Elegant neutral gradient fallback - no solid green */
+                <div className="absolute inset-0 bg-gradient-to-br from-slate-800 via-slate-700 to-slate-600">
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
+                  {/* Subtle pattern overlay */}
+                  <div className="absolute inset-0 opacity-5" style={{ backgroundImage: 'url("data:image/svg+xml,%3Csvg width="60" height="60" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"%3E%3Cg fill="none" fill-rule="evenodd"%3E%3Cg fill="%23ffffff" fill-opacity="0.4"%3E%3Cpath d="M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z"/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")' }} />
+                </div>
+              )}
+              
+              {/* Badge - Top left inside banner */}
+              {effectiveBadgeType && (
+                <div className="absolute top-4 left-4 md:top-6 md:left-6 z-30">
+                  <ProfileBadge
+                    badgeType={effectiveBadgeType}
+                    slug={currentSlug}
+                    alias={currentAlias}
+                    utmSource={utmSource}
+                    clickable={true}
+                  />
+                </div>
+              )}
+            </div>
 
             {/* Profile Photo Overlay + Reviews à direita */}
             <div className="absolute -bottom-16 left-0 right-0 px-4">
@@ -449,25 +446,25 @@ const Redirect = () => {
               </div>
             )}
 
-            {/* Name, Headline, Badges */}
-            <div className={`${reviewsAverage !== null && reviewsCount > 0 ? 'pt-6 md:pt-24 md:pt-20' : 'pt-24 md:pt-20'} text-center space-y-4`}>
-              <div className="space-y-3 animate-fade-in">
-                <h1 className="text-3xl md:text-4xl font-playfair font-bold text-slate-900">
+            {/* Name, Headline, Badges - Premium Typography */}
+            <div className={`${reviewsAverage !== null && reviewsCount > 0 ? 'pt-6 md:pt-24 md:pt-20' : 'pt-24 md:pt-20'} text-center space-y-5`}>
+              <div className="space-y-4 animate-fade-in">
+                <h1 className="text-3xl md:text-5xl font-playfair font-bold text-slate-900 tracking-tight">
                   {profile?.full_name || 'Corretor(a)'}
                 </h1>
                 {profile?.headline && (
-                  <p className="text-lg text-slate-600 font-poppins font-medium max-w-2xl mx-auto">
+                  <p className="text-lg md:text-xl text-slate-600 font-poppins font-normal max-w-2xl mx-auto leading-relaxed">
                     {profile.headline}
                   </p>
                 )}
                 {profile?.cidade && (
-                  <p className="text-base text-slate-500 font-poppins flex items-center justify-center gap-1">
+                  <p className="text-base text-slate-500 font-poppins flex items-center justify-center gap-1.5">
                     📍 {profile.cidade}
                   </p>
                 )}
               </div>
 
-              {/* Premium Badges */}
+              {/* Premium Badges - Lighter style */}
               <motion.div
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -482,11 +479,11 @@ const Redirect = () => {
                 />
               </motion.div>
 
-              {/* Custom Badges */}
+              {/* Custom Badges - Light pill style */}
               {profile?.badges && profile.badges.length > 0 && (
                 <div className="flex flex-wrap gap-2 justify-center items-center">
                   {profile.badges.map((badge: string, idx: number) => (
-                    <Badge key={idx} variant="secondary" className="px-3 py-1 font-poppins">
+                    <Badge key={idx} variant="outline" className="px-3 py-1.5 font-poppins text-sm bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100">
                       {badge}
                     </Badge>
                   ))}
@@ -495,7 +492,7 @@ const Redirect = () => {
 
               {/* Analytics - Page Views */}
               {analytics?.total_page_views > 0 && (
-                <div className="flex items-center justify-center gap-2 text-sm text-slate-500">
+                <div className="flex items-center justify-center gap-2 text-sm text-slate-400">
                   <Eye className="w-4 h-4" />
                   <span>{analytics.total_page_views} visualizações de perfil</span>
                 </div>
