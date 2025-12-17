@@ -308,13 +308,6 @@ const Redirect = () => {
                   
                   {/* Featured Property Content */}
                   <div className="absolute inset-0 flex flex-col justify-end p-5 md:p-8">
-                    {/* Label */}
-                    <div className="mb-3">
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-amber-400/90 text-amber-900 text-xs md:text-sm font-semibold rounded-full shadow-lg">
-                        <Star className="w-3.5 h-3.5 fill-current" />
-                        Lançamento em Destaque
-                      </span>
-                    </div>
                     
                     {/* Property Name */}
                     <h1 className="text-2xl md:text-4xl font-playfair font-bold text-white tracking-tight mb-2 drop-shadow-lg">
