@@ -428,7 +428,7 @@ const ImovelPublico = () => {
                     </span>
                   )}
                 </div>
-                <p className="text-4xl md:text-5xl font-bold text-slate-900">
+                <p className="text-4xl md:text-5xl font-bold text-foreground">
                   {formatPrice(imovel.preco)}
                 </p>
                 {imovel.cidade || imovel.bairro ? (
