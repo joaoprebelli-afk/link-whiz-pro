@@ -298,7 +298,7 @@ const Redirect = () => {
           <div className="relative">
             {/* Hero Background - Featured property image or gradient */}
             <div className="relative w-full h-[260px] md:h-[340px] overflow-hidden">
-              {imovelPatrocinado?.is_featured && (imovelPatrocinado?.foto_capa || imovelPatrocinado?.fotos?.[0]) ? (
+              {imovelPatrocinado && (imovelPatrocinado?.foto_capa || imovelPatrocinado?.fotos?.[0]) ? (
                 <>
                   {/* Featured Property Hero */}
                   <img 
