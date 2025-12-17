@@ -21,9 +21,7 @@ import {
 import { Helmet } from "react-helmet";
 import { 
   trackPageView, 
-  trackWhatsAppClick, 
-  getUtmSource, 
-  openExternalLink 
+  getUtmSource
 } from "@/lib/analyticsUtils";
 
 const ImovelPublico = () => {
@@ -34,6 +32,8 @@ const ImovelPublico = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<'not_found' | 'network_error' | null>(null);
   const [showLeadModal, setShowLeadModal] = useState(false);
+  const [leadModalRedirectMode, setLeadModalRedirectMode] = useState(false);
+  const [whatsappUrlForModal, setWhatsappUrlForModal] = useState<string>('');
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState(0);
   
@@ -184,7 +184,7 @@ const ImovelPublico = () => {
    * Uses the same tracking method as the profile page (/slug),
    * so all WhatsApp clicks are aggregated in analytics.whatsapp_clicks for the corretor's link.
    */
-  const handleWhatsAppClick = async () => {
+  const handleWhatsAppClick = () => {
     if (!corretor?.whatsapp_number || !corretorSlug) return;
     
     const sanitized = corretor.whatsapp_number.replace(/[^0-9+]/g, "");
@@ -193,15 +193,17 @@ const ImovelPublico = () => {
     const message = `Olá! Vi o imóvel "${imovel?.titulo}"${imovel?.bairro ? ` em ${imovel.bairro}` : ''} por ${formatPrice(imovel?.preco)} e gostaria de mais informações.\n\n${imovelUrl}`;
     const whatsappUrl = `https://wa.me/${normalized}?text=${encodeURIComponent(message)}`;
     
-    const utmSource = getUtmSource();
-    await openExternalLink(whatsappUrl, async () => {
-      await trackWhatsAppClick({
-        link_slug: corretorSlug,
-        link_alias: null,
-        utm_source_param: utmSource
-      });
-      console.log('[ImovelPublico] WhatsApp click tracked for slug:', corretorSlug);
-    });
+    // Open modal with redirect mode
+    setWhatsappUrlForModal(whatsappUrl);
+    setLeadModalRedirectMode(true);
+    setShowLeadModal(true);
+  };
+
+  const handleLeadModalOpen = () => {
+    // Open modal without redirect mode (standard interest)
+    setLeadModalRedirectMode(false);
+    setWhatsappUrlForModal('');
+    setShowLeadModal(true);
   };
 
   const openLightbox = (index: number) => {
@@ -593,7 +595,7 @@ const ImovelPublico = () => {
                       variant="outline"
                       className="w-full h-11" 
                       size="lg"
-                      onClick={() => setShowLeadModal(true)}
+                      onClick={handleLeadModalOpen}
                       disabled={imovel.status !== 'disponivel'}
                     >
                       Tenho interesse
@@ -645,6 +647,8 @@ const ImovelPublico = () => {
         corretorId={corretor?.id}
         corretorName={corretor?.full_name}
         imovelId={imovel?.id}
+        redirectToWhatsApp={leadModalRedirectMode}
+        whatsappUrl={whatsappUrlForModal}
       />
 
       <ImageGalleryLightbox

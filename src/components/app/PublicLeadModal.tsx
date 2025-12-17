@@ -17,6 +17,10 @@ interface PublicLeadModalProps {
   corretorId: string;
   corretorName: string;
   imovelId?: string;
+  /** If true, redirects to WhatsApp after successful submission */
+  redirectToWhatsApp?: boolean;
+  /** WhatsApp URL to redirect to (required when redirectToWhatsApp is true) */
+  whatsappUrl?: string;
 }
 
 const publicLeadSchema = z.object({
@@ -39,7 +43,7 @@ const countries = [
   { code: "+54", name: "Argentina", flag: "🇦🇷" },
 ];
 
-export const PublicLeadModal = ({ isOpen, onClose, corretorId, corretorName, imovelId }: PublicLeadModalProps) => {
+export const PublicLeadModal = ({ isOpen, onClose, corretorId, corretorName, imovelId, redirectToWhatsApp = false, whatsappUrl }: PublicLeadModalProps) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isAdvancedOpen, setIsAdvancedOpen] = useState(false);
@@ -116,9 +120,6 @@ export const PublicLeadModal = ({ isOpen, onClose, corretorId, corretorName, imo
         return;
       }
 
-      const displayName = corretorName || "O corretor";
-      toast.success(`Contato enviado com sucesso! ${displayName} entrará em contato com você pelo WhatsApp.`);
-      
       // Reset form data
       setFormData({
         nome: "",
@@ -130,7 +131,19 @@ export const PublicLeadModal = ({ isOpen, onClose, corretorId, corretorName, imo
         observacoes: ""
       });
       setIsAdvancedOpen(false);
-      onClose();
+
+      // Redirect to WhatsApp if in WhatsApp mode, otherwise show toast
+      if (redirectToWhatsApp && whatsappUrl) {
+        onClose();
+        // Small delay to ensure modal closes before redirect
+        setTimeout(() => {
+          window.location.href = whatsappUrl;
+        }, 100);
+      } else {
+        const displayName = corretorName || "O corretor";
+        toast.success(`Contato enviado com sucesso! ${displayName} entrará em contato com você pelo WhatsApp.`);
+        onClose();
+      }
     } catch (err) {
       console.error("PublicLeadModal handleSubmit exception", err);
       toast.error("Erro ao enviar contato. Tente novamente.");
@@ -149,9 +162,14 @@ export const PublicLeadModal = ({ isOpen, onClose, corretorId, corretorName, imo
     <Dialog open={isOpen} onOpenChange={handleClose}>
       <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Solicitar Contato</DialogTitle>
+          <DialogTitle>
+            {redirectToWhatsApp ? "Vamos iniciar seu atendimento" : "Solicitar Contato"}
+          </DialogTitle>
           <DialogDescription>
-            {corretorName || "O corretor"} entrará em contato com você através do WhatsApp.
+            {redirectToWhatsApp 
+              ? "Preencha seus dados para que possamos te atender melhor no WhatsApp."
+              : `${corretorName || "O corretor"} entrará em contato com você através do WhatsApp.`
+            }
           </DialogDescription>
         </DialogHeader>
 
