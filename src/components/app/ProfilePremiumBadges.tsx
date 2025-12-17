@@ -30,15 +30,9 @@ export const ProfilePremiumBadges = ({
     ? plan.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
     : null;
 
-  // Plan badges with gender-aware labels
-  if (planNormalized === "autonomo") {
-    badges.push({
-      icon: <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />,
-      label: getBadgeLabel("destaque", gender),
-      tooltip: "Plano Corretor Autônomo ativo",
-      className: "bg-gradient-to-r from-yellow-400 to-yellow-500 text-white",
-    });
-  } else if (planNormalized === "profissional") {
+  // Plan badges - Removed "destaque" badge per product decision
+  // Profissional and Premium badges kept for future use
+  if (planNormalized === "profissional") {
     badges.push({
       icon: <Diamond className="w-4 h-4 fill-white text-white" />,
       label: getBadgeLabel("profissional", gender),
