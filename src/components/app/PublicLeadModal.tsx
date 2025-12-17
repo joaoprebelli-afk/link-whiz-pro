@@ -160,12 +160,42 @@ export const PublicLeadModal = ({ isOpen, onClose, corretorId, corretorName, imo
 
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
-      <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle>
+      <DialogContent className="
+        fixed z-50 w-full bg-background border shadow-lg
+        
+        /* Mobile: Bottom Sheet */
+        bottom-0 left-0 right-0 top-auto translate-y-0 translate-x-0
+        rounded-t-2xl rounded-b-none
+        max-h-[85vh] max-h-[85dvh]
+        m-0
+        p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]
+        
+        /* Desktop: Centered Modal */
+        md:bottom-auto md:left-[50%] md:right-auto md:top-[50%]
+        md:translate-x-[-50%] md:translate-y-[-50%]
+        md:rounded-lg md:max-w-md
+        md:m-0
+        md:p-6
+        
+        overflow-y-auto overscroll-contain
+        
+        /* Animations */
+        data-[state=open]:animate-in data-[state=closed]:animate-out
+        data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0
+        data-[state=open]:slide-in-from-bottom data-[state=closed]:slide-out-to-bottom
+        md:data-[state=open]:slide-in-from-bottom-0 md:data-[state=closed]:slide-out-to-bottom-0
+        md:data-[state=open]:slide-in-from-left-1/2 md:data-[state=closed]:slide-out-to-left-1/2
+        md:data-[state=open]:slide-in-from-top-[48%] md:data-[state=closed]:slide-out-to-top-[48%]
+        md:data-[state=closed]:zoom-out-95 md:data-[state=open]:zoom-in-95
+      ">
+        {/* Drag handle indicator - mobile only */}
+        <div className="mx-auto w-12 h-1.5 bg-muted-foreground/30 rounded-full mb-4 md:hidden" />
+        
+        <DialogHeader className="text-left space-y-2">
+          <DialogTitle className="text-xl font-semibold">
             {redirectToWhatsApp ? "Vamos iniciar seu atendimento" : "Solicitar Contato"}
           </DialogTitle>
-          <DialogDescription>
+          <DialogDescription className="text-sm text-muted-foreground">
             {redirectToWhatsApp 
               ? "Preencha seus dados para que possamos te atender melhor no WhatsApp."
               : `${corretorName || "O corretor"} entrará em contato com você através do WhatsApp.`
@@ -175,32 +205,32 @@ export const PublicLeadModal = ({ isOpen, onClose, corretorId, corretorName, imo
 
         {/* Error message when leads limit reached */}
         {error && (
-          <div className="p-4 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded-lg">
+          <div className="p-4 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded-lg mt-4">
             <p className="text-sm text-amber-800 dark:text-amber-200">
               {error}
             </p>
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-3 mt-4">
+        <form onSubmit={handleSubmit} className="space-y-4 mt-5">
           {/* Campos principais - sempre visíveis */}
-          <div className="space-y-1.5">
-            <Label htmlFor="nome" className="text-sm">Nome completo *</Label>
+          <div className="space-y-2">
+            <Label htmlFor="nome" className="text-sm font-medium">Nome completo *</Label>
             <Input
               id="nome"
               value={formData.nome}
               onChange={(e) => setFormData({ ...formData, nome: e.target.value })}
               placeholder="Seu nome completo"
               required
-              className="h-10"
+              className="h-12 text-base px-4"
             />
           </div>
 
-          <div className="space-y-1.5">
-            <Label htmlFor="telefone" className="text-sm">WhatsApp *</Label>
+          <div className="space-y-2">
+            <Label htmlFor="telefone" className="text-sm font-medium">WhatsApp *</Label>
             <div className="flex gap-2">
               <Select value={countryCode} onValueChange={setCountryCode}>
-                <SelectTrigger className="w-[140px]">
+                <SelectTrigger className="w-[130px] h-12 text-base">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -222,7 +252,7 @@ export const PublicLeadModal = ({ isOpen, onClose, corretorId, corretorName, imo
                 value={formData.telefone}
                 onChange={(e) => setFormData({ ...formData, telefone: e.target.value })}
                 required
-                className="flex-1 font-mono h-10"
+                className="flex-1 font-mono h-12 text-base px-4"
               />
             </div>
             <p className="text-xs text-muted-foreground">
@@ -231,49 +261,49 @@ export const PublicLeadModal = ({ isOpen, onClose, corretorId, corretorName, imo
           </div>
 
           {/* Campos avançados - colapsáveis */}
-          <Collapsible open={isAdvancedOpen} onOpenChange={setIsAdvancedOpen} className="pt-2">
+          <Collapsible open={isAdvancedOpen} onOpenChange={setIsAdvancedOpen} className="pt-1">
             <CollapsibleTrigger asChild>
               <Button
                 type="button"
                 variant="ghost"
                 size="sm"
-                className="w-full justify-center gap-2 text-muted-foreground hover:text-foreground transition-colors"
+                className="w-full justify-center gap-2 text-muted-foreground hover:text-foreground transition-colors h-10"
               >
                 <span className="text-sm">Mais detalhes (opcional)</span>
                 <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${isAdvancedOpen ? 'rotate-180' : ''}`} />
               </Button>
             </CollapsibleTrigger>
             
-            <CollapsibleContent className="space-y-3 pt-3">
-              <div className="space-y-1.5">
-                <Label htmlFor="cidade" className="text-sm">Cidade</Label>
+            <CollapsibleContent className="space-y-4 pt-4">
+              <div className="space-y-2">
+                <Label htmlFor="cidade" className="text-sm font-medium">Cidade</Label>
                 <Input
                   id="cidade"
                   value={formData.cidade}
                   onChange={(e) => setFormData({ ...formData, cidade: e.target.value })}
                   placeholder="Ex: São Paulo"
-                  className="h-10"
+                  className="h-12 text-base px-4"
                 />
               </div>
 
-              <div className="space-y-1.5">
-                <Label htmlFor="bairro" className="text-sm">Bairro / Região</Label>
+              <div className="space-y-2">
+                <Label htmlFor="bairro" className="text-sm font-medium">Bairro / Região</Label>
                 <Input
                   id="bairro"
                   value={formData.bairro}
                   onChange={(e) => setFormData({ ...formData, bairro: e.target.value })}
                   placeholder="Ex: Jardins"
-                  className="h-10"
+                  className="h-12 text-base px-4"
                 />
               </div>
 
-              <div className="space-y-1.5">
-                <Label htmlFor="tipo_imovel" className="text-sm">Tipo de Imóvel</Label>
+              <div className="space-y-2">
+                <Label htmlFor="tipo_imovel" className="text-sm font-medium">Tipo de Imóvel</Label>
                 <Select
                   value={formData.tipo_imovel}
                   onValueChange={(value) => setFormData({ ...formData, tipo_imovel: value })}
                 >
-                  <SelectTrigger className="h-10">
+                  <SelectTrigger className="h-12 text-base">
                     <SelectValue placeholder="Selecione o tipo" />
                   </SelectTrigger>
                   <SelectContent>
@@ -286,9 +316,9 @@ export const PublicLeadModal = ({ isOpen, onClose, corretorId, corretorName, imo
                 </Select>
               </div>
 
-              <div className="space-y-1.5">
-                <Label htmlFor="budget" className="text-sm">Orçamento</Label>
-                <div className="flex flex-wrap gap-1.5 mb-2">
+              <div className="space-y-2">
+                <Label htmlFor="budget" className="text-sm font-medium">Orçamento</Label>
+                <div className="flex flex-wrap gap-2 mb-2">
                   {[
                     { label: "Até 200k", value: "200000" },
                     { label: "200k - 400k", value: "400000" },
@@ -300,7 +330,7 @@ export const PublicLeadModal = ({ isOpen, onClose, corretorId, corretorName, imo
                       type="button"
                       variant={formData.budget === option.value ? "default" : "outline"}
                       size="sm"
-                      className="h-8 text-xs"
+                      className="h-9 text-sm"
                       onClick={() => setBudgetQuickValue(option.value)}
                     >
                       {option.label}
@@ -313,39 +343,39 @@ export const PublicLeadModal = ({ isOpen, onClose, corretorId, corretorName, imo
                   value={formData.budget}
                   onChange={(e) => setFormData({ ...formData, budget: e.target.value })}
                   placeholder="Ou digite um valor"
-                  className="h-10"
+                  className="h-12 text-base px-4"
                 />
               </div>
 
-              <div className="space-y-1.5">
-                <Label htmlFor="observacoes" className="text-sm">Observações</Label>
+              <div className="space-y-2">
+                <Label htmlFor="observacoes" className="text-sm font-medium">Observações</Label>
                 <Textarea
                   id="observacoes"
                   value={formData.observacoes}
                   onChange={(e) => setFormData({ ...formData, observacoes: e.target.value })}
                   placeholder="Informações adicionais..."
                   rows={3}
-                  className="resize-none"
+                  className="resize-none text-base px-4 py-3"
                 />
               </div>
             </CollapsibleContent>
           </Collapsible>
 
-          {/* Actions */}
-          <div className="flex gap-2 pt-4">
+          {/* Actions - stacked on mobile, side-by-side on desktop */}
+          <div className="flex flex-col-reverse gap-3 pt-4 md:flex-row md:gap-3">
             <Button
               type="button"
-              variant="outline"
+              variant="ghost"
               onClick={handleClose}
               disabled={isSubmitting}
-              className="flex-1 h-10"
+              className="h-11 md:h-10 md:flex-1 text-muted-foreground"
             >
               Cancelar
             </Button>
             <Button 
               type="submit" 
               disabled={isSubmitting} 
-              className="flex-1 h-10 bg-green-600 hover:bg-green-700 text-white"
+              className="h-14 md:h-10 md:flex-1 bg-green-600 hover:bg-green-700 text-white text-base font-semibold"
             >
               {isSubmitting ? "Enviando..." : "Enviar"}
             </Button>
