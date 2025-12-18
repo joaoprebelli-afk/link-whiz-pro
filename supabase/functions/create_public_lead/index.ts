@@ -330,6 +330,25 @@ serve(async (req) => {
 
     console.log('Lead created successfully:', data.id);
 
+    // Track featured property lead metric if imovel is sponsored
+    if (imovel_id) {
+      try {
+        const { error: metricsError } = await supabase.rpc('increment_featured_property_metrics', {
+          p_imovel_id: imovel_id,
+          p_metric_type: 'lead',
+          p_source: 'organic'
+        });
+        
+        if (metricsError) {
+          console.warn('Featured property lead tracking failed:', metricsError);
+        } else {
+          console.log('Featured property lead metric tracked for imovel:', imovel_id);
+        }
+      } catch (metricsErr) {
+        console.warn('Featured property lead tracking error:', metricsErr);
+      }
+    }
+
     // Send email notification to corretor
     try {
       // Check if RESEND_API_KEY is configured

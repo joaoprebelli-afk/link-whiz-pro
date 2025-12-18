@@ -76,6 +76,49 @@ export const trackBadgeClick = async (params: TrackingParams): Promise<void> => 
 };
 
 /**
+ * Track featured property metrics (views, WhatsApp clicks, leads)
+ * Only increments if the property is currently featured (featured_since NOT NULL)
+ */
+export const trackFeaturedPropertyMetric = async (
+  imovelId: string,
+  metricType: 'view' | 'whatsapp_click' | 'lead',
+  source: 'organic' | 'meta_ads' = 'organic'
+): Promise<void> => {
+  try {
+    const timeoutPromise = new Promise((_, reject) => {
+      setTimeout(() => reject(new Error('Featured tracking timeout')), 3000);
+    });
+
+    const trackingPromise = supabase.rpc('increment_featured_property_metrics', {
+      p_imovel_id: imovelId,
+      p_metric_type: metricType,
+      p_source: source
+    });
+    
+    await Promise.race([trackingPromise, timeoutPromise]);
+    console.log(`[Analytics] Featured property ${metricType} tracked for imovel:`, imovelId);
+  } catch (error) {
+    console.warn('Featured property metric tracking failed:', error);
+  }
+};
+
+/**
+ * Get traffic source from URL parameters
+ * Returns 'meta_ads' if src=meta_ads is present, otherwise 'organic'
+ */
+export const getTrafficSource = (): 'organic' | 'meta_ads' => {
+  if (typeof window === 'undefined') return 'organic';
+  
+  try {
+    const urlParams = new URLSearchParams(window.location.search);
+    const src = urlParams.get('src');
+    return src === 'meta_ads' ? 'meta_ads' : 'organic';
+  } catch {
+    return 'organic';
+  }
+};
+
+/**
  * Detect mobile browser for better UX
  */
 export const isMobileBrowser = (): boolean => {
