@@ -905,6 +905,10 @@ export type Database = {
         }
         Returns: undefined
       }
+      increment_featured_property_metrics: {
+        Args: { p_imovel_id: string; p_metric_type: string; p_source?: string }
+        Returns: undefined
+      }
       increment_link_clicks: { Args: { link_slug: string }; Returns: undefined }
       increment_page_views:
         | { Args: { link_slug: string }; Returns: undefined }

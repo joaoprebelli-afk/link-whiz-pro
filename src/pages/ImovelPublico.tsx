@@ -21,7 +21,9 @@ import {
 import { Helmet } from "react-helmet";
 import { 
   trackPageView, 
-  getUtmSource
+  getUtmSource,
+  trackFeaturedPropertyMetric,
+  getTrafficSource
 } from "@/lib/analyticsUtils";
 
 const ImovelPublico = () => {
@@ -37,8 +39,9 @@ const ImovelPublico = () => {
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState(0);
   
-  // Ref to prevent duplicate page view tracking
+  // Refs to prevent duplicate tracking
   const hasTrackedView = useRef(false);
+  const hasTrackedFeaturedView = useRef(false);
 
   useEffect(() => {
     fetchImovelData();
@@ -48,9 +51,6 @@ const ImovelPublico = () => {
    * Track page view for property page.
    * Uses the same link_slug (corretor slug) as the profile page,
    * so all views are aggregated in analytics.total_page_views for the corretor's link.
-   * 
-   * NOTE: When daily event logging is implemented, this can be extended to track
-   * property-specific views separately while still counting toward corretor totals.
    */
   useEffect(() => {
     if (corretorSlug && !loading && !error && !hasTrackedView.current) {
@@ -64,6 +64,28 @@ const ImovelPublico = () => {
       console.log('[ImovelPublico] Page view tracked for slug:', corretorSlug);
     }
   }, [corretorSlug, loading, error]);
+
+  /**
+   * Track featured property view separately.
+   * Only increments if the property is currently featured (featured_since NOT NULL).
+   * Uses session-based guard to prevent duplicate tracking on refresh.
+   */
+  useEffect(() => {
+    if (imovel?.id && imovel?.featured_since && !hasTrackedFeaturedView.current) {
+      // Session-based guard: check if we already tracked this property in this session
+      const sessionKey = `featured_view_${imovel.id}`;
+      const alreadyTracked = sessionStorage.getItem(sessionKey);
+      
+      if (!alreadyTracked) {
+        hasTrackedFeaturedView.current = true;
+        sessionStorage.setItem(sessionKey, Date.now().toString());
+        
+        const source = getTrafficSource();
+        trackFeaturedPropertyMetric(imovel.id, 'view', source).catch(console.warn);
+        console.log('[ImovelPublico] Featured property view tracked:', imovel.id, 'source:', source);
+      }
+    }
+  }, [imovel?.id, imovel?.featured_since]);
 
   const fetchImovelData = async () => {
     if (!corretorSlug || !imovelSlug) {
@@ -125,9 +147,10 @@ const ImovelPublico = () => {
 
       // Buscar imóvel pelo slug + corretor_id + ativo
       // A tabela imoveis tem RLS que permite visualização de imóveis ativos publicamente
+      // Include featured_since to determine if property is sponsored
       const { data: imovelData, error: imovelError } = await supabase
         .from('imoveis')
-        .select('*')
+        .select('*, featured_since')
         .eq('corretor_id', linkInfo.profile_id)
         .eq('slug', imovelSlug)
         .eq('ativo', true)
@@ -192,6 +215,13 @@ const ImovelPublico = () => {
     const imovelUrl = `https://imobizap.app/${corretorSlug}/${imovel?.slug || imovel?.id}`;
     const message = `Olá! Vi o imóvel "${imovel?.titulo}"${imovel?.bairro ? ` em ${imovel.bairro}` : ''} por ${formatPrice(imovel?.preco)} e gostaria de mais informações.\n\n${imovelUrl}`;
     const whatsappUrl = `https://wa.me/${normalized}?text=${encodeURIComponent(message)}`;
+    
+    // Track featured property WhatsApp click if sponsored
+    if (imovel?.id && imovel?.featured_since) {
+      const source = getTrafficSource();
+      trackFeaturedPropertyMetric(imovel.id, 'whatsapp_click', source).catch(console.warn);
+      console.log('[ImovelPublico] Featured property WhatsApp click tracked:', imovel.id);
+    }
     
     // Open modal with redirect mode
     setWhatsappUrlForModal(whatsappUrl);
