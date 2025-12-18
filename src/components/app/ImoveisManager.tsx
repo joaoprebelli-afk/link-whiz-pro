@@ -39,6 +39,7 @@ interface Imovel {
   walk_score?: number | null;
   transporte_proximo?: string | null;
   is_featured?: boolean;
+  featured_since?: string | null;
   status_construcao?: string | null;
   vista?: string | null;
   condicao_geral?: string | null;
@@ -163,7 +164,7 @@ export const ImoveisManager = ({ userId, userPlan = 'gratuito' }: ImoveisManager
     try {
       const { data, error } = await supabase
         .from('imoveis')
-        .select('*, slug')
+        .select('*, slug, featured_since')
         .eq('corretor_id', userId)
         .order('is_featured', { ascending: false })
         .order('created_at', { ascending: false });
@@ -431,32 +432,78 @@ const handlePhotoUpload = async (files: FileList) => {
     }
   };
 
+  // Verificar se pode trocar o imóvel patrocinado (regra de 7 dias)
+  const canChangeFeatured = (currentFeaturedImovel: Imovel | undefined): { canChange: boolean; daysRemaining: number } => {
+    if (!currentFeaturedImovel?.featured_since) {
+      return { canChange: true, daysRemaining: 0 };
+    }
+    
+    const featuredSince = new Date(currentFeaturedImovel.featured_since);
+    const now = new Date();
+    const diffTime = now.getTime() - featuredSince.getTime();
+    const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+    const daysRemaining = Math.max(0, 7 - diffDays);
+    
+    return { canChange: diffDays >= 7, daysRemaining };
+  };
+
   const toggleFeatured = async (imovel: Imovel) => {
     try {
+      const currentFeatured = imoveis.find(i => i.is_featured && i.id !== imovel.id);
+      
+      // Se está tentando marcar um novo como patrocinado e já existe um
+      if (!imovel.is_featured && currentFeatured) {
+        const { canChange, daysRemaining } = canChangeFeatured(currentFeatured);
+        if (!canChange) {
+          toast.error(`Você só pode trocar o imóvel patrocinado após 7 dias. Faltam ${daysRemaining} dia(s).`);
+          return;
+        }
+      }
+
       if (!imovel.is_featured) {
         // When marking as featured, first remove featured from all other properties
         const { error: unfeaturedError } = await supabase
           .from('imoveis')
-          .update({ is_featured: false })
+          .update({ is_featured: false, featured_since: null })
           .eq('corretor_id', userId)
           .neq('id', imovel.id);
 
         if (unfeaturedError) throw unfeaturedError;
+
+        // Mark as featured with timestamp
+        const { error } = await supabase
+          .from('imoveis')
+          .update({ is_featured: true, featured_since: new Date().toISOString() })
+          .eq('id', imovel.id);
+
+        if (error) throw error;
+        toast.success("Imóvel marcado como patrocinado ⭐");
+      } else {
+        // Removing featured status
+        const { error } = await supabase
+          .from('imoveis')
+          .update({ is_featured: false, featured_since: null })
+          .eq('id', imovel.id);
+
+        if (error) throw error;
+        toast.success("Imóvel removido dos patrocinados");
       }
-
-      // Now toggle the current property
-      const { error } = await supabase
-        .from('imoveis')
-        .update({ is_featured: !imovel.is_featured })
-        .eq('id', imovel.id);
-
-      if (error) throw error;
-      toast.success(imovel.is_featured ? "Removido dos destaques" : "Marcado como destaque");
+      
       fetchImoveis();
     } catch (error: any) {
-      toast.error("Erro ao atualizar destaque");
+      toast.error("Erro ao atualizar patrocinado");
       console.error(error);
     }
+  };
+
+  // Helper para obter info do bloqueio de 7 dias
+  const getFeaturedBlockInfo = (imovel: Imovel): { isBlocked: boolean; daysRemaining: number } => {
+    const currentFeatured = imoveis.find(i => i.is_featured && i.id !== imovel.id);
+    if (!currentFeatured || imovel.is_featured) {
+      return { isBlocked: false, daysRemaining: 0 };
+    }
+    const { canChange, daysRemaining } = canChangeFeatured(currentFeatured);
+    return { isBlocked: !canChange, daysRemaining };
   };
 
   const resetForm = () => {
@@ -1076,7 +1123,7 @@ const handlePhotoUpload = async (files: FileList) => {
                     <TableHead className="min-w-[100px]">Tipo</TableHead>
                     <TableHead className="min-w-[120px]">Preço</TableHead>
                     <TableHead className="min-w-[100px]">Status</TableHead>
-                    <TableHead className="w-[100px]">Destaque</TableHead>
+                    <TableHead className="w-[100px]">Patrocinado ⭐</TableHead>
                     <TableHead className="w-[200px] text-right">Ações</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -1130,19 +1177,36 @@ const handlePhotoUpload = async (files: FileList) => {
                         <TooltipProvider>
                           <Tooltip>
                             <TooltipTrigger asChild>
-                              <Button
-                                variant="ghost"
-                                size="icon"
-                                onClick={() => toggleFeatured(imovel)}
-                                className={`h-8 w-8 ${imovel.is_featured ? 'text-yellow-500' : 'text-muted-foreground'}`}
-                              >
-                                <Star className={`w-5 h-5 ${imovel.is_featured ? 'fill-yellow-500' : ''}`} />
-                              </Button>
+                              {(() => {
+                                const blockInfo = getFeaturedBlockInfo(imovel);
+                                return (
+                                  <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    onClick={() => toggleFeatured(imovel)}
+                                    disabled={blockInfo.isBlocked}
+                                    className={`h-8 w-8 ${imovel.is_featured ? 'text-amber-500' : blockInfo.isBlocked ? 'text-muted-foreground/50' : 'text-muted-foreground'}`}
+                                  >
+                                    <Star className={`w-5 h-5 ${imovel.is_featured ? 'fill-amber-500' : ''}`} />
+                                  </Button>
+                                );
+                              })()}
                             </TooltipTrigger>
-                            <TooltipContent>
-                              <p className="text-xs">
-                                {imovel.is_featured ? 'Remover destaque' : 'Marcar como destaque'}
-                              </p>
+                            <TooltipContent className="max-w-[200px]">
+                              {(() => {
+                                const blockInfo = getFeaturedBlockInfo(imovel);
+                                if (imovel.is_featured) {
+                                  return <p className="text-xs">Remover patrocinado ⭐</p>;
+                                }
+                                if (blockInfo.isBlocked) {
+                                  return (
+                                    <p className="text-xs">
+                                      🔒 Bloqueado por {blockInfo.daysRemaining} dia(s). Só é possível trocar o imóvel patrocinado após 7 dias.
+                                    </p>
+                                  );
+                                }
+                                return <p className="text-xs">Marcar como patrocinado ⭐</p>;
+                              })()}
                             </TooltipContent>
                           </Tooltip>
                         </TooltipProvider>

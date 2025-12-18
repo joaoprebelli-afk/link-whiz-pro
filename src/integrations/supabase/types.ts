@@ -184,6 +184,69 @@ export type Database = {
         }
         Relationships: []
       }
+      featured_property_metrics: {
+        Row: {
+          ad_clicks: number
+          ad_spend: number
+          campaign_end_date: string | null
+          campaign_start_date: string
+          corretor_id: string
+          created_at: string
+          id: string
+          imovel_id: string
+          leads_public: number
+          source: string
+          updated_at: string
+          views: number
+          whatsapp_clicks: number
+        }
+        Insert: {
+          ad_clicks?: number
+          ad_spend?: number
+          campaign_end_date?: string | null
+          campaign_start_date?: string
+          corretor_id: string
+          created_at?: string
+          id?: string
+          imovel_id: string
+          leads_public?: number
+          source?: string
+          updated_at?: string
+          views?: number
+          whatsapp_clicks?: number
+        }
+        Update: {
+          ad_clicks?: number
+          ad_spend?: number
+          campaign_end_date?: string | null
+          campaign_start_date?: string
+          corretor_id?: string
+          created_at?: string
+          id?: string
+          imovel_id?: string
+          leads_public?: number
+          source?: string
+          updated_at?: string
+          views?: number
+          whatsapp_clicks?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "featured_property_metrics_corretor_id_fkey"
+            columns: ["corretor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "featured_property_metrics_imovel_id_fkey"
+            columns: ["imovel_id"]
+            isOneToOne: false
+            referencedRelation: "imoveis"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       feedbacks: {
         Row: {
           approved: boolean | null
@@ -284,6 +347,7 @@ export type Database = {
           created_at: string
           descricao: string | null
           entrega_prevista: string | null
+          featured_since: string | null
           featured_until: string | null
           foto_capa: string | null
           fotos: string[] | null
@@ -322,6 +386,7 @@ export type Database = {
           created_at?: string
           descricao?: string | null
           entrega_prevista?: string | null
+          featured_since?: string | null
           featured_until?: string | null
           foto_capa?: string | null
           fotos?: string[] | null
@@ -360,6 +425,7 @@ export type Database = {
           created_at?: string
           descricao?: string | null
           entrega_prevista?: string | null
+          featured_since?: string | null
           featured_until?: string | null
           foto_capa?: string | null
           fotos?: string[] | null
