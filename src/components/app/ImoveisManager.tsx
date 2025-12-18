@@ -432,78 +432,125 @@ const handlePhotoUpload = async (files: FileList) => {
     }
   };
 
-  // Verificar se pode trocar o imóvel patrocinado (regra de 7 dias)
-  const canChangeFeatured = (currentFeaturedImovel: Imovel | undefined): { canChange: boolean; daysRemaining: number } => {
-    if (!currentFeaturedImovel?.featured_since) {
-      return { canChange: true, daysRemaining: 0 };
+  // Helper para obter informações do imóvel patrocinado e bloqueio de 7 dias
+  const getFeaturedInfo = (): {
+    currentFeaturedId: string | null;
+    featuredSince: Date | null;
+    nextChangeAt: Date | null;
+    isLocked: boolean;
+    daysRemaining: number;
+    hoursRemaining: number;
+  } => {
+    const currentFeatured = imoveis.find(i => i.featured_since);
+    if (!currentFeatured?.featured_since) {
+      return {
+        currentFeaturedId: null,
+        featuredSince: null,
+        nextChangeAt: null,
+        isLocked: false,
+        daysRemaining: 0,
+        hoursRemaining: 0
+      };
     }
-    
-    const featuredSince = new Date(currentFeaturedImovel.featured_since);
+
+    const featuredSince = new Date(currentFeatured.featured_since);
+    const nextChangeAt = new Date(featuredSince.getTime() + 7 * 24 * 60 * 60 * 1000);
     const now = new Date();
-    const diffTime = now.getTime() - featuredSince.getTime();
-    const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
-    const daysRemaining = Math.max(0, 7 - diffDays);
-    
-    return { canChange: diffDays >= 7, daysRemaining };
+    const remainingMs = nextChangeAt.getTime() - now.getTime();
+
+    if (remainingMs <= 0) {
+      return {
+        currentFeaturedId: currentFeatured.id,
+        featuredSince,
+        nextChangeAt,
+        isLocked: false,
+        daysRemaining: 0,
+        hoursRemaining: 0
+      };
+    }
+
+    const daysRemaining = Math.floor(remainingMs / (1000 * 60 * 60 * 24));
+    const hoursRemaining = Math.max(1, Math.ceil(remainingMs / (1000 * 60 * 60)));
+
+    return {
+      currentFeaturedId: currentFeatured.id,
+      featuredSince,
+      nextChangeAt,
+      isLocked: true,
+      daysRemaining,
+      hoursRemaining
+    };
   };
 
+  // Helper para obter info do bloqueio para um imóvel específico na UI
+  const getFeaturedBlockInfo = (imovel: Imovel): { 
+    isBlocked: boolean; 
+    daysRemaining: number; 
+    hoursRemaining: number;
+    featuredSince: Date | null;
+    nextChangeAt: Date | null;
+  } => {
+    const info = getFeaturedInfo();
+    // Se o imóvel clicado é o patrocinado atual, pode remover (mas bloqueado se lock ativo)
+    if (imovel.id === info.currentFeaturedId) {
+      return { 
+        isBlocked: info.isLocked, 
+        daysRemaining: info.daysRemaining,
+        hoursRemaining: info.hoursRemaining,
+        featuredSince: info.featuredSince,
+        nextChangeAt: info.nextChangeAt
+      };
+    }
+    // Para outro imóvel, só pode marcar se não houver lock
+    if (info.isLocked) {
+      return { 
+        isBlocked: true, 
+        daysRemaining: info.daysRemaining,
+        hoursRemaining: info.hoursRemaining,
+        featuredSince: info.featuredSince,
+        nextChangeAt: info.nextChangeAt
+      };
+    }
+    return { 
+      isBlocked: false, 
+      daysRemaining: 0,
+      hoursRemaining: 0,
+      featuredSince: null,
+      nextChangeAt: null
+    };
+  };
+
+  // Usar RPC backend para garantir bloqueio de 7 dias no servidor
   const toggleFeatured = async (imovel: Imovel) => {
     try {
-      const currentFeatured = imoveis.find(i => i.is_featured && i.id !== imovel.id);
-      
-      // Se está tentando marcar um novo como patrocinado e já existe um
-      if (!imovel.is_featured && currentFeatured) {
-        const { canChange, daysRemaining } = canChangeFeatured(currentFeatured);
-        if (!canChange) {
-          toast.error(`Você só pode trocar o imóvel patrocinado após 7 dias. Faltam ${daysRemaining} dia(s).`);
+      // Determinar ação: se já é patrocinado, quer remover (null); senão, quer marcar
+      const targetId = imovel.is_featured ? null : imovel.id;
+
+      const { data, error } = await supabase.rpc('set_featured_imovel', {
+        p_imovel_id: targetId
+      });
+
+      if (error) {
+        // Trigger ou RPC pode retornar mensagem de bloqueio
+        const msg = error.message || 'Erro ao atualizar patrocinado';
+        toast.error(msg);
+        return;
+      }
+
+      if (data && data.length > 0) {
+        const result = data[0];
+        if (result.locked) {
+          toast.error(result.message);
           return;
         }
+        toast.success(result.message);
       }
 
-      if (!imovel.is_featured) {
-        // When marking as featured, first remove featured from all other properties
-        const { error: unfeaturedError } = await supabase
-          .from('imoveis')
-          .update({ is_featured: false, featured_since: null })
-          .eq('corretor_id', userId)
-          .neq('id', imovel.id);
-
-        if (unfeaturedError) throw unfeaturedError;
-
-        // Mark as featured with timestamp
-        const { error } = await supabase
-          .from('imoveis')
-          .update({ is_featured: true, featured_since: new Date().toISOString() })
-          .eq('id', imovel.id);
-
-        if (error) throw error;
-        toast.success("Imóvel marcado como patrocinado ⭐");
-      } else {
-        // Removing featured status
-        const { error } = await supabase
-          .from('imoveis')
-          .update({ is_featured: false, featured_since: null })
-          .eq('id', imovel.id);
-
-        if (error) throw error;
-        toast.success("Imóvel removido dos patrocinados");
-      }
-      
       fetchImoveis();
     } catch (error: any) {
-      toast.error("Erro ao atualizar patrocinado");
+      toast.error(error?.message || "Erro ao atualizar patrocinado");
       console.error(error);
     }
-  };
-
-  // Helper para obter info do bloqueio de 7 dias
-  const getFeaturedBlockInfo = (imovel: Imovel): { isBlocked: boolean; daysRemaining: number } => {
-    const currentFeatured = imoveis.find(i => i.is_featured && i.id !== imovel.id);
-    if (!currentFeatured || imovel.is_featured) {
-      return { isBlocked: false, daysRemaining: 0 };
-    }
-    const { canChange, daysRemaining } = canChangeFeatured(currentFeatured);
-    return { isBlocked: !canChange, daysRemaining };
   };
 
   const resetForm = () => {
@@ -1192,16 +1239,41 @@ const handlePhotoUpload = async (files: FileList) => {
                                 );
                               })()}
                             </TooltipTrigger>
-                            <TooltipContent className="max-w-[200px]">
+                            <TooltipContent className="max-w-[250px]">
                               {(() => {
                                 const blockInfo = getFeaturedBlockInfo(imovel);
+                                if (imovel.is_featured && blockInfo.isBlocked) {
+                                  const sinceStr = blockInfo.featuredSince 
+                                    ? new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit' }).format(blockInfo.featuredSince)
+                                    : '';
+                                  const nextStr = blockInfo.nextChangeAt
+                                    ? new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit' }).format(blockInfo.nextChangeAt)
+                                    : '';
+                                  const remaining = blockInfo.daysRemaining >= 1 
+                                    ? `${blockInfo.daysRemaining} dia(s)` 
+                                    : `${blockInfo.hoursRemaining} hora(s)`;
+                                  return (
+                                    <p className="text-xs">
+                                      🔒 Patrocinado desde {sinceStr}. Troca disponível em {nextStr} ({remaining}).
+                                    </p>
+                                  );
+                                }
                                 if (imovel.is_featured) {
                                   return <p className="text-xs">Remover patrocinado ⭐</p>;
                                 }
                                 if (blockInfo.isBlocked) {
+                                  const sinceStr = blockInfo.featuredSince 
+                                    ? new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit' }).format(blockInfo.featuredSince)
+                                    : '';
+                                  const nextStr = blockInfo.nextChangeAt
+                                    ? new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit' }).format(blockInfo.nextChangeAt)
+                                    : '';
+                                  const remaining = blockInfo.daysRemaining >= 1 
+                                    ? `${blockInfo.daysRemaining} dia(s)` 
+                                    : `${blockInfo.hoursRemaining} hora(s)`;
                                   return (
                                     <p className="text-xs">
-                                      🔒 Bloqueado por {blockInfo.daysRemaining} dia(s). Só é possível trocar o imóvel patrocinado após 7 dias.
+                                      🔒 Patrocinado desde {sinceStr}. Troca disponível em {nextStr} ({remaining}).
                                     </p>
                                   );
                                 }
