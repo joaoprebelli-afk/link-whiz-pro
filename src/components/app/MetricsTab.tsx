@@ -9,6 +9,7 @@ import { Trophy, Medal } from "lucide-react";
 import { MetricsKPISkeleton, ChartSkeleton, RankingSkeleton } from "./LoadingSkeletons";
 import { MetricsEmptyState } from "./EmptyStates";
 import { toast } from "sonner";
+import { FeaturedPropertyMetrics } from "./FeaturedPropertyMetrics";
 
 interface MetricsTabProps {
   userId: string;
@@ -234,9 +235,12 @@ export const MetricsTab = ({ userId, linkId, profileSlug }: MetricsTabProps) => 
 
   return (
     <div className="space-y-6">
+      {/* Seção do Imóvel Patrocinado - Nova funcionalidade ImobiZap Growth */}
+      <FeaturedPropertyMetrics userId={userId} />
+
       {/* Metrics Section Header */}
       <div className="px-1">
-        <h2 className="text-lg font-semibold">Métricas Detalhadas</h2>
+        <h2 className="text-lg font-semibold">Métricas Gerais do Perfil</h2>
         <p className="text-sm text-muted-foreground mt-1">
           Acompanhe o desempenho do seu perfil profissional. Os gráficos mostram os últimos 7 dias de leads públicos; os totais acumulam desde o início.
         </p>
