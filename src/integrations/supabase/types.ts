@@ -948,6 +948,17 @@ export type Database = {
             }
             Returns: undefined
           }
+      set_featured_imovel: {
+        Args: { p_imovel_id?: string }
+        Returns: {
+          changed: boolean
+          current_featured_id: string
+          featured_since: string
+          locked: boolean
+          message: string
+          next_change_at: string
+        }[]
+      }
       suggest_unique_slug: {
         Args: { p_base_slug: string; p_first_name: string }
         Returns: string

@@ -198,9 +198,14 @@ export const FeaturedPropertyMetrics = ({ userId }: FeaturedPropertyMetricsProps
             )}
             <p className="text-lg font-bold text-primary mt-1">{formatPrice(featuredImovel.preco)}</p>
             {featuredImovel.featured_since && (
-              <p className="text-xs text-muted-foreground mt-1">
-                Patrocinado desde {format(new Date(featuredImovel.featured_since), "dd 'de' MMM", { locale: ptBR })}
-              </p>
+              <div className="text-xs text-muted-foreground mt-2 space-y-0.5">
+                <p>
+                  Patrocinado desde {format(new Date(featuredImovel.featured_since), "dd/MM/yyyy", { locale: ptBR })}
+                </p>
+                <p>
+                  Troca disponível em {format(new Date(new Date(featuredImovel.featured_since).getTime() + 7 * 24 * 60 * 60 * 1000), "dd/MM/yyyy", { locale: ptBR })}
+                </p>
+              </div>
             )}
           </div>
         </div>
