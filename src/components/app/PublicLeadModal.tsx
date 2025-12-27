@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,13 +10,21 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { ChevronDown } from "lucide-react";
 import { z } from "zod";
+import { LeadIntent, LeadSource, PropertyContext, SOURCE_LABELS } from "@/hooks/useLeadModal";
 
 interface PublicLeadModalProps {
   isOpen: boolean;
   onClose: () => void;
   corretorId: string;
   corretorName: string;
+  corretorSlug?: string;
   imovelId?: string;
+  /** Lead intent: CONTACT or WHATSAPP */
+  intent?: LeadIntent;
+  /** Lead source for tracking */
+  source?: LeadSource;
+  /** Property context for tracking */
+  propertyContext?: PropertyContext | null;
   /** If true, redirects to WhatsApp after successful submission */
   redirectToWhatsApp?: boolean;
   /** WhatsApp URL to redirect to (required when redirectToWhatsApp is true) */
@@ -43,7 +51,19 @@ const countries = [
   { code: "+54", name: "Argentina", flag: "🇦🇷" },
 ];
 
-export const PublicLeadModal = ({ isOpen, onClose, corretorId, corretorName, imovelId, redirectToWhatsApp = false, whatsappUrl }: PublicLeadModalProps) => {
+export const PublicLeadModal = ({ 
+  isOpen, 
+  onClose, 
+  corretorId, 
+  corretorName, 
+  corretorSlug,
+  imovelId, 
+  intent = 'CONTACT',
+  source = 'PROFILE_CONTACT',
+  propertyContext,
+  redirectToWhatsApp = false, 
+  whatsappUrl 
+}: PublicLeadModalProps) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isAdvancedOpen, setIsAdvancedOpen] = useState(false);
@@ -84,6 +104,13 @@ export const PublicLeadModal = ({ isOpen, onClose, corretorId, corretorName, imo
       // Concatenate country code + phone number
       const fullPhone = countryCode + sanitizedPhone;
 
+      // Determine the effective imovel_id (prefer propertyContext if provided)
+      const effectiveImovelId = propertyContext?.propertyId || imovelId || null;
+      
+      // Build origin text with source label
+      const sourceLabel = SOURCE_LABELS[source] || source;
+      const originText = `Página pública - ${sourceLabel}`;
+      
       const payload = {
         corretor_id: corretorId,
         nome: formData.nome.trim(),
@@ -93,7 +120,14 @@ export const PublicLeadModal = ({ isOpen, onClose, corretorId, corretorName, imo
         tipo_imovel: formData.tipo_imovel || null,
         budget: formData.budget ? Number(formData.budget) : null,
         observacoes: formData.observacoes?.trim() || null,
-        imovel_id: imovelId || null,
+        imovel_id: effectiveImovelId,
+        // New tracking fields
+        intent,
+        source,
+        corretor_slug: corretorSlug || null,
+        property_slug: propertyContext?.propertySlug || null,
+        property_title: propertyContext?.propertyTitle || null,
+        origin: originText,
       };
 
       const { data, error } = await supabase.functions.invoke(
@@ -115,10 +149,13 @@ export const PublicLeadModal = ({ isOpen, onClose, corretorId, corretorName, imo
       }
 
       if (!data || (data as any).success !== true) {
-        console.error("create_public_lead unexpected response", data);
+        console.error("[LEAD_FLOW] create_public_lead unexpected response", data);
         toast.error("Erro ao enviar contato. Tente novamente.");
         return;
       }
+
+      // Log success
+      console.log('[LEAD_FLOW] lead saved', (data as any).lead_id, source, intent, propertyContext?.propertySlug || 'no-property');
 
       // Reset form data
       setFormData({
@@ -132,8 +169,10 @@ export const PublicLeadModal = ({ isOpen, onClose, corretorId, corretorName, imo
       });
       setIsAdvancedOpen(false);
 
-      // Redirect to WhatsApp if in WhatsApp mode, otherwise show toast
-      if (redirectToWhatsApp && whatsappUrl) {
+      // Redirect to WhatsApp if intent is WHATSAPP or redirectToWhatsApp flag is set
+      const shouldRedirectToWhatsApp = intent === 'WHATSAPP' || redirectToWhatsApp;
+      if (shouldRedirectToWhatsApp && whatsappUrl) {
+        console.log('[LEAD_FLOW] redirecting to WhatsApp after lead saved');
         onClose();
         // Small delay to ensure modal closes before redirect
         setTimeout(() => {
