@@ -16,6 +16,7 @@ import PublicLeadModal from "@/components/app/PublicLeadModal";
 import { PublicProfileSkeleton } from "@/components/app/LoadingSkeletons";
 import { ProfileNotFoundState, ProfileNoPropertiesState } from "@/components/app/EmptyStates";
 import { CareSeal } from "@/components/app/CareSeal";
+import { buildWhatsAppUrl, LeadIntent, LeadSource, PropertyContext } from "@/hooks/useLeadModal";
 
 import { MessageSquare, Download, CheckCircle2, Video, Eye, Instagram, Facebook, Linkedin, Globe, Music, Star, UserPlus } from "lucide-react";
 import { Helmet } from "react-helmet";
@@ -43,7 +44,9 @@ const Redirect = () => {
   const [reviewsCount, setReviewsCount] = useState(0);
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
   const [showPublicLeadModal, setShowPublicLeadModal] = useState(false);
-  const [leadModalRedirectMode, setLeadModalRedirectMode] = useState(false);
+  const [leadModalIntent, setLeadModalIntent] = useState<LeadIntent>('CONTACT');
+  const [leadModalSource, setLeadModalSource] = useState<LeadSource>('PROFILE_CONTACT');
+  const [leadModalPropertyContext, setLeadModalPropertyContext] = useState<PropertyContext | null>(null);
   const [whatsappUrlForModal, setWhatsappUrlForModal] = useState<string>('');
 
   // Slug from router params (alias not used here)
@@ -205,27 +208,45 @@ const Redirect = () => {
     }
   };
 
-  const handleWhatsAppClick = () => {
-    if (!whatsappNumber) return;
-
-    const cleanPhone = whatsappNumber.replace(/\D/g, '');
-    let whatsappUrl = `https://wa.me/${cleanPhone}`;
+  // Helper to open lead modal with proper config
+  const openLeadModal = (config: {
+    intent: LeadIntent;
+    source: LeadSource;
+    propertyContext?: PropertyContext | null;
+  }) => {
+    console.log('[LEAD_FLOW] open modal', config.source, config.intent, config.propertyContext?.propertySlug || 'no-property');
     
-    if (linkData?.message) {
-      whatsappUrl += `?text=${encodeURIComponent(linkData.message)}`;
+    setLeadModalIntent(config.intent);
+    setLeadModalSource(config.source);
+    setLeadModalPropertyContext(config.propertyContext || null);
+    
+    // Build WhatsApp URL if intent is WHATSAPP
+    if (config.intent === 'WHATSAPP' && whatsappNumber) {
+      const url = buildWhatsAppUrl({
+        phone: whatsappNumber,
+        message: linkData?.message || undefined,
+      });
+      setWhatsappUrlForModal(url);
+    } else {
+      setWhatsappUrlForModal('');
     }
-
-    // Open modal with redirect mode
-    setWhatsappUrlForModal(whatsappUrl);
-    setLeadModalRedirectMode(true);
+    
     setShowPublicLeadModal(true);
   };
 
+  const handleWhatsAppClick = () => {
+    if (!whatsappNumber) return;
+    openLeadModal({
+      intent: 'WHATSAPP',
+      source: 'PROFILE_WHATSAPP',
+    });
+  };
+
   const handleLeadModalOpen = () => {
-    // Open modal without redirect mode (standard interest)
-    setLeadModalRedirectMode(false);
-    setWhatsappUrlForModal('');
-    setShowPublicLeadModal(true);
+    openLeadModal({
+      intent: 'CONTACT',
+      source: 'PROFILE_CONTACT',
+    });
   };
 
   const handleDownloadVCard = async () => {
@@ -727,7 +748,11 @@ const Redirect = () => {
           onClose={() => setShowPublicLeadModal(false)}
           corretorId={profile?.id || ''}
           corretorName={profile?.full_name || 'o corretor'}
-          redirectToWhatsApp={leadModalRedirectMode}
+          corretorSlug={currentSlug || undefined}
+          intent={leadModalIntent}
+          source={leadModalSource}
+          propertyContext={leadModalPropertyContext}
+          redirectToWhatsApp={leadModalIntent === 'WHATSAPP'}
           whatsappUrl={whatsappUrlForModal}
         />
 

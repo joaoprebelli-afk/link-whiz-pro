@@ -248,10 +248,37 @@ serve(async (req) => {
 
     // Parse request body
     const body = await req.json();
-    const { corretor_id, nome, telefone, cidade, bairro, tipo_imovel, budget, observacoes, imovel_id } = body;
+    const { 
+      corretor_id, 
+      nome, 
+      telefone, 
+      cidade, 
+      bairro, 
+      tipo_imovel, 
+      budget, 
+      observacoes, 
+      imovel_id,
+      // New tracking fields
+      intent,
+      source,
+      corretor_slug,
+      property_slug,
+      property_title,
+      origin
+    } = body;
+
+    // Log incoming request with tracking info
+    console.log('[LEAD_FLOW] incoming request:', { 
+      corretor_id, 
+      intent, 
+      source, 
+      property_slug: property_slug || 'no-property',
+      imovel_id: imovel_id || 'none'
+    });
 
     // Validate required fields
     if (!corretor_id || !nome || !telefone) {
+      console.error('[LEAD_FLOW] missing required fields');
       return new Response(
         JSON.stringify({ error: 'Missing required fields: corretor_id, nome, telefone' }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
@@ -279,8 +306,10 @@ serve(async (req) => {
       );
     }
 
-    // Build automatic mensagem_inicial
-    let mensagem_inicial = 'Lead público pelo perfil: quer ser contactado';
+    // Build automatic mensagem_inicial with tracking info
+    let mensagem_inicial = `Lead público - ${source || 'unknown_source'}`;
+    if (intent === 'WHATSAPP') mensagem_inicial += ' (WhatsApp)';
+    if (property_title) mensagem_inicial += ` | Imóvel: ${property_title}`;
     if (cidade) mensagem_inicial += `, cidade = ${cidade}`;
     if (bairro) mensagem_inicial += `, bairro = ${bairro}`;
     if (tipo_imovel) mensagem_inicial += `, tipo de imóvel = ${tipo_imovel}`;
@@ -289,6 +318,9 @@ serve(async (req) => {
 
     // Parse budget to numeric if provided
     const budgetNumeric = budget ? parseFloat(budget.toString().replace(/[^0-9.]/g, '')) : null;
+
+    // Use origin from request or build default
+    const origemFinal = origin || 'Página pública - Quero ser contactado';
 
     // Insert lead into database
     const { data, error } = await supabase
@@ -301,13 +333,13 @@ serve(async (req) => {
         bairro: bairro?.trim() || null,
         tipo_imovel: tipo_imovel || null,
         mensagem_inicial,
-        origem: 'Página pública - Quero ser contactado',
+        origem: origemFinal,
         status: 'Novo',
         observacoes: observacoes?.trim() || null,
         budget: budgetNumeric,
         valor_entrada: null,
         financiamento_aprovado: false,
-        interest: null,
+        interest: intent || null,
         last_contact_at: null,
         next_follow_up: null,
         priority: 'media',
@@ -328,7 +360,7 @@ serve(async (req) => {
       );
     }
 
-    console.log('Lead created successfully:', data.id);
+    console.log('[LEAD_FLOW] Lead created successfully:', data.id, 'source:', source, 'intent:', intent, 'property:', property_slug || 'none');
 
     // Track featured property lead metric if imovel is sponsored
     if (imovel_id) {
