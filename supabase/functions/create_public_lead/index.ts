@@ -413,23 +413,32 @@ serve(async (req) => {
             const textBody = createEmailText(leadData, corretor, imovel);
             const htmlBody = createEmailHTML(leadData, corretor, imovel);
 
+            // IMPORTANTE: O domínio verificado no Resend é send.imobizap.app
+            // Usar from com esse subdomínio e replyTo para direcionar respostas
             const emailResult = await resend.emails.send({
-              from: 'ImobiZap Leads <leads@imobizap.app>',
+              from: 'ImobiZap Leads <leads@send.imobizap.app>',
+              replyTo: 'leads@imobizap.app',
               to: [recipientEmail],
               subject: 'Novo lead recebido pelo ImobiZap',
               text: textBody,
               html: htmlBody,
             });
 
-            console.log('Resend email response', emailResult);
+            if (emailResult.error) {
+              console.error('[Resend] Erro ao enviar email:', JSON.stringify(emailResult.error));
+              console.error('[Resend] Status code provável: RESEND_ERROR');
+            } else {
+              console.log('[Resend] Email enviado com sucesso:', emailResult.data?.id);
+            }
           } else {
             console.warn('No email found for corretor:', corretor_id);
           }
         }
       }
-    } catch (emailError) {
+    } catch (emailError: unknown) {
       // Log email error but don't fail the request
-      console.error('Erro ao enviar email via Resend', emailError);
+      const errMsg = emailError instanceof Error ? emailError.message : JSON.stringify(emailError);
+      console.error('[Resend] Exception ao enviar email:', errMsg);
     }
 
     // Enviar Push Notification
