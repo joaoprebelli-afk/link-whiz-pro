@@ -25,6 +25,12 @@ import {
   trackFeaturedPropertyMetric,
   getTrafficSource
 } from "@/lib/analyticsUtils";
+import { 
+  LeadIntent, 
+  LeadSource, 
+  PropertyContext,
+  buildWhatsAppUrl 
+} from "@/hooks/useLeadModal";
 
 const ImovelPublico = () => {
   const { corretorSlug, imovelSlug } = useParams();
@@ -33,9 +39,14 @@ const ImovelPublico = () => {
   const [corretor, setCorretor] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<'not_found' | 'network_error' | null>(null);
+  
+  // Lead modal state
   const [showLeadModal, setShowLeadModal] = useState(false);
-  const [leadModalRedirectMode, setLeadModalRedirectMode] = useState(false);
+  const [leadIntent, setLeadIntent] = useState<LeadIntent>('CONTACT');
+  const [leadSource, setLeadSource] = useState<LeadSource>('PROPERTY_PAGE_INTEREST');
+  const [leadPropertyContext, setLeadPropertyContext] = useState<PropertyContext | null>(null);
   const [whatsappUrlForModal, setWhatsappUrlForModal] = useState<string>('');
+  
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState(0);
   
@@ -203,36 +214,41 @@ const ImovelPublico = () => {
   };
 
   /**
-   * Handle WhatsApp click with analytics tracking.
-   * Uses the same tracking method as the profile page (/slug),
-   * so all WhatsApp clicks are aggregated in analytics.whatsapp_clicks for the corretor's link.
+   * Open lead modal with proper intent, source and property context.
+   * This is the unified handler for all CTAs on the property page.
    */
-  const handleWhatsAppClick = () => {
-    if (!corretor?.whatsapp_number || !corretorSlug) return;
+  const openLeadModal = (intent: LeadIntent, source: LeadSource) => {
+    if (!corretor?.whatsapp_number || !imovel) return;
     
-    const sanitized = corretor.whatsapp_number.replace(/[^0-9+]/g, "");
-    const normalized = sanitized.replace(/^\+/, "");
-    const imovelUrl = `https://imobizap.app/${corretorSlug}/${imovel?.slug || imovel?.id}`;
-    const message = `Olá! Vi o imóvel "${imovel?.titulo}"${imovel?.bairro ? ` em ${imovel.bairro}` : ''} por ${formatPrice(imovel?.preco)} e gostaria de mais informações.\n\n${imovelUrl}`;
-    const whatsappUrl = `https://wa.me/${normalized}?text=${encodeURIComponent(message)}`;
+    const propertyContext: PropertyContext = {
+      propertyId: imovel.id,
+      propertySlug: imovel.slug || null,
+      propertyTitle: imovel.titulo || null,
+    };
     
-    // Track featured property WhatsApp click if sponsored
-    if (imovel?.id && imovel?.featured_since) {
-      const source = getTrafficSource();
-      trackFeaturedPropertyMetric(imovel.id, 'whatsapp_click', source).catch(console.warn);
+    console.log('[LEAD_FLOW] open modal', source, intent, propertyContext.propertySlug || 'no-slug');
+    
+    // Build WhatsApp URL for WHATSAPP intent
+    const propertyUrl = `https://imobizap.app/${corretorSlug}/${imovel.slug || imovel.id}`;
+    const whatsappUrl = buildWhatsAppUrl({
+      phone: corretor.whatsapp_number,
+      propertyTitle: imovel.titulo,
+      propertyBairro: imovel.bairro,
+      propertyPreco: imovel.preco,
+      propertyUrl,
+    });
+    
+    // Track featured property WhatsApp click if sponsored and intent is WhatsApp
+    if (intent === 'WHATSAPP' && imovel?.featured_since) {
+      const trafficSource = getTrafficSource();
+      trackFeaturedPropertyMetric(imovel.id, 'whatsapp_click', trafficSource).catch(console.warn);
       console.log('[ImovelPublico] Featured property WhatsApp click tracked:', imovel.id);
     }
     
-    // Open modal with redirect mode
+    setLeadIntent(intent);
+    setLeadSource(source);
+    setLeadPropertyContext(propertyContext);
     setWhatsappUrlForModal(whatsappUrl);
-    setLeadModalRedirectMode(true);
-    setShowLeadModal(true);
-  };
-
-  const handleLeadModalOpen = () => {
-    // Open modal without redirect mode (standard interest)
-    setLeadModalRedirectMode(false);
-    setWhatsappUrlForModal('');
     setShowLeadModal(true);
   };
 
@@ -613,7 +629,7 @@ const ImovelPublico = () => {
                       <Button 
                         className="w-full h-12 bg-green-600 hover:bg-green-700 text-white font-semibold" 
                         size="lg"
-                        onClick={handleWhatsAppClick}
+                        onClick={() => openLeadModal('WHATSAPP', 'PROPERTY_PAGE_WHATSAPP')}
                       >
                         <MessageSquare className="mr-2 h-5 w-5" />
                         Chamar no WhatsApp
@@ -625,7 +641,7 @@ const ImovelPublico = () => {
                       variant="outline"
                       className="w-full h-11" 
                       size="lg"
-                      onClick={handleLeadModalOpen}
+                      onClick={() => openLeadModal('CONTACT', 'PROPERTY_PAGE_INTEREST')}
                       disabled={imovel.status !== 'disponivel'}
                     >
                       Tenho interesse
@@ -661,7 +677,7 @@ const ImovelPublico = () => {
             </div>
             <Button 
               className="flex-1 h-12 bg-green-600 hover:bg-green-700 text-white font-semibold max-w-[200px]"
-              onClick={handleWhatsAppClick}
+              onClick={() => openLeadModal('WHATSAPP', 'STICKY_WHATSAPP')}
             >
               <MessageSquare className="mr-2 h-5 w-5" />
               WhatsApp
@@ -676,8 +692,12 @@ const ImovelPublico = () => {
         onClose={() => setShowLeadModal(false)}
         corretorId={corretor?.id}
         corretorName={corretor?.full_name}
+        corretorSlug={corretorSlug}
         imovelId={imovel?.id}
-        redirectToWhatsApp={leadModalRedirectMode}
+        intent={leadIntent}
+        source={leadSource}
+        propertyContext={leadPropertyContext}
+        redirectToWhatsApp={leadIntent === 'WHATSAPP'}
         whatsappUrl={whatsappUrlForModal}
       />
 

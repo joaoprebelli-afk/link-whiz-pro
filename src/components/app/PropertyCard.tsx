@@ -6,6 +6,12 @@ import { Button } from "@/components/ui/button";
 import { MessageSquare, MapPin, Home, Camera } from "lucide-react";
 import { cn } from "@/lib/utils";
 import PublicLeadModal from "./PublicLeadModal";
+import { 
+  LeadIntent, 
+  LeadSource, 
+  PropertyContext,
+  buildWhatsAppUrl 
+} from "@/hooks/useLeadModal";
 
 interface PropertyCardProps {
   imovel: {
@@ -46,9 +52,14 @@ export const PropertyCard = ({
   const [isImageLoaded, setIsImageLoaded] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
+  
+  // Lead modal state
   const [showLeadModal, setShowLeadModal] = useState(false);
-  const [leadModalRedirectMode, setLeadModalRedirectMode] = useState(false);
+  const [leadIntent, setLeadIntent] = useState<LeadIntent>('CONTACT');
+  const [leadSource, setLeadSource] = useState<LeadSource>('OTHER_PROPERTY_INTEREST');
+  const [leadPropertyContext, setLeadPropertyContext] = useState<PropertyContext | null>(null);
   const [whatsappUrlForModal, setWhatsappUrlForModal] = useState<string>('');
+  
   const imageRef = useRef<HTMLImageElement>(null);
 
   const formatPrice = (price: number) => {
@@ -60,22 +71,37 @@ export const PropertyCard = ({
     }).format(price);
   };
 
-  const handleLeadModalOpen = (e: React.MouseEvent, isWhatsAppRedirect: boolean = false) => {
+  /**
+   * Open lead modal with proper intent, source and property context.
+   * This is the unified handler for all CTAs on property cards (Outros Imóveis).
+   */
+  const openLeadModal = (e: React.MouseEvent, intent: LeadIntent, source: LeadSource) => {
     e.stopPropagation();
-    if (isWhatsAppRedirect) {
-      const cleanPhone = corretorPhone.replace(/\D/g, '');
-      const imovelUrl = `https://imobizap.app/${corretorSlug}/${imovel.slug || imovel.id}`;
-      const mensagem = `Olá! Vi o imóvel "${imovel.titulo}"${imovel.bairro ? ` em ${imovel.bairro}` : ''} por ${formatPrice(imovel.preco)} e gostaria de mais informações.\n\n${imovelUrl}`;
-      const whatsappUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(mensagem)}`;
-      setWhatsappUrlForModal(whatsappUrl);
-      setLeadModalRedirectMode(true);
-    } else {
-      setLeadModalRedirectMode(false);
-      setWhatsappUrlForModal('');
-    }
+    
+    const propertyContext: PropertyContext = {
+      propertyId: imovel.id,
+      propertySlug: imovel.slug || null,
+      propertyTitle: imovel.titulo || null,
+    };
+    
+    console.log('[LEAD_FLOW] open modal', source, intent, propertyContext.propertySlug || 'no-slug');
+    
+    // Build WhatsApp URL for WHATSAPP intent
+    const propertyUrl = `https://imobizap.app/${corretorSlug}/${imovel.slug || imovel.id}`;
+    const whatsappUrl = buildWhatsAppUrl({
+      phone: corretorPhone,
+      propertyTitle: imovel.titulo,
+      propertyBairro: imovel.bairro,
+      propertyPreco: imovel.preco,
+      propertyUrl,
+    });
+    
+    setLeadIntent(intent);
+    setLeadSource(source);
+    setLeadPropertyContext(propertyContext);
+    setWhatsappUrlForModal(whatsappUrl);
     setShowLeadModal(true);
   };
-
 
   // Reset image loaded state when image changes
   useEffect(() => {
@@ -266,7 +292,7 @@ export const PropertyCard = ({
             {/* Single dominant CTA: WhatsApp + Discrete secondary */}
             <div className="flex flex-col gap-2">
               <Button
-                onClick={(e) => handleLeadModalOpen(e, true)}
+                onClick={(e) => openLeadModal(e, 'WHATSAPP', 'OTHER_PROPERTY_WHATSAPP')}
                 className="w-full h-12 md:h-14 text-base font-semibold bg-green-600 hover:bg-green-700 text-white transition-all hover:scale-[1.01] shadow-sm"
               >
                 <MessageSquare className="w-5 h-5 mr-2" />
@@ -297,8 +323,12 @@ export const PropertyCard = ({
       onClose={() => setShowLeadModal(false)}
       corretorId={corretorId}
       corretorName={corretorName || ""}
+      corretorSlug={corretorSlug}
       imovelId={imovel.id}
-      redirectToWhatsApp={leadModalRedirectMode}
+      intent={leadIntent}
+      source={leadSource}
+      propertyContext={leadPropertyContext}
+      redirectToWhatsApp={leadIntent === 'WHATSAPP'}
       whatsappUrl={whatsappUrlForModal}
     />
     </motion.div>
