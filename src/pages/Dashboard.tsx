@@ -8,7 +8,9 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, Responsive
 import { ImovelListItem } from "@/components/app/ImovelListItem";
 import { ReviewsManagerTab } from "@/components/app/ReviewsManagerTab";
 import { BadgeUpgradeCard } from "@/components/app/BadgeUpgradeCard";
+import { PlanUsageCard } from "@/components/app/PlanUsageCard";
 import { toast } from "sonner";
+import { startOfMonth } from "date-fns";
 
 interface AnalyticsData {
   slug: string;
@@ -46,6 +48,7 @@ const Dashboard = () => {
   const [leadsStatusData, setLeadsStatusData] = useState<any[]>([]);
   const [imoveis, setImoveis] = useState<any[]>([]);
   const [userSlug, setUserSlug] = useState<string>("");
+  const [leadsThisMonth, setLeadsThisMonth] = useState<number>(0);
   const [topImoveis, setTopImoveis] = useState<TopImovelData[]>([]);
 
   useEffect(() => {
@@ -181,6 +184,13 @@ const Dashboard = () => {
         setTotalLeads(total);
         setActiveLeads(active + prospect + agendado);
         setClosedLeads(closed);
+
+        // Contar leads criados este mês
+        const monthStart = startOfMonth(new Date());
+        const thisMonthLeads = allLeadsData.filter(l => 
+          new Date(l.created_at) >= monthStart
+        ).length;
+        setLeadsThisMonth(thisMonthLeads);
 
         // Dados para o gráfico de pizza (todos os leads)
         setLeadsStatusData([
@@ -359,36 +369,49 @@ const Dashboard = () => {
         {/* Resumo - Welcome/Overview */}
         <div className="mb-6">
           <h2 className="text-2xl font-bold mb-6">📊 Resumo</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {/* Welcome Card */}
             <Card>
               <CardContent className="pt-6">
                 <div className="text-center space-y-4">
-                  <h3 className="text-xl font-semibold">Bem-vindo ao seu Dashboard, {userName}!</h3>
-                  <p className="text-muted-foreground">
-                    Acompanhe suas métricas na aba "Métricas Detalhadas" abaixo.
+                  <h3 className="text-xl font-semibold">Bem-vindo, {userName}!</h3>
+                  <p className="text-muted-foreground text-sm">
+                    Acompanhe suas métricas abaixo.
                   </p>
-                  <div className="flex gap-2 justify-center">
+                  <div className="flex gap-2 justify-center flex-wrap">
                     <Button 
                       variant="outline" 
+                      size="sm"
                       onClick={() => navigate('/app')}
                       className="gap-2"
                     >
-                      🏠 Voltar para o App
+                      🏠 App
                     </Button>
                     {userSlug && (
                       <Button
                         variant="default"
+                        size="sm"
                         onClick={() => window.open(`/${userSlug}`, '_blank')}
                         className="gap-2"
                       >
                         <ExternalLink className="w-4 h-4" />
-                        Ver Perfil Público
+                        Perfil
                       </Button>
                     )}
                   </div>
                 </div>
               </CardContent>
             </Card>
+
+            {/* Plan Usage Card */}
+            <PlanUsageCard 
+              stats={{
+                imoveisAtivos: imoveis.filter(i => i.ativo).length,
+                leadsThisMonth: leadsThisMonth,
+                featuredCount: imoveis.filter(i => i.is_featured).length,
+              }}
+              planType={userPlan}
+            />
 
             {/* Badge Status Card */}
             <BadgeUpgradeCard currentPlan={userPlan} currentBadge={userBadge} />
