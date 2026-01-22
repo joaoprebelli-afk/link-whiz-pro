@@ -18,7 +18,7 @@ import { PremiumFeatureReminder } from "./PremiumFeatureReminder";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ImoveisGridSkeleton } from "./LoadingSkeletons";
 import { ImoveisEmptyState } from "./EmptyStates";
-
+import { getPlanLimits, isAtImoveisLimit, isAtPhotosLimit } from "@/lib/planLimits";
 interface Imovel {
   id: string;
   titulo: string;
@@ -182,9 +182,21 @@ export const ImoveisManager = ({ userId, userPlan = 'gratuito' }: ImoveisManager
 // Helpers para compatibilidade mobile (iOS/Android) e redução de tamanho
 const handlePhotoUpload = async (files: FileList) => {
   if (files.length === 0) return;
-  const remaining = 5 - previewUrls.length;
+  
+  // Usar limite do plano (10 fotos no Plano Profissional)
+  const limits = getPlanLimits(userPlan);
+  const maxPhotos = limits.fotosPerImovel;
+  const remaining = maxPhotos - previewUrls.length;
+  
+  if (remaining <= 0) {
+    toast.error(`Limite de ${maxPhotos} fotos por imóvel atingido.`, {
+      description: 'Remova uma foto existente para adicionar outra.',
+    });
+    return;
+  }
+  
   if (files.length > remaining) {
-    toast.error(`Você pode adicionar apenas ${remaining} foto(s). Máximo de 5 fotos por imóvel.`);
+    toast.error(`Você pode adicionar apenas ${remaining} foto(s). Máximo de ${maxPhotos} fotos por imóvel.`);
     return;
   }
 
@@ -307,9 +319,13 @@ const handlePhotoUpload = async (files: FileList) => {
       return;
     }
 
-    // Limite de 5 imóveis (Plano Corretor Autônomo)
-    if (!editingImovel && imoveis.length >= 5) {
-      toast.error("Limite de 5 imóveis atingido no Plano Corretor Autônomo");
+    // Limite de imóveis (20 no Plano Profissional)
+    const limits = getPlanLimits(userPlan);
+    if (!editingImovel && isAtImoveisLimit(imoveis.length, userPlan)) {
+      toast.error(`Você atingiu o limite de ${limits.imoveis} imóveis ativos no Plano Profissional.`, {
+        description: 'Desative ou exclua um imóvel para adicionar outro.',
+        duration: 5000,
+      });
       return;
     }
 
