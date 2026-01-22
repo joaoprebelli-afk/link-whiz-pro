@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, Loader2, Pencil, Trash2, Phone, MapPin, MessageCircle, FileText, DollarSign, AlertTriangle, Info } from "lucide-react";
+import { Plus, Loader2, Pencil, Trash2, Phone, MapPin, MessageCircle, FileText, DollarSign, AlertTriangle, Info, CheckCircle } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -447,44 +447,13 @@ export const LeadsManagerTab = ({ userId, profileSlug }: LeadsManagerTabProps) =
         notes={notesLead?.observacoes || null}
       />
 
-      {/* Leads Limit Banner */}
-      {leadsLimitStatus.isAtLimit && (
-        <div className="flex items-start gap-3 p-4 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800 rounded-lg">
-          <AlertTriangle className="h-5 w-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
-          <div>
-            <p className="text-sm font-medium text-red-800 dark:text-red-200">
-              Você atingiu o limite de {PLAN_AUTONOMO.limits.leads} leads do Plano Corretor Autônomo.
-            </p>
-            <p className="text-xs text-red-600 dark:text-red-400 mt-1">
-              Em breve o plano Profissional estará disponível com mais recursos.
-            </p>
-          </div>
-        </div>
-      )}
-
-      {leadsLimitStatus.isNearLimit && !leadsLimitStatus.isAtLimit && (
-        <div className="flex items-start gap-3 p-4 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded-lg">
-          <AlertTriangle className="h-5 w-5 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
-          <div>
-            <p className="text-sm font-medium text-amber-800 dark:text-amber-200">
-              Você já atingiu mais de 80% do seu limite de leads no Plano Corretor Autônomo.
-            </p>
-            <p className="text-xs text-amber-600 dark:text-amber-400 mt-1">
-              {leads.length} de {PLAN_AUTONOMO.limits.leads} leads utilizados ({leadsLimitStatus.remaining} restantes)
-            </p>
-          </div>
-        </div>
-      )}
-
-      {/* Info banner - only show when not near or at limit */}
-      {!leadsLimitStatus.isNearLimit && !leadsLimitStatus.isAtLimit && (
-        <div className="flex items-center gap-2 px-3 py-2 bg-muted/50 border border-border rounded-lg">
-          <Info className="h-4 w-4 text-muted-foreground flex-shrink-0" />
-          <p className="text-xs text-muted-foreground">
-            Seu plano permite até {PLAN_AUTONOMO.limits.leads} leads cadastrados (públicos + manuais). Você tem {leads.length} leads.
-          </p>
-        </div>
-      )}
+      {/* Info banner - leads ilimitados */}
+      <div className="flex items-center gap-2 px-3 py-2 bg-green-50 dark:bg-green-950/30 border border-green-200 dark:border-green-800 rounded-lg">
+        <CheckCircle className="h-4 w-4 text-green-600 dark:text-green-400 flex-shrink-0" />
+        <p className="text-xs text-green-700 dark:text-green-300">
+          ✨ Leads ilimitados no seu plano • {leads.length} {leads.length === 1 ? 'lead cadastrado' : 'leads cadastrados'}
+        </p>
+      </div>
       
       {/* Lead Counts - Resumo melhorado para mobile */}
       <div className="bg-card rounded-xl p-3 sm:p-4 border shadow-sm overflow-hidden">
