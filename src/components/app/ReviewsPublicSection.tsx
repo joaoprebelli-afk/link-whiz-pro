@@ -59,14 +59,13 @@ export const ReviewsPublicSection = ({ slug }: ReviewsPublicSectionProps) => {
         setRealtorGender(profileData.gender as "M" | "F");
       }
 
-      // Get approved reviews
-      console.log("🔎 [ReviewsPublicSection] Querying reviews for profile:", profileId);
+      // Get approved reviews - usando view pública que oculta dados sensíveis (email/phone)
+      console.log("🔎 [ReviewsPublicSection] Querying public_reviews for profile:", profileId);
       
       const { data: reviewsData, error: reviewsError } = await supabase
-        .from("reviews")
+        .from("public_reviews")
         .select("*")
         .eq("corretor_id", profileId)
-        .eq("approved", true)
         .order("submitted_at", { ascending: false });
 
       console.log("📊 [ReviewsPublicSection] Reviews query result:", { 

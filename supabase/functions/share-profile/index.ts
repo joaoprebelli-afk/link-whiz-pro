@@ -79,12 +79,11 @@ serve(async (req) => {
       });
     }
 
-    // Fetch real reviews data for this corretor
+    // Fetch real reviews data for this corretor - usando view pública que oculta dados sensíveis
     const { data: reviews, error: reviewsError } = await supabase
-      .from('reviews')
+      .from('public_reviews')
       .select('rating')
-      .eq('corretor_id', profile.id)
-      .eq('approved', true);
+      .eq('corretor_id', profile.id);
 
     let reviewsCount = 0;
     let averageRating = 0;

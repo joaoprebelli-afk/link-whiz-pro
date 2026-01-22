@@ -189,11 +189,11 @@ const Redirect = () => {
 
         // Fetch reviews average and count for banner
         if (linkInfo.profile_id) {
+          // Usando view pública que oculta dados sensíveis (email/phone)
           const { data: reviewsData } = await supabase
-            .from('reviews')
+            .from('public_reviews')
             .select('rating')
-            .eq('corretor_id', linkInfo.profile_id)
-            .eq('approved', true);
+            .eq('corretor_id', linkInfo.profile_id);
 
           if (reviewsData && reviewsData.length > 0) {
             const avg = reviewsData.reduce((acc, r) => acc + r.rating, 0) / reviewsData.length;

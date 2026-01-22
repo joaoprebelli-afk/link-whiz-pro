@@ -836,7 +836,48 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      public_reviews: {
+        Row: {
+          anonymous: boolean | null
+          approved: boolean | null
+          comment: string | null
+          corretor_id: string | null
+          corretor_response: string | null
+          created_at: string | null
+          id: string | null
+          photo_url: string | null
+          rating: number | null
+          reviewer_name: string | null
+          submitted_at: string | null
+        }
+        Insert: {
+          anonymous?: boolean | null
+          approved?: boolean | null
+          comment?: string | null
+          corretor_id?: string | null
+          corretor_response?: string | null
+          created_at?: string | null
+          id?: string | null
+          photo_url?: string | null
+          rating?: number | null
+          reviewer_name?: never
+          submitted_at?: string | null
+        }
+        Update: {
+          anonymous?: boolean | null
+          approved?: boolean | null
+          comment?: string | null
+          corretor_id?: string | null
+          corretor_response?: string | null
+          created_at?: string | null
+          id?: string | null
+          photo_url?: string | null
+          rating?: number | null
+          reviewer_name?: never
+          submitted_at?: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       can_create_link: {
