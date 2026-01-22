@@ -31,12 +31,11 @@ export const ReviewsWidget = ({ slug, maxReviews = 3, showAverage = true }: Revi
       return;
     }
 
-    // Get approved reviews
+    // Get approved reviews - usando view pública que oculta dados sensíveis (email/phone)
     const { data: reviewsData } = await supabase
-      .from("reviews")
+      .from("public_reviews")
       .select("*")
       .eq("corretor_id", linkData.corretor_id)
-      .eq("approved", true)
       .order("submitted_at", { ascending: false })
       .limit(maxReviews);
 
