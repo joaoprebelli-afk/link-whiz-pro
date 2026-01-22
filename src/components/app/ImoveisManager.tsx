@@ -742,12 +742,18 @@ const handlePhotoUpload = async (files: FileList) => {
                 <span className="flex items-center gap-2">
                   🏠 Meus Imóveis
                 </span>
-                <Badge variant="outline" className="font-normal text-xs">
-                  {imoveis.length}/5
+                <Badge 
+                  variant={imoveis.length >= 5 ? "destructive" : "outline"} 
+                  className={`font-normal text-xs ${imoveis.length >= 5 ? "" : ""}`}
+                >
+                  {imoveis.length}/5 imóveis
+                  {imoveis.length >= 5 && " ⚠️"}
                 </Badge>
               </CardTitle>
               <CardDescription className="text-xs sm:text-sm">
-                Gerencie até 5 imóveis no seu portfólio (Plano Corretor Autônomo)
+                {imoveis.length >= 5 
+                  ? "Limite atingido. Desative um imóvel para adicionar outro."
+                  : "Gerencie seu portfólio de imóveis"}
               </CardDescription>
             </div>
             <Dialog open={isDialogOpen} onOpenChange={handleDialogOpenChange}>

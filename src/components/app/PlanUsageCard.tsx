@@ -29,11 +29,11 @@ export function PlanUsageCard({ stats, planType }: PlanUsageCardProps) {
           <div>
             <CardTitle className="text-lg">Plano Atual</CardTitle>
             <CardDescription className="mt-1">
-              {PLAN_PRO.name} · R$ {PLAN_PRO.price}/mês
+              {PLAN_PRO.name}
             </CardDescription>
           </div>
           <Badge variant="default" className="bg-green-600 hover:bg-green-600">
-            Beta - Ativo
+            Beta Gratuita
           </Badge>
         </div>
       </CardHeader>
