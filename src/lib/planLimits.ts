@@ -10,10 +10,10 @@ export const PLAN_PRO = {
   interval: 'month' as const,
   
   features: [
-    'Até 20 imóveis ativos',
+    'Até 5 imóveis ativos',
     'Até 10 fotos por imóvel',
     'Leads ilimitados',
-    '1 imóvel em destaque',
+    '2 imóveis em destaque',
     'Métricas detalhadas (30 dias)',
     'Perfil profissional completo',
     'QR Code + vCard',
@@ -23,10 +23,10 @@ export const PLAN_PRO = {
   ],
   
   limits: {
-    imoveis: 20,
+    imoveis: 5,
     fotosPerImovel: 10,
     leads: -1, // -1 = ilimitado
-    featuredProperties: 1,
+    featuredProperties: 2,
     metricsRetentionDays: 30,
     reviews: -1, // -1 = ilimitado
     canRemoveBranding: true,

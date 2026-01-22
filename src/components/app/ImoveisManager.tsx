@@ -448,20 +448,36 @@ const handlePhotoUpload = async (files: FileList) => {
     }
   };
 
-  // Helper para obter informações do imóvel patrocinado e bloqueio de 7 dias
+  // Helper para obter informações dos imóveis patrocinados e bloqueio de 7 dias
+  // Agora suporta até 2 imóveis em destaque
   const getFeaturedInfo = (): {
-    currentFeaturedId: string | null;
-    featuredSince: Date | null;
+    featuredIds: string[];
+    featuredCount: number;
+    maxFeatured: number;
+    oldestFeaturedId: string | null;
+    oldestFeaturedSince: Date | null;
     nextChangeAt: Date | null;
     isLocked: boolean;
     daysRemaining: number;
     hoursRemaining: number;
   } => {
-    const currentFeatured = imoveis.find(i => i.featured_since);
-    if (!currentFeatured?.featured_since) {
+    const limits = getPlanLimits(userPlan);
+    const maxFeatured = limits.featuredProperties;
+    const featuredImoveis = imoveis.filter(i => i.is_featured);
+    const featuredIds = featuredImoveis.map(i => i.id);
+    
+    // Get oldest featured (for lock calculation when at limit)
+    const oldestFeatured = featuredImoveis
+      .filter(i => i.featured_since)
+      .sort((a, b) => new Date(a.featured_since!).getTime() - new Date(b.featured_since!).getTime())[0];
+    
+    if (!oldestFeatured?.featured_since) {
       return {
-        currentFeaturedId: null,
-        featuredSince: null,
+        featuredIds,
+        featuredCount: featuredIds.length,
+        maxFeatured,
+        oldestFeaturedId: null,
+        oldestFeaturedSince: null,
         nextChangeAt: null,
         isLocked: false,
         daysRemaining: 0,
@@ -469,15 +485,21 @@ const handlePhotoUpload = async (files: FileList) => {
       };
     }
 
-    const featuredSince = new Date(currentFeatured.featured_since);
-    const nextChangeAt = new Date(featuredSince.getTime() + 7 * 24 * 60 * 60 * 1000);
+    const oldestFeaturedSince = new Date(oldestFeatured.featured_since);
+    const nextChangeAt = new Date(oldestFeaturedSince.getTime() + 7 * 24 * 60 * 60 * 1000);
     const now = new Date();
     const remainingMs = nextChangeAt.getTime() - now.getTime();
 
-    if (remainingMs <= 0) {
+    // Only locked if at limit AND oldest is still in cooldown
+    const isAtLimit = featuredIds.length >= maxFeatured;
+    
+    if (remainingMs <= 0 || !isAtLimit) {
       return {
-        currentFeaturedId: currentFeatured.id,
-        featuredSince,
+        featuredIds,
+        featuredCount: featuredIds.length,
+        maxFeatured,
+        oldestFeaturedId: oldestFeatured.id,
+        oldestFeaturedSince,
         nextChangeAt,
         isLocked: false,
         daysRemaining: 0,
@@ -489,8 +511,11 @@ const handlePhotoUpload = async (files: FileList) => {
     const hoursRemaining = Math.max(1, Math.ceil(remainingMs / (1000 * 60 * 60)));
 
     return {
-      currentFeaturedId: currentFeatured.id,
-      featuredSince,
+      featuredIds,
+      featuredCount: featuredIds.length,
+      maxFeatured,
+      oldestFeaturedId: oldestFeatured.id,
+      oldestFeaturedSince,
       nextChangeAt,
       isLocked: true,
       daysRemaining,
@@ -501,38 +526,73 @@ const handlePhotoUpload = async (files: FileList) => {
   // Helper para obter info do bloqueio para um imóvel específico na UI
   const getFeaturedBlockInfo = (imovel: Imovel): { 
     isBlocked: boolean; 
+    isFeatured: boolean;
+    canAddMore: boolean;
     daysRemaining: number; 
     hoursRemaining: number;
-    featuredSince: Date | null;
+    oldestFeaturedSince: Date | null;
     nextChangeAt: Date | null;
   } => {
     const info = getFeaturedInfo();
-    // Se o imóvel clicado é o patrocinado atual, pode remover (mas bloqueado se lock ativo)
-    if (imovel.id === info.currentFeaturedId) {
+    const isFeatured = imovel.is_featured;
+    const canAddMore = info.featuredCount < info.maxFeatured;
+    
+    // If property is already featured, can toggle off (but might be locked)
+    if (isFeatured) {
+      // Check if THIS property is locked (based on its featured_since)
+      if (imovel.featured_since) {
+        const featuredSince = new Date(imovel.featured_since);
+        const nextChangeAt = new Date(featuredSince.getTime() + 7 * 24 * 60 * 60 * 1000);
+        const now = new Date();
+        const remainingMs = nextChangeAt.getTime() - now.getTime();
+        
+        if (remainingMs > 0) {
+          const daysRemaining = Math.floor(remainingMs / (1000 * 60 * 60 * 24));
+          const hoursRemaining = Math.max(1, Math.ceil(remainingMs / (1000 * 60 * 60)));
+          return { 
+            isBlocked: true, 
+            isFeatured: true,
+            canAddMore,
+            daysRemaining,
+            hoursRemaining,
+            oldestFeaturedSince: featuredSince,
+            nextChangeAt
+          };
+        }
+      }
       return { 
-        isBlocked: info.isLocked, 
-        daysRemaining: info.daysRemaining,
-        hoursRemaining: info.hoursRemaining,
-        featuredSince: info.featuredSince,
-        nextChangeAt: info.nextChangeAt
+        isBlocked: false, 
+        isFeatured: true,
+        canAddMore,
+        daysRemaining: 0,
+        hoursRemaining: 0,
+        oldestFeaturedSince: null,
+        nextChangeAt: null
       };
     }
-    // Para outro imóvel, só pode marcar se não houver lock
-    if (info.isLocked) {
+    
+    // For non-featured property, can add if under limit OR if at limit but oldest is unlocked
+    if (canAddMore) {
       return { 
-        isBlocked: true, 
-        daysRemaining: info.daysRemaining,
-        hoursRemaining: info.hoursRemaining,
-        featuredSince: info.featuredSince,
-        nextChangeAt: info.nextChangeAt
+        isBlocked: false, 
+        isFeatured: false,
+        canAddMore: true,
+        daysRemaining: 0,
+        hoursRemaining: 0,
+        oldestFeaturedSince: null,
+        nextChangeAt: null
       };
     }
+    
+    // At limit - check if locked
     return { 
-      isBlocked: false, 
-      daysRemaining: 0,
-      hoursRemaining: 0,
-      featuredSince: null,
-      nextChangeAt: null
+      isBlocked: info.isLocked, 
+      isFeatured: false,
+      canAddMore: false,
+      daysRemaining: info.daysRemaining,
+      hoursRemaining: info.hoursRemaining,
+      oldestFeaturedSince: info.oldestFeaturedSince,
+      nextChangeAt: info.nextChangeAt
     };
   };
 
@@ -1259,8 +1319,8 @@ const handlePhotoUpload = async (files: FileList) => {
                               {(() => {
                                 const blockInfo = getFeaturedBlockInfo(imovel);
                                 if (imovel.is_featured && blockInfo.isBlocked) {
-                                  const sinceStr = blockInfo.featuredSince 
-                                    ? new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit' }).format(blockInfo.featuredSince)
+                                  const sinceStr = blockInfo.oldestFeaturedSince 
+                                    ? new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit' }).format(blockInfo.oldestFeaturedSince)
                                     : '';
                                   const nextStr = blockInfo.nextChangeAt
                                     ? new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit' }).format(blockInfo.nextChangeAt)
@@ -1278,8 +1338,8 @@ const handlePhotoUpload = async (files: FileList) => {
                                   return <p className="text-xs">Remover patrocinado ⭐</p>;
                                 }
                                 if (blockInfo.isBlocked) {
-                                  const sinceStr = blockInfo.featuredSince 
-                                    ? new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit' }).format(blockInfo.featuredSince)
+                                  const sinceStr = blockInfo.oldestFeaturedSince 
+                                    ? new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit' }).format(blockInfo.oldestFeaturedSince)
                                     : '';
                                   const nextStr = blockInfo.nextChangeAt
                                     ? new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit' }).format(blockInfo.nextChangeAt)

@@ -93,7 +93,7 @@ export function PlanUsageCard({ stats, planType }: PlanUsageCardProps) {
           <div className="flex justify-between items-center">
             <div className="flex items-center gap-2">
               <Star className="h-4 w-4 text-muted-foreground" />
-              <span className="text-sm font-medium">Imóvel em destaque</span>
+              <span className="text-sm font-medium">Imóveis em destaque</span>
             </div>
             <span className="text-sm text-muted-foreground">
               {stats.featuredCount} / {limits.featuredProperties}
