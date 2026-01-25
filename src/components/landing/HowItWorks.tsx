@@ -1,24 +1,29 @@
-import { Link2, MessageSquare, TrendingUp } from "lucide-react";
+import { UserCircle, Home, Share2, Clock } from "lucide-react";
+import { Link } from "react-router-dom";
+import { Button } from "@/components/ui/button";
 
 export const HowItWorks = () => {
   const steps = [
     {
-      icon: Link2,
+      icon: UserCircle,
       number: "1",
-      title: "Crie seu link personalizado",
-      description: "Em menos de 1 minuto, você tem seu link profissional pronto para usar"
+      title: "Configure seu perfil",
+      description: "Foto, bio com IA, CRECI, áreas de atuação e redes sociais",
+      time: "2 minutos"
     },
     {
-      icon: MessageSquare,
+      icon: Home,
       number: "2",
-      title: "Compartilhe onde quiser",
-      description: "Use em anúncios, redes sociais, placas, panfletos ou cartões de visita"
+      title: "Adicione seus imóveis",
+      description: "Fotos, descrição, preço, localização. Cada imóvel vira uma página própria",
+      time: "3 min por imóvel"
     },
     {
-      icon: TrendingUp,
+      icon: Share2,
       number: "3",
-      title: "Receba contatos direto no WhatsApp",
-      description: "Clientes qualificados chegam prontos para conversar sobre seus imóveis"
+      title: "Compartilhe seu site",
+      description: "Instagram, Facebook, cartão de visita, QR Code. Leads chegam no WhatsApp automaticamente",
+      time: "Instantâneo"
     }
   ];
 
@@ -26,9 +31,11 @@ export const HowItWorks = () => {
     <section id="como-funciona" className="py-20 px-4">
       <div className="container mx-auto max-w-6xl">
         <div className="text-center mb-16">
-          <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl mb-4 font-bold">Como funciona</h2>
+          <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl mb-4 font-bold">
+            🚀 Do zero ao site profissional em 3 passos
+          </h2>
           <p className="text-base sm:text-lg md:text-xl text-muted-foreground">
-            Simples. Rápido. Eficiente.
+            Sem código. Sem complicação. Pronto para usar.
           </p>
         </div>
 
@@ -47,10 +54,26 @@ export const HowItWorks = () => {
                   <Icon className="w-8 h-8 text-primary" />
                 </div>
                 <h3 className="text-xl font-semibold mb-3">{step.title}</h3>
-                <p className="text-muted-foreground leading-relaxed">{step.description}</p>
+                <p className="text-muted-foreground leading-relaxed mb-4">{step.description}</p>
+                <div className="inline-flex items-center gap-1 text-sm text-primary font-medium">
+                  <Clock className="w-4 h-4" />
+                  <span>{step.time}</span>
+                </div>
               </div>
             );
           })}
+        </div>
+
+        <div className="text-center mt-12">
+          <Button asChild variant="outline" size="lg">
+            <a 
+              href="https://imobizap.app/joao-prebelli" 
+              target="_blank" 
+              rel="noopener noreferrer"
+            >
+              Ver site de exemplo →
+            </a>
+          </Button>
         </div>
       </div>
     </section>
