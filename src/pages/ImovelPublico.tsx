@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import PublicLeadModal from "@/components/app/PublicLeadModal";
 import { ImageGalleryLightbox } from "@/components/app/ImageGalleryLightbox";
+import { RealtorMiniBanner } from "@/components/app/RealtorMiniBanner";
+import { PublicFooter } from "@/components/app/PublicFooter";
 import { 
   MapPin, 
   Bed, 
@@ -16,7 +18,9 @@ import {
   Phone,
   ArrowLeft,
   Home,
-  CheckCircle2
+  CheckCircle2,
+  Building,
+  Armchair
 } from "lucide-react";
 import { Helmet } from "react-helmet";
 import { 
@@ -161,7 +165,7 @@ const ImovelPublico = () => {
       // Include featured_since to determine if property is sponsored
       const { data: imovelData, error: imovelError } = await supabase
         .from('imoveis')
-        .select('*, featured_since')
+        .select('id, titulo, tipo, preco, bairro, cidade, descricao, fotos, quartos, banheiros, metragem, andar, vagas, mobilia, transporte_proximo, is_featured, condominio, iptu, slug, foto_capa, status_construcao, condicao_geral, vista, entrega_prevista, caracteristicas_extras, featured_since')
         .eq('corretor_id', linkInfo.profile_id)
         .eq('slug', imovelSlug)
         .eq('ativo', true)
@@ -458,8 +462,20 @@ const ImovelPublico = () => {
           </div>
         </div>
 
+        {/* Mini-banner do corretor - logo abaixo das fotos */}
+        <div className="container max-w-6xl mx-auto px-4 py-4">
+          <RealtorMiniBanner
+            avatarUrl={corretor.avatar_url}
+            fullName={corretor.full_name}
+            creci={corretor.creci}
+            averageRating={null}
+            reviewsCount={0}
+            slug={corretorSlug || ''}
+          />
+        </div>
+
         {/* Conteúdo Principal - More whitespace */}
-        <div className="container max-w-6xl mx-auto px-4 py-10 md:py-12">
+        <div className="container max-w-6xl mx-auto px-4 py-6 md:py-10">
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-10 md:gap-12">
             {/* Coluna Principal */}
             <div className="lg:col-span-2 space-y-8">
@@ -487,12 +503,15 @@ const ImovelPublico = () => {
                 ) : null}
               </div>
 
-              {/* Características - Better spacing */}
+              {/* Características - Better spacing with clear labels */}
               <div className="flex flex-wrap gap-6 md:gap-8 py-6 border-y border-border">
-                {imovel.quartos && (
+                {/* Quartos - with clear label */}
+                {imovel.quartos !== null && imovel.quartos !== undefined && (
                   <div className="flex items-center gap-2.5">
                     <Bed className="h-5 w-5 text-slate-400" />
-                    <span className="text-foreground font-medium">{imovel.quartos} {imovel.quartos === 1 ? 'quarto' : 'quartos'}</span>
+                    <span className="text-foreground font-medium">
+                      {imovel.quartos === 0 ? 'Studio' : `${imovel.quartos} ${imovel.quartos === 1 ? 'quarto' : 'quartos'}`}
+                    </span>
                   </div>
                 )}
                 {imovel.banheiros && (
@@ -501,7 +520,7 @@ const ImovelPublico = () => {
                     <span className="text-foreground font-medium">{imovel.banheiros} {imovel.banheiros === 1 ? 'banheiro' : 'banheiros'}</span>
                   </div>
                 )}
-                {imovel.vagas && (
+                {imovel.vagas !== null && imovel.vagas !== undefined && (
                   <div className="flex items-center gap-2.5">
                     <Car className="h-5 w-5 text-slate-400" />
                     <span className="text-foreground font-medium">{imovel.vagas} {imovel.vagas === 1 ? 'vaga' : 'vagas'}</span>
@@ -511,6 +530,20 @@ const ImovelPublico = () => {
                   <div className="flex items-center gap-2.5">
                     <Square className="h-5 w-5 text-slate-400" />
                     <span className="text-foreground font-medium">{imovel.metragem}m²</span>
+                  </div>
+                )}
+                {/* Andar - with clear label */}
+                {imovel.andar && (
+                  <div className="flex items-center gap-2.5">
+                    <Building className="h-5 w-5 text-slate-400" />
+                    <span className="text-foreground font-medium">{imovel.andar}º andar</span>
+                  </div>
+                )}
+                {/* Mobília - with clear label */}
+                {imovel.mobilia && (
+                  <div className="flex items-center gap-2.5">
+                    <Armchair className="h-5 w-5 text-slate-400" />
+                    <span className="text-foreground font-medium">{imovel.mobilia}</span>
                   </div>
                 )}
               </div>
@@ -665,6 +698,16 @@ const ImovelPublico = () => {
                 )}
               </div>
             </div>
+          </div>
+
+          {/* Legal Footer */}
+          <div className="container max-w-6xl mx-auto px-4 pb-24 md:pb-8">
+            <PublicFooter 
+              realtorName={corretor.full_name}
+              creci={corretor.creci}
+              cidade={corretor.cidade}
+              onContactClick={() => openLeadModal('CONTACT', 'PROPERTY_PAGE_INTEREST')}
+            />
           </div>
         </div>
 

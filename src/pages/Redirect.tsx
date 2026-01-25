@@ -6,7 +6,7 @@ import { MotionWrapper } from "@/components/app/MotionWrapper";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { BioSection } from "@/components/app/BioSection";
-import { OtherPropertiesCarousel } from "@/components/app/OtherPropertiesCarousel";
+import { OtherPropertiesGrid } from "@/components/app/OtherPropertiesGrid";
 import { ImovelPatrocinado } from "@/components/app/ImovelPatrocinado";
 import { ReviewsSection } from "@/components/app/ReviewsSection";
 import { ReviewsPublicSection } from "@/components/app/ReviewsPublicSection";
@@ -15,10 +15,12 @@ import { ProfilePremiumBadges } from "@/components/app/ProfilePremiumBadges";
 import PublicLeadModal from "@/components/app/PublicLeadModal";
 import { PublicProfileSkeleton } from "@/components/app/LoadingSkeletons";
 import { ProfileNotFoundState, ProfileNoPropertiesState } from "@/components/app/EmptyStates";
+import { PublicFooter } from "@/components/app/PublicFooter";
+import { TruncatedBio } from "@/components/app/TruncatedBio";
 import { CareSeal } from "@/components/app/CareSeal";
 import { buildWhatsAppUrl, LeadIntent, LeadSource, PropertyContext } from "@/hooks/useLeadModal";
 
-import { MessageSquare, Download, CheckCircle2, Video, Eye, Instagram, Facebook, Linkedin, Globe, Music, Star, UserPlus } from "lucide-react";
+import { MessageSquare, Download, CheckCircle2, Video, Eye, Instagram, Facebook, Linkedin, Globe, Music, Star } from "lucide-react";
 import { Helmet } from "react-helmet";
 import { 
   trackPageView, 
@@ -542,15 +544,7 @@ const Redirect = () => {
                 </Button>
               )}
 
-              {!isLightboxOpen && (
-                <Button
-                  onClick={handleLeadModalOpen}
-                  className="w-full h-11 md:h-12 text-sm md:text-base font-poppins font-medium rounded-xl shadow-sm transition-all hover:scale-[1.01] hover:shadow-md bg-[#E9F9ED] hover:bg-[#D5F4DB] text-[#0A8043]"
-                >
-                  <UserPlus className="w-4 h-4 md:w-5 md:h-5 mr-2" />
-                  Quero ser contactado
-                </Button>
-              )}
+              {/* Removed redundant "Quero ser contactado" button - WhatsApp is the primary CTA */}
 
               <div className="grid grid-cols-2 gap-2 md:gap-3">
                 {linkData?.vcard_url && (
@@ -642,13 +636,11 @@ const Redirect = () => {
                     </div>
                   )}
 
-                  {/* Bio Text */}
+                  {/* Bio Text - Truncated on mobile with "Ler mais" */}
                   {profile.bio_text && (
                     <div>
                       <h3 className="text-lg font-semibold text-slate-900 mb-3">📝 Sobre mim</h3>
-                      <p className="text-gray-700 leading-relaxed whitespace-pre-wrap">
-                        {profile.bio_text}
-                      </p>
+                      <TruncatedBio text={profile.bio_text} maxLines={3} />
                     </div>
                   )}
 
@@ -695,11 +687,11 @@ const Redirect = () => {
               </MotionWrapper>
             )}
 
-            {/* Seção "Outros Imóveis" */}
+            {/* Seção "Outros Imóveis" - Grid layout instead of carousel */}
             {imoveis.length > 1 && (
               <MotionWrapper delay={0.2}>
-                <div id="outros-imoveis" className="bg-white rounded-2xl shadow-sm p-6 md:p-8 hover:shadow-lg transition-shadow scroll-mt-24">
-                  <OtherPropertiesCarousel
+                <div id="outros-imoveis" className="bg-white rounded-2xl shadow-sm p-4 md:p-8 hover:shadow-lg transition-shadow scroll-mt-24">
+                  <OtherPropertiesGrid
                     imoveis={imoveis.slice(1)}
                     corretorPhone={whatsappNumber}
                     corretorId={profile?.id || ''}
@@ -725,10 +717,13 @@ const Redirect = () => {
               <CareSeal className="mt-8" />
             )}
 
-            {/* Footer */}
-            <p className="text-center text-gray-500 text-sm mt-4">
-              Feito com 💚 pela <a href="https://imobizap.app" target="_blank" rel="noopener noreferrer" className="text-emerald-600 hover:underline">ImobiZap</a> — Plataforma para Corretores Modernos
-            </p>
+            {/* Legal Footer */}
+            <PublicFooter 
+              realtorName={profile?.full_name}
+              creci={profile?.creci}
+              cidade={profile?.cidade}
+              onContactClick={handleLeadModalOpen}
+            />
           </div>
         </div>
 
