@@ -516,6 +516,15 @@ const ImovelPublico = () => {
                 ) : null}
               </div>
 
+              {/* Descrição - MOVIDA PARA CIMA, logo após preço/localização */}
+              {imovel.descricao && (
+                <div className="py-2">
+                  <p className="text-lg text-muted-foreground whitespace-pre-wrap leading-relaxed">
+                    {imovel.descricao}
+                  </p>
+                </div>
+              )}
+
               {/* Características - Better spacing with clear labels */}
               <div className="flex flex-wrap gap-6 md:gap-8 py-6 border-y border-border">
                 {/* Quartos - with clear label */}
@@ -603,16 +612,6 @@ const ImovelPublico = () => {
                       </div>
                     </div>
                   )}
-                </div>
-              )}
-
-              {/* Descrição */}
-              {imovel.descricao && (
-                <div>
-                  <h2 className="text-xl font-semibold text-foreground mb-3">Sobre o imóvel</h2>
-                  <p className="text-muted-foreground whitespace-pre-wrap leading-relaxed">
-                    {imovel.descricao}
-                  </p>
                 </div>
               )}
 

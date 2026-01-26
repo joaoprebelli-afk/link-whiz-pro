@@ -336,6 +336,7 @@ export type Database = {
       imoveis: {
         Row: {
           andar: string | null
+          archived_at: string | null
           ativo: boolean
           bairro: string | null
           banheiros: number | null
@@ -376,6 +377,7 @@ export type Database = {
         }
         Insert: {
           andar?: string | null
+          archived_at?: string | null
           ativo?: boolean
           bairro?: string | null
           banheiros?: number | null
@@ -416,6 +418,7 @@ export type Database = {
         }
         Update: {
           andar?: string | null
+          archived_at?: string | null
           ativo?: boolean
           bairro?: string | null
           banheiros?: number | null
