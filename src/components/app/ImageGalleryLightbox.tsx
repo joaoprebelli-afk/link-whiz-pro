@@ -164,7 +164,7 @@ export const ImageGalleryLightbox = ({
               ref={imageRef}
               src={images[currentIndex]}
               alt={`Foto ${currentIndex + 1}`}
-              className="max-w-full max-h-[70vh] w-auto h-auto object-contain"
+              className="max-w-[95vw] max-h-[85vh] md:max-w-[90vw] md:max-h-[80vh] w-auto h-auto object-contain"
               draggable={false}
               loading="lazy"
               style={{ 
@@ -187,9 +187,9 @@ export const ImageGalleryLightbox = ({
                   }}
                   variant="ghost"
                   size="icon"
-                  className="absolute left-4 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-black/70 text-white rounded-full w-12 h-12 hidden md:flex z-40"
+                  className="absolute left-2 md:left-4 top-1/2 -translate-y-1/2 bg-white/90 hover:bg-white text-gray-900 rounded-full w-12 h-12 flex z-40 shadow-lg"
                 >
-                  <ChevronLeft className="w-6 h-6" />
+                  <ChevronLeft className="w-7 h-7" />
                 </Button>
                 <Button
                   onClick={(e) => {
@@ -198,9 +198,9 @@ export const ImageGalleryLightbox = ({
                   }}
                   variant="ghost"
                   size="icon"
-                  className="absolute right-4 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-black/70 text-white rounded-full w-12 h-12 hidden md:flex z-40"
+                  className="absolute right-2 md:right-4 top-1/2 -translate-y-1/2 bg-white/90 hover:bg-white text-gray-900 rounded-full w-12 h-12 flex z-40 shadow-lg"
                 >
-                  <ChevronRight className="w-6 h-6" />
+                  <ChevronRight className="w-7 h-7" />
                 </Button>
               </>
             )}
