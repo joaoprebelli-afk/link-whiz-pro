@@ -33,7 +33,7 @@ export const FAQ = () => {
     },
     {
       question: "Quantos imóveis posso cadastrar?",
-      answer: "No plano atual você pode cadastrar até 5 imóveis ativos, cada um com até 10 fotos. Se precisar de mais, entre em contato que podemos ajustar o limite."
+      answer: "No plano atual você pode cadastrar até 8 imóveis ativos (2 em destaque + 6 regulares), cada um com até 10 fotos. Além disso, pode manter até 2 imóveis arquivados."
     },
     {
       question: "Como os leads chegam até mim?",

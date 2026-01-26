@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 export const PricingComparison = () => {
   const features = [
     "Perfil profissional com bio IA",
-    "Até 5 imóveis com páginas próprias",
+    "Até 8 imóveis ativos com páginas próprias",
     "Até 10 fotos por imóvel",
     "Leads ilimitados + CRM",
     "2 imóveis em destaque",

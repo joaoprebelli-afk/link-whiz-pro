@@ -20,7 +20,7 @@ export const Features = () => {
     {
       icon: Home,
       title: "Portfólio de Imóveis",
-      description: "Até 5 imóveis com páginas próprias e até 10 fotos cada"
+      description: "Até 8 imóveis ativos com páginas próprias e até 10 fotos cada"
     },
     {
       icon: Users,
