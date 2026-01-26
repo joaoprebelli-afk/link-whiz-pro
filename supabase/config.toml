@@ -17,3 +17,6 @@ verify_jwt = false
 
 [functions.gerar-descricao-imovel]
 verify_jwt = false
+
+[functions.gerar-mensagem-lead]
+verify_jwt = false

@@ -12,7 +12,18 @@ serve(async (req) => {
   }
 
   try {
-    const { lead, imovel, corretor } = await req.json();
+    const { lead, imovel, corretor, tone } = await req.json();
+
+    // Capitalizar nome do lead corretamente
+    const capitalizeName = (name: string) => {
+      if (!name) return '';
+      return name.split(' ').map(word => 
+        word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
+      ).join(' ');
+    };
+    
+    const leadNome = capitalizeName(lead?.nome || '');
+    const corretorNome = capitalizeName(corretor?.full_name || 'corretor');
 
     if (!lead || !corretor) {
       return new Response(
@@ -24,6 +35,44 @@ serve(async (req) => {
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) {
       throw new Error("LOVABLE_API_KEY não configurada");
+    }
+
+    // Definir instruções de tom baseado na seleção
+    let toneInstruction = "";
+    switch (tone) {
+      case 'formal':
+        toneInstruction = `
+TOM: FORMAL E PROFISSIONAL
+- Use linguagem formal e respeitosa
+- Trate por "senhor(a)" ou pelo nome completo
+- Evite gírias, emojis e abreviações
+- Seja objetivo e direto
+- Exemplo: "Prezado(a) ${leadNome}, é um prazer..."`;
+        break;
+      case 'casual':
+        toneInstruction = `
+TOM: CASUAL E AMIGÁVEL
+- Use linguagem leve e descontraída
+- Pode usar emojis com moderação (1-2 no máximo)
+- Seja simpático e acolhedor
+- Use expressões como "oi", "tudo bem?", "que legal"
+- Exemplo: "Oi ${leadNome}! Tudo bem? 😊"`;
+        break;
+      case 'objective':
+        toneInstruction = `
+TOM: OBJETIVO E DIRETO
+- Vá direto ao ponto sem rodeios
+- Sem cumprimentos longos
+- Foco total na informação útil
+- Máximo 2 linhas
+- Exemplo: "${leadNome}, sobre o imóvel X..."`;
+        break;
+      default:
+        toneInstruction = `
+TOM: NATURAL E CONSULTIVO
+- Equilíbrio entre formal e informal
+- Educado mas não rígido
+- Humano e acolhedor`;
     }
 
     // Montar prompt baseado no cenário
@@ -40,39 +89,33 @@ serve(async (req) => {
       }
       
       systemPrompt = `Você é a IA responsável por gerar mensagens profissionais de WhatsApp para corretores de imóveis no Brasil.
-Sua função é escrever mensagens curtas, naturais e consultivas, usando o tom humano de um corretor experiente.
+Sua função é escrever mensagens curtas, naturais e consultivas.
 
-✅ TOM E ESTILO:
-- Natural, humano, educado e premium
-- Curto e direto (máximo 3-4 linhas)
-- Sempre iniciar com "Olá, ${lead.nome}! Sou o ${corretor.full_name || "corretor"}."
+${toneInstruction}
 
 🟢 CENÁRIO A — O LEAD TEM imóvel vinculado (MENSAGEM PREMIUM):
 
 Estrutura obrigatória:
-1. Cumprimento inicial: "Olá, ${lead.nome}! Sou o ${corretor.full_name}."
-2. Mencione o imóvel: "Vi seu interesse no '${imovel.titulo}', um ${imovel.tipo} em ${imovel.bairro || "área nobre"}, ${imovel.cidade}."
-3. Adicione 2 ou 3 detalhes premium do imóvel (escolha os mais relevantes entre):
-   ${imovel.metragem ? `- com ${imovel.metragem}m²` : ""}
-   ${imovel.quartos ? `- com ${imovel.quartos} quartos` : ""}
-   ${imovel.preco ? `- por R$ ${imovel.preco.toLocaleString('pt-BR')}` : ""}
+1. Cumprimento inicial mencionando o corretor ${corretorNome}
+2. Mencione o imóvel: "${imovel.titulo}", ${imovel.tipo} em ${imovel.bairro || "área nobre"}, ${imovel.cidade}
+3. Adicione 2 ou 3 detalhes premium do imóvel (escolha os mais relevantes):
+   ${imovel.metragem ? `- ${imovel.metragem}m²` : ""}
+   ${imovel.quartos ? `- ${imovel.quartos} quartos` : ""}
+   ${imovel.preco ? `- R$ ${imovel.preco.toLocaleString('pt-BR')}` : ""}
    ${imovel.status_construcao ? `- ${imovel.status_construcao === "novo" ? "imóvel novo" : imovel.status_construcao === "na_planta" ? "na planta" : imovel.status_construcao === "em_construcao" ? "em construção" : imovel.status_construcao}` : ""}
    ${imovel.vista ? `- ${imovel.vista}` : ""}
    ${imovel.condicao_geral ? `- ${imovel.condicao_geral === "impecavel" ? "em estado impecável" : imovel.condicao_geral === "luxo" ? "padrão luxo" : imovel.condicao_geral === "premium" ? "acabamento premium" : imovel.condicao_geral}` : ""}
-   ${imovel.entrega_prevista ? `- entrega prevista para ${imovel.entrega_prevista}` : ""}
    ${imovel.vagas ? `- ${imovel.vagas} vagas` : ""}
    ${caracteristicasText}
-4. Finalize com CTA suave: "Que tal agendarmos uma visita?" ou "Podemos conversar sobre ele?"
+4. Finalize com CTA suave
 
-🚫 PROIBIDO:
-- Mencionar orçamento, renda, entrada, financiamento, juros
-- Inventar informações que não estão nos dados
-- Escrever mais de 3-4 linhas
-- Parecer robótico ou repetitivo
-- Listar campos técnicos (ex: "Quartos: 3")
-- Mencionar características extras se o array vier vazio
+DADOS DO LEAD:
+- Nome: ${leadNome}
 
-Use SOMENTE dados reais fornecidos abaixo:
+DADOS DO CORRETOR:
+- Nome: ${corretorNome}
+
+DADOS DO IMÓVEL:
 - Título: ${imovel.titulo}
 - Tipo: ${imovel.tipo}
 - Cidade: ${imovel.cidade || "não informado"}
@@ -81,11 +124,15 @@ ${imovel.preco ? `- Preço: R$ ${imovel.preco.toLocaleString('pt-BR')}` : ""}
 ${imovel.quartos ? `- Quartos: ${imovel.quartos}` : ""}
 ${imovel.metragem ? `- Metragem: ${imovel.metragem}m²` : ""}
 ${imovel.vagas ? `- Vagas: ${imovel.vagas}` : ""}
-${imovel.status_construcao ? `- Status da Construção: ${imovel.status_construcao}` : ""}
+${imovel.status_construcao ? `- Status: ${imovel.status_construcao}` : ""}
 ${imovel.vista ? `- Vista: ${imovel.vista}` : ""}
-${imovel.condicao_geral ? `- Condição Geral: ${imovel.condicao_geral}` : ""}
 ${caracteristicasText}
-${imovel.entrega_prevista ? `- Entrega Prevista: ${imovel.entrega_prevista}` : ""}
+
+🚫 PROIBIDO:
+- Mencionar orçamento, renda, entrada, financiamento
+- Inventar informações
+- Escrever mais de 4 linhas
+- Parecer robótico
 
 Responda APENAS a mensagem final, sem markdown, sem explicações, sem JSON.`;
 
@@ -105,12 +152,9 @@ Responda APENAS a mensagem final, sem markdown, sem explicações, sem JSON.`;
       }
 
       systemPrompt = `Você é a IA responsável por gerar mensagens profissionais de WhatsApp para corretores de imóveis no Brasil.
-Sua função é escrever mensagens curtas, naturais e consultivas, usando o tom humano de um corretor experiente.
+Sua função é escrever mensagens curtas, naturais e consultivas.
 
-✅ TOM E ESTILO:
-- Natural, humano, educado e premium
-- Curto e direto (máximo 3-4 linhas)
-- Sempre iniciar com "Olá, ${lead.nome}! Sou o ${corretor.full_name || "corretor"}."
+${toneInstruction}
 
 🟡 CENÁRIO B — O LEAD NÃO TEM imóvel vinculado:
 
@@ -118,26 +162,27 @@ Você NÃO pode sugerir imóveis ainda.
 Você NÃO pode mencionar orçamento.
 
 Estrutura obrigatória:
-1. Cumprimento: "Olá, ${lead.nome}! Sou o ${corretor.full_name}."
-2. Contextualize: "Vi seu interesse em ${contexto}."
-3. Introduza as perguntas: "Para te indicar algo que faça sentido, me confirma duas coisas?"
-4. Faça EXATAMENTE 2 perguntas inteligentes:
-   - 1) Você prefere imóvel novo ou usado?
-   - 2) Qual metragem mínima te atende bem?
-5. Encerre: "Com isso te envio as melhores opções."
+1. Cumprimento mencionando o corretor ${corretorNome}
+2. Contextualize: interesse em ${contexto}
+3. Faça 2 perguntas qualificadoras:
+   - Preferência: novo ou usado?
+   - Metragem mínima desejada?
+4. Encerre oferecendo ajuda
+
+DADOS DO LEAD:
+- Nome: ${leadNome}
+${lead.cidade ? `- Cidade: ${lead.cidade}` : ""}
+${lead.bairro ? `- Bairro: ${lead.bairro}` : ""}
+${lead.tipo_imovel ? `- Tipo: ${lead.tipo_imovel}` : ""}
+
+DADOS DO CORRETOR:
+- Nome: ${corretorNome}
 
 🚫 PROIBIDO:
 - Mencionar orçamento, budget, renda, entrada, financiamento
-- Listar ou sugerir imóveis específicos
+- Sugerir imóveis específicos
 - Inventar informações
 - Escrever mais de 4 linhas
-- Adivinhar localização futura
-
-Dados do lead (use apenas internamente, NÃO mencione budget):
-- Nome: ${lead.nome}
-${lead.cidade ? `- Cidade: ${lead.cidade}` : ""}
-${lead.bairro ? `- Bairro: ${lead.bairro}` : ""}
-${lead.tipo_imovel ? `- Tipo de imóvel: ${lead.tipo_imovel}` : ""}
 
 Responda APENAS a mensagem final, sem markdown, sem explicações, sem JSON.`;
     }
@@ -154,7 +199,7 @@ Responda APENAS a mensagem final, sem markdown, sem explicações, sem JSON.`;
         model: "google/gemini-2.5-flash",
         messages: [
           { role: "system", content: prompt },
-          { role: "user", content: `Gere uma mensagem de WhatsApp para ${lead.nome}` }
+          { role: "user", content: `Gere uma mensagem de WhatsApp para ${leadNome}` }
         ],
         max_tokens: 400,
       }),
