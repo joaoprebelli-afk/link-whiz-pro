@@ -20,7 +20,8 @@ import {
   Home,
   CheckCircle2,
   Building,
-  Armchair
+  Armchair,
+  Camera
 } from "lucide-react";
 import { Helmet } from "react-helmet";
 import { 
@@ -422,31 +423,36 @@ const ImovelPublico = () => {
             {fotos.length > 0 ? (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2 p-2">
                 <div 
-                  className="relative aspect-video md:aspect-square cursor-pointer overflow-hidden rounded-lg"
+                  className="relative aspect-video md:aspect-square cursor-pointer overflow-hidden rounded-lg group"
                   onClick={() => openLightbox(0)}
                 >
                   <img 
                     src={fotos[0]} 
                     alt={imovel.titulo}
-                    className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                   />
+                  {/* Badge contador de fotos */}
+                  <div className="absolute bottom-3 left-3 bg-black/70 backdrop-blur-sm text-white px-3 py-1.5 rounded-full text-sm font-medium flex items-center gap-1.5 shadow-lg">
+                    <Camera className="w-4 h-4" />
+                    1 / {fotos.length}
+                  </div>
                 </div>
                 {fotos.length > 1 && (
                   <div className="grid grid-cols-2 gap-2">
                     {fotos.slice(1, 5).map((foto, index) => (
                       <div 
                         key={index}
-                        className="relative aspect-square cursor-pointer overflow-hidden rounded-lg"
+                        className="relative aspect-square cursor-pointer overflow-hidden rounded-lg group"
                         onClick={() => openLightbox(index + 1)}
                       >
                         <img 
                           src={foto} 
                           alt={`${imovel.titulo} - ${index + 2}`}
-                          className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                         />
                         {index === 3 && fotos.length > 5 && (
-                          <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
-                            <span className="text-white font-bold text-xl">+{fotos.length - 5}</span>
+                          <div className="absolute inset-0 bg-black/60 flex items-center justify-center cursor-pointer hover:bg-black/70 transition-colors">
+                            <span className="text-white font-bold text-xl">+{fotos.length - 5} fotos</span>
                           </div>
                         )}
                       </div>
