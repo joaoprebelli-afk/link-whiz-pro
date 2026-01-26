@@ -448,155 +448,43 @@ const handlePhotoUpload = async (files: FileList) => {
     }
   };
 
-  // Helper para obter informações dos imóveis patrocinados e bloqueio de 7 dias
-  // Agora suporta até 2 imóveis em destaque
+  // Helper para obter informações dos imóveis patrocinados (sem lock de 7 dias)
+  // Suporta até 2 imóveis em destaque
   const getFeaturedInfo = (): {
     featuredIds: string[];
     featuredCount: number;
     maxFeatured: number;
-    oldestFeaturedId: string | null;
-    oldestFeaturedSince: Date | null;
-    nextChangeAt: Date | null;
-    isLocked: boolean;
-    daysRemaining: number;
-    hoursRemaining: number;
+    canAddMore: boolean;
   } => {
     const limits = getPlanLimits(userPlan);
     const maxFeatured = limits.featuredProperties;
     const featuredImoveis = imoveis.filter(i => i.is_featured);
     const featuredIds = featuredImoveis.map(i => i.id);
     
-    // Get oldest featured (for lock calculation when at limit)
-    const oldestFeatured = featuredImoveis
-      .filter(i => i.featured_since)
-      .sort((a, b) => new Date(a.featured_since!).getTime() - new Date(b.featured_since!).getTime())[0];
-    
-    if (!oldestFeatured?.featured_since) {
-      return {
-        featuredIds,
-        featuredCount: featuredIds.length,
-        maxFeatured,
-        oldestFeaturedId: null,
-        oldestFeaturedSince: null,
-        nextChangeAt: null,
-        isLocked: false,
-        daysRemaining: 0,
-        hoursRemaining: 0
-      };
-    }
-
-    const oldestFeaturedSince = new Date(oldestFeatured.featured_since);
-    const nextChangeAt = new Date(oldestFeaturedSince.getTime() + 7 * 24 * 60 * 60 * 1000);
-    const now = new Date();
-    const remainingMs = nextChangeAt.getTime() - now.getTime();
-
-    // Only locked if at limit AND oldest is still in cooldown
-    const isAtLimit = featuredIds.length >= maxFeatured;
-    
-    if (remainingMs <= 0 || !isAtLimit) {
-      return {
-        featuredIds,
-        featuredCount: featuredIds.length,
-        maxFeatured,
-        oldestFeaturedId: oldestFeatured.id,
-        oldestFeaturedSince,
-        nextChangeAt,
-        isLocked: false,
-        daysRemaining: 0,
-        hoursRemaining: 0
-      };
-    }
-
-    const daysRemaining = Math.floor(remainingMs / (1000 * 60 * 60 * 24));
-    const hoursRemaining = Math.max(1, Math.ceil(remainingMs / (1000 * 60 * 60)));
-
     return {
       featuredIds,
       featuredCount: featuredIds.length,
       maxFeatured,
-      oldestFeaturedId: oldestFeatured.id,
-      oldestFeaturedSince,
-      nextChangeAt,
-      isLocked: true,
-      daysRemaining,
-      hoursRemaining
+      canAddMore: featuredIds.length < maxFeatured
     };
   };
 
-  // Helper para obter info do bloqueio para um imóvel específico na UI
+  // Helper simplificado - sem lock de 7 dias
   const getFeaturedBlockInfo = (imovel: Imovel): { 
-    isBlocked: boolean; 
     isFeatured: boolean;
     canAddMore: boolean;
-    daysRemaining: number; 
-    hoursRemaining: number;
-    oldestFeaturedSince: Date | null;
-    nextChangeAt: Date | null;
   } => {
     const info = getFeaturedInfo();
     const isFeatured = imovel.is_featured;
     const canAddMore = info.featuredCount < info.maxFeatured;
     
-    // If property is already featured, can toggle off (but might be locked)
-    if (isFeatured) {
-      // Check if THIS property is locked (based on its featured_since)
-      if (imovel.featured_since) {
-        const featuredSince = new Date(imovel.featured_since);
-        const nextChangeAt = new Date(featuredSince.getTime() + 7 * 24 * 60 * 60 * 1000);
-        const now = new Date();
-        const remainingMs = nextChangeAt.getTime() - now.getTime();
-        
-        if (remainingMs > 0) {
-          const daysRemaining = Math.floor(remainingMs / (1000 * 60 * 60 * 24));
-          const hoursRemaining = Math.max(1, Math.ceil(remainingMs / (1000 * 60 * 60)));
-          return { 
-            isBlocked: true, 
-            isFeatured: true,
-            canAddMore,
-            daysRemaining,
-            hoursRemaining,
-            oldestFeaturedSince: featuredSince,
-            nextChangeAt
-          };
-        }
-      }
-      return { 
-        isBlocked: false, 
-        isFeatured: true,
-        canAddMore,
-        daysRemaining: 0,
-        hoursRemaining: 0,
-        oldestFeaturedSince: null,
-        nextChangeAt: null
-      };
-    }
-    
-    // For non-featured property, can add if under limit OR if at limit but oldest is unlocked
-    if (canAddMore) {
-      return { 
-        isBlocked: false, 
-        isFeatured: false,
-        canAddMore: true,
-        daysRemaining: 0,
-        hoursRemaining: 0,
-        oldestFeaturedSince: null,
-        nextChangeAt: null
-      };
-    }
-    
-    // At limit - check if locked
     return { 
-      isBlocked: info.isLocked, 
-      isFeatured: false,
-      canAddMore: false,
-      daysRemaining: info.daysRemaining,
-      hoursRemaining: info.hoursRemaining,
-      oldestFeaturedSince: info.oldestFeaturedSince,
-      nextChangeAt: info.nextChangeAt
+      isFeatured: !!isFeatured,
+      canAddMore
     };
   };
 
-  // Usar RPC backend para garantir bloqueio de 7 dias no servidor
+  // Usar RPC backend para toggle de destaque
   const toggleFeatured = async (imovel: Imovel) => {
     try {
       // Determinar ação: se já é patrocinado, quer remover (null); senão, quer marcar
@@ -1308,13 +1196,14 @@ const handlePhotoUpload = async (files: FileList) => {
                             <TooltipTrigger asChild>
                               {(() => {
                                 const blockInfo = getFeaturedBlockInfo(imovel);
+                                const isDisabled = !blockInfo.isFeatured && !blockInfo.canAddMore;
                                 return (
                                   <Button
                                     variant="ghost"
                                     size="icon"
                                     onClick={() => toggleFeatured(imovel)}
-                                    disabled={blockInfo.isBlocked}
-                                    className={`h-8 w-8 ${imovel.is_featured ? 'text-amber-500' : blockInfo.isBlocked ? 'text-muted-foreground/50' : 'text-muted-foreground'}`}
+                                    disabled={isDisabled}
+                                    className={`h-8 w-8 ${imovel.is_featured ? 'text-amber-500' : isDisabled ? 'text-muted-foreground/50' : 'text-muted-foreground'}`}
                                   >
                                     <Star className={`w-5 h-5 ${imovel.is_featured ? 'fill-amber-500' : ''}`} />
                                   </Button>
@@ -1324,42 +1213,23 @@ const handlePhotoUpload = async (files: FileList) => {
                             <TooltipContent className="max-w-[250px]">
                               {(() => {
                                 const blockInfo = getFeaturedBlockInfo(imovel);
-                                if (imovel.is_featured && blockInfo.isBlocked) {
-                                  const sinceStr = blockInfo.oldestFeaturedSince 
-                                    ? new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit' }).format(blockInfo.oldestFeaturedSince)
-                                    : '';
-                                  const nextStr = blockInfo.nextChangeAt
-                                    ? new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit' }).format(blockInfo.nextChangeAt)
-                                    : '';
-                                  const remaining = blockInfo.daysRemaining >= 1 
-                                    ? `${blockInfo.daysRemaining} dia(s)` 
-                                    : `${blockInfo.hoursRemaining} hora(s)`;
-                                  return (
-                                    <p className="text-xs">
-                                      🔒 Patrocinado desde {sinceStr}. Troca disponível em {nextStr} ({remaining}).
-                                    </p>
-                                  );
-                                }
+                                const featuredInfo = getFeaturedInfo();
+                                
                                 if (imovel.is_featured) {
-                                  return <p className="text-xs">Remover patrocinado ⭐</p>;
+                                  return <p className="text-xs">Remover destaque ⭐</p>;
                                 }
-                                if (blockInfo.isBlocked) {
-                                  const sinceStr = blockInfo.oldestFeaturedSince 
-                                    ? new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit' }).format(blockInfo.oldestFeaturedSince)
-                                    : '';
-                                  const nextStr = blockInfo.nextChangeAt
-                                    ? new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit' }).format(blockInfo.nextChangeAt)
-                                    : '';
-                                  const remaining = blockInfo.daysRemaining >= 1 
-                                    ? `${blockInfo.daysRemaining} dia(s)` 
-                                    : `${blockInfo.hoursRemaining} hora(s)`;
+                                if (!blockInfo.canAddMore) {
                                   return (
                                     <p className="text-xs">
-                                      🔒 Patrocinado desde {sinceStr}. Troca disponível em {nextStr} ({remaining}).
+                                      Limite de {featuredInfo.maxFeatured} destaques atingido. Remova um destaque primeiro.
                                     </p>
                                   );
                                 }
-                                return <p className="text-xs">Marcar como patrocinado ⭐</p>;
+                                return (
+                                  <p className="text-xs">
+                                    Marcar como destaque ⭐ ({featuredInfo.featuredCount}/{featuredInfo.maxFeatured} slots usados)
+                                  </p>
+                                );
                               })()}
                             </TooltipContent>
                           </Tooltip>

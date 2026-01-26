@@ -37,7 +37,7 @@ const Redirect = () => {
   const [linkData, setLinkData] = useState<any>(null);
   const [profile, setProfile] = useState<any>(null);
   const [imoveis, setImoveis] = useState<any[]>([]);
-  const [imovelPatrocinado, setImovelPatrocinado] = useState<any>(null);
+  const [imoveisPatrocinados, setImoveisPatrocinados] = useState<any[]>([]);
   const [reviews, setReviews] = useState<any[]>([]);
   const [analytics, setAnalytics] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -151,22 +151,22 @@ const Redirect = () => {
         if (linkInfo.profile_id) {
           const userId = linkInfo.profile_id;
           
-          // Fetch all active properties (featured first)
+          // Fetch all active properties (featured first, then by date)
           const { data: imoveisData } = await supabase
             .from('imoveis')
             .select('id, titulo, tipo, preco, bairro, cidade, descricao, fotos, quartos, banheiros, metragem, andar, vagas, mobilia, transporte_proximo, is_featured, condominio, iptu, slug, foto_capa')
             .eq('corretor_id', userId)
             .eq('ativo', true)
             .order('is_featured', { ascending: false })
-            .order('created_at', { ascending: false })
-            .limit(5);
+            .order('featured_since', { ascending: false, nullsFirst: false })
+            .order('created_at', { ascending: false });
 
-          setImoveis(imoveisData || []);
+          // Separate featured (up to 2) from other properties
+          const featured = (imoveisData || []).filter((i: any) => i.is_featured).slice(0, 2);
+          const others = (imoveisData || []).filter((i: any) => !i.is_featured);
           
-          // Set primeiro imóvel como patrocinado se houver algum
-          if (imoveisData && imoveisData.length > 0) {
-            setImovelPatrocinado(imoveisData[0]);
-          }
+          setImoveisPatrocinados(featured);
+          setImoveis(others);
 
           // Fetch reviews (approved only)
           const { data: reviewsData } = await supabase
@@ -317,16 +317,16 @@ const Redirect = () => {
         transition={{ duration: 0.35, ease: "easeOut" }}
       >
         <div className="max-w-4xl mx-auto">
-          {/* HERO - Featured Property or Realtor Fallback */}
+          {/* HERO - First Featured Property or Realtor Fallback */}
           <div className="relative">
-            {/* Hero Background - Featured property image or gradient */}
+            {/* Hero Background - First featured property image or gradient */}
             <div className="relative w-full h-[260px] md:h-[340px] overflow-hidden">
-              {imovelPatrocinado && (imovelPatrocinado?.foto_capa || imovelPatrocinado?.fotos?.[0]) ? (
+              {imoveisPatrocinados.length > 0 && (imoveisPatrocinados[0]?.foto_capa || imoveisPatrocinados[0]?.fotos?.[0]) ? (
                 <>
                   {/* Featured Property Hero */}
                   <img 
-                    src={imovelPatrocinado.foto_capa || imovelPatrocinado.fotos[0]} 
-                    alt={imovelPatrocinado.titulo || 'Imóvel em Destaque'} 
+                    src={imoveisPatrocinados[0].foto_capa || imoveisPatrocinados[0].fotos[0]} 
+                    alt={imoveisPatrocinados[0].titulo || 'Imóvel em Destaque'} 
                     className="w-full h-full object-cover"
                   />
                   {/* Dark overlay for readability */}
@@ -335,15 +335,24 @@ const Redirect = () => {
                   {/* Featured Property Content */}
                   <div className="absolute inset-0 flex flex-col justify-end p-5 md:p-8">
                     
+                    {/* Badge for multiple featured */}
+                    {imoveisPatrocinados.length === 2 && (
+                      <div className="mb-3">
+                        <Badge className="bg-yellow-500/90 text-yellow-950 border-0 font-medium">
+                          ⭐ 2 Imóveis em Destaque
+                        </Badge>
+                      </div>
+                    )}
+                    
                     {/* Property Name */}
                     <h1 className="text-2xl md:text-4xl font-playfair font-bold text-white tracking-tight mb-2 drop-shadow-lg">
-                      {imovelPatrocinado.titulo}
+                      {imoveisPatrocinados[0].titulo}
                     </h1>
                     
                     {/* Location */}
-                    {(imovelPatrocinado.bairro || imovelPatrocinado.cidade) && (
+                    {(imoveisPatrocinados[0].bairro || imoveisPatrocinados[0].cidade) && (
                       <p className="text-white/90 text-sm md:text-base font-poppins mb-4 md:mb-5 drop-shadow">
-                        📍 {[imovelPatrocinado.bairro, imovelPatrocinado.cidade].filter(Boolean).join(', ')}
+                        📍 {[imoveisPatrocinados[0].bairro, imoveisPatrocinados[0].cidade].filter(Boolean).join(', ')}
                       </p>
                     )}
                     
@@ -351,8 +360,8 @@ const Redirect = () => {
                     <div className="flex flex-wrap gap-3">
                       <Button
                         onClick={() => {
-                          if (imovelPatrocinado?.slug && currentSlug) {
-                            navigate(`/${currentSlug}/${imovelPatrocinado.slug}`);
+                          if (imoveisPatrocinados[0]?.slug && currentSlug) {
+                            navigate(`/${currentSlug}/${imoveisPatrocinados[0].slug}`);
                           }
                         }}
                         className="h-11 md:h-12 px-5 md:px-6 text-sm md:text-base font-poppins font-semibold rounded-xl shadow-lg transition-all hover:scale-[1.02]"
@@ -661,21 +670,33 @@ const Redirect = () => {
               </MotionWrapper>
             )}
 
-            {/* Seção "Imóvel em Destaque" ou Empty State */}
-            {imovelPatrocinado ? (
+            {/* Seção "Imóveis em Destaque" ou Empty State */}
+            {imoveisPatrocinados.length > 0 ? (
               <MotionWrapper delay={0.15}>
-                <div className="bg-white rounded-2xl shadow-sm p-6 md:p-8 hover:shadow-lg transition-all group">
-                  <div className="transition-transform group-hover:scale-[1.01]">
-                    <ImovelPatrocinado
-                      imovel={imovelPatrocinado}
-                      corretorPhone={whatsappNumber}
-                      corretorId={profile.id}
-                      corretorName={profile?.full_name}
-                      slug={currentSlug}
-                      alias={currentAlias}
-                      utmSource={utmSource}
-                      onLightboxChange={setIsLightboxOpen}
-                    />
+                <div className="space-y-4">
+                  {/* Dynamic title based on count */}
+                  <h2 className="text-xl md:text-2xl font-playfair font-bold text-slate-900 px-1">
+                    {imoveisPatrocinados.length === 1 ? 'Imóvel em Destaque ⭐' : 'Imóveis em Destaque ⭐'}
+                  </h2>
+                  
+                  {/* Grid: 1 column for 1 property, 2 columns for 2 properties on desktop */}
+                  <div className={`grid gap-4 md:gap-6 ${imoveisPatrocinados.length === 2 ? 'md:grid-cols-2' : 'md:grid-cols-1'}`}>
+                    {imoveisPatrocinados.map((imovel) => (
+                      <div key={imovel.id} className="bg-white rounded-2xl shadow-sm p-4 md:p-6 hover:shadow-lg transition-all group">
+                        <div className="transition-transform group-hover:scale-[1.005]">
+                          <ImovelPatrocinado
+                            imovel={imovel}
+                            corretorPhone={whatsappNumber}
+                            corretorId={profile.id}
+                            corretorName={profile?.full_name}
+                            slug={currentSlug}
+                            alias={currentAlias}
+                            utmSource={utmSource}
+                            onLightboxChange={setIsLightboxOpen}
+                          />
+                        </div>
+                      </div>
+                    ))}
                   </div>
                 </div>
               </MotionWrapper>
@@ -688,11 +709,11 @@ const Redirect = () => {
             )}
 
             {/* Seção "Outros Imóveis" - Grid layout instead of carousel */}
-            {imoveis.length > 1 && (
+            {imoveis.length > 0 && (
               <MotionWrapper delay={0.2}>
                 <div id="outros-imoveis" className="bg-white rounded-2xl shadow-sm p-4 md:p-8 hover:shadow-lg transition-shadow scroll-mt-24">
                   <OtherPropertiesGrid
-                    imoveis={imoveis.slice(1)}
+                    imoveis={imoveis}
                     corretorPhone={whatsappNumber}
                     corretorId={profile?.id || ''}
                     corretorName={profile?.full_name}
