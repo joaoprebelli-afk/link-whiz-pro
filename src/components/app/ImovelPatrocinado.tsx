@@ -155,32 +155,19 @@ export const ImovelPatrocinado = ({ imovel, corretorPhone, corretorId, corretorN
   if (!imovel) {
     return (
       <div className="space-y-4 w-full">
-        <div className="text-center">
-          <h2 className="text-xl sm:text-2xl font-playfair font-bold text-gray-900 mb-2 flex items-center justify-center gap-2">
-            Imóvel em Destaque
-          </h2>
+        <div className="text-center py-8 text-gray-500">
+          <Home className="w-12 h-12 sm:w-16 sm:h-16 mx-auto mb-4 text-gray-300" />
           <p className="text-sm sm:text-base font-poppins text-gray-600">
             Nenhum imóvel em destaque no momento
           </p>
-        </div>
-        <div className="text-center py-8 text-gray-500">
-          <Home className="w-12 h-12 sm:w-16 sm:h-16 mx-auto mb-4 text-gray-300" />
-          <p className="text-xs sm:text-sm font-poppins">Entre em contato pelo WhatsApp para conhecer as oportunidades disponíveis!</p>
+          <p className="text-xs sm:text-sm font-poppins mt-2">Entre em contato pelo WhatsApp para conhecer as oportunidades disponíveis!</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="space-y-6 w-full">
-      <div className="text-center">
-        <h2 className="text-xl sm:text-2xl font-playfair font-bold text-gray-900 mb-2 flex items-center justify-center gap-2">
-          Imóvel em Destaque
-        </h2>
-        <p className="text-sm sm:text-base font-poppins text-gray-600">
-          Oportunidade em destaque
-        </p>
-      </div>
+    <div className="space-y-4 w-full">
 
       <Card 
         className="w-full overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300 border-2 border-[#FFD700] bg-white rounded-2xl cursor-pointer"
@@ -334,26 +321,13 @@ export const ImovelPatrocinado = ({ imovel, corretorPhone, corretorId, corretorN
                   </p>
                 </div>
 
-                <div className="flex flex-col gap-2">
-                  <Button
-                    onClick={(e) => openLeadModal(e, 'CONTACT', 'FEATURED_INTEREST')}
-                    className="w-full h-11 md:h-12 text-sm md:text-base rounded-xl shadow-md hover:shadow-lg"
-                  >
-                    <MessageSquare className="w-4 h-4 md:w-5 md:h-5 mr-2" />
-                    Tenho interesse
-                  </Button>
-                  <Button
-                    variant="outline"
-                    onClick={(e) => openLeadModal(e, 'WHATSAPP', 'FEATURED_WHATSAPP')}
-                    className="w-full h-10 md:h-11 text-sm font-medium border-green-500 text-green-600 hover:bg-green-50 hover:text-green-700 rounded-xl"
-                  >
-                    📲 WhatsApp
-                  </Button>
-                </div>
-
-                 <p className="text-xs text-center text-gray-500">
-                   Imóvel selecionado — atualizado automaticamente pelo painel ImobiZap
-                 </p>
+                <Button
+                  onClick={(e) => openLeadModal(e, 'WHATSAPP', 'FEATURED_WHATSAPP')}
+                  className="w-full h-12 md:h-14 text-base md:text-lg font-semibold rounded-xl shadow-md hover:shadow-lg bg-green-600 hover:bg-green-700"
+                >
+                  <MessageSquare className="w-5 h-5 mr-2" />
+                  💬 Tenho interesse
+                </Button>
               </div>
             </div>
           </div>

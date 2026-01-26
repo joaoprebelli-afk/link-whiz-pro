@@ -28,7 +28,7 @@ interface OtherPropertiesGridProps {
   onLightboxChange?: (isOpen: boolean) => void;
 }
 
-const INITIAL_VISIBLE_COUNT = 4;
+const INITIAL_VISIBLE_COUNT = 6;
 
 export const OtherPropertiesGrid = ({
   imoveis,
@@ -80,7 +80,7 @@ export const OtherPropertiesGrid = ({
       <div className="space-y-8 animate-fade-in">
         <div className="text-center">
           <h2 className="text-2xl md:text-3xl font-playfair font-bold text-slate-900 mb-3">
-            Outros Imóveis
+            Mais Imóveis
           </h2>
           <p className="text-base font-poppins text-slate-500">
             Nenhum outro imóvel ativo no momento
@@ -100,7 +100,7 @@ export const OtherPropertiesGrid = ({
       {/* Header */}
       <div className="text-center">
         <h2 className="text-2xl md:text-3xl font-playfair font-bold text-slate-900 mb-3">
-          Outros Imóveis
+          Mais Imóveis
         </h2>
         <p className="text-base font-poppins text-slate-500">
           Confira mais oportunidades disponíveis
