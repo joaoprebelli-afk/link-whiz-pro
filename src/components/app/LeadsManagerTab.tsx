@@ -47,6 +47,7 @@ interface Lead {
   tipo_imovel: string | null;
   imovel_id: string | null;
   last_contact_at: string | null;
+  last_contacted_at: string | null;
 }
 
 interface Imovel {
@@ -119,7 +120,7 @@ export const LeadsManagerTab = ({ userId, profileSlug }: LeadsManagerTabProps) =
     nome: "",
     telefone: "",
     countryCode: "+55",
-    origem: undefined as string | undefined,
+    origem: 'Manual' as string | undefined, // Default to Manual
     status: "Novo",
     observacoes: "",
     budget: "",
@@ -163,10 +164,10 @@ export const LeadsManagerTab = ({ userId, profileSlug }: LeadsManagerTabProps) =
       } else if (sortOption === 'oldest') {
         return new Date(a.created_at).getTime() - new Date(b.created_at).getTime();
       } else if (sortOption === 'stale') {
-        // Sort by last contact, oldest first
-        const aDate = a.last_contact_at ? new Date(a.last_contact_at) : new Date(a.created_at);
-        const bDate = b.last_contact_at ? new Date(b.last_contact_at) : new Date(b.created_at);
-        return aDate.getTime() - bDate.getTime();
+        // Sort by last_contacted_at ASC NULLS FIRST (oldest contacts first)
+        const aDate = a.last_contacted_at ? new Date(a.last_contacted_at).getTime() : 0;
+        const bDate = b.last_contacted_at ? new Date(b.last_contacted_at).getTime() : 0;
+        return aDate - bDate;
       }
       return 0;
     });
@@ -287,6 +288,7 @@ export const LeadsManagerTab = ({ userId, profileSlug }: LeadsManagerTabProps) =
             bairro: formData.bairro || null,
             tipo_imovel: formData.tipo_imovel || null,
             imovel_id: formData.imovel_id || null,
+            last_contacted_at: new Date().toISOString(), // Update contact timestamp on edit
           })
           .eq('id', editingLead.id);
 
@@ -314,7 +316,7 @@ export const LeadsManagerTab = ({ userId, profileSlug }: LeadsManagerTabProps) =
             corretor_id: userId,
             nome: formData.nome,
             telefone: normalizedPhone,
-            origem: formData.origem || null,
+            origem: formData.origem || 'Manual', // Default to Manual for manually created leads
             status: formData.status,
             observacoes: formData.observacoes || null,
             budget: formData.budget ? parseFloat(formData.budget) : null,
@@ -325,6 +327,7 @@ export const LeadsManagerTab = ({ userId, profileSlug }: LeadsManagerTabProps) =
             bairro: formData.bairro || null,
             tipo_imovel: formData.tipo_imovel || null,
             imovel_id: formData.imovel_id || null,
+            last_contacted_at: new Date().toISOString(), // Set initial contact time for new leads
           });
 
         if (error) throw error;
@@ -394,7 +397,7 @@ export const LeadsManagerTab = ({ userId, profileSlug }: LeadsManagerTabProps) =
       nome: "",
       telefone: "",
       countryCode: "+55",
-      origem: undefined,
+      origem: 'Manual', // Default to Manual for new leads
       status: "Novo",
       observacoes: "",
       budget: "",
@@ -416,7 +419,20 @@ export const LeadsManagerTab = ({ userId, profileSlug }: LeadsManagerTabProps) =
     }
   };
 
-  const handleCallLead = (phone: string) => {
+  const handleCallLead = async (leadId: string, phone: string) => {
+    // Update last_contacted_at when calling
+    try {
+      await supabase
+        .from('leads')
+        .update({ last_contacted_at: new Date().toISOString() })
+        .eq('id', leadId);
+      
+      // Refresh leads to update UI
+      fetchLeads();
+    } catch (error) {
+      console.error('Error updating last_contacted_at:', error);
+    }
+    
     window.location.href = `tel:${phone}`;
   };
 
@@ -446,10 +462,10 @@ export const LeadsManagerTab = ({ userId, profileSlug }: LeadsManagerTabProps) =
   const leadCounts = getLeadCounts();
   const isLeadInactive = (status: string) => status === 'Vendido' || status === 'Perdido';
   
-  // Calculate days since last contact
+  // Calculate days since last contact (using last_contacted_at from DB)
   const getDaysSinceContact = (lead: Lead): number => {
-    const lastDate = lead.last_contact_at 
-      ? new Date(lead.last_contact_at) 
+    const lastDate = lead.last_contacted_at 
+      ? new Date(lead.last_contacted_at) 
       : new Date(lead.created_at);
     return differenceInDays(new Date(), lastDate);
   };
@@ -561,6 +577,27 @@ export const LeadsManagerTab = ({ userId, profileSlug }: LeadsManagerTabProps) =
           )}
         </DialogContent>
       </Dialog>
+
+      {/* Prominent Add Lead Button */}
+      <div className="mb-2">
+        <Button 
+          size="lg" 
+          className="w-full sm:w-auto"
+          onClick={() => {
+            // Force safe state on dialog open
+            if (!Array.isArray(imoveis)) {
+              setImoveis([]);
+            }
+            if (!corretor) {
+              fetchCorretor();
+            }
+            setIsDialogOpen(true);
+          }}
+        >
+          <Plus className="w-5 h-5 mr-2" />
+          Adicionar Lead Manualmente
+        </Button>
+      </div>
 
       {/* Info banner - leads ilimitados */}
       <div className="flex items-center gap-2 px-3 py-2 bg-green-50 dark:bg-green-950/30 border border-green-200 dark:border-green-800 rounded-lg">
@@ -819,7 +856,7 @@ export const LeadsManagerTab = ({ userId, profileSlug }: LeadsManagerTabProps) =
                       <Button
                         variant="outline"
                         size="sm"
-                        onClick={() => handleCallLead(lead.telefone)}
+                        onClick={() => handleCallLead(lead.id, lead.telefone)}
                         disabled={isLeadInactive(lead.status)}
                         className="gap-1 h-8 text-xs"
                       >
@@ -874,25 +911,8 @@ export const LeadsManagerTab = ({ userId, profileSlug }: LeadsManagerTabProps) =
         )}
       </div>
 
-      {/* Floating CTA */}
+      {/* Lead Form Dialog (button moved above summary) */}
       <Dialog open={isDialogOpen} onOpenChange={handleDialogOpenChange}>
-        <DialogTrigger asChild>
-          <Button 
-            size="lg" 
-            className="fixed bottom-6 right-6 rounded-full h-14 w-14 shadow-lg z-50"
-            onClick={() => {
-              // Force safe state on dialog open
-              if (!Array.isArray(imoveis)) {
-                setImoveis([]);
-              }
-              if (!corretor) {
-                fetchCorretor();
-              }
-            }}
-          >
-            <Plus className="w-6 h-6" />
-          </Button>
-        </DialogTrigger>
         <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
           {!corretor ? (
             <div className="py-8 flex flex-col items-center gap-4">
@@ -966,19 +986,22 @@ export const LeadsManagerTab = ({ userId, profileSlug }: LeadsManagerTabProps) =
             <div>
               <Label htmlFor="origem">Origem</Label>
               <Select
-                value={formData.origem || undefined}
+                value={formData.origem || 'Manual'}
                 onValueChange={(value) => setFormData({ ...formData, origem: value })}
               >
                 <SelectTrigger>
-                  <SelectValue placeholder="Selecione a origem" />
+                  <SelectValue placeholder="Manual" />
                 </SelectTrigger>
                 <SelectContent>
+                  <SelectItem value="Manual">Manual</SelectItem>
                   <SelectItem value="Instagram">Instagram</SelectItem>
                   <SelectItem value="Facebook">Facebook</SelectItem>
+                  <SelectItem value="WhatsApp">WhatsApp</SelectItem>
                   <SelectItem value="QR Code">QR Code</SelectItem>
                   <SelectItem value="Google">Google</SelectItem>
                   <SelectItem value="Indicação">Indicação</SelectItem>
                   <SelectItem value="Site">Site</SelectItem>
+                  <SelectItem value="Evento">Evento</SelectItem>
                   <SelectItem value="Outro">Outro</SelectItem>
                 </SelectContent>
               </Select>
@@ -1030,7 +1053,7 @@ export const LeadsManagerTab = ({ userId, profileSlug }: LeadsManagerTabProps) =
                 onValueChange={(value) => setFormData({ ...formData, imovel_id: value })}
               >
                 <SelectTrigger>
-                  <SelectValue placeholder="Nenhum imóvel" />
+                  <SelectValue placeholder="Nenhum imóvel específico" />
                 </SelectTrigger>
                 <SelectContent className="max-h-[300px]">
                   {Array.isArray(imoveis) && imoveis.filter(Boolean).map((imovel) => {

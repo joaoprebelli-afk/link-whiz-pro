@@ -77,7 +77,19 @@ export const WhatsAppModal = ({
     }
   };
 
-  const handleSendWhatsApp = () => {
+  const handleSendWhatsApp = async () => {
+    // Update last_contacted_at when sending WhatsApp
+    if (lead?.id) {
+      try {
+        await supabase
+          .from('leads')
+          .update({ last_contacted_at: new Date().toISOString() })
+          .eq('id', lead.id);
+      } catch (error) {
+        console.error('Error updating last_contacted_at:', error);
+      }
+    }
+    
     const sanitized = phoneNumber.replace(/[^0-9+]/g, "");
     const normalized = sanitized.replace(/^\+/, "");
     const encodedMessage = encodeURIComponent(message);
