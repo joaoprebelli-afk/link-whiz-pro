@@ -10,10 +10,11 @@ export const PLAN_PRO = {
   interval: 'month' as const,
   
   features: [
-    'Até 5 imóveis ativos',
+    'Até 10 imóveis no total',
+    '8 ativos (2 destaque + 6 regulares)',
+    '2 arquivados/rascunhos',
     'Até 10 fotos por imóvel',
     'Leads ilimitados',
-    '2 imóveis em destaque',
     'Métricas detalhadas (30 dias)',
     'Perfil profissional completo',
     'QR Code + vCard',
@@ -23,14 +24,15 @@ export const PLAN_PRO = {
   ],
   
   limits: {
-    imoveis: 8, // 2 destaque + 6 normais
+    imoveis: 8, // 2 destaque + 6 regulares (ativos na /slug)
     fotosPerImovel: 10,
     leads: -1, // -1 = ilimitado
-    featuredProperties: 2,
+    featuredProperties: 2, // 1 hero + 1 secundário
     metricsRetentionDays: 30,
     reviews: -1, // -1 = ilimitado
     canRemoveBranding: true,
-    archivedProperties: -1, // -1 = ilimitado (histórico)
+    archivedProperties: 2, // máximo de arquivados/rascunhos
+    totalProperties: 10, // limite total absoluto
   }
 };
 
