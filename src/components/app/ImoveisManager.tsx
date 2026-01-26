@@ -485,13 +485,11 @@ const handlePhotoUpload = async (files: FileList) => {
   };
 
   // Usar RPC backend para toggle de destaque
+  // Sempre passa o ID do imóvel - a RPC verifica se já é featured e faz toggle
   const toggleFeatured = async (imovel: Imovel) => {
     try {
-      // Determinar ação: se já é patrocinado, quer remover (null); senão, quer marcar
-      const targetId = imovel.is_featured ? null : imovel.id;
-
       const { data, error } = await supabase.rpc('set_featured_imovel', {
-        p_imovel_id: targetId
+        p_imovel_id: imovel.id
       });
 
       if (error) {
