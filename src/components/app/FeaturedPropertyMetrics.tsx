@@ -2,12 +2,12 @@ import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Star, Eye, MousePointer, MessageCircle, Users, TrendingUp, DollarSign, Target, ChevronLeft, ChevronRight } from "lucide-react";
+import { Star, Eye, MessageCircle, Users, TrendingUp, DollarSign, Target, ChevronLeft, ChevronRight, HelpCircle } from "lucide-react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
-
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 interface FeaturedPropertyMetricsProps {
   userId: string;
 }
@@ -295,40 +295,73 @@ export const FeaturedPropertyMetrics = ({ userId }: FeaturedPropertyMetricsProps
 
         {/* Métricas do Patrocinado */}
         {currentMetrics ? (
-          <>
+          <TooltipProvider delayDuration={300}>
             {/* KPIs principais */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-              <div className="p-3 rounded-lg bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800">
-                <div className="flex items-center gap-2 mb-1">
-                  <Eye className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-                  <span className="text-xs text-blue-700 dark:text-blue-300">Visualizações</span>
-                </div>
-                <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">{currentMetrics.views}</p>
-              </div>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <div className="p-3 rounded-lg bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 cursor-help">
+                    <div className="flex items-center gap-2 mb-1">
+                      <Eye className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+                      <span className="text-xs text-blue-700 dark:text-blue-300">Visualizações</span>
+                      <HelpCircle className="h-3 w-3 text-blue-400 dark:text-blue-500" />
+                    </div>
+                    <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">{currentMetrics.views}</p>
+                  </div>
+                </TooltipTrigger>
+                <TooltipContent side="top" className="max-w-[200px]">
+                  <p className="text-xs">Vezes que este imóvel foi visualizado</p>
+                </TooltipContent>
+              </Tooltip>
 
-              <div className="p-3 rounded-lg bg-purple-50 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800">
-                <div className="flex items-center gap-2 mb-1">
-                  <MousePointer className="h-4 w-4 text-purple-600 dark:text-purple-400" />
-                  <span className="text-xs text-purple-700 dark:text-purple-300">Cliques Anúncio</span>
-                </div>
-                <p className="text-2xl font-bold text-purple-600 dark:text-purple-400">{currentMetrics.ad_clicks}</p>
-              </div>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <div className="p-3 rounded-lg bg-purple-50 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800 cursor-help relative">
+                    <Badge className="absolute -top-2 -right-2 text-[10px] bg-amber-500 hover:bg-amber-500">Em breve</Badge>
+                    <div className="flex items-center gap-2 mb-1">
+                      <Target className="h-4 w-4 text-purple-600 dark:text-purple-400" />
+                      <span className="text-xs text-purple-700 dark:text-purple-300">Tráfego Pago</span>
+                      <HelpCircle className="h-3 w-3 text-purple-400 dark:text-purple-500" />
+                    </div>
+                    <p className="text-2xl font-bold text-purple-600 dark:text-purple-400">{currentMetrics.ad_clicks}</p>
+                  </div>
+                </TooltipTrigger>
+                <TooltipContent side="top" className="max-w-[220px]">
+                  <p className="text-xs">Cliques vindos de anúncios pagos (Facebook, Google Ads). Configure UTM parameters nas suas campanhas.</p>
+                </TooltipContent>
+              </Tooltip>
 
-              <div className="p-3 rounded-lg bg-green-50 dark:bg-green-950/30 border border-green-200 dark:border-green-800">
-                <div className="flex items-center gap-2 mb-1">
-                  <MessageCircle className="h-4 w-4 text-green-600 dark:text-green-400" />
-                  <span className="text-xs text-green-700 dark:text-green-300">WhatsApp</span>
-                </div>
-                <p className="text-2xl font-bold text-green-600 dark:text-green-400">{currentMetrics.whatsapp_clicks}</p>
-              </div>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <div className="p-3 rounded-lg bg-green-50 dark:bg-green-950/30 border border-green-200 dark:border-green-800 cursor-help">
+                    <div className="flex items-center gap-2 mb-1">
+                      <MessageCircle className="h-4 w-4 text-green-600 dark:text-green-400" />
+                      <span className="text-xs text-green-700 dark:text-green-300">WhatsApp</span>
+                      <HelpCircle className="h-3 w-3 text-green-400 dark:text-green-500" />
+                    </div>
+                    <p className="text-2xl font-bold text-green-600 dark:text-green-400">{currentMetrics.whatsapp_clicks}</p>
+                  </div>
+                </TooltipTrigger>
+                <TooltipContent side="top" className="max-w-[200px]">
+                  <p className="text-xs">Vezes que clicaram 'Falar no WhatsApp'</p>
+                </TooltipContent>
+              </Tooltip>
 
-              <div className="p-3 rounded-lg bg-cyan-50 dark:bg-cyan-950/30 border border-cyan-200 dark:border-cyan-800">
-                <div className="flex items-center gap-2 mb-1">
-                  <Users className="h-4 w-4 text-cyan-600 dark:text-cyan-400" />
-                  <span className="text-xs text-cyan-700 dark:text-cyan-300">Leads</span>
-                </div>
-                <p className="text-2xl font-bold text-cyan-600 dark:text-cyan-400">{currentMetrics.leads_public}</p>
-              </div>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <div className="p-3 rounded-lg bg-cyan-50 dark:bg-cyan-950/30 border border-cyan-200 dark:border-cyan-800 cursor-help">
+                    <div className="flex items-center gap-2 mb-1">
+                      <Users className="h-4 w-4 text-cyan-600 dark:text-cyan-400" />
+                      <span className="text-xs text-cyan-700 dark:text-cyan-300">Leads</span>
+                      <HelpCircle className="h-3 w-3 text-cyan-400 dark:text-cyan-500" />
+                    </div>
+                    <p className="text-2xl font-bold text-cyan-600 dark:text-cyan-400">{currentMetrics.leads_public}</p>
+                  </div>
+                </TooltipTrigger>
+                <TooltipContent side="top" className="max-w-[200px]">
+                  <p className="text-xs">Leads gerados através deste imóvel</p>
+                </TooltipContent>
+              </Tooltip>
             </div>
 
             {/* Funil Visual */}
@@ -402,11 +435,11 @@ export const FeaturedPropertyMetrics = ({ userId }: FeaturedPropertyMetricsProps
               <div className="flex items-center justify-between">
                 <span className="text-sm text-muted-foreground">Taxa de conversão (views → leads)</span>
                 <Badge variant={conversionRate >= 2 ? "default" : "secondary"} className="font-mono">
-                  {conversionRate.toFixed(1)}%
+                  {currentMetrics.views > 0 ? `${conversionRate.toFixed(1)}%` : 'Aguardando dados'}
                 </Badge>
               </div>
             </div>
-          </>
+          </TooltipProvider>
         ) : (
           /* Estado quando não há métricas ainda */
           <div className="py-6 px-4 bg-muted/30 rounded-lg border border-border text-center">

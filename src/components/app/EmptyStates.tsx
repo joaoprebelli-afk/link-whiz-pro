@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { BarChart3, Users, Home, Star, AlertCircle, Link2, Plus, MessageSquare } from "lucide-react";
+import { BarChart3, Users, Home, Star, AlertCircle, TrendingUp, Share2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
 interface EmptyStateProps {
@@ -31,24 +31,29 @@ export const EmptyState = ({ title, description, icon, action }: EmptyStateProps
   </div>
 );
 
-// Empty state para métricas
+// Empty state para métricas - versão melhorada
 interface MetricsEmptyStateProps {
   onCopyLink?: () => void;
 }
 
 export const MetricsEmptyState = ({ onCopyLink }: MetricsEmptyStateProps) => (
-  <Card className="border-dashed">
+  <Card className="border-dashed border-2">
     <CardContent className="py-12">
-      <EmptyState
-        icon={<BarChart3 className="w-16 h-16" />}
-        title="Nenhuma métrica disponível ainda"
-        description="Assim que seu link começar a receber visitas e leads, os números de visualizações, contatos e imóveis aparecerão aqui."
-        action={onCopyLink ? {
-          label: "Copiar meu link profissional",
-          onClick: onCopyLink,
-          variant: "outline"
-        } : undefined}
-      />
+      <div className="flex flex-col items-center justify-center text-center">
+        <div className="w-20 h-20 rounded-full bg-gradient-to-br from-blue-100 to-cyan-100 dark:from-blue-950 dark:to-cyan-950 flex items-center justify-center mb-6">
+          <TrendingUp className="w-10 h-10 text-blue-600 dark:text-blue-400" />
+        </div>
+        <h3 className="text-xl font-semibold text-foreground mb-2">Ainda não há dados</h3>
+        <p className="text-sm text-muted-foreground max-w-md mb-6">
+          Compartilhe seu link para começar a receber visitantes e gerar leads! Suas métricas aparecerão aqui automaticamente.
+        </p>
+        {onCopyLink && (
+          <Button onClick={onCopyLink} className="gap-2">
+            <Share2 className="w-4 h-4" />
+            Copiar link do meu perfil
+          </Button>
+        )}
+      </div>
     </CardContent>
   </Card>
 );
