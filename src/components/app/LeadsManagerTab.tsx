@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -7,11 +7,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, Loader2, Pencil, Trash2, Phone, MapPin, MessageCircle, FileText, DollarSign, AlertTriangle, Info, CheckCircle } from "lucide-react";
+import { Plus, Loader2, Pencil, Trash2, Phone, MapPin, MessageCircle, FileText, DollarSign, AlertTriangle, Info, CheckCircle, Search, SortAsc, SortDesc, Image as ImageIcon } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
-import { format, isPast, isToday } from "date-fns";
+import { format, isPast, isToday, differenceInDays } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { z } from "zod";
 import { LeadNotesModal } from "./LeadNotesModal";
@@ -19,6 +19,7 @@ import { WhatsAppModal } from "./WhatsAppModal";
 import { LeadsListSkeleton } from "./LoadingSkeletons";
 import { LeadsEmptyState } from "./EmptyStates";
 import { getLeadsLimitStatus, PLAN_AUTONOMO } from "@/lib/planLimits";
+import { triggerSaleConfetti } from "./DashboardSummaryWidgets";
 
 // Zod validation schema
 const leadSchema = z.object({
@@ -45,6 +46,20 @@ interface Lead {
   bairro: string | null;
   tipo_imovel: string | null;
   imovel_id: string | null;
+  last_contact_at: string | null;
+}
+
+interface Imovel {
+  id: string;
+  titulo: string;
+  tipo: string;
+  preco: number;
+  cidade: string | null;
+  bairro: string | null;
+  ativo: boolean;
+  quartos: number | null;
+  metragem: number | null;
+  foto_capa: string | null;
 }
 
 interface LeadsManagerTabProps {
@@ -81,20 +96,25 @@ const getStatusBarColor = (status: string): string => {
 
 const STATUS_ORDER = ['Novo', 'Prospect', 'Em contato', 'Agendado', 'Vendido', 'Perdido', 'Curioso'];
 
+type SortOption = 'recent' | 'oldest' | 'stale';
+
 export const LeadsManagerTab = ({ userId, profileSlug }: LeadsManagerTabProps) => {
   const [leads, setLeads] = useState<Lead[]>([]);
-  const [filteredLeads, setFilteredLeads] = useState<Lead[]>([]);
-  const [imoveis, setImoveis] = useState<any[]>([]); // Initialize with empty array
+  const [imoveis, setImoveis] = useState<Imovel[]>([]);
   const [loading, setLoading] = useState(true);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingLead, setEditingLead] = useState<Lead | null>(null);
   const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [sortOption, setSortOption] = useState<SortOption>('recent');
   const [whatsappModalOpen, setWhatsappModalOpen] = useState(false);
   const [selectedLead, setSelectedLead] = useState<Lead | null>(null);
-  const [selectedImovel, setSelectedImovel] = useState<any | null>(null);
+  const [selectedImovel, setSelectedImovel] = useState<Imovel | null>(null);
   const [corretor, setCorretor] = useState<any | null>(null);
   const [notesModalOpen, setNotesModalOpen] = useState(false);
   const [notesLead, setNotesLead] = useState<Lead | null>(null);
+  const [propertyModalOpen, setPropertyModalOpen] = useState(false);
+  const [propertyModalImovel, setPropertyModalImovel] = useState<Imovel | null>(null);
   const [formData, setFormData] = useState({
     nome: "",
     telefone: "",
@@ -118,13 +138,41 @@ export const LeadsManagerTab = ({ userId, profileSlug }: LeadsManagerTabProps) =
     fetchCorretor();
   }, [userId]);
 
-  useEffect(() => {
-    if (statusFilter === 'all') {
-      setFilteredLeads(leads);
-    } else {
-      setFilteredLeads(leads.filter(lead => lead.status === statusFilter));
+  // Filtered and sorted leads with memoization
+  const filteredLeads = useMemo(() => {
+    let result = [...leads];
+
+    // Apply search filter
+    if (searchQuery.trim()) {
+      const query = searchQuery.toLowerCase();
+      result = result.filter(lead => 
+        lead.nome.toLowerCase().includes(query) ||
+        lead.telefone.includes(query)
+      );
     }
-  }, [statusFilter, leads]);
+
+    // Apply status filter
+    if (statusFilter !== 'all') {
+      result = result.filter(lead => lead.status === statusFilter);
+    }
+
+    // Apply sorting
+    result.sort((a, b) => {
+      if (sortOption === 'recent') {
+        return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+      } else if (sortOption === 'oldest') {
+        return new Date(a.created_at).getTime() - new Date(b.created_at).getTime();
+      } else if (sortOption === 'stale') {
+        // Sort by last contact, oldest first
+        const aDate = a.last_contact_at ? new Date(a.last_contact_at) : new Date(a.created_at);
+        const bDate = b.last_contact_at ? new Date(b.last_contact_at) : new Date(b.created_at);
+        return aDate.getTime() - bDate.getTime();
+      }
+      return 0;
+    });
+
+    return result;
+  }, [leads, searchQuery, statusFilter, sortOption]);
 
   const fetchLeads = async () => {
     try {
@@ -136,7 +184,6 @@ export const LeadsManagerTab = ({ userId, profileSlug }: LeadsManagerTabProps) =
 
       if (error) throw error;
       setLeads((data as unknown as Lead[]) || []);
-      setFilteredLeads((data as unknown as Lead[]) || []);
     } catch (error: any) {
       toast.error("Erro ao carregar leads");
       console.error(error);
@@ -149,13 +196,13 @@ export const LeadsManagerTab = ({ userId, profileSlug }: LeadsManagerTabProps) =
     try {
       const { data, error } = await supabase
         .from('imoveis')
-        .select('id, titulo, tipo, preco, cidade, bairro, ativo, quartos, metragem')
+        .select('id, titulo, tipo, preco, cidade, bairro, ativo, quartos, metragem, foto_capa')
         .eq('corretor_id', userId)
         .eq('ativo', true)
         .order('created_at', { ascending: false });
 
       if (error) throw error;
-      setImoveis(data || []);
+      setImoveis((data as Imovel[]) || []);
     } catch (error: any) {
       console.error("Erro ao carregar imóveis:", error);
       setImoveis([]);
@@ -222,6 +269,7 @@ export const LeadsManagerTab = ({ userId, profileSlug }: LeadsManagerTabProps) =
     try {
       if (editingLead) {
         const statusChanged = editingLead.status !== formData.status;
+        const becameSold = statusChanged && formData.status === 'Vendido';
         
         const { error } = await supabase
           .from('leads')
@@ -244,7 +292,10 @@ export const LeadsManagerTab = ({ userId, profileSlug }: LeadsManagerTabProps) =
 
         if (error) throw error;
         
-        if (statusChanged) {
+        if (becameSold) {
+          toast.success("🎉 Parabéns pela venda!");
+          triggerSaleConfetti();
+        } else if (statusChanged) {
           toast.success("✅ Status atualizado com sucesso!");
         } else {
           toast.success("Lead atualizado!");
@@ -395,9 +446,17 @@ export const LeadsManagerTab = ({ userId, profileSlug }: LeadsManagerTabProps) =
   const leadCounts = getLeadCounts();
   const isLeadInactive = (status: string) => status === 'Vendido' || status === 'Perdido';
   
+  // Calculate days since last contact
+  const getDaysSinceContact = (lead: Lead): number => {
+    const lastDate = lead.last_contact_at 
+      ? new Date(lead.last_contact_at) 
+      : new Date(lead.created_at);
+    return differenceInDays(new Date(), lastDate);
+  };
+
   const getFollowUpBadge = (date: string | null) => {
     if (!date) {
-      return <Badge variant="outline" className="bg-gray-500/10 text-gray-700 border-gray-500/20 text-xs">⚪️ Sem próximo contato definido</Badge>;
+      return <Badge variant="outline" className="bg-gray-500/10 text-gray-700 border-gray-500/20 text-xs">⚪️ Sem próximo contato</Badge>;
     }
     const followUpDate = new Date(date);
     if (isPast(followUpDate) && !isToday(followUpDate)) {
@@ -406,13 +465,19 @@ export const LeadsManagerTab = ({ userId, profileSlug }: LeadsManagerTabProps) =
     if (isToday(followUpDate)) {
       return <Badge variant="outline" className="bg-yellow-500/10 text-yellow-700 border-yellow-500/20 text-xs">🟡 Hoje</Badge>;
     }
-    return <Badge variant="outline" className="bg-green-500/10 text-green-700 border-green-500/20 text-xs">🟢 Enviar próxima mensagem em</Badge>;
+    return <Badge variant="outline" className="bg-green-500/10 text-green-700 border-green-500/20 text-xs">🟢 Agendado</Badge>;
   };
 
   const handleViewProfile = () => {
     if (profileSlug) {
       window.open(`https://imobizap.app/${profileSlug}`, '_blank');
     }
+  };
+
+  // Get imovel by id
+  const getImovelById = (id: string | null): Imovel | null => {
+    if (!id) return null;
+    return imoveis.find(i => i.id === id) || null;
   };
 
   if (loading || !corretor) {
@@ -447,12 +512,100 @@ export const LeadsManagerTab = ({ userId, profileSlug }: LeadsManagerTabProps) =
         notes={notesLead?.observacoes || null}
       />
 
+      {/* Property Modal */}
+      <Dialog open={propertyModalOpen} onOpenChange={setPropertyModalOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Imóvel de Interesse</DialogTitle>
+          </DialogHeader>
+          {propertyModalImovel && (
+            <div className="space-y-4">
+              {propertyModalImovel.foto_capa && (
+                <img 
+                  src={propertyModalImovel.foto_capa} 
+                  alt={propertyModalImovel.titulo}
+                  className="w-full h-48 object-cover rounded-lg"
+                />
+              )}
+              <div>
+                <h3 className="font-semibold text-lg">{propertyModalImovel.titulo}</h3>
+                <p className="text-sm text-muted-foreground">{propertyModalImovel.tipo}</p>
+              </div>
+              <div className="grid grid-cols-2 gap-3 text-sm">
+                <div>
+                  <span className="text-muted-foreground">Preço:</span>
+                  <p className="font-medium">{formatCurrency(propertyModalImovel.preco)}</p>
+                </div>
+                {propertyModalImovel.quartos && (
+                  <div>
+                    <span className="text-muted-foreground">Quartos:</span>
+                    <p className="font-medium">{propertyModalImovel.quartos}</p>
+                  </div>
+                )}
+                {propertyModalImovel.metragem && (
+                  <div>
+                    <span className="text-muted-foreground">Área:</span>
+                    <p className="font-medium">{propertyModalImovel.metragem}m²</p>
+                  </div>
+                )}
+                {(propertyModalImovel.cidade || propertyModalImovel.bairro) && (
+                  <div>
+                    <span className="text-muted-foreground">Local:</span>
+                    <p className="font-medium">
+                      {[propertyModalImovel.bairro, propertyModalImovel.cidade].filter(Boolean).join(', ')}
+                    </p>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+
       {/* Info banner - leads ilimitados */}
       <div className="flex items-center gap-2 px-3 py-2 bg-green-50 dark:bg-green-950/30 border border-green-200 dark:border-green-800 rounded-lg">
         <CheckCircle className="h-4 w-4 text-green-600 dark:text-green-400 flex-shrink-0" />
         <p className="text-xs text-green-700 dark:text-green-300">
           ✨ Leads ilimitados no seu plano • {leads.length} {leads.length === 1 ? 'lead cadastrado' : 'leads cadastrados'}
         </p>
+      </div>
+
+      {/* Search and Sort Controls */}
+      <div className="flex flex-col sm:flex-row gap-2">
+        <div className="relative flex-1">
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+          <Input
+            placeholder="Buscar por nome ou telefone..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="pl-9"
+          />
+        </div>
+        <Select value={sortOption} onValueChange={(v) => setSortOption(v as SortOption)}>
+          <SelectTrigger className="w-full sm:w-[180px]">
+            <SelectValue placeholder="Ordenar por" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="recent">
+              <span className="flex items-center gap-2">
+                <SortDesc className="w-4 h-4" />
+                Mais recentes
+              </span>
+            </SelectItem>
+            <SelectItem value="oldest">
+              <span className="flex items-center gap-2">
+                <SortAsc className="w-4 h-4" />
+                Mais antigos
+              </span>
+            </SelectItem>
+            <SelectItem value="stale">
+              <span className="flex items-center gap-2">
+                <AlertTriangle className="w-4 h-4" />
+                Sem contato há mais tempo
+              </span>
+            </SelectItem>
+          </SelectContent>
+        </Select>
       </div>
       
       {/* Lead Counts - Resumo melhorado para mobile */}
@@ -533,153 +686,191 @@ export const LeadsManagerTab = ({ userId, profileSlug }: LeadsManagerTabProps) =
         })}
       </div>
 
-      {/* Leads List */}
-      <div className="space-y-3">
+      {/* Leads List - Compact Cards */}
+      <div className="space-y-2">
         {filteredLeads.length === 0 ? (
-          statusFilter === 'all' && leads.length === 0 ? (
+          statusFilter === 'all' && leads.length === 0 && !searchQuery ? (
             <LeadsEmptyState onViewProfile={profileSlug ? handleViewProfile : undefined} />
           ) : (
             <div className="text-center py-12">
               <p className="text-muted-foreground mb-4">
-                {statusFilter === 'all' 
-                  ? "Você ainda não tem nenhum lead cadastrado"
-                  : `Nenhum lead com status "${statusFilter}"`
+                {searchQuery 
+                  ? `Nenhum lead encontrado para "${searchQuery}"`
+                  : statusFilter === 'all' 
+                    ? "Você ainda não tem nenhum lead cadastrado"
+                    : `Nenhum lead com status "${statusFilter}"`
                 }
               </p>
               <p className="text-sm text-muted-foreground">
-                Clique no botão + para adicionar seu primeiro lead
+                {searchQuery ? "Tente outro termo de busca" : "Clique no botão + para adicionar seu primeiro lead"}
               </p>
             </div>
           )
         ) : (
-          filteredLeads.map((lead) => (
-            <div 
-              key={lead.id} 
-              className="bg-card border border-border/50 rounded-lg overflow-hidden hover:border-border/80 hover:shadow-md transition-all duration-200 flex"
-            >
-              {/* Barra lateral colorida */}
+          filteredLeads.map((lead) => {
+            const daysSinceContact = getDaysSinceContact(lead);
+            const isStale = daysSinceContact >= 7 && !isLeadInactive(lead.status);
+            const linkedImovel = getImovelById(lead.imovel_id);
+            
+            return (
               <div 
-                className="w-1.5 flex-shrink-0 rounded-l-lg"
-                style={{ backgroundColor: getStatusBarColor(lead.status) }}
-              />
-              
-              {/* Conteúdo do card */}
-              <div className="flex-1 p-4">
-                <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-3">
-                  {/* Info principal */}
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <h3 className="font-semibold text-base truncate">{lead.nome}</h3>
-                      <Badge 
-                        variant="outline" 
-                        className={`${statusColors[lead.status as keyof typeof statusColors] || ''} text-xs font-medium px-2 py-0.5`}
-                      >
-                        {lead.status}
-                      </Badge>
+                key={lead.id} 
+                className="bg-card border border-border/50 rounded-lg overflow-hidden hover:border-border/80 hover:shadow-md transition-all duration-200 flex group"
+              >
+                {/* Barra lateral colorida */}
+                <div 
+                  className="w-1.5 flex-shrink-0 rounded-l-lg"
+                  style={{ backgroundColor: getStatusBarColor(lead.status) }}
+                />
+                
+                {/* Conteúdo do card - COMPACT */}
+                <div className="flex-1 p-3">
+                  {/* Row 1: Name + Status + Stale Badge */}
+                  <div className="flex items-center gap-2 flex-wrap">
+                    {/* Avatar/Initial */}
+                    <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+                      <span className="text-sm font-semibold text-primary">
+                        {lead.nome.charAt(0).toUpperCase()}
+                      </span>
                     </div>
                     
-                    <div className="flex items-center gap-2 mt-1.5 text-sm text-muted-foreground">
+                    <h3 className="font-semibold text-sm truncate">{lead.nome}</h3>
+                    
+                    <Badge 
+                      variant="outline" 
+                      className={`${statusColors[lead.status as keyof typeof statusColors] || ''} text-xs font-medium px-2 py-0`}
+                    >
+                      {lead.status}
+                    </Badge>
+                    
+                    {isStale && (
+                      <Badge variant="destructive" className="text-xs px-1.5 py-0 gap-1">
+                        <AlertTriangle className="w-3 h-3" />
+                        {daysSinceContact}d
+                      </Badge>
+                    )}
+                  </div>
+                  
+                  {/* Row 2: Phone + Origin */}
+                  <div className="flex items-center gap-3 mt-1.5 text-sm text-muted-foreground">
+                    <div className="flex items-center gap-1">
                       <Phone className="w-3.5 h-3.5" />
                       <span>{lead.telefone}</span>
                     </div>
-                    
+                    {lead.origem && (
+                      <>
+                        <span>•</span>
+                        <div className="flex items-center gap-1">
+                          <MapPin className="w-3.5 h-3.5" />
+                          <span>{lead.origem}</span>
+                        </div>
+                      </>
+                    )}
+                  </div>
+                  
+                  {/* Row 3: Budget + Location */}
+                  <div className="flex items-center gap-3 mt-1 text-sm">
                     {lead.budget && (
-                      <div className="flex items-center gap-1.5 text-sm font-medium text-primary mt-1.5">
+                      <div className="flex items-center gap-1 font-medium text-primary">
                         <DollarSign className="w-3.5 h-3.5" />
                         {formatCurrency(lead.budget)}
                       </div>
                     )}
-                    
-                    {lead.origem && (
-                      <div className="flex items-center gap-2 mt-1.5 text-sm text-muted-foreground">
-                        <MapPin className="w-3.5 h-3.5" />
-                        <span>{lead.origem}</span>
-                      </div>
+                    {(lead.cidade || lead.bairro) && (
+                      <span className="text-muted-foreground text-xs">
+                        📍 {[lead.cidade, lead.bairro].filter(Boolean).join(', ')}
+                      </span>
                     )}
-                    
-                    {(lead.cidade || lead.bairro || lead.tipo_imovel) && (
-                      <div className="flex flex-wrap items-center gap-2 mt-1.5 text-xs text-muted-foreground">
-                        {lead.cidade && <span>📍 {lead.cidade}</span>}
-                        {lead.bairro && <span>• {lead.bairro}</span>}
-                        {lead.tipo_imovel && <span>• 🏠 {lead.tipo_imovel}</span>}
-                      </div>
-                    )}
-                    
-                    <div className="flex items-center gap-2 mt-2">
-                      {getFollowUpBadge((lead as any).next_follow_up)}
-                      {(lead as any).next_follow_up && (
-                        <span className="text-xs text-muted-foreground">
-                          {format(new Date((lead as any).next_follow_up), "dd/MM 'às' HH:mm", { locale: ptBR })}
-                        </span>
-                      )}
-                    </div>
                   </div>
                   
-                  {/* Notas - mobile e desktop */}
-                  {lead.observacoes && (
-                    <Button
-                      variant="ghost"
-                      size="sm"
+                  {/* Row 4: Property thumbnail if linked */}
+                  {linkedImovel && (
+                    <button
                       onClick={() => {
-                        setNotesLead(lead);
-                        setNotesModalOpen(true);
+                        setPropertyModalImovel(linkedImovel);
+                        setPropertyModalOpen(true);
                       }}
-                      className="h-7 gap-1 text-xs self-start"
+                      className="flex items-center gap-2 mt-2 p-1.5 rounded bg-muted/50 hover:bg-muted transition-colors w-full max-w-xs"
                     >
-                      <FileText className="w-3 h-3" />
-                      Notas
-                    </Button>
+                      {linkedImovel.foto_capa ? (
+                        <img 
+                          src={linkedImovel.foto_capa} 
+                          alt={linkedImovel.titulo}
+                          className="w-10 h-10 object-cover rounded"
+                        />
+                      ) : (
+                        <div className="w-10 h-10 rounded bg-muted flex items-center justify-center">
+                          <ImageIcon className="w-4 h-4 text-muted-foreground" />
+                        </div>
+                      )}
+                      <span className="text-xs truncate flex-1 text-left">
+                        {linkedImovel.titulo}
+                      </span>
+                    </button>
                   )}
-                </div>
-                
-                {/* Footer com data e ações */}
-                <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mt-4 pt-3 border-t border-border/50">
-                  <span className="text-xs text-muted-foreground">
-                    Criado em {format(new Date(lead.created_at), "dd/MM/yyyy", { locale: ptBR })}
-                  </span>
                   
-                  <div className="flex gap-1.5 flex-wrap">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => handleCallLead(lead.telefone)}
-                      disabled={isLeadInactive(lead.status)}
-                      className="gap-1.5 h-8"
-                    >
-                      <Phone className="w-3.5 h-3.5" />
-                      <span className="hidden xs:inline">Ligar</span>
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => handleOpenWhatsApp(lead)}
-                      disabled={isLeadInactive(lead.status)}
-                      className="gap-1.5 h-8 text-green-600 border-green-600/30 hover:bg-green-600/10"
-                    >
-                      <MessageCircle className="w-3.5 h-3.5" />
-                      <span className="hidden xs:inline">WhatsApp</span>
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => handleEdit(lead)}
-                      className="h-8 w-8"
-                    >
-                      <Pencil className="w-4 h-4" />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => handleDelete(lead.id)}
-                      className="h-8 w-8 text-destructive hover:text-destructive"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </Button>
+                  {/* Footer: Date + Actions */}
+                  <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 mt-3 pt-2 border-t border-border/30">
+                    <span className="text-xs text-muted-foreground">
+                      Criado em {format(new Date(lead.created_at), "dd/MM/yyyy", { locale: ptBR })}
+                    </span>
+                    
+                    <div className="flex gap-1 flex-wrap">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => handleCallLead(lead.telefone)}
+                        disabled={isLeadInactive(lead.status)}
+                        className="gap-1 h-8 text-xs"
+                      >
+                        <Phone className="w-3.5 h-3.5" />
+                        Ligar
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => handleOpenWhatsApp(lead)}
+                        disabled={isLeadInactive(lead.status)}
+                        className="gap-1 h-8 text-xs text-green-600 border-green-600/30 hover:bg-green-600/10"
+                      >
+                        <MessageCircle className="w-3.5 h-3.5" />
+                        WhatsApp
+                      </Button>
+                      {lead.observacoes && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => {
+                            setNotesLead(lead);
+                            setNotesModalOpen(true);
+                          }}
+                          className="h-8 text-xs gap-1"
+                        >
+                          <FileText className="w-3.5 h-3.5" />
+                        </Button>
+                      )}
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => handleEdit(lead)}
+                        className="h-8 w-8"
+                      >
+                        <Pencil className="w-4 h-4" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => handleDelete(lead.id)}
+                        className="h-8 w-8 text-destructive hover:text-destructive"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </Button>
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
-          ))
+            );
+          })
         )}
       </div>
 
