@@ -12,6 +12,7 @@ import { Label } from "@/components/ui/label";
 import { MessageCircle, Loader2, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { Skeleton } from "@/components/ui/skeleton";
 
 interface WhatsAppModalProps {
   isOpen: boolean;
@@ -22,6 +23,8 @@ interface WhatsAppModalProps {
   imovel?: any;
   corretor?: any;
 }
+
+type MessageTone = 'formal' | 'casual' | 'objective';
 
 export const WhatsAppModal = ({ 
   isOpen, 
@@ -35,6 +38,7 @@ export const WhatsAppModal = ({
   const defaultMessage = `Olá ${leadName}, tudo bem? Estou entrando em contato sobre seu interesse em nossos imóveis.`;
   const [message, setMessage] = useState(defaultMessage);
   const [isGenerating, setIsGenerating] = useState(false);
+  const [selectedTone, setSelectedTone] = useState<MessageTone | null>(null);
 
   useEffect(() => {
     if (isOpen && lead && corretor) {
@@ -42,13 +46,14 @@ export const WhatsAppModal = ({
     }
   }, [isOpen, lead, corretor, imovel]);
 
-  const generateSmartMessage = async () => {
+  const generateSmartMessage = async (tone?: MessageTone) => {
     if (!lead || !corretor) return;
     
     setIsGenerating(true);
+    setSelectedTone(tone || null);
     try {
       const { data, error } = await supabase.functions.invoke('gerar-mensagem-lead', {
-        body: { lead, imovel, corretor }
+        body: { lead, imovel, corretor, tone }
       });
 
       if (error) throw error;
@@ -83,6 +88,8 @@ export const WhatsAppModal = ({
     onClose();
   };
 
+  const characterCount = message.length;
+
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-md">
@@ -97,6 +104,45 @@ export const WhatsAppModal = ({
         </DialogHeader>
 
         <div className="space-y-4 py-4">
+          {/* Quick Templates */}
+          {lead && corretor && (
+            <div className="space-y-2">
+              <Label className="text-xs text-muted-foreground">Tom da mensagem</Label>
+              <div className="flex gap-2">
+                <Button
+                  type="button"
+                  variant={selectedTone === 'formal' ? 'default' : 'outline'}
+                  size="sm"
+                  onClick={() => generateSmartMessage('formal')}
+                  disabled={isGenerating}
+                  className="flex-1 text-xs"
+                >
+                  Formal
+                </Button>
+                <Button
+                  type="button"
+                  variant={selectedTone === 'casual' ? 'default' : 'outline'}
+                  size="sm"
+                  onClick={() => generateSmartMessage('casual')}
+                  disabled={isGenerating}
+                  className="flex-1 text-xs"
+                >
+                  Casual
+                </Button>
+                <Button
+                  type="button"
+                  variant={selectedTone === 'objective' ? 'default' : 'outline'}
+                  size="sm"
+                  onClick={() => generateSmartMessage('objective')}
+                  disabled={isGenerating}
+                  className="flex-1 text-xs"
+                >
+                  Objetivo
+                </Button>
+              </div>
+            </div>
+          )}
+
           <div>
             <div className="flex items-center justify-between mb-2">
               <Label htmlFor="whatsapp-message">Mensagem</Label>
@@ -105,7 +151,7 @@ export const WhatsAppModal = ({
                   type="button"
                   variant="ghost"
                   size="sm"
-                  onClick={generateSmartMessage}
+                  onClick={() => generateSmartMessage()}
                   disabled={isGenerating}
                   className="h-8 text-xs"
                 >
@@ -123,20 +169,35 @@ export const WhatsAppModal = ({
                 </Button>
               )}
             </div>
-            <Textarea
-              id="whatsapp-message"
-              value={message}
-              onChange={(e) => setMessage(e.target.value)}
-              rows={5}
-              className="mt-1"
-              placeholder="Digite sua mensagem..."
-              disabled={isGenerating}
-            />
-            {lead && corretor && (
-              <p className="text-xs text-muted-foreground mt-1">
-                💡 Mensagem gerada automaticamente. Edite se necessário.
-              </p>
+            
+            {isGenerating ? (
+              <div className="space-y-2">
+                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-4 w-3/4" />
+                <Skeleton className="h-4 w-5/6" />
+              </div>
+            ) : (
+              <Textarea
+                id="whatsapp-message"
+                value={message}
+                onChange={(e) => setMessage(e.target.value)}
+                rows={5}
+                className="mt-1"
+                placeholder="Digite sua mensagem..."
+              />
             )}
+            
+            {/* Character counter */}
+            <div className="flex justify-between items-center mt-1">
+              {lead && corretor && (
+                <p className="text-xs text-muted-foreground">
+                  💡 Edite a mensagem se necessário
+                </p>
+              )}
+              <p className="text-xs text-muted-foreground">
+                {characterCount} caracteres
+              </p>
+            </div>
           </div>
 
           <div className="flex gap-2">

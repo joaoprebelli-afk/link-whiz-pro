@@ -22,6 +22,7 @@ import { ClientPhotosManager } from "@/components/app/ClientPhotosManager";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { OnboardingWizard } from "@/components/app/OnboardingWizard";
 import { WhatsAppEditModal } from "@/components/app/WhatsAppEditModal";
+import { DashboardSummaryWidgets } from "@/components/app/DashboardSummaryWidgets";
 
 interface Profile {
   full_name: string | null;
@@ -490,14 +491,14 @@ const AppPage = () => {
             <div className="grid gap-4 md:grid-cols-2">
               <Card>
                 <CardHeader className="pb-3">
-                  <div className="flex items-center justify-between">
-                    <CardDescription className="text-xs">WhatsApp</CardDescription>
-                    <Button 
-                      variant="ghost" 
-                      size="sm" 
-                      onClick={() => setWhatsAppModalOpen(true)}
-                      className="h-6 px-2 text-xs text-muted-foreground hover:text-foreground"
-                    >
+                  <CardDescription className="text-xs">Plano Atual</CardDescription>
+                  <CardTitle className="text-lg">{planBadge.label}</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-xs text-muted-foreground">Beta — recursos liberados gratuitamente</p>
+                </CardContent>
+              </Card>
+            </div>
                       <Pencil className="w-3 h-3 mr-1" />
                       <span className="hidden sm:inline">Editar</span>
                     </Button>
@@ -509,10 +510,20 @@ const AppPage = () => {
                 </CardContent>
               </Card>
 
-              <Card>
-                <CardHeader className="pb-3">
-                  <CardDescription className="text-xs">Plano Atual</CardDescription>
-                  <CardTitle className="text-lg">{planBadge.label}</CardTitle>
+            </div>
+
+            {/* Dashboard Summary Widgets */}
+            {user && (
+              <DashboardSummaryWidgets
+                userId={user.id}
+                onNavigateToLeads={() => handleTabChange('leads')}
+                onNavigateToImoveis={() => handleTabChange('imoveis')}
+                onAddLead={() => handleTabChange('leads')}
+                onAddImovel={() => handleTabChange('imoveis')}
+              />
+            )}
+
+          </TabsContent>
                 </CardHeader>
                 <CardContent>
                   <p className="text-xs text-muted-foreground">Beta — recursos liberados gratuitamente</p>
