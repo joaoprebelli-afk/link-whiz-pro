@@ -10,7 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
-import { LogOut, Eye, Edit, ChevronDown, ChevronUp, Star, Upload, Home, TrendingUp, Users, Award, Copy, Download, Share2, QrCode, Pencil, X, CheckCircle } from "lucide-react";
+import { LogOut, Eye, Edit, ChevronDown, ChevronUp, Star, Upload, Home, TrendingUp, Users, Award, Copy, Download, Share2, QrCode, Pencil, X } from "lucide-react";
 import { BioEditor } from "@/components/app/BioEditor";
 import { ImoveisManager } from "@/components/app/ImoveisManager";
 import { LeadsManagerTab } from "@/components/app/LeadsManagerTab";
@@ -345,67 +345,25 @@ const AppPage = () => {
 
       {/* Container principal */}
       <div className="container mx-auto px-4 py-6 max-w-7xl">
-        {/* Card de progresso - só mostra se perfil incompleto OU acabou de completar (não dismissado) */}
-        {(profileProgress < 100 || !profile?.profile_completion_dismissed_at) && (
+        {/* Card de progresso - só mostra se perfil INCOMPLETO E não dismissado */}
+        {profileProgress < 100 && !profile?.profile_completion_dismissed_at && (
           <Card className="mb-6 border-primary/20 shadow-lg">
-            <CardHeader className={profileProgress === 100 ? "" : "cursor-pointer"} onClick={() => profileProgress < 100 && setIsBioCollapsed(!isBioCollapsed)}>
+            <CardHeader className="cursor-pointer" onClick={() => setIsBioCollapsed(!isBioCollapsed)}>
               <div className="flex items-center justify-between">
                 <div className="space-y-1 flex-1">
-                  {profileProgress === 100 ? (
-                    // Profile 100% complete - show success banner with close button
-                    <div className="flex items-center gap-3">
-                      <CheckCircle className="w-6 h-6 text-green-500 flex-shrink-0" />
-                      <div>
-                        <CardTitle className="text-xl">✅ Perfil Completo!</CardTitle>
-                        <CardDescription>
-                          Seu perfil está pronto para receber clientes
-                        </CardDescription>
-                      </div>
-                    </div>
-                  ) : (
-                    // Profile incomplete - show progress
-                    <>
-                      <CardTitle className="text-xl flex items-center gap-2">
-                        🎯 Complete seu Perfil
-                      </CardTitle>
-                      <CardDescription>
-                        {profileProgress}% concluído — preencha todos os campos para se destacar
-                      </CardDescription>
-                    </>
-                  )}
+                  <CardTitle className="text-xl flex items-center gap-2">
+                    🎯 Complete seu Perfil
+                  </CardTitle>
+                  <CardDescription>
+                    {profileProgress}% concluído — preencha todos os campos para se destacar
+                  </CardDescription>
                 </div>
-                {profileProgress === 100 ? (
-                  // Close button for completed profile
-                  <Button 
-                    variant="ghost" 
-                    size="icon"
-                    className="flex-shrink-0 text-muted-foreground hover:text-foreground"
-                    onClick={async (e) => {
-                      e.stopPropagation();
-                      if (!user?.id) return;
-                      
-                      // Mark as dismissed to never show again
-                      const { error } = await supabase
-                        .from('profiles')
-                        .update({ profile_completion_dismissed_at: new Date().toISOString() })
-                        .eq('id', user.id);
-                      
-                      if (!error && profile) {
-                        setProfile({ ...profile, profile_completion_dismissed_at: new Date().toISOString() });
-                        toast.success("Banner fechado permanentemente!");
-                      }
-                    }}
-                  >
-                    <X className="w-5 h-5" />
-                  </Button>
-                ) : (
-                  <Button variant="ghost" size="icon">
-                    {isBioCollapsed ? <ChevronDown className="w-5 h-5" /> : <ChevronUp className="w-5 h-5" />}
-                  </Button>
-                )}
+                <Button variant="ghost" size="icon">
+                  {isBioCollapsed ? <ChevronDown className="w-5 h-5" /> : <ChevronUp className="w-5 h-5" />}
+                </Button>
               </div>
             </CardHeader>
-            {profileProgress < 100 && !isBioCollapsed && (
+            {!isBioCollapsed && (
               <CardContent>
                 <Progress value={profileProgress} className="h-2 mb-4" />
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-3 text-sm">
