@@ -641,6 +641,7 @@ export type Database = {
           headline: string | null
           id: string
           plan: string | null
+          profile_completion_dismissed_at: string | null
           profile_photo: string | null
           profissao: string | null
           redes: Json | null
@@ -673,6 +674,7 @@ export type Database = {
           headline?: string | null
           id: string
           plan?: string | null
+          profile_completion_dismissed_at?: string | null
           profile_photo?: string | null
           profissao?: string | null
           redes?: Json | null
@@ -705,6 +707,7 @@ export type Database = {
           headline?: string | null
           id?: string
           plan?: string | null
+          profile_completion_dismissed_at?: string | null
           profile_photo?: string | null
           profissao?: string | null
           redes?: Json | null
@@ -756,6 +759,7 @@ export type Database = {
       }
       review_links: {
         Row: {
+          auto_deleted_at: string | null
           corretor_id: string
           created_at: string
           expires_at: string
@@ -764,6 +768,7 @@ export type Database = {
           used: boolean
         }
         Insert: {
+          auto_deleted_at?: string | null
           corretor_id: string
           created_at?: string
           expires_at?: string
@@ -772,6 +777,7 @@ export type Database = {
           used?: boolean
         }
         Update: {
+          auto_deleted_at?: string | null
           corretor_id?: string
           created_at?: string
           expires_at?: string
@@ -886,6 +892,7 @@ export type Database = {
       }
     }
     Functions: {
+      auto_delete_expired_review_links: { Args: never; Returns: undefined }
       can_create_link: {
         Args: {
           p_type: Database["public"]["Enums"]["link_type"]

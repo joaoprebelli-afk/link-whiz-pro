@@ -29,6 +29,13 @@ export const ReviewsManagerTab = () => {
   const [pendingCount, setPendingCount] = useState(0);
 
   useEffect(() => {
+    // Cleanup expired links on mount (temporary solution until CRON)
+    const cleanupExpiredLinks = async () => {
+      const { error } = await supabase.rpc('auto_delete_expired_review_links');
+      if (error) console.error('Error cleaning up expired links:', error);
+    };
+    
+    cleanupExpiredLinks();
     loadData();
     setupRealtimeSubscription();
   }, []);
@@ -65,11 +72,12 @@ export const ReviewsManagerTab = () => {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return;
 
-    // Load review links
+    // Load review links (excluding auto-deleted ones)
     const { data: linksData } = await supabase
       .from("review_links")
       .select("*")
       .eq("corretor_id", user.id)
+      .is("auto_deleted_at", null) // Only show non-deleted links
       .order("created_at", { ascending: false });
 
     // Load reviews
