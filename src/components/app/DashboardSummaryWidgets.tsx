@@ -13,8 +13,10 @@ import {
   Plus,
   Home as HomeIcon,
   TrendingUp,
-  ChevronRight
+  ChevronRight,
+  Info
 } from "lucide-react";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { format, formatDistanceToNow, differenceInDays } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { useNavigate } from "react-router-dom";
@@ -287,31 +289,46 @@ export const DashboardSummaryWidgets = ({
             <div className="mb-4">
               <p className="text-xs text-muted-foreground mb-2">Leads por semana</p>
               <div className="flex items-end gap-2 h-16">
-                {weeklyData.map((value, index) => (
-                  <div key={index} className="flex-1 flex flex-col items-center gap-1">
-                    <div 
-                      className="w-full bg-primary/80 rounded-t transition-all"
-                      style={{ 
-                        height: `${Math.max((value / maxWeeklyValue) * 100, 8)}%`,
-                        minHeight: '4px'
-                      }}
-                    />
-                    <span className="text-[10px] text-muted-foreground">
-                      {index === 3 ? 'Atual' : `-${3 - index}s`}
-                    </span>
-                  </div>
-                ))}
+                {weeklyData.map((value, index) => {
+                  const weekLabels = ['Há 3 sem', 'Há 2 sem', 'Sem pass.', 'Atual'];
+                  return (
+                    <div key={index} className="flex-1 flex flex-col items-center gap-1">
+                      <div 
+                        className="w-full bg-primary/80 rounded-t transition-all"
+                        style={{ 
+                          height: `${Math.max((value / maxWeeklyValue) * 100, 8)}%`,
+                          minHeight: '4px'
+                        }}
+                      />
+                      <span className="text-[10px] text-muted-foreground">
+                        {weekLabels[index]}
+                      </span>
+                    </div>
+                  );
+                })}
               </div>
             </div>
 
             {/* Conversion Rate */}
             <div className="pt-3 border-t">
               <div className="flex items-center justify-between">
-                <span className="text-sm text-muted-foreground">Taxa de conversão</span>
+                <div className="flex items-center gap-1.5">
+                  <span className="text-sm text-muted-foreground">Taxa de fechamento</span>
+                  <TooltipProvider>
+                    <Tooltip>
+                      <TooltipTrigger>
+                        <Info className="w-3.5 h-3.5 text-muted-foreground/70" />
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        <p>Porcentagem de leads que viraram vendas</p>
+                      </TooltipContent>
+                    </Tooltip>
+                  </TooltipProvider>
+                </div>
                 <span className="text-2xl font-bold text-primary">{conversionRate}%</span>
               </div>
               <p className="text-xs text-muted-foreground mt-1">
-                {soldLeads} de {allLeads.length} leads vendidos
+                {soldLeads} venda{soldLeads !== 1 ? 's' : ''} em {allLeads.length} leads
               </p>
             </div>
           </CardContent>
