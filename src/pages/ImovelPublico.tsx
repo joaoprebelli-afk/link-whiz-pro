@@ -687,7 +687,6 @@ const ImovelPublico = () => {
                       className="w-full h-11" 
                       size="lg"
                       onClick={() => openLeadModal('CONTACT', 'PROPERTY_PAGE_INTEREST')}
-                      disabled={imovel.status !== 'disponivel'}
                     >
                       Tenho interesse
                     </Button>
