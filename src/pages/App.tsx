@@ -498,7 +498,17 @@ const AppPage = () => {
                   <p className="text-xs text-muted-foreground">Beta — recursos liberados gratuitamente</p>
                 </CardContent>
               </Card>
-            </div>
+              
+              <Card>
+                <CardHeader className="pb-3">
+                  <div className="flex items-center justify-between">
+                    <CardDescription className="text-xs">WhatsApp Profissional</CardDescription>
+                    <Button 
+                      variant="ghost" 
+                      size="sm" 
+                      onClick={() => setWhatsAppModalOpen(true)}
+                      className="h-6 px-2 text-xs"
+                    >
                       <Pencil className="w-3 h-3 mr-1" />
                       <span className="hidden sm:inline">Editar</span>
                     </Button>
@@ -509,7 +519,6 @@ const AppPage = () => {
                   <p className="text-xs text-muted-foreground">Número de contato principal</p>
                 </CardContent>
               </Card>
-
             </div>
 
             {/* Dashboard Summary Widgets */}
@@ -522,14 +531,6 @@ const AppPage = () => {
                 onAddImovel={() => handleTabChange('imoveis')}
               />
             )}
-
-          </TabsContent>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-xs text-muted-foreground">Beta — recursos liberados gratuitamente</p>
-                </CardContent>
-              </Card>
-            </div>
 
           </TabsContent>
 
