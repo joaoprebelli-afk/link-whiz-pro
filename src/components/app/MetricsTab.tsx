@@ -1,15 +1,17 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, Legend, ResponsiveContainer } from 'recharts';
 import { format, subDays, startOfDay, endOfDay } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { Badge } from "@/components/ui/badge";
-import { Trophy, Medal } from "lucide-react";
+import { Trophy, Medal, Eye, MessageCircle, Users, Globe, HelpCircle, TrendingUp, Share2, Lightbulb } from "lucide-react";
 import { MetricsKPISkeleton, ChartSkeleton, RankingSkeleton } from "./LoadingSkeletons";
 import { MetricsEmptyState } from "./EmptyStates";
 import { toast } from "sonner";
 import { FeaturedPropertyMetrics } from "./FeaturedPropertyMetrics";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { Button } from "@/components/ui/button";
 
 interface MetricsTabProps {
   userId: string;
@@ -34,7 +36,6 @@ export const MetricsTab = ({ userId, linkId, profileSlug }: MetricsTabProps) => 
   const [metrics, setMetrics] = useState({
     whatsappClicks: 0,
     pageViews: 0,
-    vcardDownloads: 0,
     totalLeads: 0,
     publicLeads: 0
   });
@@ -53,7 +54,7 @@ export const MetricsTab = ({ userId, linkId, profileSlug }: MetricsTabProps) => 
         // Buscar métricas totais
         const { data } = await supabase
           .from('analytics')
-          .select('whatsapp_clicks, total_page_views, vcard_downloads')
+          .select('whatsapp_clicks, total_page_views')
           .eq('link_id', linkId)
           .maybeSingle();
 
@@ -74,7 +75,6 @@ export const MetricsTab = ({ userId, linkId, profileSlug }: MetricsTabProps) => 
           setMetrics({
             whatsappClicks: data.whatsapp_clicks || 0,
             pageViews: data.total_page_views || 0,
-            vcardDownloads: data.vcard_downloads || 0,
             totalLeads: leadsCount || 0,
             publicLeads: publicLeadsCount || 0
           });
@@ -82,7 +82,6 @@ export const MetricsTab = ({ userId, linkId, profileSlug }: MetricsTabProps) => 
           setMetrics({
             whatsappClicks: 0,
             pageViews: 0,
-            vcardDownloads: 0,
             totalLeads: leadsCount || 0,
             publicLeads: publicLeadsCount || 0
           });
@@ -246,58 +245,94 @@ export const MetricsTab = ({ userId, linkId, profileSlug }: MetricsTabProps) => 
         </p>
       </div>
 
-      {/* Cards de Métricas - Números maiores no mobile */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 md:gap-4">
-        <Card className="border-l-4 border-l-blue-500">
-          <CardHeader className="pb-2 pt-4 px-4">
-            <CardDescription className="text-xs text-muted-foreground">Visualizações</CardDescription>
-          </CardHeader>
-          <CardContent className="px-4 pb-4">
-            <p className="text-3xl md:text-4xl font-bold text-blue-600">{metrics.pageViews}</p>
-            <p className="text-xs text-muted-foreground mt-1">Total desde o início</p>
-          </CardContent>
-        </Card>
+      {/* Cards de Métricas - 4 colunas (vCards removido) */}
+      <TooltipProvider delayDuration={300}>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Card className="border-l-4 border-l-blue-500 cursor-help">
+                <CardHeader className="pb-2 pt-4 px-4">
+                  <CardDescription className="text-xs text-muted-foreground flex items-center gap-1">
+                    <Eye className="h-3 w-3" />
+                    Visualizações
+                    <HelpCircle className="h-3 w-3 text-muted-foreground/50" />
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="px-4 pb-4">
+                  <p className="text-3xl md:text-4xl font-bold text-blue-600">{metrics.pageViews}</p>
+                  <p className="text-xs text-muted-foreground mt-1">Total desde o início</p>
+                </CardContent>
+              </Card>
+            </TooltipTrigger>
+            <TooltipContent side="top" className="max-w-[200px]">
+              <p className="text-xs">Vezes que seu perfil público foi acessado</p>
+            </TooltipContent>
+          </Tooltip>
 
-        <Card className="border-l-4 border-l-green-500">
-          <CardHeader className="pb-2 pt-4 px-4">
-            <CardDescription className="text-xs text-muted-foreground">Cliques WhatsApp</CardDescription>
-          </CardHeader>
-          <CardContent className="px-4 pb-4">
-            <p className="text-3xl md:text-4xl font-bold text-green-600">{metrics.whatsappClicks}</p>
-            <p className="text-xs text-muted-foreground mt-1">Total desde o início</p>
-          </CardContent>
-        </Card>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Card className="border-l-4 border-l-green-500 cursor-help">
+                <CardHeader className="pb-2 pt-4 px-4">
+                  <CardDescription className="text-xs text-muted-foreground flex items-center gap-1">
+                    <MessageCircle className="h-3 w-3" />
+                    Cliques WhatsApp
+                    <HelpCircle className="h-3 w-3 text-muted-foreground/50" />
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="px-4 pb-4">
+                  <p className="text-3xl md:text-4xl font-bold text-green-600">{metrics.whatsappClicks}</p>
+                  <p className="text-xs text-muted-foreground mt-1">Total desde o início</p>
+                </CardContent>
+              </Card>
+            </TooltipTrigger>
+            <TooltipContent side="top" className="max-w-[200px]">
+              <p className="text-xs">Vezes que clicaram para falar com você</p>
+            </TooltipContent>
+          </Tooltip>
 
-        <Card className="border-l-4 border-l-purple-500">
-          <CardHeader className="pb-2 pt-4 px-4">
-            <CardDescription className="text-xs text-muted-foreground">vCards</CardDescription>
-          </CardHeader>
-          <CardContent className="px-4 pb-4">
-            <p className="text-3xl md:text-4xl font-bold text-purple-600">{metrics.vcardDownloads}</p>
-            <p className="text-xs text-muted-foreground mt-1">Downloads totais</p>
-          </CardContent>
-        </Card>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Card className="border-l-4 border-l-cyan-500 cursor-help">
+                <CardHeader className="pb-2 pt-4 px-4">
+                  <CardDescription className="text-xs text-muted-foreground flex items-center gap-1">
+                    <Users className="h-3 w-3" />
+                    Total de Leads
+                    <HelpCircle className="h-3 w-3 text-muted-foreground/50" />
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="px-4 pb-4">
+                  <p className="text-3xl md:text-4xl font-bold text-cyan-600">{metrics.totalLeads}</p>
+                  <p className="text-xs text-muted-foreground mt-1">Públicos + manuais</p>
+                </CardContent>
+              </Card>
+            </TooltipTrigger>
+            <TooltipContent side="top" className="max-w-[220px]">
+              <p className="text-xs">Todos os seus leads (do site + adicionados manualmente)</p>
+            </TooltipContent>
+          </Tooltip>
 
-        <Card className="border-l-4 border-l-cyan-500">
-          <CardHeader className="pb-2 pt-4 px-4">
-            <CardDescription className="text-xs text-muted-foreground">Leads</CardDescription>
-          </CardHeader>
-          <CardContent className="px-4 pb-4">
-            <p className="text-3xl md:text-4xl font-bold text-cyan-600">{metrics.totalLeads}</p>
-            <p className="text-xs text-muted-foreground mt-1">Públicos + manuais</p>
-          </CardContent>
-        </Card>
-
-        <Card className="border-l-4 border-l-teal-500">
-          <CardHeader className="pb-2 pt-4 px-4">
-            <CardDescription className="text-xs text-muted-foreground">Leads Públicos</CardDescription>
-          </CardHeader>
-          <CardContent className="px-4 pb-4">
-            <p className="text-3xl md:text-4xl font-bold text-teal-600">{metrics.publicLeads}</p>
-            <p className="text-xs text-muted-foreground mt-1">Via páginas públicas</p>
-          </CardContent>
-        </Card>
-      </div>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Card className="border-l-4 border-l-teal-500 cursor-help">
+                <CardHeader className="pb-2 pt-4 px-4">
+                  <CardDescription className="text-xs text-muted-foreground flex items-center gap-1">
+                    <Globe className="h-3 w-3" />
+                    Leads do Site
+                    <HelpCircle className="h-3 w-3 text-muted-foreground/50" />
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="px-4 pb-4">
+                  <p className="text-3xl md:text-4xl font-bold text-teal-600">{metrics.publicLeads}</p>
+                  <p className="text-xs text-muted-foreground mt-1">Via páginas públicas</p>
+                </CardContent>
+              </Card>
+            </TooltipTrigger>
+            <TooltipContent side="top" className="max-w-[200px]">
+              <p className="text-xs">Leads gerados através das suas páginas públicas</p>
+            </TooltipContent>
+          </Tooltip>
+        </div>
+      </TooltipProvider>
 
       {/* Gráfico de Evolução - Últimos 7 dias - APENAS LEADS PÚBLICOS */}
       <Card>
@@ -332,7 +367,7 @@ export const MetricsTab = ({ userId, linkId, profileSlug }: MetricsTabProps) => 
                     axisLine={false}
                     allowDecimals={false}
                   />
-                  <Tooltip 
+                  <RechartsTooltip 
                     contentStyle={{ 
                       backgroundColor: 'hsl(var(--card))',
                       border: '1px solid hsl(var(--border))',
@@ -411,6 +446,40 @@ export const MetricsTab = ({ userId, linkId, profileSlug }: MetricsTabProps) => 
               })}
             </div>
           )}
+        </CardContent>
+      </Card>
+
+      {/* Card de Dicas */}
+      <Card className="border-amber-200 dark:border-amber-800 bg-gradient-to-br from-amber-50/50 to-background dark:from-amber-950/20">
+        <CardHeader className="pb-3">
+          <CardTitle className="text-base flex items-center gap-2">
+            <Lightbulb className="h-5 w-5 text-amber-500" />
+            Dicas para aumentar suas métricas
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <ul className="space-y-2 text-sm text-muted-foreground">
+            <li className="flex items-start gap-2">
+              <span className="text-green-500 mt-0.5">✅</span>
+              <span>Compartilhe seu link em redes sociais e WhatsApp</span>
+            </li>
+            <li className="flex items-start gap-2">
+              <span className="text-green-500 mt-0.5">✅</span>
+              <span>Adicione seu link na bio do Instagram</span>
+            </li>
+            <li className="flex items-start gap-2">
+              <span className="text-green-500 mt-0.5">✅</span>
+              <span>Imprima QR codes para eventos e portas abertas</span>
+            </li>
+            <li className="flex items-start gap-2">
+              <span className="text-green-500 mt-0.5">✅</span>
+              <span>Use os imóveis patrocinados para destacar lançamentos</span>
+            </li>
+            <li className="flex items-start gap-2">
+              <span className="text-amber-500 mt-0.5">🎯</span>
+              <span><strong>Em breve:</strong> Lance campanhas pagas e acompanhe o ROI aqui</span>
+            </li>
+          </ul>
         </CardContent>
       </Card>
 
