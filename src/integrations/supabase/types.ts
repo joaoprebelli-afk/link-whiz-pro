@@ -347,6 +347,7 @@ export type Database = {
           created_at: string
           descricao: string | null
           entrega_prevista: string | null
+          featured_order: number | null
           featured_since: string | null
           featured_until: string | null
           foto_capa: string | null
@@ -386,6 +387,7 @@ export type Database = {
           created_at?: string
           descricao?: string | null
           entrega_prevista?: string | null
+          featured_order?: number | null
           featured_since?: string | null
           featured_until?: string | null
           foto_capa?: string | null
@@ -425,6 +427,7 @@ export type Database = {
           created_at?: string
           descricao?: string | null
           entrega_prevista?: string | null
+          featured_order?: number | null
           featured_since?: string | null
           featured_until?: string | null
           foto_capa?: string | null
