@@ -41,6 +41,8 @@ import Lightbox from "yet-another-react-lightbox";
 import "yet-another-react-lightbox/styles.css";
 import Zoom from "yet-another-react-lightbox/plugins/zoom";
 import Fullscreen from "yet-another-react-lightbox/plugins/fullscreen";
+import Thumbnails from "yet-another-react-lightbox/plugins/thumbnails";
+import "yet-another-react-lightbox/plugins/thumbnails.css";
 
 const ImovelPublico = () => {
   const { corretorSlug, imovelSlug } = useParams();
@@ -761,7 +763,31 @@ const ImovelPublico = () => {
         close={() => setIsLightboxOpen(false)}
         slides={fotos.map(url => ({ src: url }))}
         index={lightboxIndex}
-        plugins={[Zoom, Fullscreen]}
+        plugins={[Zoom, Fullscreen, Thumbnails]}
+        thumbnails={{
+          position: "bottom",
+          width: 80,
+          height: 60,
+          border: 2,
+          borderRadius: 4,
+          padding: 0,
+          gap: 8,
+          showToggle: false,
+        }}
+        render={{
+          buttonPrev: () => {
+            if (typeof window !== 'undefined' && window.innerWidth < 768) {
+              return null;
+            }
+            return undefined;
+          },
+          buttonNext: () => {
+            if (typeof window !== 'undefined' && window.innerWidth < 768) {
+              return null;
+            }
+            return undefined;
+          },
+        }}
         zoom={{
           maxZoomPixelRatio: 3,
           zoomInMultiplier: 2,
@@ -797,6 +823,18 @@ const ImovelPublico = () => {
             background: "rgba(255, 255, 255, 0.15)",
             backdropFilter: "blur(10px)",
             borderRadius: "50%"
+          },
+          thumbnailsContainer: {
+            backgroundColor: "rgba(0, 0, 0, 0.8)",
+            padding: "12px 0"
+          },
+          thumbnail: {
+            border: "2px solid transparent",
+            opacity: 0.6,
+            transition: "opacity 0.2s, border-color 0.2s"
+          },
+          thumbnailsTrack: {
+            padding: "0 16px"
           }
         }}
       />
