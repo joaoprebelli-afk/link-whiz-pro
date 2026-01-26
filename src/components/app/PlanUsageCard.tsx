@@ -39,7 +39,7 @@ export function PlanUsageCard({ stats, planType }: PlanUsageCardProps) {
       </CardHeader>
       
       <CardContent className="space-y-5">
-        {/* Imóveis */}
+        {/* Imóveis Ativos */}
         <div className="space-y-2">
           <div className="flex justify-between items-center">
             <div className="flex items-center gap-2">
@@ -58,14 +58,17 @@ export function PlanUsageCard({ stats, planType }: PlanUsageCardProps) {
             value={Math.min(imoveisPercent, 100)} 
             className={`h-2 ${isAtLimit ? "[&>div]:bg-red-500" : isNearLimit ? "[&>div]:bg-orange-500" : ""}`}
           />
+          <p className="text-xs text-muted-foreground">
+            2 em destaque + 6 na seção "Mais Imóveis"
+          </p>
           {isAtLimit && (
             <p className="text-xs text-red-600 flex items-center gap-1">
-              ⚠️ Limite atingido. Desative ou exclua um imóvel para adicionar outro.
+              ⚠️ Limite atingido. Arquive um imóvel para adicionar outro.
             </p>
           )}
           {isNearLimit && !isAtLimit && (
             <p className="text-xs text-orange-600">
-              Você está próximo do limite de imóveis
+              Você está próximo do limite de imóveis ativos
             </p>
           )}
         </div>
@@ -110,13 +113,13 @@ export function PlanUsageCard({ stats, planType }: PlanUsageCardProps) {
           <p className="text-xs text-muted-foreground mb-2">Incluso no seu plano:</p>
           <div className="flex flex-wrap gap-1.5">
             <Badge variant="secondary" className="text-xs font-normal">
+              10 imóveis total
+            </Badge>
+            <Badge variant="secondary" className="text-xs font-normal">
               10 fotos/imóvel
             </Badge>
             <Badge variant="secondary" className="text-xs font-normal">
               Métricas 30 dias
-            </Badge>
-            <Badge variant="secondary" className="text-xs font-normal">
-              QR Code + vCard
             </Badge>
             <Badge variant="secondary" className="text-xs font-normal">
               Reviews ilimitados
