@@ -478,6 +478,7 @@ export type Database = {
           imovel_id: string | null
           interest: string | null
           last_contact_at: string | null
+          last_contacted_at: string | null
           mensagem_inicial: string | null
           next_follow_up: string | null
           nome: string
@@ -505,6 +506,7 @@ export type Database = {
           imovel_id?: string | null
           interest?: string | null
           last_contact_at?: string | null
+          last_contacted_at?: string | null
           mensagem_inicial?: string | null
           next_follow_up?: string | null
           nome: string
@@ -532,6 +534,7 @@ export type Database = {
           imovel_id?: string | null
           interest?: string | null
           last_contact_at?: string | null
+          last_contacted_at?: string | null
           mensagem_inicial?: string | null
           next_follow_up?: string | null
           nome?: string

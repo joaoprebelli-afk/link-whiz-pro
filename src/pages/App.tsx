@@ -428,13 +428,13 @@ const AppPage = () => {
           </TabsList>
 
           <TabsContent value="resumo" className="space-y-4">
-            {/* Card do Link Profissional com botões */}
+            {/* Card do Painel de Controle */}
             <Card className="border-primary/20">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  🔗 Seu Link Profissional
+                  🎛️ Painel de Controle
                 </CardTitle>
-                <CardDescription>Compartilhe seu perfil com clientes</CardDescription>
+                <CardDescription>Seu link profissional e principais ações</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="p-3 bg-muted/30 rounded-lg border border-border">
