@@ -477,6 +477,15 @@ const AppPage = () => {
                     <Share2 className="w-4 h-4 mr-2" />
                     Compartilhar
                   </Button>
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    onClick={() => setBioDialogOpen(true)}
+                    className="w-full md:col-span-3"
+                  >
+                    <Pencil className="w-4 h-4 mr-2" />
+                    Editar Perfil
+                  </Button>
                 </div>
 
                 {showQrCode && (
