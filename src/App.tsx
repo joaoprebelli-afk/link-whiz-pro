@@ -16,6 +16,8 @@ import DashboardPro from "./pages/DashboardPro";
 import NotFound from "./pages/NotFound";
 import ReviewForm from "./pages/ReviewForm";
 import ImovelPublico from "./pages/ImovelPublico";
+import Termos from "./pages/Termos";
+import Privacidade from "./pages/Privacidade";
 
 const queryClient = new QueryClient();
 
@@ -38,6 +40,9 @@ const App = () => (
           <Route path="/care" element={<Care />} />
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/dashboard-pro" element={<DashboardPro />} />
+          {/* Institutional pages */}
+          <Route path="/termos" element={<Termos />} />
+          <Route path="/privacidade" element={<Privacidade />} />
           {/* Review form route */}
           <Route path="/review/:token" element={<ReviewForm />} />
           {/* Fast redirect route for QR codes */}
