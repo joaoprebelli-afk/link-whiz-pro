@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Plus, Loader2, Pencil, Trash2, Home, X, Upload, Eye, EyeOff, Star, ExternalLink, Copy, MessageCircle } from "lucide-react";
+import { Plus, Loader2, Pencil, Trash2, Home, X, Upload, Eye, EyeOff, Star, ExternalLink, Copy, MessageCircle, Sparkles, Archive, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
@@ -47,6 +47,7 @@ interface Imovel {
   caracteristicas_extras?: string[] | null;
   entrega_prevista?: string | null;
   slug?: string | null;
+  archived_at?: string | null;
 }
 
 interface ImoveisManagerProps {
@@ -110,12 +111,15 @@ const caracteristicasExtrasOptions = {
 
 export const ImoveisManager = ({ userId, userPlan = 'gratuito' }: ImoveisManagerProps) => {
   const [imoveis, setImoveis] = useState<Imovel[]>([]);
+  const [imoveisArquivados, setImoveisArquivados] = useState<Imovel[]>([]);
   const [loading, setLoading] = useState(true);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingImovel, setEditingImovel] = useState<Imovel | null>(null);
   const [uploadingPhotos, setUploadingPhotos] = useState(false);
   const [profileSlug, setProfileSlug] = useState<string | null>(null);
   const [previewUrls, setPreviewUrls] = useState<string[]>([]);
+  const [filterTab, setFilterTab] = useState<'active' | 'archived'>('active');
+  const [isGeneratingDescricao, setIsGeneratingDescricao] = useState(false);
   const [formData, setFormData] = useState({
     titulo: "",
     descricao: "",
@@ -163,15 +167,29 @@ export const ImoveisManager = ({ userId, userPlan = 'gratuito' }: ImoveisManager
 
   const fetchImoveis = async () => {
     try {
-      const { data, error } = await supabase
+      // Query imóveis ativos (não arquivados)
+      const { data: ativos, error: ativosError } = await supabase
         .from('imoveis')
-        .select('*, slug, featured_since')
+        .select('*, slug, featured_since, archived_at')
         .eq('corretor_id', userId)
+        .is('archived_at', null)
         .order('is_featured', { ascending: false })
         .order('created_at', { ascending: false });
 
-      if (error) throw error;
-      setImoveis(data || []);
+      if (ativosError) throw ativosError;
+
+      // Query imóveis arquivados
+      const { data: arquivados, error: arquivadosError } = await supabase
+        .from('imoveis')
+        .select('*, slug, featured_since, archived_at')
+        .eq('corretor_id', userId)
+        .not('archived_at', 'is', null)
+        .order('archived_at', { ascending: false });
+
+      if (arquivadosError) throw arquivadosError;
+
+      setImoveis(ativos || []);
+      setImoveisArquivados(arquivados || []);
     } catch (error: any) {
       toast.error("Erro ao carregar imóveis");
       console.error(error);
@@ -446,6 +464,98 @@ const handlePhotoUpload = async (files: FileList) => {
     } catch (error: any) {
       toast.error("Erro ao atualizar status");
       console.error(error);
+    }
+  };
+
+  // Arquivar imóvel (mover para arquivados)
+  const handleArquivar = async (imovelId: string) => {
+    try {
+      const { error } = await supabase
+        .from('imoveis')
+        .update({ 
+          archived_at: new Date().toISOString(),
+          is_featured: false,
+          featured_since: null,
+          featured_order: null
+        })
+        .eq('id', imovelId);
+
+      if (error) throw error;
+      toast.success("📦 Imóvel arquivado! Você pode reativá-lo a qualquer momento.");
+      fetchImoveis();
+    } catch (error: any) {
+      toast.error("Erro ao arquivar imóvel");
+      console.error(error);
+    }
+  };
+
+  // Reativar imóvel (mover de arquivados para ativos)
+  const handleReativar = async (imovelId: string) => {
+    // Verificar limite de imóveis ativos
+    if (imoveis.length >= 5) {
+      toast.error("Limite de 5 imóveis ativos atingido. Arquive outro imóvel primeiro.");
+      return;
+    }
+
+    try {
+      const { error } = await supabase
+        .from('imoveis')
+        .update({ archived_at: null })
+        .eq('id', imovelId);
+
+      if (error) throw error;
+      toast.success("🔄 Imóvel reativado com sucesso!");
+      fetchImoveis();
+    } catch (error: any) {
+      toast.error("Erro ao reativar imóvel");
+      console.error(error);
+    }
+  };
+
+  // Gerar descrição com IA
+  const handleGerarDescricao = async () => {
+    // Validar se campos essenciais estão preenchidos
+    if (!formData.titulo || !formData.tipo) {
+      toast.error("Preencha pelo menos título e tipo antes de gerar descrição");
+      return;
+    }
+
+    setIsGeneratingDescricao(true);
+
+    try {
+      const { data, error } = await supabase.functions.invoke('gerar-descricao-imovel', {
+        body: {
+          titulo: formData.titulo,
+          tipo: formData.tipo,
+          quartos: formData.quartos ? parseInt(formData.quartos) : null,
+          banheiros: formData.banheiros ? parseInt(formData.banheiros) : null,
+          metragem: formData.metragem ? parseFloat(formData.metragem) : null,
+          cidade: formData.cidade,
+          bairro: formData.bairro,
+          preco: formData.preco ? parseFloat(formData.preco) : null,
+          caracteristicas: formData.caracteristicas_extras,
+          andar: formData.andar,
+          vagas: formData.vagas ? parseInt(formData.vagas) : null,
+          mobilia: formData.mobilia,
+          status_construcao: formData.status_construcao,
+          vista: formData.vista,
+          condicao_geral: formData.condicao_geral
+        }
+      });
+
+      if (error) throw error;
+
+      if (data?.descricao) {
+        setFormData({ ...formData, descricao: data.descricao });
+        toast.success("✨ Descrição gerada com sucesso! Você pode editá-la se quiser.");
+      } else {
+        throw new Error("Resposta inválida");
+      }
+    } catch (error: any) {
+      console.error("Erro ao gerar descrição:", error);
+      toast.error(error?.message || "Erro ao gerar descrição. Tente novamente.");
+    } finally {
+      setIsGeneratingDescricao(false);
     }
   };
 
@@ -768,8 +878,25 @@ const handlePhotoUpload = async (files: FileList) => {
             </div>
                     </div>
 
-                    <div>
-                      <Label htmlFor="descricao">Descrição</Label>
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between">
+                        <Label htmlFor="descricao">Descrição</Label>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={handleGerarDescricao}
+                          disabled={isGeneratingDescricao || !formData.titulo || !formData.tipo}
+                          className="h-8 text-xs"
+                        >
+                          {isGeneratingDescricao ? (
+                            <Loader2 className="w-3 h-3 animate-spin mr-1.5" />
+                          ) : (
+                            <Sparkles className="w-3 h-3 mr-1.5" />
+                          )}
+                          {isGeneratingDescricao ? "Gerando..." : "Gerar com IA"}
+                        </Button>
+                      </div>
                       <Textarea
                         id="descricao"
                         value={formData.descricao}
@@ -777,6 +904,9 @@ const handlePhotoUpload = async (files: FileList) => {
                         placeholder="Descrição detalhada do imóvel"
                         rows={4}
                       />
+                      <p className="text-xs text-muted-foreground">
+                        💡 Preencha os dados do imóvel e clique em "Gerar com IA" para uma descrição profissional
+                      </p>
                     </div>
 
                     {/* Photo Upload with Preview */}
@@ -1157,265 +1287,412 @@ const handlePhotoUpload = async (files: FileList) => {
         </div>
       </CardHeader>
       <CardContent>
-        {imoveis.length === 0 ? (
-          <div className="text-center py-12">
-            <Home className="w-16 h-16 mx-auto text-muted-foreground mb-4" />
-            <p className="text-muted-foreground mb-4">
-              Você ainda não tem nenhum imóvel cadastrado
-            </p>
-            <p className="text-sm text-muted-foreground">
-              Clique em "Novo Imóvel" para adicionar seu primeiro imóvel
-            </p>
-          </div>
-        ) : (
-          <div className="overflow-x-auto -mx-6 sm:mx-0">
-            <div className="inline-block min-w-full align-middle">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead className="w-[100px]">Foto</TableHead>
-                    <TableHead className="min-w-[200px]">Título</TableHead>
-                    <TableHead className="min-w-[100px]">Tipo</TableHead>
-                    <TableHead className="min-w-[120px]">Preço</TableHead>
-                    <TableHead className="min-w-[100px]">Status</TableHead>
-                    <TableHead className="w-[100px]">Patrocinado ⭐</TableHead>
-                    <TableHead className="w-[200px] text-right">Ações</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {imoveis.map((imovel) => (
-                    <TableRow key={imovel.id}>
-                      <TableCell>
-                        {imovel.fotos && imovel.fotos.length > 0 ? (
-                          <img
-                            src={imovel.fotos[0]}
-                            alt={imovel.titulo}
-                            className="w-16 h-16 object-cover rounded-lg"
-                          />
-                        ) : (
-                          <div className="w-16 h-16 bg-muted rounded-lg flex items-center justify-center">
-                            <Home className="w-6 h-6 text-muted-foreground" />
-                          </div>
-                        )}
-                      </TableCell>
-                      <TableCell className="font-medium">
-                        {imovel.titulo}
-                        {imovel.bairro && (
-                          <p className="text-xs text-muted-foreground">{imovel.bairro}</p>
-                        )}
-                      </TableCell>
-                      <TableCell>{imovel.tipo}</TableCell>
-                      <TableCell className="font-semibold text-green-600">
-                        {formatPrice(imovel.preco)}
-                      </TableCell>
-                      <TableCell>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => toggleAtivo(imovel)}
-                          className="gap-1"
-                        >
-                          {imovel.ativo ? (
-                            <>
-                              <Eye className="w-4 h-4" />
-                              <Badge variant="default" className="bg-green-500">Ativo</Badge>
-                            </>
+        {/* Tabs de filtro Ativos/Arquivados */}
+        <div className="flex gap-2 mb-4">
+          <Button
+            variant={filterTab === 'active' ? 'default' : 'outline'}
+            onClick={() => setFilterTab('active')}
+            size="sm"
+          >
+            ✅ Ativos ({imoveis.length})
+          </Button>
+          <Button
+            variant={filterTab === 'archived' ? 'default' : 'outline'}
+            onClick={() => setFilterTab('archived')}
+            size="sm"
+          >
+            📦 Arquivados ({imoveisArquivados.length})
+          </Button>
+        </div>
+
+        {filterTab === 'active' ? (
+          // Lista de imóveis ativos
+          imoveis.length === 0 ? (
+            <div className="text-center py-12">
+              <Home className="w-16 h-16 mx-auto text-muted-foreground mb-4" />
+              <p className="text-muted-foreground mb-4">
+                Você ainda não tem nenhum imóvel cadastrado
+              </p>
+              <p className="text-sm text-muted-foreground">
+                Clique em "Novo Imóvel" para adicionar seu primeiro imóvel
+              </p>
+            </div>
+          ) : (
+            <div className="overflow-x-auto -mx-6 sm:mx-0">
+              <div className="inline-block min-w-full align-middle">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead className="w-[100px]">Foto</TableHead>
+                      <TableHead className="min-w-[200px]">Título</TableHead>
+                      <TableHead className="min-w-[100px]">Tipo</TableHead>
+                      <TableHead className="min-w-[120px]">Preço</TableHead>
+                      <TableHead className="min-w-[100px]">Status</TableHead>
+                      <TableHead className="w-[100px]">Patrocinado ⭐</TableHead>
+                      <TableHead className="w-[220px] text-right">Ações</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {imoveis.map((imovel) => (
+                      <TableRow key={imovel.id}>
+                        <TableCell>
+                          {imovel.fotos && imovel.fotos.length > 0 ? (
+                            <img
+                              src={imovel.fotos[0]}
+                              alt={imovel.titulo}
+                              className="w-16 h-16 object-cover rounded-lg"
+                            />
                           ) : (
-                            <>
-                              <EyeOff className="w-4 h-4" />
-                              <Badge variant="secondary">Inativo</Badge>
-                            </>
+                            <div className="w-16 h-16 bg-muted rounded-lg flex items-center justify-center">
+                              <Home className="w-6 h-6 text-muted-foreground" />
+                            </div>
                           )}
-                        </Button>
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex items-center gap-1">
-                          <TooltipProvider>
-                            <Tooltip>
-                              <TooltipTrigger asChild>
-                                {(() => {
-                                  const blockInfo = getFeaturedBlockInfo(imovel);
-                                  const isDisabled = !blockInfo.isFeatured && !blockInfo.canAddMore;
-                                  return (
+                        </TableCell>
+                        <TableCell className="font-medium">
+                          {imovel.titulo}
+                          {imovel.bairro && (
+                            <p className="text-xs text-muted-foreground">{imovel.bairro}</p>
+                          )}
+                        </TableCell>
+                        <TableCell>{imovel.tipo}</TableCell>
+                        <TableCell className="font-semibold text-green-600">
+                          {formatPrice(imovel.preco)}
+                        </TableCell>
+                        <TableCell>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => toggleAtivo(imovel)}
+                            className="gap-1"
+                          >
+                            {imovel.ativo ? (
+                              <>
+                                <Eye className="w-4 h-4" />
+                                <Badge variant="default" className="bg-green-500">Ativo</Badge>
+                              </>
+                            ) : (
+                              <>
+                                <EyeOff className="w-4 h-4" />
+                                <Badge variant="secondary">Inativo</Badge>
+                              </>
+                            )}
+                          </Button>
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex items-center gap-1">
+                            <TooltipProvider>
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  {(() => {
+                                    const blockInfo = getFeaturedBlockInfo(imovel);
+                                    const isDisabled = !blockInfo.isFeatured && !blockInfo.canAddMore;
+                                    return (
+                                      <Button
+                                        variant="ghost"
+                                        size="icon"
+                                        onClick={() => toggleFeatured(imovel)}
+                                        disabled={isDisabled}
+                                        className={`h-8 w-8 ${imovel.is_featured ? 'text-amber-500' : isDisabled ? 'text-muted-foreground/50' : 'text-muted-foreground'}`}
+                                      >
+                                        <Star className={`w-5 h-5 ${imovel.is_featured ? 'fill-amber-500' : ''}`} />
+                                      </Button>
+                                    );
+                                  })()}
+                                </TooltipTrigger>
+                                <TooltipContent className="max-w-[250px]">
+                                  {(() => {
+                                    const blockInfo = getFeaturedBlockInfo(imovel);
+                                    const featuredInfo = getFeaturedInfo();
+                                    
+                                    if (imovel.is_featured) {
+                                      return <p className="text-xs">Remover destaque ⭐</p>;
+                                    }
+                                    if (!blockInfo.canAddMore) {
+                                      return (
+                                        <p className="text-xs">
+                                          Limite de {featuredInfo.maxFeatured} destaques atingido. Remova um destaque primeiro.
+                                        </p>
+                                      );
+                                    }
+                                    return (
+                                      <p className="text-xs">
+                                        Marcar como destaque ⭐ ({featuredInfo.featuredCount}/{featuredInfo.maxFeatured} slots usados)
+                                      </p>
+                                    );
+                                  })()}
+                                </TooltipContent>
+                              </Tooltip>
+                            </TooltipProvider>
+                            
+                            {/* Botão "Principal" - aparece apenas para imóveis patrocinados */}
+                            {imovel.is_featured && (
+                              <TooltipProvider>
+                                <Tooltip>
+                                  <TooltipTrigger asChild>
+                                    <Button
+                                      variant={imovel.featured_order === 1 ? "default" : "outline"}
+                                      size="sm"
+                                      onClick={() => togglePrincipal(imovel)}
+                                      className={`h-7 text-xs px-2 ${imovel.featured_order === 1 ? 'bg-amber-500 hover:bg-amber-600 text-white' : ''}`}
+                                    >
+                                      {imovel.featured_order === 1 ? '★ Hero' : 'Principal'}
+                                    </Button>
+                                  </TooltipTrigger>
+                                  <TooltipContent className="max-w-[250px]">
+                                    <p className="text-xs">
+                                      {imovel.featured_order === 1 
+                                        ? 'Este imóvel aparece na capa do seu perfil' 
+                                        : 'Clique para definir este imóvel como principal na capa do perfil'}
+                                    </p>
+                                  </TooltipContent>
+                                </Tooltip>
+                              </TooltipProvider>
+                            )}
+                          </div>
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <div className="flex gap-1 justify-end flex-wrap">
+                            {/* Ver página pública */}
+                            {profileSlug && imovel.slug && (
+                              <TooltipProvider>
+                                <Tooltip>
+                                  <TooltipTrigger asChild>
                                     <Button
                                       variant="ghost"
                                       size="icon"
-                                      onClick={() => toggleFeatured(imovel)}
-                                      disabled={isDisabled}
-                                      className={`h-8 w-8 ${imovel.is_featured ? 'text-amber-500' : isDisabled ? 'text-muted-foreground/50' : 'text-muted-foreground'}`}
+                                      onClick={() => window.open(`https://imobizap.app/${profileSlug}/${imovel.slug}`, '_blank')}
+                                      className="h-8 w-8 text-blue-600 hover:text-blue-700"
                                     >
-                                      <Star className={`w-5 h-5 ${imovel.is_featured ? 'fill-amber-500' : ''}`} />
+                                      <ExternalLink className="w-4 h-4" />
                                     </Button>
-                                  );
-                                })()}
-                              </TooltipTrigger>
-                              <TooltipContent className="max-w-[250px]">
-                                {(() => {
-                                  const blockInfo = getFeaturedBlockInfo(imovel);
-                                  const featuredInfo = getFeaturedInfo();
-                                  
-                                  if (imovel.is_featured) {
-                                    return <p className="text-xs">Remover destaque ⭐</p>;
-                                  }
-                                  if (!blockInfo.canAddMore) {
-                                    return (
-                                      <p className="text-xs">
-                                        Limite de {featuredInfo.maxFeatured} destaques atingido. Remova um destaque primeiro.
-                                      </p>
-                                    );
-                                  }
-                                  return (
-                                    <p className="text-xs">
-                                      Marcar como destaque ⭐ ({featuredInfo.featuredCount}/{featuredInfo.maxFeatured} slots usados)
-                                    </p>
-                                  );
-                                })()}
-                              </TooltipContent>
-                            </Tooltip>
-                          </TooltipProvider>
-                          
-                          {/* Botão "Principal" - aparece apenas para imóveis patrocinados */}
-                          {imovel.is_featured && (
+                                  </TooltipTrigger>
+                                  <TooltipContent>
+                                    <p className="text-xs">Ver página pública do imóvel</p>
+                                  </TooltipContent>
+                                </Tooltip>
+                              </TooltipProvider>
+                            )}
+                            {/* Copiar link do imóvel */}
+                            {imovel.slug && (
+                              <TooltipProvider>
+                                <Tooltip>
+                                  <TooltipTrigger asChild>
+                                    <Button
+                                      variant="ghost"
+                                      size="icon"
+                                      onClick={() => {
+                                        const shareUrl = `https://oymyrhmrimaeqizowbcy.supabase.co/functions/v1/share-property/${imovel.slug}`;
+                                        navigator.clipboard.writeText(shareUrl);
+                                        toast.success("Link do imóvel copiado!");
+                                      }}
+                                      className="h-8 w-8 text-green-600 hover:text-green-700"
+                                    >
+                                      <Copy className="w-4 h-4" />
+                                    </Button>
+                                  </TooltipTrigger>
+                                  <TooltipContent>
+                                    <p className="text-xs">Copiar link público do imóvel</p>
+                                  </TooltipContent>
+                                </Tooltip>
+                              </TooltipProvider>
+                            )}
+                            {/* Compartilhar no WhatsApp */}
+                            {imovel.slug && (
+                              <TooltipProvider>
+                                <Tooltip>
+                                  <TooltipTrigger asChild>
+                                    <Button
+                                      variant="ghost"
+                                      size="icon"
+                                      onClick={() => {
+                                        const shareUrl = `https://oymyrhmrimaeqizowbcy.supabase.co/functions/v1/share-property/${imovel.slug}`;
+                                        // Texto com link isolado na última linha para compatibilidade com WhatsApp iOS
+                                        const shareText = `Confira este imóvel no ImobiZap 👇\n\n${shareUrl}`;
+                                        const waUrl = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
+                                        window.open(waUrl, '_blank');
+                                      }}
+                                      className="h-8 w-8 text-[#25D366] hover:text-[#128C7E]"
+                                    >
+                                      <MessageCircle className="w-4 h-4" />
+                                    </Button>
+                                  </TooltipTrigger>
+                                  <TooltipContent>
+                                    <p className="text-xs">Compartilhar imóvel no WhatsApp</p>
+                                  </TooltipContent>
+                                </Tooltip>
+                              </TooltipProvider>
+                            )}
+                            {/* Editar */}
                             <TooltipProvider>
                               <Tooltip>
                                 <TooltipTrigger asChild>
                                   <Button
-                                    variant={imovel.featured_order === 1 ? "default" : "outline"}
-                                    size="sm"
-                                    onClick={() => togglePrincipal(imovel)}
-                                    className={`h-7 text-xs px-2 ${imovel.featured_order === 1 ? 'bg-amber-500 hover:bg-amber-600 text-white' : ''}`}
+                                    variant="ghost"
+                                    size="icon"
+                                    onClick={() => handleEdit(imovel)}
+                                    className="h-8 w-8"
                                   >
-                                    {imovel.featured_order === 1 ? '★ Hero' : 'Principal'}
+                                    <Pencil className="w-4 h-4" />
                                   </Button>
                                 </TooltipTrigger>
-                                <TooltipContent className="max-w-[250px]">
+                                <TooltipContent>
+                                  <p className="text-xs">Editar imóvel</p>
+                                </TooltipContent>
+                              </Tooltip>
+                            </TooltipProvider>
+                            {/* Arquivar */}
+                            <TooltipProvider>
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    onClick={() => handleArquivar(imovel.id)}
+                                    className="h-8 w-8 text-orange-600 hover:text-orange-700"
+                                  >
+                                    <Archive className="w-4 h-4" />
+                                  </Button>
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                  <p className="text-xs">Arquivar imóvel (vendido/alugado)</p>
+                                </TooltipContent>
+                              </Tooltip>
+                            </TooltipProvider>
+                            {/* Deletar */}
+                            <TooltipProvider>
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    onClick={() => handleDelete(imovel.id)}
+                                    className="h-8 w-8 text-destructive hover:text-destructive"
+                                  >
+                                    <Trash2 className="w-4 h-4" />
+                                  </Button>
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                  <p className="text-xs">Excluir imóvel</p>
+                                </TooltipContent>
+                              </Tooltip>
+                            </TooltipProvider>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            </div>
+          )
+        ) : (
+          // Lista de imóveis arquivados
+          imoveisArquivados.length === 0 ? (
+            <div className="text-center py-12">
+              <Archive className="w-16 h-16 mx-auto text-muted-foreground mb-4" />
+              <p className="text-muted-foreground mb-4">
+                Nenhum imóvel arquivado
+              </p>
+              <p className="text-sm text-muted-foreground">
+                Imóveis vendidos ou alugados aparecerão aqui
+              </p>
+            </div>
+          ) : (
+            <div className="overflow-x-auto -mx-6 sm:mx-0">
+              <div className="inline-block min-w-full align-middle">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead className="w-[100px]">Foto</TableHead>
+                      <TableHead className="min-w-[200px]">Título</TableHead>
+                      <TableHead className="min-w-[100px]">Tipo</TableHead>
+                      <TableHead className="min-w-[120px]">Preço</TableHead>
+                      <TableHead className="min-w-[120px]">Arquivado em</TableHead>
+                      <TableHead className="w-[150px] text-right">Ações</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {imoveisArquivados.map((imovel) => (
+                      <TableRow key={imovel.id} className="opacity-75">
+                        <TableCell>
+                          {imovel.fotos && imovel.fotos.length > 0 ? (
+                            <img
+                              src={imovel.fotos[0]}
+                              alt={imovel.titulo}
+                              className="w-16 h-16 object-cover rounded-lg grayscale"
+                            />
+                          ) : (
+                            <div className="w-16 h-16 bg-muted rounded-lg flex items-center justify-center">
+                              <Home className="w-6 h-6 text-muted-foreground" />
+                            </div>
+                          )}
+                        </TableCell>
+                        <TableCell className="font-medium">
+                          {imovel.titulo}
+                          {imovel.bairro && (
+                            <p className="text-xs text-muted-foreground">{imovel.bairro}</p>
+                          )}
+                        </TableCell>
+                        <TableCell>{imovel.tipo}</TableCell>
+                        <TableCell className="font-semibold text-muted-foreground">
+                          {formatPrice(imovel.preco)}
+                        </TableCell>
+                        <TableCell className="text-sm text-muted-foreground">
+                          {imovel.archived_at ? new Date(imovel.archived_at).toLocaleDateString('pt-BR') : '-'}
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <div className="flex gap-2 justify-end">
+                            {/* Reativar */}
+                            <TooltipProvider>
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  <Button
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => handleReativar(imovel.id)}
+                                    disabled={imoveis.length >= 5}
+                                    className="gap-1"
+                                  >
+                                    <RotateCcw className="w-4 h-4" />
+                                    Reativar
+                                  </Button>
+                                </TooltipTrigger>
+                                <TooltipContent>
                                   <p className="text-xs">
-                                    {imovel.featured_order === 1 
-                                      ? 'Este imóvel aparece na capa do seu perfil' 
-                                      : 'Clique para definir este imóvel como principal na capa do perfil'}
+                                    {imoveis.length >= 5 
+                                      ? 'Limite de 5 imóveis ativos atingido' 
+                                      : 'Reativar imóvel'}
                                   </p>
                                 </TooltipContent>
                               </Tooltip>
                             </TooltipProvider>
-                          )}
-                        </div>
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <div className="flex gap-1 justify-end flex-wrap">
-                          {/* Ver página pública */}
-                          {profileSlug && imovel.slug && (
+                            {/* Deletar */}
                             <TooltipProvider>
                               <Tooltip>
                                 <TooltipTrigger asChild>
                                   <Button
                                     variant="ghost"
                                     size="icon"
-                                    onClick={() => window.open(`https://imobizap.app/${profileSlug}/${imovel.slug}`, '_blank')}
-                                    className="h-8 w-8 text-blue-600 hover:text-blue-700"
+                                    onClick={() => handleDelete(imovel.id)}
+                                    className="h-8 w-8 text-destructive hover:text-destructive"
                                   >
-                                    <ExternalLink className="w-4 h-4" />
+                                    <Trash2 className="w-4 h-4" />
                                   </Button>
                                 </TooltipTrigger>
                                 <TooltipContent>
-                                  <p className="text-xs">Ver página pública do imóvel</p>
+                                  <p className="text-xs">Excluir permanentemente</p>
                                 </TooltipContent>
                               </Tooltip>
                             </TooltipProvider>
-                          )}
-                          {/* Copiar link do imóvel */}
-                          {imovel.slug && (
-                            <TooltipProvider>
-                              <Tooltip>
-                                <TooltipTrigger asChild>
-                                  <Button
-                                    variant="ghost"
-                                    size="icon"
-                                    onClick={() => {
-                                      const shareUrl = `https://oymyrhmrimaeqizowbcy.supabase.co/functions/v1/share-property/${imovel.slug}`;
-                                      navigator.clipboard.writeText(shareUrl);
-                                      toast.success("Link do imóvel copiado!");
-                                    }}
-                                    className="h-8 w-8 text-green-600 hover:text-green-700"
-                                  >
-                                    <Copy className="w-4 h-4" />
-                                  </Button>
-                                </TooltipTrigger>
-                                <TooltipContent>
-                                  <p className="text-xs">Copiar link público do imóvel</p>
-                                </TooltipContent>
-                              </Tooltip>
-                            </TooltipProvider>
-                          )}
-                          {/* Compartilhar no WhatsApp */}
-                          {imovel.slug && (
-                            <TooltipProvider>
-                              <Tooltip>
-                                <TooltipTrigger asChild>
-                                  <Button
-                                    variant="ghost"
-                                    size="icon"
-                                    onClick={() => {
-                                      const shareUrl = `https://oymyrhmrimaeqizowbcy.supabase.co/functions/v1/share-property/${imovel.slug}`;
-                                      // Texto com link isolado na última linha para compatibilidade com WhatsApp iOS
-                                      const shareText = `Confira este imóvel no ImobiZap 👇\n\n${shareUrl}`;
-                                      const waUrl = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
-                                      window.open(waUrl, '_blank');
-                                    }}
-                                    className="h-8 w-8 text-[#25D366] hover:text-[#128C7E]"
-                                  >
-                                    <MessageCircle className="w-4 h-4" />
-                                  </Button>
-                                </TooltipTrigger>
-                                <TooltipContent>
-                                  <p className="text-xs">Compartilhar imóvel no WhatsApp</p>
-                                </TooltipContent>
-                              </Tooltip>
-                            </TooltipProvider>
-                          )}
-                          {/* Editar */}
-                          <TooltipProvider>
-                            <Tooltip>
-                              <TooltipTrigger asChild>
-                                <Button
-                                  variant="ghost"
-                                  size="icon"
-                                  onClick={() => handleEdit(imovel)}
-                                  className="h-8 w-8"
-                                >
-                                  <Pencil className="w-4 h-4" />
-                                </Button>
-                              </TooltipTrigger>
-                              <TooltipContent>
-                                <p className="text-xs">Editar imóvel</p>
-                              </TooltipContent>
-                            </Tooltip>
-                          </TooltipProvider>
-                          {/* Deletar */}
-                          <TooltipProvider>
-                            <Tooltip>
-                              <TooltipTrigger asChild>
-                                <Button
-                                  variant="ghost"
-                                  size="icon"
-                                  onClick={() => handleDelete(imovel.id)}
-                                  className="h-8 w-8 text-destructive hover:text-destructive"
-                                >
-                                  <Trash2 className="w-4 h-4" />
-                                </Button>
-                              </TooltipTrigger>
-                              <TooltipContent>
-                                <p className="text-xs">Excluir imóvel</p>
-                              </TooltipContent>
-                            </Tooltip>
-                          </TooltipProvider>
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
             </div>
-          </div>
+          )
         )}
       </CardContent>
     </Card>
