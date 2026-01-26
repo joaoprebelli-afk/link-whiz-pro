@@ -88,7 +88,7 @@ const Planos = () => {
       name: "Beta – Corretor Autônomo",
       price: 49,
       period: "mês",
-      description: "Bio completa, até 5 imóveis (1 patrocinado), 250 leads manuais e métricas de 7 dias.",
+      description: "Bio completa, até 8 imóveis ativos (2 em destaque), leads ilimitados e métricas de 30 dias.",
       badge: "✅ Beta ativo",
       highlight: true,
       icon: Building2,
