@@ -80,8 +80,13 @@ const countryOptions = [
 export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: OnboardingWizardProps) => {
   const navigate = useNavigate();
   
+  // Demo mode: allows testing UI without backend calls
+  // Activated when userId is empty/invalid or explicitly set
+  const isDemoMode = !userId || userId === '' || userId === 'demo';
+  
   // Get saved step from localStorage (for re-entry)
   const getSavedStep = (): number => {
+    if (isDemoMode) return 0;
     try {
       const saved = localStorage.getItem(`onboarding_step_${userId}`);
       return saved ? parseInt(saved, 10) : 0;
@@ -92,7 +97,7 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
   
   const [currentStep, setCurrentStep] = useState(getSavedStep);
   const [loading, setLoading] = useState(false);
-  const [initialLoading, setInitialLoading] = useState(true);
+  const [initialLoading, setInitialLoading] = useState(!isDemoMode); // Skip loading in demo mode
   const [checkingSlug, setCheckingSlug] = useState(false);
   const [slugExists, setSlugExists] = useState(false);
   const [checkingWhatsApp, setCheckingWhatsApp] = useState(false);
@@ -190,6 +195,12 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
 
   // Check if user already has complete profile on mount
   useEffect(() => {
+    // Skip check in demo mode
+    if (isDemoMode) {
+      setInitialLoading(false);
+      return;
+    }
+
     const checkExistingProfile = async () => {
       try {
         // Check profile data
@@ -231,7 +242,7 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
     };
 
     checkExistingProfile();
-  }, [userId, onComplete, navigate]);
+  }, [userId, onComplete, navigate, isDemoMode]);
 
   // Normalize slug
   const normalizeSlug = (text: string): string => {
@@ -253,8 +264,15 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
     }
   }, [formData.full_name]);
 
-  // Check slug availability with debounce
+  // Check slug availability with debounce (skip in demo mode)
   useEffect(() => {
+    // In demo mode, always show as available
+    if (isDemoMode) {
+      setSlugExists(false);
+      setCheckingSlug(false);
+      return;
+    }
+
     const checkSlug = async () => {
       if (formData.slug.length < 3) {
         setSlugExists(false);
@@ -285,10 +303,17 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
 
     const timeoutId = setTimeout(checkSlug, 500);
     return () => clearTimeout(timeoutId);
-  }, [formData.slug]);
+  }, [formData.slug, isDemoMode]);
 
-  // Check WhatsApp availability with debounce
+  // Check WhatsApp availability with debounce (skip in demo mode)
   useEffect(() => {
+    // In demo mode, always show as available
+    if (isDemoMode) {
+      setWhatsAppExists(false);
+      setCheckingWhatsApp(false);
+      return;
+    }
+
     const checkWhatsApp = async () => {
       const cleanNumber = formData.whatsapp_number.replace(/\D/g, '');
       if (cleanNumber.length < 10) {
@@ -343,7 +368,7 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
 
     const timeoutId = setTimeout(checkWhatsApp, 500);
     return () => clearTimeout(timeoutId);
-  }, [formData.whatsapp_number, formData.country_code]);
+  }, [formData.whatsapp_number, formData.country_code, isDemoMode]);
 
   // Convert HEIC to JPEG
   const convertHeicIfNeeded = async (file: File): Promise<File> => {
@@ -826,6 +851,14 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
       return;
     }
 
+    // In demo mode, skip all backend calls and just advance
+    if (isDemoMode) {
+      toast.success("🎭 Modo Demo: Avançando sem salvar", { duration: 2000 });
+      setCreatedSlug(formData.slug || 'demo-slug');
+      setCurrentStep(prev => prev + 1);
+      return;
+    }
+
     let success = true;
 
     switch (currentStep) {
@@ -925,6 +958,14 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
       case 0:
         return (
           <div className="text-center space-y-4 sm:space-y-6 py-4 sm:py-8">
+            {/* Demo mode banner */}
+            {isDemoMode && (
+              <div className="bg-amber-500/10 border border-amber-500/30 rounded-lg p-3 mb-4">
+                <p className="text-amber-600 dark:text-amber-400 text-sm font-medium">
+                  🎭 Modo Demo — Navegue pelos passos sem salvar dados
+                </p>
+              </div>
+            )}
             <div className="text-5xl sm:text-6xl mb-2 sm:mb-4">👋</div>
             <h1 className="text-2xl sm:text-3xl font-bold text-foreground px-2">
               Bem-vindo ao ImobiZap
