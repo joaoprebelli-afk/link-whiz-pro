@@ -2,10 +2,11 @@ import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Star, Eye, MousePointer, MessageCircle, Users, TrendingUp, DollarSign, Target } from "lucide-react";
+import { Star, Eye, MousePointer, MessageCircle, Users, TrendingUp, DollarSign, Target, ChevronLeft, ChevronRight } from "lucide-react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Button } from "@/components/ui/button";
 
 interface FeaturedPropertyMetricsProps {
   userId: string;
@@ -20,6 +21,7 @@ interface FeaturedImovel {
   foto_capa: string | null;
   fotos: string[];
   featured_since: string | null;
+  featured_order: number | null;
 }
 
 interface FeaturedMetrics {
@@ -35,48 +37,60 @@ interface FeaturedMetrics {
 }
 
 export const FeaturedPropertyMetrics = ({ userId }: FeaturedPropertyMetricsProps) => {
-  const [featuredImovel, setFeaturedImovel] = useState<FeaturedImovel | null>(null);
-  const [metrics, setMetrics] = useState<FeaturedMetrics | null>(null);
+  const [featuredImoveis, setFeaturedImoveis] = useState<FeaturedImovel[]>([]);
+  const [metricsMap, setMetricsMap] = useState<Record<string, FeaturedMetrics>>({});
   const [loading, setLoading] = useState(true);
+  const [selectedIndex, setSelectedIndex] = useState(0);
 
   useEffect(() => {
-    fetchFeaturedProperty();
+    fetchFeaturedProperties();
   }, [userId]);
 
-  const fetchFeaturedProperty = async () => {
+  const fetchFeaturedProperties = async () => {
     try {
-      // Buscar imóvel patrocinado
-      const { data: imovelData, error: imovelError } = await supabase
+      // Buscar até 2 imóveis patrocinados, ordenados por featured_order
+      const { data: imoveisData, error: imoveisError } = await supabase
         .from('imoveis')
-        .select('id, titulo, bairro, cidade, preco, foto_capa, fotos, featured_since')
+        .select('id, titulo, bairro, cidade, preco, foto_capa, fotos, featured_since, featured_order')
         .eq('corretor_id', userId)
         .eq('is_featured', true)
-        .maybeSingle();
+        .order('featured_order', { ascending: true, nullsFirst: false })
+        .order('featured_since', { ascending: false })
+        .limit(2);
 
-      if (imovelError) throw imovelError;
+      if (imoveisError) throw imoveisError;
 
-      if (imovelData) {
-        setFeaturedImovel(imovelData);
+      if (imoveisData && imoveisData.length > 0) {
+        setFeaturedImoveis(imoveisData);
 
-        // Buscar métricas do imóvel patrocinado
-        const { data: metricsData, error: metricsError } = await supabase
-          .from('featured_property_metrics')
-          .select('*')
-          .eq('corretor_id', userId)
-          .eq('imovel_id', imovelData.id)
-          .order('created_at', { ascending: false })
-          .limit(1)
-          .maybeSingle();
+        // Buscar métricas para cada imóvel patrocinado
+        const metricsPromises = imoveisData.map(async (imovel) => {
+          const { data: metricsData } = await supabase
+            .from('featured_property_metrics')
+            .select('*')
+            .eq('corretor_id', userId)
+            .eq('imovel_id', imovel.id)
+            .order('created_at', { ascending: false })
+            .limit(1)
+            .maybeSingle();
+          
+          return { imovelId: imovel.id, metrics: metricsData };
+        });
 
-        if (metricsError && metricsError.code !== 'PGRST116') throw metricsError;
-
-        setMetrics(metricsData);
+        const metricsResults = await Promise.all(metricsPromises);
+        const newMetricsMap: Record<string, FeaturedMetrics> = {};
+        metricsResults.forEach(({ imovelId, metrics }) => {
+          if (metrics) {
+            newMetricsMap[imovelId] = metrics;
+          }
+        });
+        setMetricsMap(newMetricsMap);
       } else {
-        setFeaturedImovel(null);
-        setMetrics(null);
+        setFeaturedImoveis([]);
+        setMetricsMap({});
       }
     } catch (error) {
-      console.error('Erro ao carregar imóvel patrocinado:', error);
+      console.error('Erro ao carregar imóveis patrocinados:', error);
     } finally {
       setLoading(false);
     }
@@ -91,13 +105,13 @@ export const FeaturedPropertyMetrics = ({ userId }: FeaturedPropertyMetricsProps
   };
 
   // Calcular CPL (Custo por Lead)
-  const calculateCPL = () => {
+  const calculateCPL = (metrics: FeaturedMetrics | null) => {
     if (!metrics || metrics.leads_public === 0 || metrics.ad_spend === 0) return null;
     return metrics.ad_spend / metrics.leads_public;
   };
 
   // Calcular taxa de conversão (leads / views)
-  const calculateConversionRate = () => {
+  const calculateConversionRate = (metrics: FeaturedMetrics | null) => {
     if (!metrics || metrics.views === 0) return 0;
     return (metrics.leads_public / metrics.views) * 100;
   };
@@ -125,7 +139,7 @@ export const FeaturedPropertyMetrics = ({ userId }: FeaturedPropertyMetricsProps
   }
 
   // Empty state - sem imóvel patrocinado
-  if (!featuredImovel) {
+  if (featuredImoveis.length === 0) {
     return (
       <Card className="border-2 border-dashed border-amber-500/40 bg-gradient-to-br from-amber-50/30 to-background dark:from-amber-950/10">
         <CardHeader>
@@ -157,10 +171,12 @@ export const FeaturedPropertyMetrics = ({ userId }: FeaturedPropertyMetricsProps
     );
   }
 
-  const cpl = calculateCPL();
-  const conversionRate = calculateConversionRate();
-  const coverImage = featuredImovel.foto_capa || featuredImovel.fotos?.[0];
-  const location = [featuredImovel.bairro, featuredImovel.cidade].filter(Boolean).join(', ');
+  const currentImovel = featuredImoveis[selectedIndex];
+  const currentMetrics = metricsMap[currentImovel.id] || null;
+  const cpl = calculateCPL(currentMetrics);
+  const conversionRate = calculateConversionRate(currentMetrics);
+  const coverImage = currentImovel.foto_capa || currentImovel.fotos?.[0];
+  const location = [currentImovel.bairro, currentImovel.cidade].filter(Boolean).join(', ');
 
   return (
     <Card className="border-2 border-amber-500/30 bg-gradient-to-br from-amber-50/50 to-background dark:from-amber-950/20">
@@ -168,50 +184,117 @@ export const FeaturedPropertyMetrics = ({ userId }: FeaturedPropertyMetricsProps
         <div className="flex items-center justify-between flex-wrap gap-2">
           <CardTitle className="flex items-center gap-2 text-lg">
             <Star className="h-5 w-5 text-amber-500 fill-amber-500" />
-            Imóvel Patrocinado ⭐
+            {featuredImoveis.length === 1 ? 'Imóvel Patrocinado ⭐' : 'Imóveis Patrocinados ⭐'}
           </CardTitle>
-          <Badge variant="outline" className="border-amber-500/50 text-amber-600 dark:text-amber-400">
-            ImobiZap Growth
-          </Badge>
+          <div className="flex items-center gap-2">
+            {featuredImoveis.length > 1 && (
+              <div className="flex items-center gap-1">
+                <Button
+                  variant="outline"
+                  size="icon"
+                  className="h-7 w-7"
+                  onClick={() => setSelectedIndex(selectedIndex === 0 ? featuredImoveis.length - 1 : selectedIndex - 1)}
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                </Button>
+                <span className="text-xs text-muted-foreground px-2">
+                  {selectedIndex + 1}/{featuredImoveis.length}
+                </span>
+                <Button
+                  variant="outline"
+                  size="icon"
+                  className="h-7 w-7"
+                  onClick={() => setSelectedIndex((selectedIndex + 1) % featuredImoveis.length)}
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </Button>
+              </div>
+            )}
+            <Badge variant="outline" className="border-amber-500/50 text-amber-600 dark:text-amber-400">
+              ImobiZap Growth
+            </Badge>
+          </div>
         </div>
         <CardDescription>
-          Métricas exclusivas do seu imóvel em campanha
+          Métricas exclusivas dos seus imóveis em campanha
         </CardDescription>
       </CardHeader>
 
       <CardContent className="space-y-5">
-        {/* Card do Imóvel */}
+        {/* Indicador de imóveis quando há 2 */}
+        {featuredImoveis.length > 1 && (
+          <div className="flex gap-2">
+            {featuredImoveis.map((imovel, index) => (
+              <button
+                key={imovel.id}
+                onClick={() => setSelectedIndex(index)}
+                className={`flex-1 p-2 rounded-lg border-2 transition-all text-left ${
+                  index === selectedIndex 
+                    ? 'border-amber-500 bg-amber-50 dark:bg-amber-950/30' 
+                    : 'border-border hover:border-amber-300'
+                }`}
+              >
+                <div className="flex items-center gap-2">
+                  {imovel.foto_capa || imovel.fotos?.[0] ? (
+                    <img 
+                      src={imovel.foto_capa || imovel.fotos[0]} 
+                      alt={imovel.titulo}
+                      className="w-10 h-10 rounded object-cover"
+                    />
+                  ) : (
+                    <div className="w-10 h-10 rounded bg-muted flex items-center justify-center">
+                      <Star className="w-4 h-4 text-muted-foreground" />
+                    </div>
+                  )}
+                  <div className="flex-1 min-w-0">
+                    <p className="text-xs font-medium truncate">{imovel.titulo}</p>
+                    <div className="flex items-center gap-1">
+                      {imovel.featured_order === 1 && (
+                        <Badge variant="default" className="bg-amber-500 text-[10px] h-4 px-1">Hero</Badge>
+                      )}
+                      <span className="text-[10px] text-muted-foreground">
+                        {metricsMap[imovel.id]?.leads_public || 0} leads
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </button>
+            ))}
+          </div>
+        )}
+
+        {/* Card do Imóvel Selecionado */}
         <div className="flex gap-4 p-4 rounded-lg bg-background border border-border">
           {coverImage && (
             <div className="w-20 h-20 md:w-24 md:h-24 rounded-lg overflow-hidden flex-shrink-0">
               <img
                 src={coverImage}
-                alt={featuredImovel.titulo}
+                alt={currentImovel.titulo}
                 className="w-full h-full object-cover"
               />
             </div>
           )}
           <div className="flex-1 min-w-0">
-            <h3 className="font-semibold text-sm md:text-base truncate">{featuredImovel.titulo}</h3>
+            <div className="flex items-center gap-2 mb-1">
+              <h3 className="font-semibold text-sm md:text-base truncate">{currentImovel.titulo}</h3>
+              {currentImovel.featured_order === 1 && (
+                <Badge className="bg-amber-500 text-xs">★ Hero</Badge>
+              )}
+            </div>
             {location && (
               <p className="text-xs md:text-sm text-muted-foreground truncate">{location}</p>
             )}
-            <p className="text-lg font-bold text-primary mt-1">{formatPrice(featuredImovel.preco)}</p>
-            {featuredImovel.featured_since && (
-              <div className="text-xs text-muted-foreground mt-2 space-y-0.5">
-                <p>
-                  Patrocinado desde {format(new Date(featuredImovel.featured_since), "dd/MM/yyyy", { locale: ptBR })}
-                </p>
-                <p>
-                  Troca disponível em {format(new Date(new Date(featuredImovel.featured_since).getTime() + 7 * 24 * 60 * 60 * 1000), "dd/MM/yyyy", { locale: ptBR })}
-                </p>
-              </div>
+            <p className="text-lg font-bold text-primary mt-1">{formatPrice(currentImovel.preco)}</p>
+            {currentImovel.featured_since && (
+              <p className="text-xs text-muted-foreground mt-2">
+                Patrocinado desde {format(new Date(currentImovel.featured_since), "dd/MM/yyyy", { locale: ptBR })}
+              </p>
             )}
           </div>
         </div>
 
         {/* Métricas do Patrocinado */}
-        {metrics ? (
+        {currentMetrics ? (
           <>
             {/* KPIs principais */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
@@ -220,7 +303,7 @@ export const FeaturedPropertyMetrics = ({ userId }: FeaturedPropertyMetricsProps
                   <Eye className="h-4 w-4 text-blue-600 dark:text-blue-400" />
                   <span className="text-xs text-blue-700 dark:text-blue-300">Visualizações</span>
                 </div>
-                <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">{metrics.views}</p>
+                <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">{currentMetrics.views}</p>
               </div>
 
               <div className="p-3 rounded-lg bg-purple-50 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800">
@@ -228,7 +311,7 @@ export const FeaturedPropertyMetrics = ({ userId }: FeaturedPropertyMetricsProps
                   <MousePointer className="h-4 w-4 text-purple-600 dark:text-purple-400" />
                   <span className="text-xs text-purple-700 dark:text-purple-300">Cliques Anúncio</span>
                 </div>
-                <p className="text-2xl font-bold text-purple-600 dark:text-purple-400">{metrics.ad_clicks}</p>
+                <p className="text-2xl font-bold text-purple-600 dark:text-purple-400">{currentMetrics.ad_clicks}</p>
               </div>
 
               <div className="p-3 rounded-lg bg-green-50 dark:bg-green-950/30 border border-green-200 dark:border-green-800">
@@ -236,7 +319,7 @@ export const FeaturedPropertyMetrics = ({ userId }: FeaturedPropertyMetricsProps
                   <MessageCircle className="h-4 w-4 text-green-600 dark:text-green-400" />
                   <span className="text-xs text-green-700 dark:text-green-300">WhatsApp</span>
                 </div>
-                <p className="text-2xl font-bold text-green-600 dark:text-green-400">{metrics.whatsapp_clicks}</p>
+                <p className="text-2xl font-bold text-green-600 dark:text-green-400">{currentMetrics.whatsapp_clicks}</p>
               </div>
 
               <div className="p-3 rounded-lg bg-cyan-50 dark:bg-cyan-950/30 border border-cyan-200 dark:border-cyan-800">
@@ -244,7 +327,7 @@ export const FeaturedPropertyMetrics = ({ userId }: FeaturedPropertyMetricsProps
                   <Users className="h-4 w-4 text-cyan-600 dark:text-cyan-400" />
                   <span className="text-xs text-cyan-700 dark:text-cyan-300">Leads</span>
                 </div>
-                <p className="text-2xl font-bold text-cyan-600 dark:text-cyan-400">{metrics.leads_public}</p>
+                <p className="text-2xl font-bold text-cyan-600 dark:text-cyan-400">{currentMetrics.leads_public}</p>
               </div>
             </div>
 
@@ -258,31 +341,31 @@ export const FeaturedPropertyMetrics = ({ userId }: FeaturedPropertyMetricsProps
                 <div className="flex-1 min-w-[80px] text-center">
                   <div className="h-2 bg-blue-500 rounded-l-full" style={{ width: '100%' }} />
                   <p className="text-xs text-muted-foreground mt-1">Views</p>
-                  <p className="text-sm font-semibold">{metrics.views}</p>
+                  <p className="text-sm font-semibold">{currentMetrics.views}</p>
                 </div>
                 <div className="text-muted-foreground">→</div>
                 <div className="flex-1 min-w-[80px] text-center">
-                  <div className="h-2 bg-purple-500" style={{ width: metrics.views > 0 ? `${Math.max((metrics.ad_clicks / metrics.views) * 100, 5)}%` : '5%' }} />
+                  <div className="h-2 bg-purple-500" style={{ width: currentMetrics.views > 0 ? `${Math.max((currentMetrics.ad_clicks / currentMetrics.views) * 100, 5)}%` : '5%' }} />
                   <p className="text-xs text-muted-foreground mt-1">Cliques</p>
-                  <p className="text-sm font-semibold">{metrics.ad_clicks}</p>
+                  <p className="text-sm font-semibold">{currentMetrics.ad_clicks}</p>
                 </div>
                 <div className="text-muted-foreground">→</div>
                 <div className="flex-1 min-w-[80px] text-center">
-                  <div className="h-2 bg-green-500" style={{ width: metrics.ad_clicks > 0 ? `${Math.max((metrics.whatsapp_clicks / metrics.ad_clicks) * 100, 5)}%` : '5%' }} />
+                  <div className="h-2 bg-green-500" style={{ width: currentMetrics.ad_clicks > 0 ? `${Math.max((currentMetrics.whatsapp_clicks / currentMetrics.ad_clicks) * 100, 5)}%` : '5%' }} />
                   <p className="text-xs text-muted-foreground mt-1">WhatsApp</p>
-                  <p className="text-sm font-semibold">{metrics.whatsapp_clicks}</p>
+                  <p className="text-sm font-semibold">{currentMetrics.whatsapp_clicks}</p>
                 </div>
                 <div className="text-muted-foreground">→</div>
                 <div className="flex-1 min-w-[80px] text-center">
-                  <div className="h-2 bg-cyan-500 rounded-r-full" style={{ width: metrics.whatsapp_clicks > 0 ? `${Math.max((metrics.leads_public / metrics.whatsapp_clicks) * 100, 5)}%` : '5%' }} />
+                  <div className="h-2 bg-cyan-500 rounded-r-full" style={{ width: currentMetrics.whatsapp_clicks > 0 ? `${Math.max((currentMetrics.leads_public / currentMetrics.whatsapp_clicks) * 100, 5)}%` : '5%' }} />
                   <p className="text-xs text-muted-foreground mt-1">Leads</p>
-                  <p className="text-sm font-semibold">{metrics.leads_public}</p>
+                  <p className="text-sm font-semibold">{currentMetrics.leads_public}</p>
                 </div>
               </div>
             </div>
 
             {/* ROI e CPL (se houver ad_spend) */}
-            {metrics.ad_spend > 0 && (
+            {currentMetrics.ad_spend > 0 && (
               <div className="grid grid-cols-2 gap-3">
                 <div className="p-4 rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800">
                   <div className="flex items-center gap-2 mb-2">
@@ -290,10 +373,10 @@ export const FeaturedPropertyMetrics = ({ userId }: FeaturedPropertyMetricsProps
                     <span className="text-sm font-medium text-amber-700 dark:text-amber-300">Investido</span>
                   </div>
                   <p className="text-2xl font-bold text-amber-600 dark:text-amber-400">
-                    {formatPrice(metrics.ad_spend)}
+                    {formatPrice(currentMetrics.ad_spend)}
                   </p>
                   <p className="text-xs text-muted-foreground mt-1">
-                    Fonte: {metrics.source === 'meta_ads' ? 'Meta Ads' : 'Orgânico'}
+                    Fonte: {currentMetrics.source === 'meta_ads' ? 'Meta Ads' : 'Orgânico'}
                   </p>
                 </div>
 

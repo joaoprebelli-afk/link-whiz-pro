@@ -40,6 +40,7 @@ interface Imovel {
   transporte_proximo?: string | null;
   is_featured?: boolean;
   featured_since?: string | null;
+  featured_order?: number | null;
   status_construcao?: string | null;
   vista?: string | null;
   condicao_geral?: string | null;
@@ -515,6 +516,45 @@ const handlePhotoUpload = async (files: FileList) => {
     }
   };
 
+  // Toggle imóvel como principal (hero) - define featured_order = 1
+  const togglePrincipal = async (imovel: Imovel) => {
+    try {
+      // Se já é principal (order = 1), remover; senão, definir como principal
+      const newOrder = imovel.featured_order === 1 ? null : 1;
+      
+      // Se vamos marcar como principal, primeiro remover o principal atual
+      if (newOrder === 1) {
+        // Desmarcar qualquer outro imóvel que seja principal
+        await supabase
+          .from('imoveis')
+          .update({ featured_order: null })
+          .eq('corretor_id', userId)
+          .eq('is_featured', true)
+          .eq('featured_order', 1);
+      }
+      
+      // Atualizar o imóvel selecionado
+      const { error } = await supabase
+        .from('imoveis')
+        .update({ featured_order: newOrder })
+        .eq('id', imovel.id);
+
+      if (error) {
+        toast.error('Erro ao definir imóvel principal');
+        console.error(error);
+        return;
+      }
+
+      toast.success(newOrder === 1 
+        ? '★ Imóvel definido como principal na capa!' 
+        : 'Imóvel removido da posição principal');
+      fetchImoveis();
+    } catch (error: any) {
+      toast.error(error?.message || "Erro ao atualizar imóvel principal");
+      console.error(error);
+    }
+  };
+
   const resetForm = () => {
     setFormData({
       titulo: "",
@@ -787,9 +827,9 @@ const handlePhotoUpload = async (files: FileList) => {
                           )}
                         </div>
 
-                        {/* Galeria (até 4 fotos) */}
+                        {/* Galeria (até 9 fotos) */}
                         <div className="space-y-2">
-                          <Label className="text-sm font-semibold">Galeria (até 4 fotos)</Label>
+                          <Label className="text-sm font-semibold">Galeria (até 9 fotos)</Label>
                           <p className="text-xs text-muted-foreground mb-2">
                             Fotos adicionais do imóvel para a galeria
                           </p>
@@ -799,18 +839,18 @@ const handlePhotoUpload = async (files: FileList) => {
                               accept="image/*,image/heic,image/heif"
                               multiple
                               onChange={(e) => e.target.files && handlePhotoUpload(e.target.files)}
-                              disabled={uploadingPhotos || previewUrls.length >= 5}
+                              disabled={uploadingPhotos || previewUrls.length >= 10}
                               className="cursor-pointer"
                             />
                             {uploadingPhotos && <Loader2 className="w-5 h-5 animate-spin" />}
                           </div>
                           <p className="text-xs text-muted-foreground">
-                            {Math.max(0, previewUrls.length - 1)}/4 fotos na galeria
+                            {Math.max(0, previewUrls.length - 1)}/9 fotos na galeria
                           </p>
                         </div>
                         
                         {previewUrls.length > 1 && (
-                          <div className="grid grid-cols-4 gap-2 mt-2">
+                          <div className="grid grid-cols-3 sm:grid-cols-5 gap-2 mt-2">
                             {previewUrls.slice(1).map((url, index) => (
                               <div 
                                 key={index} 
@@ -819,7 +859,7 @@ const handlePhotoUpload = async (files: FileList) => {
                                 <img
                                   src={url}
                                   alt={`Galeria ${index + 1}`}
-                                  className="w-full h-20 object-cover rounded-lg border-2 border-border"
+                                  className="w-full h-16 sm:h-20 object-cover rounded-lg border-2 border-border"
                                 />
                                 <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-all rounded-lg flex items-center justify-center">
                                   <Button
@@ -1189,49 +1229,76 @@ const handlePhotoUpload = async (files: FileList) => {
                         </Button>
                       </TableCell>
                       <TableCell>
-                        <TooltipProvider>
-                          <Tooltip>
-                            <TooltipTrigger asChild>
-                              {(() => {
-                                const blockInfo = getFeaturedBlockInfo(imovel);
-                                const isDisabled = !blockInfo.isFeatured && !blockInfo.canAddMore;
-                                return (
-                                  <Button
-                                    variant="ghost"
-                                    size="icon"
-                                    onClick={() => toggleFeatured(imovel)}
-                                    disabled={isDisabled}
-                                    className={`h-8 w-8 ${imovel.is_featured ? 'text-amber-500' : isDisabled ? 'text-muted-foreground/50' : 'text-muted-foreground'}`}
-                                  >
-                                    <Star className={`w-5 h-5 ${imovel.is_featured ? 'fill-amber-500' : ''}`} />
-                                  </Button>
-                                );
-                              })()}
-                            </TooltipTrigger>
-                            <TooltipContent className="max-w-[250px]">
-                              {(() => {
-                                const blockInfo = getFeaturedBlockInfo(imovel);
-                                const featuredInfo = getFeaturedInfo();
-                                
-                                if (imovel.is_featured) {
-                                  return <p className="text-xs">Remover destaque ⭐</p>;
-                                }
-                                if (!blockInfo.canAddMore) {
+                        <div className="flex items-center gap-1">
+                          <TooltipProvider>
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                {(() => {
+                                  const blockInfo = getFeaturedBlockInfo(imovel);
+                                  const isDisabled = !blockInfo.isFeatured && !blockInfo.canAddMore;
+                                  return (
+                                    <Button
+                                      variant="ghost"
+                                      size="icon"
+                                      onClick={() => toggleFeatured(imovel)}
+                                      disabled={isDisabled}
+                                      className={`h-8 w-8 ${imovel.is_featured ? 'text-amber-500' : isDisabled ? 'text-muted-foreground/50' : 'text-muted-foreground'}`}
+                                    >
+                                      <Star className={`w-5 h-5 ${imovel.is_featured ? 'fill-amber-500' : ''}`} />
+                                    </Button>
+                                  );
+                                })()}
+                              </TooltipTrigger>
+                              <TooltipContent className="max-w-[250px]">
+                                {(() => {
+                                  const blockInfo = getFeaturedBlockInfo(imovel);
+                                  const featuredInfo = getFeaturedInfo();
+                                  
+                                  if (imovel.is_featured) {
+                                    return <p className="text-xs">Remover destaque ⭐</p>;
+                                  }
+                                  if (!blockInfo.canAddMore) {
+                                    return (
+                                      <p className="text-xs">
+                                        Limite de {featuredInfo.maxFeatured} destaques atingido. Remova um destaque primeiro.
+                                      </p>
+                                    );
+                                  }
                                   return (
                                     <p className="text-xs">
-                                      Limite de {featuredInfo.maxFeatured} destaques atingido. Remova um destaque primeiro.
+                                      Marcar como destaque ⭐ ({featuredInfo.featuredCount}/{featuredInfo.maxFeatured} slots usados)
                                     </p>
                                   );
-                                }
-                                return (
+                                })()}
+                              </TooltipContent>
+                            </Tooltip>
+                          </TooltipProvider>
+                          
+                          {/* Botão "Principal" - aparece apenas para imóveis patrocinados */}
+                          {imovel.is_featured && (
+                            <TooltipProvider>
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  <Button
+                                    variant={imovel.featured_order === 1 ? "default" : "outline"}
+                                    size="sm"
+                                    onClick={() => togglePrincipal(imovel)}
+                                    className={`h-7 text-xs px-2 ${imovel.featured_order === 1 ? 'bg-amber-500 hover:bg-amber-600 text-white' : ''}`}
+                                  >
+                                    {imovel.featured_order === 1 ? '★ Hero' : 'Principal'}
+                                  </Button>
+                                </TooltipTrigger>
+                                <TooltipContent className="max-w-[250px]">
                                   <p className="text-xs">
-                                    Marcar como destaque ⭐ ({featuredInfo.featuredCount}/{featuredInfo.maxFeatured} slots usados)
+                                    {imovel.featured_order === 1 
+                                      ? 'Este imóvel aparece na capa do seu perfil' 
+                                      : 'Clique para definir este imóvel como principal na capa do perfil'}
                                   </p>
-                                );
-                              })()}
-                            </TooltipContent>
-                          </Tooltip>
-                        </TooltipProvider>
+                                </TooltipContent>
+                              </Tooltip>
+                            </TooltipProvider>
+                          )}
+                        </div>
                       </TableCell>
                       <TableCell className="text-right">
                         <div className="flex gap-1 justify-end flex-wrap">

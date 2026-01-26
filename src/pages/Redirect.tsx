@@ -151,18 +151,28 @@ const Redirect = () => {
         if (linkInfo.profile_id) {
           const userId = linkInfo.profile_id;
           
-          // Fetch all active properties (featured first, then by date)
+          // Fetch all active properties (featured first, ordered by featured_order then featured_since)
           const { data: imoveisData } = await supabase
             .from('imoveis')
-            .select('id, titulo, tipo, preco, bairro, cidade, descricao, fotos, quartos, banheiros, metragem, andar, vagas, mobilia, transporte_proximo, is_featured, condominio, iptu, slug, foto_capa')
+            .select('id, titulo, tipo, preco, bairro, cidade, descricao, fotos, quartos, banheiros, metragem, andar, vagas, mobilia, transporte_proximo, is_featured, condominio, iptu, slug, foto_capa, featured_order')
             .eq('corretor_id', userId)
             .eq('ativo', true)
             .order('is_featured', { ascending: false })
+            .order('featured_order', { ascending: true, nullsFirst: false })
             .order('featured_since', { ascending: false, nullsFirst: false })
             .order('created_at', { ascending: false });
 
-          // Separate featured (up to 2) from other properties
-          const featured = (imoveisData || []).filter((i: any) => i.is_featured).slice(0, 2);
+          // Separate featured (up to 2) from other properties, sorted by featured_order (1 = hero, 2 = secondary)
+          const featured = (imoveisData || [])
+            .filter((i: any) => i.is_featured)
+            .sort((a: any, b: any) => {
+              // Sort by featured_order: 1 first, then 2, then nulls
+              if (a.featured_order && b.featured_order) return a.featured_order - b.featured_order;
+              if (a.featured_order) return -1;
+              if (b.featured_order) return 1;
+              return 0;
+            })
+            .slice(0, 2);
           const others = (imoveisData || []).filter((i: any) => !i.is_featured);
           
           setImoveisPatrocinados(featured);
