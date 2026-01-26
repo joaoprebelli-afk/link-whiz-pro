@@ -23,13 +23,14 @@ export const PLAN_PRO = {
   ],
   
   limits: {
-    imoveis: 5,
+    imoveis: 8, // 2 destaque + 6 normais
     fotosPerImovel: 10,
     leads: -1, // -1 = ilimitado
     featuredProperties: 2,
     metricsRetentionDays: 30,
     reviews: -1, // -1 = ilimitado
     canRemoveBranding: true,
+    archivedProperties: -1, // -1 = ilimitado (histórico)
   }
 };
 
