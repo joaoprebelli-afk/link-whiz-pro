@@ -5,7 +5,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import PublicLeadModal from "@/components/app/PublicLeadModal";
-import { ImageGalleryLightbox } from "@/components/app/ImageGalleryLightbox";
 import { RealtorMiniBanner } from "@/components/app/RealtorMiniBanner";
 import { PublicFooter } from "@/components/app/PublicFooter";
 import { 
@@ -36,6 +35,12 @@ import {
   PropertyContext,
   buildWhatsAppUrl 
 } from "@/hooks/useLeadModal";
+
+// Professional lightbox library
+import Lightbox from "yet-another-react-lightbox";
+import "yet-another-react-lightbox/styles.css";
+import Zoom from "yet-another-react-lightbox/plugins/zoom";
+import Fullscreen from "yet-another-react-lightbox/plugins/fullscreen";
 
 const ImovelPublico = () => {
   const { corretorSlug, imovelSlug } = useParams();
@@ -750,11 +755,50 @@ const ImovelPublico = () => {
         whatsappUrl={whatsappUrlForModal}
       />
 
-      <ImageGalleryLightbox
-        images={fotos}
+      {/* Professional Lightbox - Airbnb/Zillow style */}
+      <Lightbox
         open={isLightboxOpen}
-        onClose={() => setIsLightboxOpen(false)}
-        initialIndex={lightboxIndex}
+        close={() => setIsLightboxOpen(false)}
+        slides={fotos.map(url => ({ src: url }))}
+        index={lightboxIndex}
+        plugins={[Zoom, Fullscreen]}
+        zoom={{
+          maxZoomPixelRatio: 3,
+          zoomInMultiplier: 2,
+          doubleTapDelay: 300,
+          doubleClickDelay: 300,
+          doubleClickMaxStops: 2,
+          keyboardMoveDistance: 50,
+          wheelZoomDistanceFactor: 100,
+          pinchZoomDistanceFactor: 100,
+          scrollToZoom: true
+        }}
+        carousel={{
+          finite: false,
+          preload: 2
+        }}
+        controller={{
+          closeOnBackdropClick: true
+        }}
+        styles={{
+          container: { backgroundColor: "rgba(0, 0, 0, 0.95)" },
+          button: { 
+            filter: "drop-shadow(0 0 8px rgba(0,0,0,0.4))",
+            color: "white" 
+          },
+          navigationPrev: {
+            left: "1rem",
+            background: "rgba(255, 255, 255, 0.15)",
+            backdropFilter: "blur(10px)",
+            borderRadius: "50%"
+          },
+          navigationNext: {
+            right: "1rem",
+            background: "rgba(255, 255, 255, 0.15)",
+            backdropFilter: "blur(10px)",
+            borderRadius: "50%"
+          }
+        }}
       />
     </>
   );
