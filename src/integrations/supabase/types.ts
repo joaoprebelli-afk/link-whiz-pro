@@ -849,6 +849,27 @@ export type Database = {
           },
         ]
       }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       public_reviews: {
@@ -954,6 +975,17 @@ export type Database = {
         Args: { alias_text?: string; slug_text: string }
         Returns: string
       }
+      get_user_roles: {
+        Args: { _user_id: string }
+        Returns: Database["public"]["Enums"]["app_role"][]
+      }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
       increment_badge_clicks: {
         Args: {
           link_alias?: string
@@ -1030,6 +1062,7 @@ export type Database = {
       }
     }
     Enums: {
+      app_role: "admin" | "moderator" | "user"
       badge_type: "destaque" | "verificado" | "vip"
       imovel_status: "disponivel" | "vendido" | "em_negociacao"
       lead_priority: "baixa" | "media" | "alta"
@@ -1161,6 +1194,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      app_role: ["admin", "moderator", "user"],
       badge_type: ["destaque", "verificado", "vip"],
       imovel_status: ["disponivel", "vendido", "em_negociacao"],
       lead_priority: ["baixa", "media", "alta"],
