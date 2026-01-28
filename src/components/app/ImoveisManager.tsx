@@ -491,9 +491,10 @@ const handlePhotoUpload = async (files: FileList) => {
 
   // Reativar imóvel (mover de arquivados para ativos)
   const handleReativar = async (imovelId: string) => {
-    // Verificar limite de imóveis ativos
-    if (imoveis.length >= 5) {
-      toast.error("Limite de 5 imóveis ativos atingido. Arquive outro imóvel primeiro.");
+    // Verificar limite de imóveis ativos usando planLimits
+    const limits = getPlanLimits(userPlan);
+    if (imoveis.length >= limits.imoveis) {
+      toast.error(`Limite de ${limits.imoveis} imóveis ativos atingido. Arquive outro imóvel primeiro.`);
       return;
     }
 
@@ -779,15 +780,15 @@ const handlePhotoUpload = async (files: FileList) => {
                   🏠 Meus Imóveis
                 </span>
                 <Badge 
-                  variant={imoveis.length >= 5 ? "destructive" : "outline"} 
-                  className={`font-normal text-xs ${imoveis.length >= 5 ? "" : ""}`}
+                  variant={isAtImoveisLimit(imoveis.length, userPlan) ? "destructive" : "outline"} 
+                  className="font-normal text-xs"
                 >
-                  {imoveis.length}/5 imóveis
-                  {imoveis.length >= 5 && " ⚠️"}
+                  {imoveis.length}/{getPlanLimits(userPlan).imoveis} imóveis
+                  {isAtImoveisLimit(imoveis.length, userPlan) && " ⚠️"}
                 </Badge>
               </CardTitle>
               <CardDescription className="text-xs sm:text-sm">
-                {imoveis.length >= 5 
+                {isAtImoveisLimit(imoveis.length, userPlan) 
                   ? "Limite atingido. Desative um imóvel para adicionar outro."
                   : "Gerencie seu portfólio de imóveis"}
               </CardDescription>
@@ -797,7 +798,7 @@ const handlePhotoUpload = async (files: FileList) => {
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <DialogTrigger asChild>
-                      <Button className="w-full sm:w-auto flex-shrink-0" disabled={imoveis.length >= 5} size="sm">
+                      <Button className="w-full sm:w-auto flex-shrink-0" disabled={isAtImoveisLimit(imoveis.length, userPlan)} size="sm">
                         <Plus className="w-4 h-4 mr-2" />
                         Novo Imóvel
                       </Button>
@@ -805,8 +806,8 @@ const handlePhotoUpload = async (files: FileList) => {
                   </TooltipTrigger>
                   <TooltipContent side="bottom" className="max-w-[250px]">
                     <p className="text-xs">
-                      {imoveis.length >= 5 
-                        ? "Limite de 5 imóveis atingido no Plano Corretor Autônomo." 
+                      {isAtImoveisLimit(imoveis.length, userPlan) 
+                        ? `Limite de ${getPlanLimits(userPlan).imoveis} imóveis atingido no Plano Profissional.` 
                         : "Adicione um imóvel para exibir na sua página pública."}
                     </p>
                   </TooltipContent>
@@ -1650,7 +1651,7 @@ const handlePhotoUpload = async (files: FileList) => {
                                     variant="outline"
                                     size="sm"
                                     onClick={() => handleReativar(imovel.id)}
-                                    disabled={imoveis.length >= 5}
+                                    disabled={isAtImoveisLimit(imoveis.length, userPlan)}
                                     className="gap-1"
                                   >
                                     <RotateCcw className="w-4 h-4" />
@@ -1659,8 +1660,8 @@ const handlePhotoUpload = async (files: FileList) => {
                                 </TooltipTrigger>
                                 <TooltipContent>
                                   <p className="text-xs">
-                                    {imoveis.length >= 5 
-                                      ? 'Limite de 5 imóveis ativos atingido' 
+                                    {isAtImoveisLimit(imoveis.length, userPlan) 
+                                      ? `Limite de ${getPlanLimits(userPlan).imoveis} imóveis ativos atingido` 
                                       : 'Reativar imóvel'}
                                   </p>
                                 </TooltipContent>
