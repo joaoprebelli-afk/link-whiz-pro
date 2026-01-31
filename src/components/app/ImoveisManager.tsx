@@ -1482,7 +1482,8 @@ const handlePhotoUpload = async (files: FileList) => {
                                       variant="ghost"
                                       size="icon"
                                       onClick={() => {
-                                        const shareUrl = `https://oymyrhmrimaeqizowbcy.supabase.co/functions/v1/share-property/${imovel.slug}`;
+                                        const baseUrl = import.meta.env.VITE_SHARE_BASE_URL || 'https://api.imobizap.app/functions/v1';
+                                        const shareUrl = `${baseUrl}/share-property/${imovel.slug}`;
                                         navigator.clipboard.writeText(shareUrl);
                                         toast.success("Link do imóvel copiado!");
                                       }}
@@ -1506,7 +1507,8 @@ const handlePhotoUpload = async (files: FileList) => {
                                       variant="ghost"
                                       size="icon"
                                       onClick={() => {
-                                        const shareUrl = `https://oymyrhmrimaeqizowbcy.supabase.co/functions/v1/share-property/${imovel.slug}`;
+                                        const baseUrl = import.meta.env.VITE_SHARE_BASE_URL || 'https://api.imobizap.app/functions/v1';
+                                        const shareUrl = `${baseUrl}/share-property/${imovel.slug}`;
                                         // Texto com link isolado na última linha para compatibilidade com WhatsApp iOS
                                         const shareText = `Confira este imóvel no ImobiZap 👇\n\n${shareUrl}`;
                                         const waUrl = `https://wa.me/?text=${encodeURIComponent(shareText)}`;

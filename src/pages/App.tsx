@@ -246,13 +246,15 @@ const AppPage = () => {
   };
 
   const handleCopyLink = () => {
-    const shareUrl = `https://oymyrhmrimaeqizowbcy.supabase.co/functions/v1/share-profile/${primaryLink?.slug || ''}`;
+    const baseUrl = import.meta.env.VITE_SHARE_BASE_URL || 'https://api.imobizap.app/functions/v1';
+    const shareUrl = `${baseUrl}/share-profile/${primaryLink?.slug || ''}`;
     navigator.clipboard.writeText(shareUrl);
     toast.success("Link copiado para a área de transferência!");
   };
 
   const handleShareLink = async () => {
-    const shareUrl = `https://oymyrhmrimaeqizowbcy.supabase.co/functions/v1/share-profile/${primaryLink?.slug || ''}`;
+    const baseUrl = import.meta.env.VITE_SHARE_BASE_URL || 'https://api.imobizap.app/functions/v1';
+    const shareUrl = `${baseUrl}/share-profile/${primaryLink?.slug || ''}`;
     // Texto com link isolado na última linha para compatibilidade com WhatsApp iOS
     const shareText = `Confira meu perfil profissional no ImobiZap 👇\n\n${shareUrl}`;
     if (navigator.share) {

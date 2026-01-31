@@ -462,7 +462,8 @@ const Dashboard = () => {
                   variant="outline"
                   className="h-auto flex-col gap-3 py-6 hover:bg-accent transition-all"
                   onClick={async () => {
-                    const shareUrl = `https://oymyrhmrimaeqizowbcy.supabase.co/functions/v1/share-profile/${userSlug}`;
+                    const baseUrl = import.meta.env.VITE_SHARE_BASE_URL || 'https://api.imobizap.app/functions/v1';
+                    const shareUrl = `${baseUrl}/share-profile/${userSlug}`;
                     // Texto com link isolado na última linha para compatibilidade com WhatsApp iOS
                     const shareText = `Confira meu perfil profissional no ImobiZap 👇\n\n${shareUrl}`;
                     
