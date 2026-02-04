@@ -347,63 +347,6 @@ const AppPage = () => {
 
       {/* Container principal */}
       <div className="container mx-auto px-4 py-6 max-w-7xl">
-        {/* Card de progresso - só mostra se perfil INCOMPLETO E não dismissado */}
-        {profileProgress < 100 && !profile?.profile_completion_dismissed_at && (
-          <Card className="mb-6 border-primary/20 shadow-lg">
-            <CardHeader className="cursor-pointer" onClick={() => setIsBioCollapsed(!isBioCollapsed)}>
-              <div className="flex items-center justify-between">
-                <div className="space-y-1 flex-1">
-                  <CardTitle className="text-xl flex items-center gap-2">
-                    🎯 Complete seu Perfil
-                  </CardTitle>
-                  <CardDescription>
-                    {profileProgress}% concluído — preencha todos os campos para se destacar
-                  </CardDescription>
-                </div>
-                <Button variant="ghost" size="icon">
-                  {isBioCollapsed ? <ChevronDown className="w-5 h-5" /> : <ChevronUp className="w-5 h-5" />}
-                </Button>
-              </div>
-            </CardHeader>
-            {!isBioCollapsed && (
-              <CardContent>
-                <Progress value={profileProgress} className="h-2 mb-4" />
-                <div className="grid grid-cols-2 md:grid-cols-3 gap-3 text-sm">
-                  <div className={profile?.full_name ? 'text-primary' : 'text-muted-foreground'}>
-                    {profile?.full_name ? '✅' : '⭕'} Nome completo
-                  </div>
-                  <div className={profile?.creci ? 'text-primary' : 'text-muted-foreground'}>
-                    {profile?.creci ? '✅' : '⭕'} CRECI
-                  </div>
-                  <div className={profile?.cidade ? 'text-primary' : 'text-muted-foreground'}>
-                    {profile?.cidade ? '✅' : '⭕'} Cidade
-                  </div>
-                  <div className={profile?.bio_text ? 'text-primary' : 'text-muted-foreground'}>
-                    {profile?.bio_text ? '✅' : '⭕'} Biografia
-                  </div>
-                  <div className={profile?.areas_atuacao && profile.areas_atuacao.length > 0 ? 'text-primary' : 'text-muted-foreground'}>
-                    {profile?.areas_atuacao && profile.areas_atuacao.length > 0 ? '✅' : '⭕'} Áreas de atuação
-                  </div>
-                  <div className={profile?.segmentos && profile.segmentos.length > 0 ? 'text-primary' : 'text-muted-foreground'}>
-                    {profile?.segmentos && profile.segmentos.length > 0 ? '✅' : '⭕'} Especialidades
-                  </div>
-                  <div className={hasImovel ? 'text-primary' : 'text-muted-foreground'}>
-                    {hasImovel ? '✅' : '⭕'} Pelo menos 1 imóvel
-                  </div>
-                </div>
-                <Button 
-                  onClick={() => setBioDialogOpen(true)} 
-                  className="w-full mt-4"
-                  variant="outline"
-                >
-                  <Edit className="w-4 h-4 mr-2" />
-                  Editar Perfil
-                </Button>
-              </CardContent>
-            )}
-          </Card>
-        )}
-
         {/* Sistema de Tabs */}
         <Tabs value={getTabFromPath()} onValueChange={handleTabChange} className="space-y-6">
           <TabsList className="grid w-full grid-cols-5 bg-muted h-auto p-1">
