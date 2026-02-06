@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, ExternalLink, Sparkles, Rocket, Users } from "lucide-react";
+import { EarlyAdopterBadge } from "@/components/EarlyAdopterBadge";
 
 export const Hero = () => {
   return (
@@ -49,6 +50,8 @@ export const Hero = () => {
             </a>
           </Button>
         </div>
+
+        <EarlyAdopterBadge />
 
         <div className="flex flex-col sm:flex-row gap-4 justify-center text-sm text-muted-foreground mb-16">
           <div className="flex items-center justify-center gap-2">
