@@ -20,6 +20,3 @@ verify_jwt = false
 
 [functions.gerar-mensagem-lead]
 verify_jwt = false
-
-[functions.early-adopter-slots]
-verify_jwt = false
