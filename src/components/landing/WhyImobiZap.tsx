@@ -1,4 +1,6 @@
-import { Check, X } from "lucide-react";
+import { Check, X, ArrowRight } from "lucide-react";
+import { Link } from "react-router-dom";
+import { Button } from "@/components/ui/button";
 import { useIsMobile } from "@/hooks/use-mobile";
 
 const traditionalItems = [
@@ -124,10 +126,16 @@ export const WhyImobiZap = () => {
 
         {isMobile ? <MobileCards /> : <DesktopTable />}
 
-        <div className="text-center mt-6 md:mt-8">
+        <div className="text-center mt-6 md:mt-8 space-y-4">
           <p className="text-sm text-muted-foreground">
             💡 Economize <span className="font-semibold text-primary">R$ 2.951</span> logo no primeiro mês
           </p>
+          <Button asChild variant="hero" size="lg" className="h-12 px-8 w-full sm:w-auto min-h-[44px]">
+            <Link to="/login" className="flex items-center justify-center gap-2">
+              <span>Criar Meu Site Grátis</span>
+              <ArrowRight className="w-5 h-5 flex-shrink-0" />
+            </Link>
+          </Button>
         </div>
       </div>
     </section>
