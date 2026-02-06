@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, ExternalLink, Sparkles, Users } from "lucide-react";
+import { ArrowRight, ExternalLink, Sparkles } from "lucide-react";
 import { EarlyAdopterBadge } from "@/components/EarlyAdopterBadge";
 
 export const Hero = () => {
@@ -60,14 +60,10 @@ export const Hero = () => {
 
         <EarlyAdopterBadge />
 
-        <div className="flex flex-col sm:flex-row gap-4 justify-center text-sm text-muted-foreground mt-6 mb-8 md:mb-16">
+        <div className="flex justify-center text-sm text-muted-foreground mt-6 mb-8 md:mb-16">
           <div className="flex items-center justify-center gap-2">
             <Sparkles className="w-4 h-4 text-primary" />
             <span>Sem mensalidade nos primeiros 30 dias</span>
-          </div>
-          <div className="flex items-center justify-center gap-2">
-            <Users className="w-4 h-4 text-primary" />
-            <span>31 corretores já estão usando</span>
           </div>
         </div>
 

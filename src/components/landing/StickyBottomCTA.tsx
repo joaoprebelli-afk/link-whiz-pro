@@ -18,17 +18,17 @@ export const StickyBottomCTA = () => {
   if (!visible) return null;
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-50 p-3 md:hidden">
+    <div className="fixed bottom-0 left-0 right-0 z-50 p-4 md:hidden">
       <Link
         to="/login"
-        className="flex flex-col items-center justify-center w-full rounded-xl py-3 px-4 shadow-2xl bg-gradient-to-r from-emerald-500 to-emerald-600 text-white"
+        className="flex flex-col items-center justify-center w-full rounded-xl py-3 px-4 shadow-2xl bg-gradient-to-r from-emerald-500 to-emerald-600 text-white min-h-[44px]"
       >
         <span className="font-bold text-base flex items-center gap-2">
           <Rocket className="w-5 h-5" />
           Criar Meu Site Grátis
         </span>
         <span className="text-xs opacity-90 mt-0.5">
-          Restam 29 vagas com 50% OFF
+          Restam 29 vagas
         </span>
       </Link>
     </div>
