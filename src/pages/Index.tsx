@@ -9,6 +9,7 @@ import { PricingComparison } from "@/components/landing/PricingComparison";
 import { FAQ } from "@/components/landing/FAQ";
 import { FinalCTA } from "@/components/landing/FinalCTA";
 import { Footer } from "@/components/landing/Footer";
+import { StickyBottomCTA } from "@/components/landing/StickyBottomCTA";
 
 const Index = () => {
   return (
@@ -39,6 +40,7 @@ const Index = () => {
         <FAQ />
         <FinalCTA />
         <Footer />
+        <StickyBottomCTA />
       </div>
     </>
   );
