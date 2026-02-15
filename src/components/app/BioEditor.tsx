@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2, HelpCircle, Upload, X, Instagram, Linkedin, Facebook, Sparkles } from "lucide-react";
+import { ProfessionalPhotoGenerator } from "@/components/app/ProfessionalPhotoGenerator";
 import { useNavigate } from "react-router-dom";
 import { normalizeSocialLinks } from "@/lib/socialUtils";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
@@ -599,6 +600,24 @@ const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
                   </p>
                 </div>
               </div>
+
+              {/* Separator */}
+              <div className="flex items-center gap-3 my-4">
+                <div className="flex-1 border-t" />
+                <span className="text-sm text-muted-foreground">ou</span>
+                <div className="flex-1 border-t" />
+              </div>
+
+              {/* AI Photo Generator */}
+              <ProfessionalPhotoGenerator
+                userId={userId}
+                gender={formData.gender}
+                onPhotoGenerated={(imageUrl) => {
+                  setPhotoPreview(imageUrl);
+                  setPhotoFile(null);
+                  setCurrentPhoto(imageUrl);
+                }}
+              />
             </div>
 
             <div>
