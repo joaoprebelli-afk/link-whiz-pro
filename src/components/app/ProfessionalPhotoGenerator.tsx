@@ -161,11 +161,11 @@ export const ProfessionalPhotoGenerator = ({ userId, gender, onPhotoGenerated }:
 
         {/* Tips section - collapsible */}
         <Collapsible open={tipsOpen} onOpenChange={setTipsOpen}>
-          <Card className="border-blue-200 bg-blue-50/50 dark:bg-blue-950/20 dark:border-blue-800">
+          <Card className="border-border bg-card">
             <CollapsibleTrigger asChild>
               <button className="w-full flex items-center justify-between p-3 text-left">
                 <span className="flex items-center gap-2 text-sm font-medium text-foreground">
-                  <Lightbulb className="w-4 h-4 text-amber-500" />
+                  <Lightbulb className="w-4 h-4 text-primary-light" />
                   📸 Dicas para o melhor resultado
                 </span>
                 <ChevronDown className={`w-4 h-4 text-muted-foreground transition-transform ${tipsOpen ? "rotate-180" : ""}`} />
@@ -176,7 +176,7 @@ export const ProfessionalPhotoGenerator = ({ userId, gender, onPhotoGenerated }:
                 <ul className="space-y-1.5">
                   {TIPS.map((tip, i) => (
                     <li key={i} className="flex items-start gap-2 text-xs text-muted-foreground">
-                      <span className="text-green-500 shrink-0">✅</span>
+                      <span className="text-primary shrink-0">✅</span>
                       <span>{tip}</span>
                     </li>
                   ))}
