@@ -700,10 +700,10 @@ const ImovelPublico = () => {
                   </div>
                 </motion.div>
 
-                {imovel.status !== 'disponivel' && (
+                {imovel.status && imovel.status !== 'disponivel' && statusLabels[imovel.status] && (
                   <div className="bg-muted rounded-lg p-4 text-center">
                     <p className="text-sm text-muted-foreground">
-                      Este imóvel está <strong>{statusLabels[imovel.status]?.toLowerCase()}</strong>
+                      Este imóvel está <strong>{statusLabels[imovel.status].toLowerCase()}</strong>
                     </p>
                   </div>
                 )}
