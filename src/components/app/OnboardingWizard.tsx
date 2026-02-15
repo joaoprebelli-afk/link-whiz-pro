@@ -15,6 +15,7 @@ import {
   User, Award, Camera, Home, Circle,
   Instagram, Linkedin, Facebook, Youtube, Wand2, ExternalLink, HelpCircle
 } from "lucide-react";
+import { ProfessionalPhotoGenerator } from "@/components/app/ProfessionalPhotoGenerator";
 
 // TikTok icon component (lucide doesn't have it)
 const TikTokIcon = ({ className }: { className?: string }) => (
@@ -750,6 +751,11 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
     try {
       let photoUrl = "";
 
+      // If photoFile is null but photoPreview is a URL (AI-generated), use it directly
+      if (!photoFile && photoPreview && photoPreview.startsWith("http")) {
+        photoUrl = photoPreview;
+      }
+
       // Upload photo if provided
       if (photoFile) {
         toast.loading("Enviando foto...", { id: "photo-upload" });
@@ -1341,6 +1347,23 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
                   </div>
                 </div>
               </div>
+
+              {/* Separator */}
+              <div className="flex items-center gap-3 my-4">
+                <div className="flex-1 border-t" />
+                <span className="text-sm text-muted-foreground">ou</span>
+                <div className="flex-1 border-t" />
+              </div>
+
+              {/* AI Photo Generator */}
+              <ProfessionalPhotoGenerator
+                userId={userId}
+                gender={formData.gender}
+                onPhotoGenerated={(imageUrl) => {
+                  setPhotoPreview(imageUrl);
+                  setPhotoFile(null);
+                }}
+              />
 
               {/* Biografia */}
               <div className="space-y-2">
