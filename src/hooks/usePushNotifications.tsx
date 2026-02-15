@@ -34,11 +34,11 @@ export const usePushNotifications = (userId: string | undefined) => {
         }
 
         // Verificar se já existe uma subscrição
-        let subscription = await registration.pushManager.getSubscription();
+        let subscription = await (registration as any).pushManager.getSubscription();
 
         if (!subscription) {
           // Criar nova subscrição
-          subscription = await registration.pushManager.subscribe({
+          subscription = await (registration as any).pushManager.subscribe({
             userVisibleOnly: true,
             applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
           });
