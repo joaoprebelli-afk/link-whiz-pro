@@ -359,13 +359,16 @@ export type Database = {
           bairro: string | null
           banheiros: number | null
           caracteristicas_extras: string[] | null
+          cep: string | null
           cidade: string | null
           condicao_geral: string | null
           condominio: number | null
           corretor_id: string
           created_at: string
           descricao: string | null
+          endereco_completo: string | null
           entrega_prevista: string | null
+          estado: string | null
           featured_order: number | null
           featured_since: string | null
           featured_until: string | null
@@ -378,6 +381,7 @@ export type Database = {
           longitude: number | null
           metragem: number | null
           mobilia: string | null
+          place_id: string | null
           preco: number
           quartos: number | null
           slug: string | null
@@ -400,13 +404,16 @@ export type Database = {
           bairro?: string | null
           banheiros?: number | null
           caracteristicas_extras?: string[] | null
+          cep?: string | null
           cidade?: string | null
           condicao_geral?: string | null
           condominio?: number | null
           corretor_id: string
           created_at?: string
           descricao?: string | null
+          endereco_completo?: string | null
           entrega_prevista?: string | null
+          estado?: string | null
           featured_order?: number | null
           featured_since?: string | null
           featured_until?: string | null
@@ -419,6 +426,7 @@ export type Database = {
           longitude?: number | null
           metragem?: number | null
           mobilia?: string | null
+          place_id?: string | null
           preco: number
           quartos?: number | null
           slug?: string | null
@@ -441,13 +449,16 @@ export type Database = {
           bairro?: string | null
           banheiros?: number | null
           caracteristicas_extras?: string[] | null
+          cep?: string | null
           cidade?: string | null
           condicao_geral?: string | null
           condominio?: number | null
           corretor_id?: string
           created_at?: string
           descricao?: string | null
+          endereco_completo?: string | null
           entrega_prevista?: string | null
+          estado?: string | null
           featured_order?: number | null
           featured_since?: string | null
           featured_until?: string | null
@@ -460,6 +471,7 @@ export type Database = {
           longitude?: number | null
           metragem?: number | null
           mobilia?: string | null
+          place_id?: string | null
           preco?: number
           quartos?: number | null
           slug?: string | null
