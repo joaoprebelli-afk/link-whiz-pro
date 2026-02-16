@@ -20,7 +20,8 @@ import {
   CheckCircle2,
   Building,
   Armchair,
-  Camera
+  Camera,
+  ExternalLink
 } from "lucide-react";
 import { Helmet } from "react-helmet";
 import { 
@@ -35,6 +36,7 @@ import {
   PropertyContext,
   buildWhatsAppUrl 
 } from "@/hooks/useLeadModal";
+import { getStaticMapUrl, getGoogleMapsUrl } from "@/lib/googleMaps";
 
 // Professional lightbox library
 import Lightbox from "yet-another-react-lightbox";
@@ -173,7 +175,7 @@ const ImovelPublico = () => {
       // Include featured_since to determine if property is sponsored
       const { data: imovelData, error: imovelError } = await supabase
         .from('imoveis')
-        .select('id, titulo, tipo, preco, bairro, cidade, descricao, fotos, quartos, banheiros, metragem, andar, vagas, mobilia, transporte_proximo, is_featured, condominio, iptu, slug, foto_capa, status_construcao, condicao_geral, vista, entrega_prevista, caracteristicas_extras, featured_since')
+        .select('id, titulo, tipo, preco, bairro, cidade, descricao, fotos, quartos, banheiros, metragem, andar, vagas, mobilia, transporte_proximo, is_featured, condominio, iptu, slug, foto_capa, status_construcao, condicao_geral, vista, entrega_prevista, caracteristicas_extras, featured_since, latitude, longitude, endereco_completo, status')
         .eq('corretor_id', linkInfo.profile_id)
         .eq('slug', imovelSlug)
         .eq('ativo', true)
@@ -633,6 +635,39 @@ const ImovelPublico = () => {
                       </div>
                     )}
                   </div>
+                </div>
+              )}
+
+              {/* Mapa de Localização */}
+              {imovel.latitude && imovel.longitude && imovel.latitude !== 0 && imovel.longitude !== 0 && (
+                <div className="space-y-3">
+                  <h3 className="font-semibold text-foreground">Localização</h3>
+                  <img
+                    src={getStaticMapUrl(imovel.latitude, imovel.longitude)}
+                    alt="Localização do imóvel"
+                    className="w-full rounded-lg border border-border"
+                    loading="lazy"
+                  />
+                  {imovel.endereco_completo ? (
+                    <p className="text-sm text-muted-foreground flex items-center gap-1.5">
+                      <MapPin className="h-4 w-4 flex-shrink-0" />
+                      {imovel.endereco_completo}
+                    </p>
+                  ) : (imovel.bairro || imovel.cidade) ? (
+                    <p className="text-sm text-muted-foreground flex items-center gap-1.5">
+                      <MapPin className="h-4 w-4 flex-shrink-0" />
+                      {[imovel.bairro, imovel.cidade].filter(Boolean).join(', ')}
+                    </p>
+                  ) : null}
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="w-full sm:w-auto"
+                    onClick={() => window.open(getGoogleMapsUrl(imovel.latitude, imovel.longitude), '_blank')}
+                  >
+                    <ExternalLink className="mr-2 h-4 w-4" />
+                    📍 Abrir no Google Maps
+                  </Button>
                 </div>
               )}
             </div>

@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Plus, Loader2, Pencil, Trash2, Home, X, Upload, Eye, EyeOff, Star, ExternalLink, Copy, MessageCircle, Sparkles, Archive, RotateCcw } from "lucide-react";
+import { Plus, Loader2, Pencil, Trash2, Home, X, Upload, Eye, EyeOff, Star, ExternalLink, Copy, MessageCircle, Sparkles, Archive, RotateCcw, MapPin } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
@@ -19,6 +19,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ImoveisGridSkeleton } from "./LoadingSkeletons";
 import { ImoveisEmptyState } from "./EmptyStates";
 import { getPlanLimits, isAtImoveisLimit, isAtPhotosLimit } from "@/lib/planLimits";
+import { AddressAutocomplete, AddressData } from "./AddressAutocomplete";
+import { getStaticMapUrl } from "@/lib/googleMaps";
+
 interface Imovel {
   id: string;
   titulo: string;
@@ -48,6 +51,12 @@ interface Imovel {
   entrega_prevista?: string | null;
   slug?: string | null;
   archived_at?: string | null;
+  endereco_completo?: string | null;
+  estado?: string | null;
+  cep?: string | null;
+  place_id?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
 }
 
 interface ImoveisManagerProps {
@@ -141,7 +150,13 @@ export const ImoveisManager = ({ userId, userPlan = 'gratuito' }: ImoveisManager
     vista: "",
     condicao_geral: "",
     caracteristicas_extras: [] as string[],
-    entrega_prevista: ""
+    entrega_prevista: "",
+    endereco_completo: "",
+    estado: "",
+    cep: "",
+    place_id: "",
+    latitude: null as number | null,
+    longitude: null as number | null,
   });
 
   useEffect(() => {
@@ -369,7 +384,13 @@ const handlePhotoUpload = async (files: FileList) => {
         vista: formData.vista || null,
         condicao_geral: formData.condicao_geral || null,
         caracteristicas_extras: formData.caracteristicas_extras.length > 0 ? formData.caracteristicas_extras : null,
-        entrega_prevista: formData.entrega_prevista || null
+        entrega_prevista: formData.entrega_prevista || null,
+        endereco_completo: formData.endereco_completo || null,
+        estado: formData.estado || null,
+        cep: formData.cep || null,
+        place_id: formData.place_id || null,
+        latitude: formData.latitude,
+        longitude: formData.longitude,
       };
 
       if (editingImovel) {
@@ -427,7 +448,13 @@ const handlePhotoUpload = async (files: FileList) => {
       vista: imovel.vista || "",
       condicao_geral: imovel.condicao_geral || "",
       caracteristicas_extras: imovel.caracteristicas_extras || [],
-      entrega_prevista: imovel.entrega_prevista || ""
+      entrega_prevista: imovel.entrega_prevista || "",
+      endereco_completo: imovel.endereco_completo || "",
+      estado: imovel.estado || "",
+      cep: imovel.cep || "",
+      place_id: imovel.place_id || "",
+      latitude: imovel.latitude ?? null,
+      longitude: imovel.longitude ?? null,
     });
     setPreviewUrls(imovel.fotos || []);
     setIsDialogOpen(true);
@@ -688,7 +715,13 @@ const handlePhotoUpload = async (files: FileList) => {
       vista: "",
       condicao_geral: "",
       caracteristicas_extras: [],
-      entrega_prevista: ""
+      entrega_prevista: "",
+      endereco_completo: "",
+      estado: "",
+      cep: "",
+      place_id: "",
+      latitude: null,
+      longitude: null,
     });
     setPreviewUrls([]);
     setEditingImovel(null);
@@ -1224,6 +1257,40 @@ const handlePhotoUpload = async (files: FileList) => {
                   </TabsContent>
 
                   <TabsContent value="localizacao" className="space-y-4 mt-4">
+                    <div>
+                      <Label>Endereço do Imóvel</Label>
+                      <p className="text-xs text-muted-foreground mb-2">
+                        Busque o endereço para preencher automaticamente os campos abaixo
+                      </p>
+                      <AddressAutocomplete
+                        defaultValue={formData.endereco_completo}
+                        onAddressSelect={(addr: AddressData) => {
+                          setFormData({
+                            ...formData,
+                            endereco_completo: addr.endereco_completo,
+                            bairro: addr.bairro || formData.bairro,
+                            cidade: addr.cidade || formData.cidade,
+                            estado: addr.estado,
+                            cep: addr.cep,
+                            latitude: addr.latitude,
+                            longitude: addr.longitude,
+                            place_id: addr.place_id,
+                          });
+                        }}
+                      />
+                      {/* Mini map preview */}
+                      {formData.latitude && formData.longitude && (
+                        <div className="mt-3">
+                          <img
+                            src={getStaticMapUrl(formData.latitude, formData.longitude, 400, 200)}
+                            alt="Localização no mapa"
+                            className="w-full max-w-md rounded-lg border border-border"
+                            loading="lazy"
+                          />
+                        </div>
+                      )}
+                    </div>
+
                     <div className="grid grid-cols-2 gap-4">
                       <div>
                         <Label htmlFor="bairro">Bairro</Label>
@@ -1242,6 +1309,27 @@ const handlePhotoUpload = async (files: FileList) => {
                           value={formData.cidade}
                           onChange={(e) => setFormData({ ...formData, cidade: e.target.value })}
                           placeholder="Ex: São Paulo"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <Label htmlFor="estado">Estado</Label>
+                        <Input
+                          id="estado"
+                          value={formData.estado}
+                          onChange={(e) => setFormData({ ...formData, estado: e.target.value })}
+                          placeholder="Ex: SP"
+                        />
+                      </div>
+                      <div>
+                        <Label htmlFor="cep">CEP</Label>
+                        <Input
+                          id="cep"
+                          value={formData.cep}
+                          onChange={(e) => setFormData({ ...formData, cep: e.target.value })}
+                          placeholder="Ex: 04101-300"
                         />
                       </div>
                     </div>
