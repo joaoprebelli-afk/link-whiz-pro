@@ -77,6 +77,15 @@ export const AddressAutocomplete = ({ onAddressSelect, defaultValue = '', placeh
     });
 
     autocompleteRef.current = autocomplete;
+
+    // Hide Google Maps error banner
+    const hideErrors = () => {
+      document.querySelectorAll('.dismissButton, .gm-err-container').forEach(el => el.remove());
+    };
+    hideErrors();
+    const observer = new MutationObserver(hideErrors);
+    observer.observe(document.body, { childList: true, subtree: true });
+    return () => observer.disconnect();
   }, [apiLoaded]);
 
   useEffect(() => {
