@@ -557,6 +557,13 @@ const handlePhotoUpload = async (files: FileList) => {
     setSelectedVariacao(0);
 
     try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.access_token) {
+        toast.error("Você precisa estar logado para usar a IA.");
+        setIsGeneratingDescricao(false);
+        return;
+      }
+
       const { data, error } = await supabase.functions.invoke('gerar-descricao-imovel', {
         body: {
           titulo: formData.titulo,
