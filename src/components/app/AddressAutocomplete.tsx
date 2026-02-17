@@ -45,47 +45,63 @@ export const AddressAutocomplete = ({ onAddressSelect, defaultValue = '', placeh
   useEffect(() => {
     if (!apiLoaded || !inputRef.current || autocompleteRef.current) return;
 
-    const autocomplete = new google.maps.places.Autocomplete(inputRef.current, {
-      componentRestrictions: { country: 'br' },
-      types: ['address'],
-      fields: ['formatted_address', 'address_components', 'geometry', 'place_id'],
-    });
+    // Small delay to ensure DOM is fully ready inside Dialog/Modal
+    const timer = setTimeout(() => {
+      if (!inputRef.current) return;
 
-    autocomplete.addListener('place_changed', () => {
-      const place = autocomplete.getPlace();
-      if (!place.geometry?.location || !place.address_components) return;
+      const autocomplete = new google.maps.places.Autocomplete(inputRef.current, {
+        componentRestrictions: { country: 'br' },
+        types: ['address'],
+        fields: ['formatted_address', 'address_components', 'geometry', 'place_id'],
+      });
 
-      const components = place.address_components;
-      const bairro = extractComponent(components, 'sublocality_level_1') || extractComponent(components, 'sublocality');
-      const cidade = extractComponent(components, 'administrative_area_level_2') || extractComponent(components, 'locality');
-      const estado = extractShortComponent(components, 'administrative_area_level_1');
-      const cep = extractComponent(components, 'postal_code');
+      autocomplete.addListener('place_changed', () => {
+        const place = autocomplete.getPlace();
+        console.log('Place selected:', place);
+        if (!place.geometry?.location || !place.address_components) return;
 
-      const data: AddressData = {
-        endereco_completo: place.formatted_address || '',
-        bairro,
-        cidade,
-        estado,
-        cep,
-        latitude: place.geometry.location.lat(),
-        longitude: place.geometry.location.lng(),
-        place_id: place.place_id || '',
+        const components = place.address_components;
+        const bairro = extractComponent(components, 'sublocality_level_1') || extractComponent(components, 'sublocality');
+        const cidade = extractComponent(components, 'administrative_area_level_2') || extractComponent(components, 'locality');
+        const estado = extractShortComponent(components, 'administrative_area_level_1');
+        const cep = extractComponent(components, 'postal_code');
+
+        const data: AddressData = {
+          endereco_completo: place.formatted_address || '',
+          bairro,
+          cidade,
+          estado,
+          cep,
+          latitude: place.geometry.location.lat(),
+          longitude: place.geometry.location.lng(),
+          place_id: place.place_id || '',
+        };
+
+        setValue(data.endereco_completo);
+        onAddressSelect(data);
+      });
+
+      autocompleteRef.current = autocomplete;
+
+      // Hide Google Maps error banner
+      const hideErrors = () => {
+        document.querySelectorAll('.dismissButton, .gm-err-container').forEach(el => el.remove());
       };
+      hideErrors();
+      const observer = new MutationObserver(hideErrors);
+      observer.observe(document.body, { childList: true, subtree: true });
 
-      setValue(data.endereco_completo);
-      onAddressSelect(data);
-    });
+      // Cleanup observer on unmount
+      const cleanup = () => observer.disconnect();
+      (inputRef.current as any).__cleanupObserver = cleanup;
+    }, 150);
 
-    autocompleteRef.current = autocomplete;
-
-    // Hide Google Maps error banner
-    const hideErrors = () => {
-      document.querySelectorAll('.dismissButton, .gm-err-container').forEach(el => el.remove());
+    return () => {
+      clearTimeout(timer);
+      if (inputRef.current && (inputRef.current as any).__cleanupObserver) {
+        (inputRef.current as any).__cleanupObserver();
+      }
     };
-    hideErrors();
-    const observer = new MutationObserver(hideErrors);
-    observer.observe(document.body, { childList: true, subtree: true });
-    return () => observer.disconnect();
   }, [apiLoaded]);
 
   useEffect(() => {
