@@ -23,6 +23,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { OnboardingWizard } from "@/components/app/OnboardingWizard";
 import { WhatsAppEditModal } from "@/components/app/WhatsAppEditModal";
 import { DashboardSummaryWidgets } from "@/components/app/DashboardSummaryWidgets";
+import { TrialBanner } from "@/components/app/TrialBanner";
 
 interface Profile {
   full_name: string | null;
@@ -35,6 +36,12 @@ interface Profile {
   segmentos: string[] | null;
   redes: any;
   profile_completion_dismissed_at: string | null;
+  subscription_status: string;
+  subscription_plan: string | null;
+  trial_started_at: string | null;
+  trial_ends_at: string | null;
+  is_early_adopter: boolean;
+  subscription_price: number | null;
 }
 
 interface Link {
@@ -135,7 +142,13 @@ const AppPage = () => {
         areas_atuacao: ['Zona Sul', 'Centro'],
         segmentos: ['Alto Padrão', 'Lançamentos'],
         redes: null,
-        profile_completion_dismissed_at: null
+        profile_completion_dismissed_at: null,
+        subscription_status: 'trial',
+        subscription_plan: 'corretor',
+        trial_started_at: new Date().toISOString(),
+        trial_ends_at: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+        is_early_adopter: false,
+        subscription_price: 49,
       });
 
       if (viewMode === 'dashboard') {
@@ -232,17 +245,24 @@ const AppPage = () => {
     }
   };
 
-  const getPlanBadgeInfo = (plan: string | null) => {
-    switch (plan) {
-      case 'autonomo':
-        return { label: 'Beta - R$49/mês após teste', variant: 'default' as const };
-      case 'profissional':
-        return { label: 'Beta - R$49/mês após teste', variant: 'default' as const };
-      case 'premium':
-        return { label: 'Beta - R$49/mês após teste', variant: 'default' as const };
-      default:
-        return { label: 'Beta - R$49/mês após teste', variant: 'secondary' as const };
+  const getPlanBadgeInfo = () => {
+    const status = profile?.subscription_status || 'trial';
+    const isEarly = profile?.is_early_adopter || false;
+    const trialEnd = profile?.trial_ends_at ? new Date(profile.trial_ends_at) : null;
+    const now = new Date();
+    const daysLeft = trialEnd ? Math.max(0, Math.ceil((trialEnd.getTime() - now.getTime()) / (1000 * 60 * 60 * 24))) : 0;
+
+    if (status === 'active') {
+      if (isEarly) return { label: 'Plano Fundador ⭐', variant: 'default' as const };
+      return { label: 'Plano Corretor ✓', variant: 'default' as const };
     }
+    if (status === 'expired' || status === 'cancelled') {
+      return { label: 'Plano inativo', variant: 'destructive' as const };
+    }
+    // trial
+    const isExpired = trialEnd ? trialEnd < now : false;
+    if (isExpired) return { label: '⚠️ Teste encerrado', variant: 'secondary' as const };
+    return { label: `Teste grátis — ${daysLeft} dias restantes`, variant: 'secondary' as const };
   };
 
   const handleCopyLink = () => {
@@ -299,11 +319,23 @@ const AppPage = () => {
   }
 
   console.log("✅ App.tsx: Rendering main app with primary link:", primaryLink.slug);
-  const planBadge = getPlanBadgeInfo(profile?.plan);
+  const planBadge = getPlanBadgeInfo();
   const publicUrl = `https://imobizap.app/${primaryLink?.slug || ''}`;
 
   return (
     <div className="min-h-screen min-h-screen-ios bg-background pb-safe-area-inset-bottom">
+      {/* Trial/Subscription Banner */}
+      {profile && (
+        <TrialBanner
+          subscription={{
+            subscription_status: profile.subscription_status || 'trial',
+            trial_ends_at: profile.trial_ends_at,
+            is_early_adopter: profile.is_early_adopter,
+            subscription_price: profile.subscription_price,
+          }}
+        />
+      )}
+
       {/* Header fixo - with iOS safe area support */}
       <header className="sticky top-0 z-50 border-b bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/60 safe-top">
         <div className="container mx-auto px-3 sm:px-4 h-14 sm:h-16 flex items-center justify-between gap-2">
@@ -449,7 +481,13 @@ const AppPage = () => {
                   <CardTitle className="text-lg">{planBadge.label}</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <p className="text-xs text-muted-foreground">Beta — recursos liberados gratuitamente</p>
+                  <p className="text-xs text-muted-foreground">
+                    {profile?.subscription_status === 'active'
+                      ? profile?.is_early_adopter
+                        ? 'Fundador — R$ 24,50/mês com desconto vitalício'
+                        : 'Plano Corretor — R$ 49/mês'
+                      : 'Teste gratuito — todos os recursos liberados'}
+                  </p>
                 </CardContent>
               </Card>
               

@@ -202,6 +202,36 @@ export type Database = {
         }
         Relationships: []
       }
+      early_adopter_config: {
+        Row: {
+          created_at: string
+          discount_percent: number
+          id: string
+          is_active: boolean
+          total_slots: number
+          updated_at: string
+          used_slots: number
+        }
+        Insert: {
+          created_at?: string
+          discount_percent?: number
+          id?: string
+          is_active?: boolean
+          total_slots?: number
+          updated_at?: string
+          used_slots?: number
+        }
+        Update: {
+          created_at?: string
+          discount_percent?: number
+          id?: string
+          is_active?: boolean
+          total_slots?: number
+          updated_at?: string
+          used_slots?: number
+        }
+        Relationships: []
+      }
       featured_property_metrics: {
         Row: {
           ad_clicks: number
@@ -673,6 +703,8 @@ export type Database = {
           gender: string | null
           headline: string | null
           id: string
+          is_early_adopter: boolean | null
+          payment_method: string | null
           plan: string | null
           profile_completion_dismissed_at: string | null
           profile_photo: string | null
@@ -683,7 +715,12 @@ export type Database = {
           segmentos: string[] | null
           show_reviews: boolean | null
           subscription_expires_at: string | null
+          subscription_plan: string | null
+          subscription_price: number | null
+          subscription_started_at: string | null
           subscription_status: string
+          trial_ends_at: string | null
+          trial_started_at: string | null
           updated_at: string
           verified: boolean | null
           video_url: string | null
@@ -706,6 +743,8 @@ export type Database = {
           gender?: string | null
           headline?: string | null
           id: string
+          is_early_adopter?: boolean | null
+          payment_method?: string | null
           plan?: string | null
           profile_completion_dismissed_at?: string | null
           profile_photo?: string | null
@@ -716,7 +755,12 @@ export type Database = {
           segmentos?: string[] | null
           show_reviews?: boolean | null
           subscription_expires_at?: string | null
+          subscription_plan?: string | null
+          subscription_price?: number | null
+          subscription_started_at?: string | null
           subscription_status?: string
+          trial_ends_at?: string | null
+          trial_started_at?: string | null
           updated_at?: string
           verified?: boolean | null
           video_url?: string | null
@@ -739,6 +783,8 @@ export type Database = {
           gender?: string | null
           headline?: string | null
           id?: string
+          is_early_adopter?: boolean | null
+          payment_method?: string | null
           plan?: string | null
           profile_completion_dismissed_at?: string | null
           profile_photo?: string | null
@@ -749,7 +795,12 @@ export type Database = {
           segmentos?: string[] | null
           show_reviews?: boolean | null
           subscription_expires_at?: string | null
+          subscription_plan?: string | null
+          subscription_price?: number | null
+          subscription_started_at?: string | null
           subscription_status?: string
+          trial_ends_at?: string | null
+          trial_started_at?: string | null
           updated_at?: string
           verified?: boolean | null
           video_url?: string | null
@@ -962,6 +1013,7 @@ export type Database = {
         Args: { p_id: string; p_titulo: string }
         Returns: string
       }
+      get_early_adopter_slots: { Args: never; Returns: Json }
       get_link_by_slug: {
         Args: { slug_text: string }
         Returns: {
