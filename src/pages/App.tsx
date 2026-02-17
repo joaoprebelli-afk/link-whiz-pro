@@ -80,7 +80,7 @@ const AppPage = () => {
   usePushNotifications(user?.id);
 
   // Preview mode detection
-  const isPreviewMode = window.location.hostname.includes('lovable.app') || import.meta.env.DEV;
+  const isPreviewMode = false;
   const viewMode = searchParams.get('view');
 
   useEffect(() => {
