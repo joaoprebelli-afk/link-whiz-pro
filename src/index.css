@@ -146,6 +146,13 @@ All colors MUST be HSL.
 /* Google Maps Autocomplete fixes */
 .pac-container {
   z-index: 99999 !important;
+  pointer-events: auto !important;
+  position: fixed !important;
+}
+
+.pac-item {
+  pointer-events: auto !important;
+  cursor: pointer !important;
 }
 
 .gm-err-container,
