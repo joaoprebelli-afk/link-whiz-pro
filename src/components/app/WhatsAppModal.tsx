@@ -13,6 +13,7 @@ import { MessageCircle, Loader2, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 interface WhatsAppModalProps {
   isOpen: boolean;
@@ -39,12 +40,23 @@ export const WhatsAppModal = ({
   const [message, setMessage] = useState(defaultMessage);
   const [isGenerating, setIsGenerating] = useState(false);
   const [selectedTone, setSelectedTone] = useState<MessageTone | null>(null);
+  const [variacoes, setVariacoes] = useState<string[]>([]);
+  const [selectedVariacao, setSelectedVariacao] = useState(0);
 
   useEffect(() => {
     if (isOpen && lead && corretor) {
       generateSmartMessage();
     }
+    if (!isOpen) {
+      setVariacoes([]);
+      setSelectedVariacao(0);
+    }
   }, [isOpen, lead, corretor, imovel]);
+
+  const hasImovel = !!imovel;
+  const tabLabels = hasImovel
+    ? ["🏠 Imóvel", "🤝 Atendimento", "⚡ Urgência"]
+    : ["📋 Preferências", "⏰ Prazo", "💡 Consultivo"];
 
   const generateSmartMessage = async (tone?: MessageTone) => {
     if (!lead || !corretor) return;
@@ -52,14 +64,27 @@ export const WhatsAppModal = ({
     setIsGenerating(true);
     setSelectedTone(tone || null);
     try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.access_token) {
+        toast.error("Você precisa estar logado para usar a IA.");
+        setIsGenerating(false);
+        return;
+      }
+
       const { data, error } = await supabase.functions.invoke('gerar-mensagem-lead', {
         body: { lead, imovel, corretor, tone }
       });
 
       if (error) throw error;
 
-      if (data?.mensagem) {
+      if (data?.variacoes && data.variacoes.length > 1) {
+        setVariacoes(data.variacoes);
+        setSelectedVariacao(0);
+        setMessage(data.variacoes[0]);
+        toast.success("✨ Variações geradas com IA");
+      } else if (data?.mensagem) {
         setMessage(data.mensagem);
+        setVariacoes([]);
         toast.success("✨ Mensagem gerada com IA");
       }
     } catch (error: any) {
@@ -72,13 +97,18 @@ export const WhatsAppModal = ({
         toast.error("Erro ao gerar mensagem. Usando mensagem padrão.");
       }
       setMessage(defaultMessage);
+      setVariacoes([]);
     } finally {
       setIsGenerating(false);
     }
   };
 
+  const handleSelectVariacao = (index: number) => {
+    setSelectedVariacao(index);
+    setMessage(variacoes[index]);
+  };
+
   const handleSendWhatsApp = async () => {
-    // Update last_contacted_at when sending WhatsApp
     if (lead?.id) {
       try {
         await supabase
@@ -155,6 +185,22 @@ export const WhatsAppModal = ({
             </div>
           )}
 
+          {/* Variations tabs */}
+          {variacoes.length > 1 && !isGenerating && (
+            <div className="space-y-2">
+              <Label className="text-xs text-muted-foreground">Variações geradas</Label>
+              <Tabs value={String(selectedVariacao)} onValueChange={(v) => handleSelectVariacao(Number(v))}>
+                <TabsList className="w-full">
+                  {variacoes.map((_, i) => (
+                    <TabsTrigger key={i} value={String(i)} className="flex-1 text-xs">
+                      {tabLabels[i] || `Variação ${i + 1}`}
+                    </TabsTrigger>
+                  ))}
+                </TabsList>
+              </Tabs>
+            </div>
+          )}
+
           <div>
             <div className="flex items-center justify-between mb-2">
               <Label htmlFor="whatsapp-message">Mensagem</Label>
@@ -199,7 +245,6 @@ export const WhatsAppModal = ({
               />
             )}
             
-            {/* Character counter */}
             <div className="flex justify-between items-center mt-1">
               {lead && corretor && (
                 <p className="text-xs text-muted-foreground">

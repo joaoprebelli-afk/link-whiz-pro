@@ -92,7 +92,7 @@ export const BioEditor = ({ userId, userPlan }: BioEditorProps) => {
   });
 
   const [refiningBio, setRefiningBio] = useState(false);
-  const [bioVersions, setBioVersions] = useState<{ profissional: string; humana: string } | null>(null);
+  const [bioVersions, setBioVersions] = useState<{ profissional: string; humana: string; storytelling?: string | null } | null>(null);
   const [showBioVersions, setShowBioVersions] = useState(false);
 
   const [photoFile, setPhotoFile] = useState<File | null>(null);
@@ -462,6 +462,13 @@ const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
 
     setRefiningBio(true);
     try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.access_token) {
+        sonnerToast.error("Você precisa estar logado para usar a IA.");
+        setRefiningBio(false);
+        return;
+      }
+
       const { data, error } = await supabase.functions.invoke('refine-bio', {
         body: { 
           bioText: formData.bio_text,
@@ -474,10 +481,11 @@ const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
       if (data?.profissional && data?.humana) {
         setBioVersions({
           profissional: data.profissional,
-          humana: data.humana
+          humana: data.humana,
+          storytelling: data.storytelling || null
         });
         setShowBioVersions(true);
-        sonnerToast.success("✨ Duas versões geradas com IA!");
+        sonnerToast.success(data.storytelling ? "✨ Três versões geradas com IA!" : "✨ Duas versões geradas com IA!");
       }
     } catch (error: any) {
       console.error("Erro ao refinar bio:", error);
@@ -487,15 +495,15 @@ const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     }
   };
 
-  const useBioVersion = (version: 'profissional' | 'humana' | 'original') => {
+  const useBioVersion = (version: 'profissional' | 'humana' | 'storytelling' | 'original') => {
     if (version === 'original') {
       setShowBioVersions(false);
       setBioVersions(null);
       return;
     }
     
-    if (bioVersions) {
-      setFormData(prev => ({ ...prev, bio_text: bioVersions[version] }));
+    if (bioVersions && bioVersions[version]) {
+      setFormData(prev => ({ ...prev, bio_text: bioVersions[version] as string }));
       setShowBioVersions(false);
       setBioVersions(null);
       sonnerToast.success(`Versão ${version} aplicada!`);
@@ -930,23 +938,23 @@ const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
                 Escolha sua versão preferida
               </DialogTitle>
               <DialogDescription>
-                A IA gerou duas versões da sua bio. Escolha a que mais combina com você ou mantenha a original.
+                A IA gerou {bioVersions?.storytelling ? 'três' : 'duas'} versões da sua bio. Escolha a que mais combina com você ou mantenha a original.
               </DialogDescription>
             </DialogHeader>
 
-            <div className="grid md:grid-cols-2 gap-4 mt-4">
+            <div className={`grid gap-4 mt-4 ${bioVersions?.storytelling ? 'md:grid-cols-3' : 'md:grid-cols-2'}`}>
               {/* Versão Profissional */}
               <Card className="border-2 hover:border-primary/50 transition-colors">
                 <CardHeader className="pb-3">
                   <CardTitle className="text-base font-semibold flex items-center gap-2">
-                    💼 Versão Profissional
+                    💼 Profissional
                   </CardTitle>
                   <p className="text-xs text-muted-foreground">
-                    Tom confiante e formal, destaca autoridade e experiência
+                    Tom confiante e formal, destaca autoridade
                   </p>
                 </CardHeader>
                 <CardContent className="space-y-3">
-                  <div className="bg-muted/50 p-4 rounded-lg text-sm leading-relaxed min-h-[180px]">
+                  <div className="bg-muted/50 p-4 rounded-lg text-sm leading-relaxed min-h-[150px]">
                     {bioVersions?.profissional}
                   </div>
                   <Button 
@@ -962,14 +970,14 @@ const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
               <Card className="border-2 hover:border-primary/50 transition-colors">
                 <CardHeader className="pb-3">
                   <CardTitle className="text-base font-semibold flex items-center gap-2">
-                    ❤️ Versão Humana
+                    🤝 Humana
                   </CardTitle>
                   <p className="text-xs text-muted-foreground">
-                    Tom empático e natural, mostra paixão e acolhimento
+                    Tom empático e natural, mostra acolhimento
                   </p>
                 </CardHeader>
                 <CardContent className="space-y-3">
-                  <div className="bg-muted/50 p-4 rounded-lg text-sm leading-relaxed min-h-[180px]">
+                  <div className="bg-muted/50 p-4 rounded-lg text-sm leading-relaxed min-h-[150px]">
                     {bioVersions?.humana}
                   </div>
                   <Button 
@@ -980,6 +988,31 @@ const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
                   </Button>
                 </CardContent>
               </Card>
+
+              {/* Versão Storytelling */}
+              {bioVersions?.storytelling && (
+                <Card className="border-2 hover:border-primary/50 transition-colors">
+                  <CardHeader className="pb-3">
+                    <CardTitle className="text-base font-semibold flex items-center gap-2">
+                      ✨ Storytelling
+                    </CardTitle>
+                    <p className="text-xs text-muted-foreground">
+                      Narrativa envolvente, conta sua história
+                    </p>
+                  </CardHeader>
+                  <CardContent className="space-y-3">
+                    <div className="bg-muted/50 p-4 rounded-lg text-sm leading-relaxed min-h-[150px]">
+                      {bioVersions.storytelling}
+                    </div>
+                    <Button 
+                      onClick={() => useBioVersion('storytelling')}
+                      className="w-full"
+                    >
+                      Usar esta versão
+                    </Button>
+                  </CardContent>
+                </Card>
+              )}
             </div>
 
             <div className="flex justify-center mt-4">
