@@ -13,25 +13,24 @@ const traditionalItems = [
 
 const imobizapItems = [
   "R$ 49/mês",
-  "Pronto em 5 minutos",
-  "Você mesmo faz",
-  "Atualização instantânea",
-  "CRM de leads incluído",
+  "Fica pronto em 5 minutos",
+  "Você mesmo atualiza quando quiser",
+  "Vendeu o imóvel? Tira do site na hora",
+  "Leads organizados + WhatsApp automático",
 ];
 
 const comparisonRows = [
   { label: "Investimento", traditional: "R$ 3.000 - 10.000", imobizap: "R$ 49/mês", highlight: true },
-  { label: "Tempo de criação", traditional: "15-30 dias para ficar pronto", imobizap: "Pronto em 5 minutos", highlight: false },
-  { label: "Quem faz", traditional: "Precisa contratar desenvolvedor", imobizap: "Você mesmo faz", highlight: false },
-  { label: "Atualização", traditional: "Difícil atualizar imóveis", imobizap: "Atualização instantânea", highlight: false },
-  { label: "Gestão de leads", traditional: "Sem CRM de leads", imobizap: "CRM incluso", highlight: false },
+  { label: "Tempo de criação", traditional: "15-30 dias para ficar pronto", imobizap: "Fica pronto em 5 minutos", highlight: false },
+  { label: "Quem faz", traditional: "Precisa contratar desenvolvedor", imobizap: "Você mesmo atualiza quando quiser", highlight: false },
+  { label: "Atualização", traditional: "Difícil atualizar imóveis", imobizap: "Vendeu o imóvel? Tira do site na hora", highlight: false },
+  { label: "Gestão de leads", traditional: "Sem CRM de leads", imobizap: "Leads organizados + WhatsApp automático", highlight: false },
   { label: "Métricas", traditional: "Sem analytics", imobizap: "Métricas em tempo real", highlight: false },
   { label: "Manutenção", traditional: "Manutenção cara", imobizap: "Suporte incluso", highlight: false },
 ];
 
 const MobileCards = () => (
   <div className="flex flex-col gap-4">
-    {/* Card Tradicional */}
     <div className="rounded-xl border-2 border-destructive/30 bg-destructive/5 p-5">
       <div className="flex items-center gap-2 mb-4">
         <X className="w-6 h-6 text-destructive" />
@@ -47,7 +46,6 @@ const MobileCards = () => (
       </ul>
     </div>
 
-    {/* Card ImobiZap */}
     <div className="rounded-xl border-2 border-primary/30 bg-primary/5 p-5">
       <div className="flex items-center gap-2 mb-4">
         <Check className="w-6 h-6 text-primary" />
@@ -116,11 +114,11 @@ export const WhyImobiZap = () => {
       <div className="container mx-auto max-w-5xl">
         <div className="text-center mb-8 md:mb-12">
           <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl mb-4 font-bold leading-tight px-2">
-            Por que pagar R$ 3.000+ em um site...{" "}
-            <span className="text-primary">quando você pode ter tudo isso por R$ 49/mês?</span>
+            Quanto você já gastou com site{" "}
+            <span className="text-primary">que ninguém atualiza?</span>
           </h2>
           <p className="text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto">
-            Comparação real entre contratar um desenvolvedor e usar o ImobiZap
+            Veja a diferença:
           </p>
         </div>
 
@@ -128,11 +126,11 @@ export const WhyImobiZap = () => {
 
         <div className="text-center mt-6 md:mt-8 space-y-4">
           <p className="text-sm text-muted-foreground">
-            💡 Economize <span className="font-semibold text-primary">R$ 2.951</span> logo no primeiro mês
+            💡 Invista onde faz diferença: <span className="font-semibold text-primary">na sua imagem profissional</span>
           </p>
           <Button asChild variant="hero" size="lg" className="h-12 px-8 w-full sm:w-auto min-h-[44px]">
             <Link to="/login" className="flex items-center justify-center gap-2">
-              <span>Criar Meu Site Grátis</span>
+              <span>Começar meu teste grátis</span>
               <ArrowRight className="w-5 h-5 flex-shrink-0" />
             </Link>
           </Button>

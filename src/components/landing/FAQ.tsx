@@ -8,12 +8,16 @@ import {
 
 const faqs = [
   {
+    question: "Isso substitui os portais como ZAP Imóveis ou OLX?",
+    answer: "O ImobiZap complementa os portais. A grande diferença é que aqui o site é seu, com seu nome e sua marca. E o lead vai direto pro seu WhatsApp, sem intermediário. Pense como seu cartão de visita digital: imobizap.app/seu-nome"
+  },
+  {
     question: "É realmente grátis por 30 dias?",
-    answer: "Sim! Você pode usar todas as funcionalidades do ImobiZap por 30 dias sem pagar nada. Não pedimos cartão de crédito. Após o período de teste, o plano custa R$ 49/mês."
+    answer: "Sim. Você usa tudo por 30 dias sem pagar nada e sem precisar colocar cartão de crédito. Depois, se quiser continuar, o plano custa R$ 49/mês."
   },
   {
     question: "Preciso saber programar?",
-    answer: "Não! O ImobiZap foi criado para corretores, não para desenvolvedores. Você configura tudo pelo celular ou computador, sem escrever uma linha de código. É como montar um perfil no Instagram, só que para imóveis."
+    answer: "De jeito nenhum. O ImobiZap foi feito pra corretor, não pra programador. Você configura tudo pelo celular, como se estivesse montando um perfil no Instagram. A IA ainda ajuda você a escrever a bio e as descrições dos imóveis."
   },
   {
     question: "Posso cancelar quando quiser?",
@@ -44,7 +48,6 @@ const faqs = [
 export const FAQ = () => {
   const isMobile = useIsMobile();
 
-  // On mobile, first 3 open by default
   const defaultValue = isMobile
     ? ["item-0", "item-1", "item-2"]
     : undefined;
