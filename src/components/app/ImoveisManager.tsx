@@ -129,6 +129,9 @@ export const ImoveisManager = ({ userId, userPlan = 'gratuito' }: ImoveisManager
   const [previewUrls, setPreviewUrls] = useState<string[]>([]);
   const [filterTab, setFilterTab] = useState<'active' | 'archived'>('active');
   const [isGeneratingDescricao, setIsGeneratingDescricao] = useState(false);
+  const [descricaoVariacoes, setDescricaoVariacoes] = useState<string[]>([]);
+  const [descricaoSegmento, setDescricaoSegmento] = useState<string>("");
+  const [selectedVariacao, setSelectedVariacao] = useState(0);
   const [formData, setFormData] = useState({
     titulo: "",
     descricao: "",
@@ -549,6 +552,9 @@ const handlePhotoUpload = async (files: FileList) => {
     }
 
     setIsGeneratingDescricao(true);
+    setDescricaoVariacoes([]);
+    setDescricaoSegmento("");
+    setSelectedVariacao(0);
 
     try {
       const { data, error } = await supabase.functions.invoke('gerar-descricao-imovel', {
@@ -567,13 +573,20 @@ const handlePhotoUpload = async (files: FileList) => {
           mobilia: formData.mobilia,
           status_construcao: formData.status_construcao,
           vista: formData.vista,
-          condicao_geral: formData.condicao_geral
+          condicao_geral: formData.condicao_geral,
+          endereco_completo: formData.endereco_completo,
+          estado: formData.estado,
+          cep: formData.cep
         }
       });
 
       if (error) throw error;
 
-      if (data?.descricao) {
+      if (data?.variacoes && data.variacoes.length > 1) {
+        setDescricaoVariacoes(data.variacoes);
+        setDescricaoSegmento(data.segmento || "");
+        toast.success("✨ 3 variações geradas! Escolha a que mais combina.");
+      } else if (data?.descricao) {
         setFormData({ ...formData, descricao: data.descricao });
         toast.success("✨ Descrição gerada com sucesso! Você pode editá-la se quiser.");
       } else {
@@ -725,6 +738,9 @@ const handlePhotoUpload = async (files: FileList) => {
     });
     setPreviewUrls([]);
     setEditingImovel(null);
+    setDescricaoVariacoes([]);
+    setDescricaoSegmento("");
+    setSelectedVariacao(0);
   };
 
   const handleDialogOpenChange = (open: boolean) => {
@@ -938,19 +954,90 @@ const handlePhotoUpload = async (files: FileList) => {
                           ) : (
                             <Sparkles className="w-3 h-3 mr-1.5" />
                           )}
-                          {isGeneratingDescricao ? "Gerando..." : "Gerar com IA"}
+                          {isGeneratingDescricao ? "Gerando variações..." : "Gerar com IA"}
                         </Button>
                       </div>
-                      <Textarea
-                        id="descricao"
-                        value={formData.descricao}
-                        onChange={(e) => setFormData({ ...formData, descricao: e.target.value })}
-                        placeholder="Descrição detalhada do imóvel"
-                        rows={4}
-                      />
-                      <p className="text-xs text-muted-foreground">
-                        💡 Preencha os dados do imóvel e clique em "Gerar com IA" para uma descrição profissional
-                      </p>
+
+                      {/* Warning when description is empty */}
+                      {!formData.descricao && !isGeneratingDescricao && descricaoVariacoes.length === 0 && (
+                        <div className="bg-amber-500/10 border border-amber-500/30 text-amber-300 rounded-lg p-3 text-sm">
+                          💡 Para uma descrição mais completa, preencha todas as informações do imóvel (endereço, características, preço, metragem) antes de gerar.
+                        </div>
+                      )}
+
+                      {/* Loading state */}
+                      {isGeneratingDescricao && (
+                        <div className="space-y-2 animate-pulse">
+                          <div className="h-4 bg-muted rounded w-3/4" />
+                          <div className="h-4 bg-muted rounded w-full" />
+                          <div className="h-4 bg-muted rounded w-2/3" />
+                          <p className="text-xs text-muted-foreground text-center mt-2">
+                            Gerando 3 variações de descrição...
+                          </p>
+                        </div>
+                      )}
+
+                      {/* 3 Variations UI */}
+                      {!isGeneratingDescricao && descricaoVariacoes.length > 1 && (
+                        <div className="space-y-3">
+                          <Tabs value={selectedVariacao.toString()} onValueChange={(v) => setSelectedVariacao(parseInt(v))}>
+                            <TabsList className="grid w-full grid-cols-3 h-auto">
+                              <TabsTrigger value="0" className="text-xs py-1.5 data-[state=active]:bg-primary/20 data-[state=active]:border-primary">
+                                ✨ Lifestyle
+                              </TabsTrigger>
+                              <TabsTrigger value="1" className="text-xs py-1.5 data-[state=active]:bg-primary/20 data-[state=active]:border-primary">
+                                📋 Prática
+                              </TabsTrigger>
+                              <TabsTrigger value="2" className="text-xs py-1.5 data-[state=active]:bg-primary/20 data-[state=active]:border-primary">
+                                📍 Localização
+                              </TabsTrigger>
+                            </TabsList>
+                            {descricaoVariacoes.map((variacao, idx) => (
+                              <TabsContent key={idx} value={idx.toString()} className="mt-2">
+                                <Card className="bg-card border-border">
+                                  <CardContent className="p-3 space-y-2">
+                                    <p className="text-sm text-foreground leading-relaxed">{variacao}</p>
+                                    <Button
+                                      type="button"
+                                      variant="outline"
+                                      size="sm"
+                                      className="h-7 text-xs hover:bg-green-500/10 hover:text-green-400 hover:border-green-500/30"
+                                      onClick={() => {
+                                        setFormData({ ...formData, descricao: variacao });
+                                        setDescricaoVariacoes([]);
+                                        toast.success("Descrição aplicada!");
+                                      }}
+                                    >
+                                      ✅ Usar esta descrição
+                                    </Button>
+                                  </CardContent>
+                                </Card>
+                              </TabsContent>
+                            ))}
+                          </Tabs>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            onClick={handleGerarDescricao}
+                            disabled={isGeneratingDescricao}
+                            className="w-full text-xs text-muted-foreground"
+                          >
+                            🔄 Gerar novas variações
+                          </Button>
+                        </div>
+                      )}
+
+                      {/* Standard textarea (always visible for manual editing) */}
+                      {!isGeneratingDescricao && (
+                        <Textarea
+                          id="descricao"
+                          value={formData.descricao}
+                          onChange={(e) => setFormData({ ...formData, descricao: e.target.value })}
+                          placeholder="Descrição detalhada do imóvel"
+                          rows={4}
+                        />
+                      )}
                     </div>
 
                     {/* Photo Upload with Preview */}
