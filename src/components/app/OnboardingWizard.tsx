@@ -1348,14 +1348,12 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
                 </div>
               </div>
 
-              {/* Separator */}
-              <div className="flex items-center gap-3 my-4">
+              {/* AI Photo Generator - temporarily hidden, will be reactivated with better AI model */}
+              {/* <div className="flex items-center gap-3 my-4">
                 <div className="flex-1 border-t" />
                 <span className="text-sm text-muted-foreground">ou</span>
                 <div className="flex-1 border-t" />
               </div>
-
-              {/* AI Photo Generator */}
               <ProfessionalPhotoGenerator
                 userId={userId}
                 gender={formData.gender}
@@ -1363,7 +1361,7 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
                   setPhotoPreview(imageUrl);
                   setPhotoFile(null);
                 }}
-              />
+              /> */}
 
               {/* Biografia */}
               <div className="space-y-2">
