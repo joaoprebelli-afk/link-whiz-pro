@@ -1,8 +1,31 @@
+import { useEffect, useState } from "react";
 import { Check } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import { supabase } from "@/integrations/supabase/client";
 
 export const PricingComparison = () => {
+  const [remaining, setRemaining] = useState<number | null>(null);
+  const [isActive, setIsActive] = useState(true);
+
+  useEffect(() => {
+    const fetchSlots = async () => {
+      try {
+        const { data, error } = await supabase.rpc("get_early_adopter_slots");
+        if (!error && data) {
+          const result = typeof data === "string" ? JSON.parse(data) : data;
+          setRemaining(result.remaining_slots);
+          setIsActive(result.is_active);
+        }
+      } catch {
+        // fallback
+      }
+    };
+    fetchSlots();
+  }, []);
+
+  const hasDiscount = isActive && remaining !== null && remaining > 0;
+
   const features = [
     "Perfil profissional com bio IA",
     "Até 8 imóveis ativos com páginas próprias",
@@ -31,7 +54,7 @@ export const PricingComparison = () => {
         <div className="max-w-lg mx-auto">
           <div className="relative p-6 sm:p-8 rounded-2xl border bg-gradient-hero border-primary shadow-glow">
             <div className="absolute -top-4 left-1/2 -translate-x-1/2 px-4 py-1 bg-primary text-primary-foreground rounded-full text-xs font-semibold">
-              🎯 Beta Ativa
+              🎯 Plano Corretor
             </div>
 
             <div className="text-center mb-8">
@@ -68,11 +91,19 @@ export const PricingComparison = () => {
         </div>
 
         <div className="text-center mt-8 sm:mt-12">
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20">
-            <span className="text-sm font-medium text-primary">
-              🎁 Condição especial de lançamento para os primeiros corretores
-            </span>
-          </div>
+          {hasDiscount ? (
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20">
+              <span className="text-sm font-medium text-primary">
+                🎁 Condição especial: R$ 24,50/mês (restam {remaining} vagas)
+              </span>
+            </div>
+          ) : (
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-muted/50 border border-border">
+              <span className="text-sm font-medium text-muted-foreground">
+                Vagas com desconto esgotadas. Plano Corretor: R$ 49/mês
+              </span>
+            </div>
+          )}
           <p className="text-xs sm:text-sm text-muted-foreground mt-4">
             30 dias grátis para testar. Cancele quando quiser, sem burocracia.
           </p>
