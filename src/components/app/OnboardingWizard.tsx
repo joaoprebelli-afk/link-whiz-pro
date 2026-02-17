@@ -28,6 +28,7 @@ const TikTokIcon = ({ className }: { className?: string }) => (
   </svg>
 );
 import { toast } from "sonner";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { useNavigate } from "react-router-dom";
 
@@ -111,7 +112,7 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
 
   // AI Bio states
   const [refiningBio, setRefiningBio] = useState(false);
-  const [bioVersions, setBioVersions] = useState<{ profissional: string; humana: string } | null>(null);
+  const [bioVersions, setBioVersions] = useState<{ profissional: string; humana: string; storytelling?: string | null } | null>(null);
   const [showBioVersions, setShowBioVersions] = useState(false);
 
   // Get saved form data from localStorage (for re-entry)
@@ -479,10 +480,11 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
       if (data?.profissional && data?.humana) {
         setBioVersions({
           profissional: data.profissional,
-          humana: data.humana
+          humana: data.humana,
+          storytelling: data.storytelling || null
         });
         setShowBioVersions(true);
-        toast.success("Duas versões geradas com IA!");
+        toast.success(data.storytelling ? "✨ Três versões geradas com IA!" : "✨ Duas versões geradas com IA!");
       }
     } catch (error: any) {
       console.error("Erro ao refinar bio:", error);
@@ -492,12 +494,17 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
     }
   };
 
-  const useBioVersion = (version: 'profissional' | 'humana') => {
-    if (bioVersions) {
-      setFormData(prev => ({ ...prev, bio_text: bioVersions[version] }));
+  const useBioVersion = (version: 'profissional' | 'humana' | 'storytelling' | 'original') => {
+    if (version === 'original') {
       setShowBioVersions(false);
       setBioVersions(null);
-      toast.success(`Versão ${version === 'profissional' ? 'profissional' : 'humana'} aplicada!`);
+      return;
+    }
+    if (bioVersions && bioVersions[version]) {
+      setFormData(prev => ({ ...prev, bio_text: bioVersions[version] as string }));
+      setShowBioVersions(false);
+      setBioVersions(null);
+      toast.success(`Versão ${version} aplicada!`);
     }
   };
 
@@ -1950,48 +1957,70 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
 
         {/* Bio Versions Dialog */}
         <Dialog open={showBioVersions} onOpenChange={setShowBioVersions}>
-          <DialogContent className="max-w-lg">
+          <DialogContent className="sm:max-w-md">
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2">
                 <Wand2 className="w-5 h-5 text-primary" />
-                Escolha uma versão para sua bio
+                Escolha sua versão preferida
               </DialogTitle>
               <DialogDescription>
-                A IA gerou duas versões para você escolher. Clique em uma para aplicar.
+                A IA gerou {bioVersions?.storytelling ? 'três' : 'duas'} versões da sua bio. Escolha a que mais combina com você.
               </DialogDescription>
             </DialogHeader>
             
             {bioVersions && (
               <div className="space-y-4">
-                <div 
-                  className="border rounded-lg p-4 cursor-pointer hover:border-primary transition-colors"
-                  onClick={() => useBioVersion('profissional')}
-                >
-                  <h4 className="font-medium mb-2 flex items-center gap-2">
-                    <Award className="w-4 h-4" />
-                    Versão Profissional
-                  </h4>
-                  <p className="text-sm text-muted-foreground">{bioVersions.profissional}</p>
+                <Tabs defaultValue="profissional">
+                  <TabsList className="w-full">
+                    <TabsTrigger value="profissional" className="flex-1 text-xs">💼 Profissional</TabsTrigger>
+                    <TabsTrigger value="humana" className="flex-1 text-xs">🤝 Humana</TabsTrigger>
+                    {bioVersions.storytelling && (
+                      <TabsTrigger value="storytelling" className="flex-1 text-xs">✨ Storytelling</TabsTrigger>
+                    )}
+                  </TabsList>
+
+                  <TabsContent value="profissional" className="space-y-3 mt-3">
+                    <p className="text-xs text-muted-foreground">Tom confiante e formal, destaca autoridade</p>
+                    <div className="bg-muted/50 p-4 rounded-lg text-sm leading-relaxed">
+                      {bioVersions.profissional}
+                    </div>
+                    <Button onClick={() => useBioVersion('profissional')} className="w-full">
+                      Usar esta versão
+                    </Button>
+                  </TabsContent>
+
+                  <TabsContent value="humana" className="space-y-3 mt-3">
+                    <p className="text-xs text-muted-foreground">Tom empático e natural, mostra acolhimento</p>
+                    <div className="bg-muted/50 p-4 rounded-lg text-sm leading-relaxed">
+                      {bioVersions.humana}
+                    </div>
+                    <Button onClick={() => useBioVersion('humana')} className="w-full">
+                      Usar esta versão
+                    </Button>
+                  </TabsContent>
+
+                  {bioVersions.storytelling && (
+                    <TabsContent value="storytelling" className="space-y-3 mt-3">
+                      <p className="text-xs text-muted-foreground">Narrativa envolvente, conta sua história</p>
+                      <div className="bg-muted/50 p-4 rounded-lg text-sm leading-relaxed">
+                        {bioVersions.storytelling}
+                      </div>
+                      <Button onClick={() => useBioVersion('storytelling')} className="w-full">
+                        Usar esta versão
+                      </Button>
+                    </TabsContent>
+                  )}
+                </Tabs>
+
+                <div className="flex justify-center">
+                  <Button 
+                    variant="ghost" 
+                    className="w-full"
+                    onClick={() => useBioVersion('original')}
+                  >
+                    Manter minha versão original
+                  </Button>
                 </div>
-                
-                <div 
-                  className="border rounded-lg p-4 cursor-pointer hover:border-primary transition-colors"
-                  onClick={() => useBioVersion('humana')}
-                >
-                  <h4 className="font-medium mb-2 flex items-center gap-2">
-                    <User className="w-4 h-4" />
-                    Versão Humana
-                  </h4>
-                  <p className="text-sm text-muted-foreground">{bioVersions.humana}</p>
-                </div>
-                
-                <Button 
-                  variant="ghost" 
-                  className="w-full"
-                  onClick={() => setShowBioVersions(false)}
-                >
-                  Manter minha bio original
-                </Button>
               </div>
             )}
           </DialogContent>

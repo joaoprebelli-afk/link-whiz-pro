@@ -15,6 +15,7 @@ import { normalizeSocialLinks } from "@/lib/socialUtils";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { toast as sonnerToast } from "sonner";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 interface BioEditorProps {
   userId: string;
@@ -931,7 +932,7 @@ const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
 
         {/* Dialog de Versões da Bio */}
         <Dialog open={showBioVersions} onOpenChange={setShowBioVersions}>
-          <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+          <DialogContent className="sm:max-w-md">
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2">
                 <Sparkles className="w-5 h-5 text-primary" />
@@ -942,78 +943,47 @@ const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
               </DialogDescription>
             </DialogHeader>
 
-            <div className={`grid gap-4 mt-4 ${bioVersions?.storytelling ? 'md:grid-cols-3' : 'md:grid-cols-2'}`}>
-              {/* Versão Profissional */}
-              <Card className="border-2 hover:border-primary/50 transition-colors">
-                <CardHeader className="pb-3">
-                  <CardTitle className="text-base font-semibold flex items-center gap-2">
-                    💼 Profissional
-                  </CardTitle>
-                  <p className="text-xs text-muted-foreground">
-                    Tom confiante e formal, destaca autoridade
-                  </p>
-                </CardHeader>
-                <CardContent className="space-y-3">
-                  <div className="bg-muted/50 p-4 rounded-lg text-sm leading-relaxed min-h-[150px]">
-                    {bioVersions?.profissional}
-                  </div>
-                  <Button 
-                    onClick={() => useBioVersion('profissional')}
-                    className="w-full"
-                  >
-                    Usar esta versão
-                  </Button>
-                </CardContent>
-              </Card>
+            <Tabs defaultValue="profissional" className="mt-4">
+              <TabsList className="w-full">
+                <TabsTrigger value="profissional" className="flex-1 text-xs">💼 Profissional</TabsTrigger>
+                <TabsTrigger value="humana" className="flex-1 text-xs">🤝 Humana</TabsTrigger>
+                {bioVersions?.storytelling && (
+                  <TabsTrigger value="storytelling" className="flex-1 text-xs">✨ Storytelling</TabsTrigger>
+                )}
+              </TabsList>
 
-              {/* Versão Humana */}
-              <Card className="border-2 hover:border-primary/50 transition-colors">
-                <CardHeader className="pb-3">
-                  <CardTitle className="text-base font-semibold flex items-center gap-2">
-                    🤝 Humana
-                  </CardTitle>
-                  <p className="text-xs text-muted-foreground">
-                    Tom empático e natural, mostra acolhimento
-                  </p>
-                </CardHeader>
-                <CardContent className="space-y-3">
-                  <div className="bg-muted/50 p-4 rounded-lg text-sm leading-relaxed min-h-[150px]">
-                    {bioVersions?.humana}
-                  </div>
-                  <Button 
-                    onClick={() => useBioVersion('humana')}
-                    className="w-full"
-                  >
-                    Usar esta versão
-                  </Button>
-                </CardContent>
-              </Card>
+              <TabsContent value="profissional" className="space-y-3 mt-3">
+                <p className="text-xs text-muted-foreground">Tom confiante e formal, destaca autoridade</p>
+                <div className="bg-muted/50 p-4 rounded-lg text-sm leading-relaxed">
+                  {bioVersions?.profissional}
+                </div>
+                <Button onClick={() => useBioVersion('profissional')} className="w-full">
+                  Usar esta versão
+                </Button>
+              </TabsContent>
 
-              {/* Versão Storytelling */}
+              <TabsContent value="humana" className="space-y-3 mt-3">
+                <p className="text-xs text-muted-foreground">Tom empático e natural, mostra acolhimento</p>
+                <div className="bg-muted/50 p-4 rounded-lg text-sm leading-relaxed">
+                  {bioVersions?.humana}
+                </div>
+                <Button onClick={() => useBioVersion('humana')} className="w-full">
+                  Usar esta versão
+                </Button>
+              </TabsContent>
+
               {bioVersions?.storytelling && (
-                <Card className="border-2 hover:border-primary/50 transition-colors">
-                  <CardHeader className="pb-3">
-                    <CardTitle className="text-base font-semibold flex items-center gap-2">
-                      ✨ Storytelling
-                    </CardTitle>
-                    <p className="text-xs text-muted-foreground">
-                      Narrativa envolvente, conta sua história
-                    </p>
-                  </CardHeader>
-                  <CardContent className="space-y-3">
-                    <div className="bg-muted/50 p-4 rounded-lg text-sm leading-relaxed min-h-[150px]">
-                      {bioVersions.storytelling}
-                    </div>
-                    <Button 
-                      onClick={() => useBioVersion('storytelling')}
-                      className="w-full"
-                    >
-                      Usar esta versão
-                    </Button>
-                  </CardContent>
-                </Card>
+                <TabsContent value="storytelling" className="space-y-3 mt-3">
+                  <p className="text-xs text-muted-foreground">Narrativa envolvente, conta sua história</p>
+                  <div className="bg-muted/50 p-4 rounded-lg text-sm leading-relaxed">
+                    {bioVersions.storytelling}
+                  </div>
+                  <Button onClick={() => useBioVersion('storytelling')} className="w-full">
+                    Usar esta versão
+                  </Button>
+                </TabsContent>
               )}
-            </div>
+            </Tabs>
 
             <div className="flex justify-center mt-4">
               <Button 
