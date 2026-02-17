@@ -142,3 +142,13 @@ All colors MUST be HSL.
     min-width: 44px;
   }
 }
+
+/* Google Maps Autocomplete fixes */
+.pac-container {
+  z-index: 99999 !important;
+}
+
+.gm-err-container,
+.gm-style iframe + div {
+  display: none !important;
+}
