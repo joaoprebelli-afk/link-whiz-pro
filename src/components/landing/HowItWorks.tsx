@@ -7,22 +7,22 @@ export const HowItWorks = () => {
     {
       icon: UserCircle,
       number: "1",
-      title: "Configure seu perfil",
-      description: "Foto, bio com IA, CRECI, áreas de atuação e redes sociais",
+      title: "Monte seu perfil",
+      description: "Coloque sua foto profissional, escreva sua bio (a IA te ajuda), adicione seu CRECI e contatos",
       time: "2 minutos"
     },
     {
       icon: Home,
       number: "2",
-      title: "Adicione seus imóveis",
-      description: "Fotos, descrição, preço, localização. Cada imóvel vira uma página própria",
+      title: "Cadastre seus imóveis",
+      description: "Fotos, preço, localização com mapa e descrição profissional. Cada imóvel ganha sua própria página",
       time: "3 min por imóvel"
     },
     {
       icon: Share2,
       number: "3",
-      title: "Compartilhe seu site",
-      description: "Instagram, Facebook, cartão de visita, QR Code. Leads chegam no WhatsApp automaticamente",
+      title: "Divulgue e receba leads",
+      description: "Mande seu link no WhatsApp, coloque no Instagram ou imprima no cartão. Quando o cliente se interessar, você recebe no WhatsApp",
       time: "Instantâneo"
     }
   ];
@@ -32,10 +32,10 @@ export const HowItWorks = () => {
       <div className="container mx-auto max-w-6xl">
         <div className="text-center mb-16">
           <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl mb-4 font-bold">
-            🚀 Do zero ao site profissional em 3 passos
+            Seu site no ar em 3 passos simples
           </h2>
           <p className="text-base sm:text-lg md:text-xl text-muted-foreground">
-            Sem código. Sem complicação. Pronto para usar.
+            Você faz do celular ou do computador. Sem complicação.
           </p>
         </div>
 

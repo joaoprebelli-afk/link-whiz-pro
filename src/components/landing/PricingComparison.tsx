@@ -21,10 +21,10 @@ export const PricingComparison = () => {
       <div className="container mx-auto max-w-4xl">
         <div className="text-center mb-8 sm:mb-12">
           <h2 className="text-2xl sm:text-3xl md:text-4xl mb-3 sm:mb-4 font-bold leading-tight px-2">
-            🎯 Um plano completo para corretores
+            Um plano completo. Sem pegadinha.
           </h2>
           <p className="text-sm sm:text-base md:text-lg text-muted-foreground mb-4 sm:mb-6 px-2">
-            Tudo que você precisa para ter presença profissional online
+            Tudo que você viu acima, por um valor que cabe no seu mês
           </p>
         </div>
 
@@ -35,8 +35,8 @@ export const PricingComparison = () => {
             </div>
 
             <div className="text-center mb-8">
-              <h3 className="text-xl sm:text-2xl font-bold mb-2">Corretor Profissional</h3>
-              <p className="text-xs sm:text-sm text-muted-foreground mb-4">Site completo + CRM + Analytics</p>
+              <h3 className="text-xl sm:text-2xl font-bold mb-2">Plano Corretor</h3>
+              <p className="text-xs sm:text-sm text-muted-foreground mb-4">Seu site profissional completo</p>
               <div className="mb-2">
                 <span className="text-3xl sm:text-4xl font-bold">R$ 49</span>
                 <span className="text-sm sm:text-base text-muted-foreground ml-1">/mês</span>
@@ -70,11 +70,11 @@ export const PricingComparison = () => {
         <div className="text-center mt-8 sm:mt-12">
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20">
             <span className="text-sm font-medium text-primary">
-              🎁 Primeiros 100 corretores: 50% OFF vitalício
+              🎁 Condição especial de lançamento para os primeiros corretores
             </span>
           </div>
           <p className="text-xs sm:text-sm text-muted-foreground mt-4">
-            30 dias de garantia • Cancele quando quiser
+            30 dias grátis para testar. Cancele quando quiser, sem burocracia.
           </p>
         </div>
       </div>

@@ -12,22 +12,21 @@ export const FinalCTA = () => {
           
           <div className="relative">
             <h2 className="text-2xl sm:text-3xl md:text-4xl mb-4 sm:mb-6 font-bold leading-tight px-2">
-              Pronto para ter seu site profissional?
+              Seus clientes vão notar a diferença.
             </h2>
             <p className="text-sm sm:text-base md:text-lg text-muted-foreground mb-6 sm:mb-10 max-w-3xl mx-auto leading-relaxed px-2">
-              Crie seu site completo com perfil, portfólio e CRM agora mesmo.
+              Monte seu site profissional agora e comece a receber leads com mais credibilidade.
             </p>
             
             <Button asChild variant="hero" size="lg" className="h-10 sm:h-12 text-sm sm:text-base px-4 sm:px-8 mb-3 sm:mb-4 w-full sm:w-auto">
               <Link to="/login" className="flex items-center justify-center gap-2">
-                <span>Criar Meu Site Grátis</span>
-                <ArrowRight className="w-4 h-4 flex-shrink-0" />
+                <span>Começar meu teste grátis</span>
                 <ArrowRight className="w-4 h-4 flex-shrink-0" />
               </Link>
             </Button>
 
             <p className="text-xs sm:text-sm text-muted-foreground px-2">
-              Sem truques. Sem cartão. Em menos de 1 minuto.
+              Sem cartão de crédito. Pronto em 5 minutos.
             </p>
           </div>
         </div>

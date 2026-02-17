@@ -15,42 +15,42 @@ export const Features = () => {
     {
       icon: UserCircle,
       title: "Perfil Profissional",
-      description: "Foto, bio com IA, CRECI, headline e áreas de atuação"
+      description: "Sua vitrine digital com foto, bio, CRECI e formas de contato"
     },
     {
       icon: Home,
       title: "Portfólio de Imóveis",
-      description: "Até 8 imóveis ativos com páginas próprias e até 10 fotos cada"
+      description: "Cada imóvel com sua página, galeria de fotos e localização no mapa"
     },
     {
       icon: Users,
       title: "Captura de Leads",
-      description: "Visitantes viram leads automáticos no seu CRM"
+      description: "Quando o cliente se interessa, o contato dele chega pra você com o imóvel de interesse"
     },
     {
       icon: Star,
       title: "Sistema de Avaliações",
-      description: "Colete e exiba avaliações de clientes satisfeitos"
+      description: "Mostre pro próximo cliente o que os anteriores acharam do seu trabalho"
     },
     {
       icon: BarChart3,
       title: "Analytics Completo",
-      description: "Visualizações, cliques, leads e conversões em tempo real"
+      description: "Saiba quantas pessoas viram seus imóveis e de onde vieram"
     },
     {
       icon: QrCode,
       title: "QR Code Profissional",
-      description: "Para panfletos, placas e materiais impressos"
+      description: "Pra placa de imóvel, panfleto ou cartão de visita. Escaneia e abre seu site"
     },
     {
       icon: MessageSquare,
       title: "Integração WhatsApp",
-      description: "Leads chegam direto no seu WhatsApp com contexto"
+      description: "O lead chega no seu WhatsApp já dizendo qual imóvel quer ver"
     },
     {
       icon: Palette,
       title: "Design Profissional",
-      description: "Visual moderno e responsivo, sem marca d'água"
+      description: "Visual moderno que passa confiança pro cliente. Sem marca d'água"
     }
   ];
 
@@ -63,10 +63,10 @@ export const Features = () => {
             <span className="text-sm font-medium text-primary">Tudo incluso no plano</span>
           </div>
           <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl mb-4 font-bold">
-            📦 Seu site inclui tudo isso
+            Tudo que um corretor profissional precisa
           </h2>
           <p className="text-base sm:text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto">
-            Sem extras escondidos. Sem taxas adicionais.
+            Sem surpresa. Sem taxa extra. Tudo incluso no plano.
           </p>
         </div>
 
