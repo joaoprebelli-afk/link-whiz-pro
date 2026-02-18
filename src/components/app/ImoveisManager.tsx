@@ -779,7 +779,7 @@ const handlePhotoUpload = async (files: FileList) => {
                 🏠 Meus Imóveis
               </CardTitle>
               <CardDescription>
-                Gerencie até 5 imóveis no seu portfólio (Plano Corretor Autônomo)
+                Gerencie até 8 imóveis no seu portfólio (Plano Profissional)
               </CardDescription>
             </div>
             <div className="h-10 w-32 bg-muted animate-pulse rounded" />
@@ -792,10 +792,238 @@ const handlePhotoUpload = async (files: FileList) => {
     );
   }
 
-  // Empty state quando não há imóveis
-  if (imoveis.length === 0) {
-    return (
+  const renderPropertyForm = () => (
+    <Dialog open={isDialogOpen} onOpenChange={handleDialogOpenChange}>
+      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto" onPointerDownOutside={(e) => {
+        const target = e.target as HTMLElement;
+        if (target.closest('.pac-container')) e.preventDefault();
+      }} onInteractOutside={(e) => {
+        const target = e.target as HTMLElement;
+        if (target.closest('.pac-container')) e.preventDefault();
+      }}>
+        <DialogHeader>
+          <DialogTitle>{editingImovel ? "Editar Imóvel" : "Novo Imóvel"}</DialogTitle>
+          <DialogDescription>Preencha as informações do imóvel</DialogDescription>
+        </DialogHeader>
+        <form onSubmit={handleSubmit} className="space-y-6">
+          <Tabs defaultValue="basico" className="w-full">
+            <TabsList className="grid w-full grid-cols-4">
+              <TabsTrigger value="basico">Básico</TabsTrigger>
+              <TabsTrigger value="detalhes">Detalhes</TabsTrigger>
+              <TabsTrigger value="custos">Custos</TabsTrigger>
+              <TabsTrigger value="localizacao">Localização</TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="basico" className="space-y-4 mt-4">
+              <div>
+                <Label htmlFor="titulo">Título *</Label>
+                <Input id="titulo" value={formData.titulo} onChange={(e) => setFormData({ ...formData, titulo: e.target.value })} placeholder="Ex: Apartamento 3 quartos na Vila Mariana" required />
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="tipo">Tipo *</Label>
+                  <Select value={formData.tipo} onValueChange={(value) => setFormData({ ...formData, tipo: value })}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      {tiposImoveis.map((tipo) => (<SelectItem key={tipo} value={tipo}>{tipo}</SelectItem>))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <Label htmlFor="preco">Preço (R$) *</Label>
+                  <Input id="preco" type="text" value={formData.preco} onChange={(e) => { const numbers = e.target.value.replace(/\D/g, ''); setFormData({ ...formData, preco: numbers }); }} placeholder="1200000" required />
+                  <p className="text-xs text-muted-foreground mt-1">{formData.preco && `Será exibido como: ${formatPrice(parseFloat(formData.preco) || 0)}`}</p>
+                </div>
+              </div>
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="descricao">Descrição</Label>
+                  <Button type="button" variant="outline" size="sm" onClick={handleGerarDescricao} disabled={isGeneratingDescricao || !formData.titulo || !formData.tipo} className="h-8 text-xs">
+                    {isGeneratingDescricao ? <Loader2 className="w-3 h-3 animate-spin mr-1.5" /> : <Sparkles className="w-3 h-3 mr-1.5" />}
+                    {isGeneratingDescricao ? "Gerando variações..." : "Gerar com IA"}
+                  </Button>
+                </div>
+                {!formData.descricao && !isGeneratingDescricao && descricaoVariacoes.length === 0 && (
+                  <div className="bg-amber-500/10 border border-amber-500/30 text-amber-300 rounded-lg p-3 text-sm">
+                    💡 Para uma descrição mais completa, preencha todas as informações do imóvel antes de gerar.
+                  </div>
+                )}
+                {isGeneratingDescricao && (
+                  <div className="space-y-2 animate-pulse">
+                    <div className="h-4 bg-muted rounded w-3/4" />
+                    <div className="h-4 bg-muted rounded w-full" />
+                    <div className="h-4 bg-muted rounded w-2/3" />
+                    <p className="text-xs text-muted-foreground text-center mt-2">Gerando 3 variações de descrição...</p>
+                  </div>
+                )}
+                {!isGeneratingDescricao && descricaoVariacoes.length > 1 && (
+                  <div className="space-y-3">
+                    <Tabs value={selectedVariacao.toString()} onValueChange={(v) => setSelectedVariacao(parseInt(v))}>
+                      <TabsList className="grid w-full grid-cols-3 h-auto">
+                        <TabsTrigger value="0" className="text-xs py-1.5">✨ Lifestyle</TabsTrigger>
+                        <TabsTrigger value="1" className="text-xs py-1.5">📋 Prática</TabsTrigger>
+                        <TabsTrigger value="2" className="text-xs py-1.5">📍 Localização</TabsTrigger>
+                      </TabsList>
+                      {descricaoVariacoes.map((variacao, index) => (
+                        <TabsContent key={index} value={index.toString()} className="mt-2">
+                          <div className="bg-muted/50 rounded-lg p-3 text-sm whitespace-pre-wrap border">{variacao}</div>
+                          <Button type="button" size="sm" variant="outline" className="mt-2 w-full" onClick={() => { setFormData({ ...formData, descricao: variacao }); setDescricaoVariacoes([]); toast.success("Descrição aplicada!"); }}>
+                            Usar esta variação
+                          </Button>
+                        </TabsContent>
+                      ))}
+                    </Tabs>
+                  </div>
+                )}
+                <Textarea id="descricao" value={formData.descricao} onChange={(e) => setFormData({ ...formData, descricao: e.target.value })} placeholder="Descreva o imóvel..." rows={4} />
+              </div>
+              <div>
+                <Label>Fotos do imóvel</Label>
+                <p className="text-xs text-muted-foreground mb-2">Até {getPlanLimits(userPlan).fotosPerImovel} fotos por imóvel</p>
+                <div className="grid grid-cols-3 sm:grid-cols-5 gap-2 mb-2">
+                  {previewUrls.map((url, index) => (
+                    <div key={index} className="relative group">
+                      <img src={url} alt={`Foto ${index + 1}`} className="w-full h-20 object-cover rounded-lg" />
+                      <button type="button" onClick={() => handleRemovePhoto(index)} className="absolute top-1 right-1 bg-destructive text-destructive-foreground rounded-full w-5 h-5 flex items-center justify-center text-xs opacity-0 group-hover:opacity-100 transition-opacity">
+                        <X className="w-3 h-3" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+                {!isAtPhotosLimit(previewUrls.length, userPlan) && (
+                  <label className="flex items-center gap-2 cursor-pointer border-2 border-dashed rounded-lg p-4 hover:bg-muted/50 transition-colors">
+                    {uploadingPhotos ? <Loader2 className="w-5 h-5 animate-spin" /> : <Upload className="w-5 h-5 text-muted-foreground" />}
+                    <span className="text-sm text-muted-foreground">{uploadingPhotos ? "Enviando..." : "Clique para adicionar fotos"}</span>
+                    <input type="file" multiple accept="image/*,.heic,.heif" className="hidden" onChange={(e) => e.target.files && handlePhotoUpload(e.target.files)} disabled={uploadingPhotos} />
+                  </label>
+                )}
+              </div>
+            </TabsContent>
+
+            <TabsContent value="detalhes" className="space-y-4 mt-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div><Label htmlFor="quartos">Quartos</Label><Input id="quartos" type="number" value={formData.quartos} onChange={(e) => setFormData({ ...formData, quartos: e.target.value })} placeholder="3" /></div>
+                <div><Label htmlFor="banheiros">Banheiros</Label><Input id="banheiros" type="number" value={formData.banheiros} onChange={(e) => setFormData({ ...formData, banheiros: e.target.value })} placeholder="2" /></div>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div><Label htmlFor="metragem">Metragem (m²)</Label><Input id="metragem" type="number" value={formData.metragem} onChange={(e) => setFormData({ ...formData, metragem: e.target.value })} placeholder="85" /></div>
+                <div><Label htmlFor="vagas">Vagas</Label><Input id="vagas" type="number" value={formData.vagas} onChange={(e) => setFormData({ ...formData, vagas: e.target.value })} placeholder="2" /></div>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div><Label htmlFor="andar">Andar</Label><Input id="andar" value={formData.andar} onChange={(e) => setFormData({ ...formData, andar: e.target.value })} placeholder="12º" /></div>
+                <div>
+                  <Label htmlFor="mobilia">Mobília</Label>
+                  <Select value={formData.mobilia} onValueChange={(value) => setFormData({ ...formData, mobilia: value })}>
+                    <SelectTrigger><SelectValue placeholder="Selecione" /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="mobiliado">Mobiliado</SelectItem>
+                      <SelectItem value="semi-mobiliado">Semi-mobiliado</SelectItem>
+                      <SelectItem value="sem-mobilia">Sem mobília</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div><Label htmlFor="vista">Vista</Label><Input id="vista" value={formData.vista} onChange={(e) => setFormData({ ...formData, vista: e.target.value })} placeholder="Mar, cidade, jardim..." /></div>
+                <div>
+                  <Label htmlFor="condicao_geral">Condição</Label>
+                  <Select value={formData.condicao_geral} onValueChange={(value) => setFormData({ ...formData, condicao_geral: value })}>
+                    <SelectTrigger><SelectValue placeholder="Selecione" /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="novo">Novo</SelectItem>
+                      <SelectItem value="reformado">Reformado</SelectItem>
+                      <SelectItem value="bom-estado">Bom estado</SelectItem>
+                      <SelectItem value="para-reformar">Para reformar</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="status_construcao">Status da Construção</Label>
+                  <Select value={formData.status_construcao} onValueChange={(value) => setFormData({ ...formData, status_construcao: value })}>
+                    <SelectTrigger><SelectValue placeholder="Selecione" /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="pronto">Pronto para morar</SelectItem>
+                      <SelectItem value="em-construcao">Em construção</SelectItem>
+                      <SelectItem value="na-planta">Na planta</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div><Label htmlFor="entrega_prevista">Entrega Prevista</Label><Input id="entrega_prevista" value={formData.entrega_prevista} onChange={(e) => setFormData({ ...formData, entrega_prevista: e.target.value })} placeholder="Dez/2026" /></div>
+              </div>
+              <div><Label htmlFor="transporte_proximo">Transporte Próximo</Label><Input id="transporte_proximo" value={formData.transporte_proximo} onChange={(e) => setFormData({ ...formData, transporte_proximo: e.target.value })} placeholder="Metrô Vila Mariana (5 min)" /></div>
+              <div className="space-y-3">
+                <Label>Características extras</Label>
+                {Object.entries(caracteristicasExtrasOptions).map(([category, options]) => (
+                  <div key={category} className="space-y-2">
+                    <p className="text-xs font-medium text-muted-foreground">{category}</p>
+                    <div className="flex flex-wrap gap-2">
+                      {options.map((opt) => (
+                        <label key={opt.value} className="flex items-center gap-1.5 text-xs cursor-pointer">
+                          <Checkbox checked={formData.caracteristicas_extras.includes(opt.value)} onCheckedChange={(checked) => {
+                            if (checked) { setFormData({ ...formData, caracteristicas_extras: [...formData.caracteristicas_extras, opt.value] }); }
+                            else { setFormData({ ...formData, caracteristicas_extras: formData.caracteristicas_extras.filter(v => v !== opt.value) }); }
+                          }} />
+                          {opt.label}
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </TabsContent>
+
+            <TabsContent value="custos" className="space-y-4 mt-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div><Label htmlFor="condominio">Condomínio (R$)</Label><Input id="condominio" type="text" value={formData.condominio} onChange={(e) => { const numbers = e.target.value.replace(/\D/g, ''); setFormData({ ...formData, condominio: numbers }); }} placeholder="800" /></div>
+                <div><Label htmlFor="iptu">IPTU (R$/ano)</Label><Input id="iptu" type="text" value={formData.iptu} onChange={(e) => { const numbers = e.target.value.replace(/\D/g, ''); setFormData({ ...formData, iptu: numbers }); }} placeholder="3600" /></div>
+              </div>
+            </TabsContent>
+
+            <TabsContent value="localizacao" className="space-y-4 mt-4">
+              <div>
+                <Label htmlFor="endereco">Endereço</Label>
+                <AddressAutocomplete onAddressSelect={(address: AddressData) => {
+                  setFormData({ ...formData, endereco_completo: address.endereco_completo, bairro: address.bairro || formData.bairro, cidade: address.cidade || formData.cidade, estado: address.estado || formData.estado, cep: address.cep || formData.cep, place_id: address.place_id || formData.place_id, latitude: address.latitude ?? formData.latitude, longitude: address.longitude ?? formData.longitude });
+                }} placeholder="Buscar endereço..." />
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div><Label htmlFor="bairro">Bairro</Label><Input id="bairro" value={formData.bairro} onChange={(e) => setFormData({ ...formData, bairro: e.target.value })} placeholder="Vila Mariana" /></div>
+                <div><Label htmlFor="cidade">Cidade</Label><Input id="cidade" value={formData.cidade} onChange={(e) => setFormData({ ...formData, cidade: e.target.value })} placeholder="São Paulo" /></div>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div><Label htmlFor="estado">Estado</Label><Input id="estado" value={formData.estado} onChange={(e) => setFormData({ ...formData, estado: e.target.value })} placeholder="SP" /></div>
+                <div><Label htmlFor="cep">CEP</Label><Input id="cep" value={formData.cep} onChange={(e) => setFormData({ ...formData, cep: e.target.value })} placeholder="04101-300" /></div>
+              </div>
+              {formData.latitude && formData.longitude && (
+                <div>
+                  <Label>Mapa</Label>
+                  <div className="rounded-lg overflow-hidden border">
+                    <img src={getStaticMapUrl(formData.latitude, formData.longitude)} alt="Localização no mapa" className="w-full h-48 object-cover" />
+                  </div>
+                  <p className="text-xs text-muted-foreground mt-1 flex items-center gap-1"><MapPin className="w-3 h-3" />{formData.latitude.toFixed(6)}, {formData.longitude.toFixed(6)}</p>
+                </div>
+              )}
+            </TabsContent>
+          </Tabs>
+
+          <div className="flex flex-col sm:flex-row gap-2 pt-4 border-t">
+            <Button type="submit" className="flex-1">{editingImovel ? "Salvar Alterações" : "Publicar Imóvel"}</Button>
+            <Button type="button" variant="outline" onClick={() => handleDialogOpenChange(false)}>Cancelar</Button>
+          </div>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+
+  const isEmpty = imoveis.length === 0;
+
+  return (
+    <>
       <Card className="shadow-sm rounded-xl">
+      {isEmpty ? (
+        <>
         <CardHeader>
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
@@ -803,30 +1031,21 @@ const handlePhotoUpload = async (files: FileList) => {
                 🏠 Meus Imóveis
               </CardTitle>
               <CardDescription>
-                Gerencie até 5 imóveis no seu portfólio (Plano Corretor Autônomo)
+                Gerencie até 8 imóveis no seu portfólio (Plano Profissional)
               </CardDescription>
             </div>
-            <Dialog open={isDialogOpen} onOpenChange={handleDialogOpenChange}>
-              <DialogTrigger asChild>
-                <Button className="w-full sm:w-auto">
-                  <Plus className="w-4 h-4 mr-2" />
-                  Novo Imóvel
-                </Button>
-              </DialogTrigger>
-              {/* Dialog content will be rendered when open */}
-            </Dialog>
+            <Button className="w-full sm:w-auto" onClick={handleOpenNewDialog}>
+              <Plus className="w-4 h-4 mr-2" />
+              Novo Imóvel
+            </Button>
           </div>
         </CardHeader>
         <CardContent>
           <ImoveisEmptyState onAddProperty={handleOpenNewDialog} />
         </CardContent>
-      </Card>
-    );
-  }
-
-  return (
-    <>
-      <Card className="shadow-sm rounded-xl">
+        </>
+      ) : (
+      <>
       <CardHeader className="pb-4 px-3 sm:px-6">
         <div className="flex flex-col gap-3 sm:gap-4">
           <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 sm:gap-4">
@@ -849,666 +1068,42 @@ const handlePhotoUpload = async (files: FileList) => {
                   : "Gerencie seu portfólio de imóveis"}
               </CardDescription>
             </div>
-            <Dialog open={isDialogOpen} onOpenChange={handleDialogOpenChange}>
-              <TooltipProvider>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <DialogTrigger asChild>
-                      <Button className="w-full sm:w-auto flex-shrink-0" disabled={isAtImoveisLimit(imoveis.length, userPlan)} size="sm">
-                        <Plus className="w-4 h-4 mr-2" />
-                        Novo Imóvel
-                      </Button>
-                    </DialogTrigger>
-                  </TooltipTrigger>
-                  <TooltipContent side="bottom" className="max-w-[250px]">
-                    <p className="text-xs">
-                      {isAtImoveisLimit(imoveis.length, userPlan) 
-                        ? `Limite de ${getPlanLimits(userPlan).imoveis} imóveis atingido no Plano Profissional.` 
-                        : "Adicione um imóvel para exibir na sua página pública."}
-                    </p>
-                  </TooltipContent>
-                </Tooltip>
-              </TooltipProvider>
-              <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto" onPointerDownOutside={(e) => {
-                const target = e.target as HTMLElement;
-                if (target.closest('.pac-container')) {
-                  e.preventDefault();
-                }
-              }} onInteractOutside={(e) => {
-                const target = e.target as HTMLElement;
-                if (target.closest('.pac-container')) {
-                  e.preventDefault();
-                }
-              }}>
-              <DialogHeader>
-                <DialogTitle>{editingImovel ? "Editar Imóvel" : "Novo Imóvel"}</DialogTitle>
-                <DialogDescription>
-                  Preencha as informações do imóvel
-                </DialogDescription>
-              </DialogHeader>
-              <form onSubmit={handleSubmit} className="space-y-6">
-                <Tabs defaultValue="basico" className="w-full">
-                  <TabsList className="grid w-full grid-cols-4">
-                    <TabsTrigger value="basico">Básico</TabsTrigger>
-                    <TabsTrigger value="detalhes">Detalhes</TabsTrigger>
-                    <TabsTrigger value="custos">Custos</TabsTrigger>
-                    <TabsTrigger value="localizacao">Localização</TabsTrigger>
-                  </TabsList>
-
-                  <TabsContent value="basico" className="space-y-4 mt-4">
-                    <div>
-                      <Label htmlFor="titulo">Título *</Label>
-                      <Input
-                        id="titulo"
-                        value={formData.titulo}
-                        onChange={(e) => setFormData({ ...formData, titulo: e.target.value })}
-                        placeholder="Ex: Apartamento 3 quartos na Vila Mariana"
-                        required
-                      />
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-4">
-                      <div>
-                        <Label htmlFor="tipo">Tipo *</Label>
-                        <Select
-                          value={formData.tipo}
-                          onValueChange={(value) => setFormData({ ...formData, tipo: value })}
-                        >
-                          <SelectTrigger>
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {tiposImoveis.map((tipo) => (
-                              <SelectItem key={tipo} value={tipo}>{tipo}</SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </div>
-
-            <div>
-              <Label htmlFor="preco">Preço (R$) *</Label>
-              <Input
-                id="preco"
-                type="text"
-                value={formData.preco}
-                onChange={(e) => {
-                  // Remove tudo exceto números
-                  const numbers = e.target.value.replace(/\D/g, '');
-                  setFormData({ ...formData, preco: numbers });
-                }}
-                placeholder="1200000"
-                required
-              />
-              <p className="text-xs text-muted-foreground mt-1">
-                {formData.preco && `Será exibido como: ${formatPrice(parseFloat(formData.preco) || 0)}`}
-              </p>
-            </div>
-                    </div>
-
-                    <div className="space-y-2">
-                      <div className="flex items-center justify-between">
-                        <Label htmlFor="descricao">Descrição</Label>
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          onClick={handleGerarDescricao}
-                          disabled={isGeneratingDescricao || !formData.titulo || !formData.tipo}
-                          className="h-8 text-xs"
-                        >
-                          {isGeneratingDescricao ? (
-                            <Loader2 className="w-3 h-3 animate-spin mr-1.5" />
-                          ) : (
-                            <Sparkles className="w-3 h-3 mr-1.5" />
-                          )}
-                          {isGeneratingDescricao ? "Gerando variações..." : "Gerar com IA"}
-                        </Button>
-                      </div>
-
-                      {/* Warning when description is empty */}
-                      {!formData.descricao && !isGeneratingDescricao && descricaoVariacoes.length === 0 && (
-                        <div className="bg-amber-500/10 border border-amber-500/30 text-amber-300 rounded-lg p-3 text-sm">
-                          💡 Para uma descrição mais completa, preencha todas as informações do imóvel (endereço, características, preço, metragem) antes de gerar.
-                        </div>
-                      )}
-
-                      {/* Loading state */}
-                      {isGeneratingDescricao && (
-                        <div className="space-y-2 animate-pulse">
-                          <div className="h-4 bg-muted rounded w-3/4" />
-                          <div className="h-4 bg-muted rounded w-full" />
-                          <div className="h-4 bg-muted rounded w-2/3" />
-                          <p className="text-xs text-muted-foreground text-center mt-2">
-                            Gerando 3 variações de descrição...
-                          </p>
-                        </div>
-                      )}
-
-                      {/* 3 Variations UI */}
-                      {!isGeneratingDescricao && descricaoVariacoes.length > 1 && (
-                        <div className="space-y-3">
-                          <Tabs value={selectedVariacao.toString()} onValueChange={(v) => setSelectedVariacao(parseInt(v))}>
-                            <TabsList className="grid w-full grid-cols-3 h-auto">
-                              <TabsTrigger value="0" className="text-xs py-1.5 data-[state=active]:bg-primary/20 data-[state=active]:border-primary">
-                                ✨ Lifestyle
-                              </TabsTrigger>
-                              <TabsTrigger value="1" className="text-xs py-1.5 data-[state=active]:bg-primary/20 data-[state=active]:border-primary">
-                                📋 Prática
-                              </TabsTrigger>
-                              <TabsTrigger value="2" className="text-xs py-1.5 data-[state=active]:bg-primary/20 data-[state=active]:border-primary">
-                                📍 Localização
-                              </TabsTrigger>
-                            </TabsList>
-                            {descricaoVariacoes.map((variacao, idx) => (
-                              <TabsContent key={idx} value={idx.toString()} className="mt-2">
-                                <Card className="bg-card border-border">
-                                  <CardContent className="p-3 space-y-2">
-                                    <p className="text-sm text-foreground leading-relaxed">{variacao}</p>
-                                    <Button
-                                      type="button"
-                                      variant="outline"
-                                      size="sm"
-                                      className="h-7 text-xs hover:bg-green-500/10 hover:text-green-400 hover:border-green-500/30"
-                                      onClick={() => {
-                                        setFormData({ ...formData, descricao: variacao });
-                                        setDescricaoVariacoes([]);
-                                        toast.success("Descrição aplicada!");
-                                      }}
-                                    >
-                                      ✅ Usar esta descrição
-                                    </Button>
-                                  </CardContent>
-                                </Card>
-                              </TabsContent>
-                            ))}
-                          </Tabs>
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            onClick={handleGerarDescricao}
-                            disabled={isGeneratingDescricao}
-                            className="w-full text-xs text-muted-foreground"
-                          >
-                            🔄 Gerar novas variações
-                          </Button>
-                        </div>
-                      )}
-
-                      {/* Standard textarea (always visible for manual editing) */}
-                      {!isGeneratingDescricao && (
-                        <Textarea
-                          id="descricao"
-                          value={formData.descricao}
-                          onChange={(e) => setFormData({ ...formData, descricao: e.target.value })}
-                          placeholder="Descrição detalhada do imóvel"
-                          rows={4}
-                        />
-                      )}
-                    </div>
-
-                    {/* Photo Upload with Preview */}
-                    <div>
-                      <Label>Fotos do Imóvel</Label>
-                      <div className="mt-3 space-y-6">
-                        {/* Foto de Capa */}
-                        <div className="space-y-2">
-                          <Label className="text-sm font-semibold">Foto de Capa *</Label>
-                          <p className="text-xs text-muted-foreground mb-2">
-                            Primeira foto que aparece no anúncio — escolha a mais atrativa
-                          </p>
-                          <div className="flex items-center gap-2">
-                            <Input
-                              type="file"
-                              accept="image/*,image/heic,image/heif"
-                              onChange={(e) => {
-                                if (e.target.files && e.target.files[0]) {
-                                  handlePhotoUpload(e.target.files);
-                                }
-                              }}
-                              disabled={uploadingPhotos || previewUrls.length >= 1}
-                              className="cursor-pointer"
-                            />
-                            {uploadingPhotos && <Loader2 className="w-5 h-5 animate-spin" />}
-                          </div>
-                          {previewUrls.length > 0 && (
-                            <div className="mt-2">
-                              <div className="relative group w-32 h-32">
-                                <img
-                                  src={previewUrls[0]}
-                                  alt="Foto de Capa"
-                                  className="w-full h-full object-cover rounded-lg border-2 border-primary"
-                                />
-                                <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-all rounded-lg flex items-center justify-center">
-                                  <Button
-                                    type="button"
-                                    variant="destructive"
-                                    size="icon"
-                                    className="h-7 w-7 opacity-0 group-hover:opacity-100 transition-opacity"
-                                    onClick={() => handleRemovePhoto(0)}
-                                  >
-                                    <X className="w-3 h-3" />
-                                  </Button>
-                                </div>
-                              </div>
-                            </div>
-                          )}
-                        </div>
-
-                        {/* Galeria (até 9 fotos) */}
-                        <div className="space-y-2">
-                          <Label className="text-sm font-semibold">Galeria (até 9 fotos)</Label>
-                          <p className="text-xs text-muted-foreground mb-2">
-                            Fotos adicionais do imóvel para a galeria
-                          </p>
-                          <div className="flex items-center gap-2">
-                            <Input
-                              type="file"
-                              accept="image/*,image/heic,image/heif"
-                              multiple
-                              onChange={(e) => e.target.files && handlePhotoUpload(e.target.files)}
-                              disabled={uploadingPhotos || previewUrls.length >= 10}
-                              className="cursor-pointer"
-                            />
-                            {uploadingPhotos && <Loader2 className="w-5 h-5 animate-spin" />}
-                          </div>
-                          <p className="text-xs text-muted-foreground">
-                            {Math.max(0, previewUrls.length - 1)}/9 fotos na galeria
-                          </p>
-                        </div>
-                        
-                        {previewUrls.length > 1 && (
-                          <div className="grid grid-cols-3 sm:grid-cols-5 gap-2 mt-2">
-                            {previewUrls.slice(1).map((url, index) => (
-                              <div 
-                                key={index} 
-                                className="relative group"
-                              >
-                                <img
-                                  src={url}
-                                  alt={`Galeria ${index + 1}`}
-                                  className="w-full h-16 sm:h-20 object-cover rounded-lg border-2 border-border"
-                                />
-                                <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-all rounded-lg flex items-center justify-center">
-                                  <Button
-                                    type="button"
-                                    variant="destructive"
-                                    size="icon"
-                                    className="h-7 w-7 opacity-0 group-hover:opacity-100 transition-opacity"
-                                    onClick={() => handleRemovePhoto(index + 1)}
-                                  >
-                                    <X className="w-3 h-3" />
-                                  </Button>
-                                </div>
-                              </div>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  </TabsContent>
-
-                  <TabsContent value="detalhes" className="space-y-4 mt-4">
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-                      <div>
-                        <Label htmlFor="quartos">Quartos</Label>
-                        <Input
-                          id="quartos"
-                          type="number"
-                          min="0"
-                          value={formData.quartos}
-                          onChange={(e) => setFormData({ ...formData, quartos: e.target.value })}
-                          placeholder="0"
-                        />
-                      </div>
-
-                      <div>
-                        <Label htmlFor="banheiros">Banheiros</Label>
-                        <Input
-                          id="banheiros"
-                          type="number"
-                          min="0"
-                          value={formData.banheiros}
-                          onChange={(e) => setFormData({ ...formData, banheiros: e.target.value })}
-                          placeholder="0"
-                        />
-                      </div>
-
-                      <div>
-                        <Label htmlFor="metragem">Área (m²)</Label>
-                        <Input
-                          id="metragem"
-                          type="number"
-                          step="0.01"
-                          min="0"
-                          value={formData.metragem}
-                          onChange={(e) => setFormData({ ...formData, metragem: e.target.value })}
-                          placeholder="0.00"
-                        />
-                      </div>
-
-                      <div>
-                        <Label htmlFor="andar">Andar</Label>
-                        <Input
-                          id="andar"
-                          value={formData.andar}
-                          onChange={(e) => setFormData({ ...formData, andar: e.target.value })}
-                          placeholder="Ex: 5º andar"
-                        />
-                      </div>
-
-                      <div>
-                        <Label htmlFor="vagas">Vagas</Label>
-                        <Input
-                          id="vagas"
-                          type="number"
-                          min="0"
-                          value={formData.vagas}
-                          onChange={(e) => setFormData({ ...formData, vagas: e.target.value })}
-                          placeholder="0"
-                        />
-                      </div>
-
-                      <div>
-                        <Label htmlFor="mobilia">Mobiliado</Label>
-                        <Select
-                          value={formData.mobilia || undefined}
-                          onValueChange={(value) => setFormData({ ...formData, mobilia: value })}
-                        >
-                          <SelectTrigger>
-                            <SelectValue placeholder="Selecione" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="Sim">Sim</SelectItem>
-                            <SelectItem value="Não">Não</SelectItem>
-                            <SelectItem value="Semi-mobiliado">Semi-mobiliado</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
-                    </div>
-
-                    {/* Novos campos adicionados */}
-                    <div className="space-y-4 border-t pt-4 mt-4">
-                      <h3 className="font-medium text-sm">Informações Adicionais</h3>
-                      
-                      <div className="grid grid-cols-2 gap-4">
-                        <div>
-                          <Label htmlFor="status_construcao">Status da Construção</Label>
-                          <Select
-                            value={formData.status_construcao || undefined}
-                            onValueChange={(value) => setFormData({ ...formData, status_construcao: value })}
-                          >
-                            <SelectTrigger>
-                              <SelectValue placeholder="Selecione" />
-                            </SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="novo">Novo</SelectItem>
-                              <SelectItem value="usado">Usado</SelectItem>
-                              <SelectItem value="pronto">Pronto</SelectItem>
-                              <SelectItem value="na_planta">Na Planta</SelectItem>
-                              <SelectItem value="em_construcao">Em Construção</SelectItem>
-                            </SelectContent>
-                          </Select>
-                        </div>
-
-                        <div>
-                          <Label htmlFor="condicao_geral">Condição Geral</Label>
-                          <Select
-                            value={formData.condicao_geral || undefined}
-                            onValueChange={(value) => setFormData({ ...formData, condicao_geral: value })}
-                          >
-                            <SelectTrigger>
-                              <SelectValue placeholder="Selecione" />
-                            </SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="impecavel">Impecável</SelectItem>
-                              <SelectItem value="reformado">Reformado</SelectItem>
-                              <SelectItem value="original">Original</SelectItem>
-                              <SelectItem value="precisa_reforma">Precisa Reforma</SelectItem>
-                              <SelectItem value="luxo">Luxo</SelectItem>
-                              <SelectItem value="premium">Premium</SelectItem>
-                            </SelectContent>
-                          </Select>
-                        </div>
-                      </div>
-
-                      <div>
-                        <Label htmlFor="vista">Vista</Label>
-                        <Input
-                          id="vista"
-                          value={formData.vista}
-                          onChange={(e) => setFormData({ ...formData, vista: e.target.value })}
-                          placeholder="Ex: Vista para o mar, Vista panorâmica"
-                        />
-                      </div>
-
-                      <div>
-                        <Label htmlFor="entrega_prevista">Entrega Prevista</Label>
-                        <Input
-                          id="entrega_prevista"
-                          value={formData.entrega_prevista}
-                          onChange={(e) => setFormData({ ...formData, entrega_prevista: e.target.value })}
-                          placeholder="Ex: 2026, 2º semestre de 2025"
-                        />
-                      </div>
-
-                      <div>
-                        <Label>Características Extras</Label>
-                        <div className="mt-3 space-y-4 max-h-80 overflow-y-auto border rounded-lg p-4">
-                          {Object.entries(caracteristicasExtrasOptions).map(([grupo, opcoes]) => (
-                            <div key={grupo}>
-                              <h4 className="font-medium text-sm mb-2 text-foreground">{grupo}</h4>
-                              <div className="grid grid-cols-2 gap-3">
-                                {opcoes.map((opcao) => (
-                                  <div key={opcao.value} className="flex items-center space-x-2">
-                                    <Checkbox
-                                      id={opcao.value}
-                                      checked={formData.caracteristicas_extras.includes(opcao.value)}
-                                      onCheckedChange={(checked) => {
-                                        const newExtras = checked
-                                          ? [...formData.caracteristicas_extras, opcao.value]
-                                          : formData.caracteristicas_extras.filter(item => item !== opcao.value);
-                                        setFormData({ ...formData, caracteristicas_extras: newExtras });
-                                      }}
-                                    />
-                                    <Label
-                                      htmlFor={opcao.value}
-                                      className="text-sm font-normal cursor-pointer"
-                                    >
-                                      {opcao.label}
-                                    </Label>
-                                  </div>
-                                ))}
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                        <p className="text-xs text-muted-foreground mt-2">
-                          {formData.caracteristicas_extras.length} característica(s) selecionada(s)
-                        </p>
-                      </div>
-                    </div>
-                  </TabsContent>
-
-                  <TabsContent value="custos" className="space-y-4 mt-4">
-                    <div className="grid grid-cols-2 gap-4">
-                      <div>
-                        <Label htmlFor="condominio">Condomínio (R$)</Label>
-                        <Input
-                          id="condominio"
-                          type="number"
-                          step="0.01"
-                          min="0"
-                          value={formData.condominio}
-                          onChange={(e) => setFormData({ ...formData, condominio: e.target.value })}
-                          placeholder="0.00"
-                        />
-                      </div>
-
-                      <div>
-                        <Label htmlFor="iptu">IPTU (R$)</Label>
-                        <Input
-                          id="iptu"
-                          type="number"
-                          step="0.01"
-                          min="0"
-                          value={formData.iptu}
-                          onChange={(e) => setFormData({ ...formData, iptu: e.target.value })}
-                          placeholder="0.00"
-                        />
-                      </div>
-                    </div>
-                  </TabsContent>
-
-                  <TabsContent value="localizacao" className="space-y-4 mt-4">
-                    <div>
-                      <Label>Endereço do Imóvel</Label>
-                      <p className="text-xs text-muted-foreground mb-2">
-                        Busque o endereço para preencher automaticamente os campos abaixo
-                      </p>
-                      <AddressAutocomplete
-                        defaultValue={formData.endereco_completo}
-                        onAddressSelect={(addr: AddressData) => {
-                          setFormData({
-                            ...formData,
-                            endereco_completo: addr.endereco_completo,
-                            bairro: addr.bairro || formData.bairro,
-                            cidade: addr.cidade || formData.cidade,
-                            estado: addr.estado,
-                            cep: addr.cep,
-                            latitude: addr.latitude,
-                            longitude: addr.longitude,
-                            place_id: addr.place_id,
-                          });
-                        }}
-                      />
-                      {/* Mini map preview */}
-                      {formData.latitude && formData.longitude && (
-                        <div className="mt-3">
-                          <img
-                            src={getStaticMapUrl(formData.latitude, formData.longitude, 400, 200)}
-                            alt="Localização no mapa"
-                            className="w-full max-w-md rounded-lg border border-border"
-                            loading="lazy"
-                          />
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-4">
-                      <div>
-                        <Label htmlFor="bairro">Bairro</Label>
-                        <Input
-                          id="bairro"
-                          value={formData.bairro}
-                          onChange={(e) => setFormData({ ...formData, bairro: e.target.value })}
-                          placeholder="Ex: Vila Mariana"
-                        />
-                      </div>
-
-                      <div>
-                        <Label htmlFor="cidade">Cidade</Label>
-                        <Input
-                          id="cidade"
-                          value={formData.cidade}
-                          onChange={(e) => setFormData({ ...formData, cidade: e.target.value })}
-                          placeholder="Ex: São Paulo"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-4">
-                      <div>
-                        <Label htmlFor="estado">Estado</Label>
-                        <Input
-                          id="estado"
-                          value={formData.estado}
-                          onChange={(e) => setFormData({ ...formData, estado: e.target.value })}
-                          placeholder="Ex: SP"
-                        />
-                      </div>
-                      <div>
-                        <Label htmlFor="cep">CEP</Label>
-                        <Input
-                          id="cep"
-                          value={formData.cep}
-                          onChange={(e) => setFormData({ ...formData, cep: e.target.value })}
-                          placeholder="Ex: 04101-300"
-                        />
-                      </div>
-                    </div>
-
-                    <div>
-                      <Label htmlFor="transporte_proximo">Transporte Próximo</Label>
-                      <Input
-                        id="transporte_proximo"
-                        value={formData.transporte_proximo}
-                        onChange={(e) => setFormData({ ...formData, transporte_proximo: e.target.value })}
-                        placeholder="Ex: Próximo ao metrô Tatuapé"
-                      />
-                    </div>
-                  </TabsContent>
-                </Tabs>
-
-                <div className="flex items-center gap-2 mt-4">
-                  <Switch
-                    id="ativo"
-                    checked={formData.ativo}
-                    onCheckedChange={(checked) => setFormData({ ...formData, ativo: checked })}
-                  />
-                  <Label htmlFor="ativo" className="cursor-pointer">
-                    Imóvel ativo
-                  </Label>
-                </div>
-
-                <div className="flex gap-2">
-                  <Button type="submit" className="flex-1">
-                    {editingImovel ? "✅ Salvar Alterações" : "✅ Criar Imóvel"}
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button className="w-full sm:w-auto flex-shrink-0" disabled={isAtImoveisLimit(imoveis.length, userPlan)} size="sm" onClick={handleOpenNewDialog}>
+                    <Plus className="w-4 h-4 mr-2" />
+                    Novo Imóvel
                   </Button>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => handleDialogOpenChange(false)}
-                  >
-                    Cancelar
-                  </Button>
-                </div>
-              </form>
-            </DialogContent>
-          </Dialog>
+                </TooltipTrigger>
+                <TooltipContent side="bottom" className="max-w-[250px]">
+                  <p className="text-xs">
+                    {isAtImoveisLimit(imoveis.length, userPlan) 
+                      ? `Limite de ${getPlanLimits(userPlan).imoveis} imóveis atingido no Plano Profissional.` 
+                      : "Adicione um imóvel para exibir na sua página pública."}
+                  </p>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
           </div>
         </div>
       </CardHeader>
       <CardContent>
-        {/* Tabs de filtro Ativos/Arquivados */}
         <div className="flex gap-2 mb-4">
-          <Button
-            variant={filterTab === 'active' ? 'default' : 'outline'}
-            onClick={() => setFilterTab('active')}
-            size="sm"
-          >
+          <Button variant={filterTab === 'active' ? 'default' : 'outline'} onClick={() => setFilterTab('active')} size="sm">
             ✅ Ativos ({imoveis.length})
           </Button>
-          <Button
-            variant={filterTab === 'archived' ? 'default' : 'outline'}
-            onClick={() => setFilterTab('archived')}
-            size="sm"
-          >
+          <Button variant={filterTab === 'archived' ? 'default' : 'outline'} onClick={() => setFilterTab('archived')} size="sm">
             📦 Arquivados ({imoveisArquivados.length})
           </Button>
         </div>
 
         {filterTab === 'active' ? (
-          // Lista de imóveis ativos
           imoveis.length === 0 ? (
             <div className="text-center py-12">
               <Home className="w-16 h-16 mx-auto text-muted-foreground mb-4" />
-              <p className="text-muted-foreground mb-4">
-                Você ainda não tem nenhum imóvel cadastrado
-              </p>
-              <p className="text-sm text-muted-foreground">
-                Clique em "Novo Imóvel" para adicionar seu primeiro imóvel
-              </p>
+              <p className="text-muted-foreground mb-4">Você ainda não tem nenhum imóvel cadastrado</p>
+              <p className="text-sm text-muted-foreground">Clique em "Novo Imóvel" para adicionar seu primeiro imóvel</p>
             </div>
           ) : (
             <div className="overflow-x-auto -mx-6 sm:mx-0">
@@ -1530,45 +1125,20 @@ const handlePhotoUpload = async (files: FileList) => {
                       <TableRow key={imovel.id}>
                         <TableCell>
                           {imovel.fotos && imovel.fotos.length > 0 ? (
-                            <img
-                              src={imovel.fotos[0]}
-                              alt={imovel.titulo}
-                              className="w-16 h-16 object-cover rounded-lg"
-                            />
+                            <img src={imovel.fotos[0]} alt={imovel.titulo} className="w-16 h-16 object-cover rounded-lg" />
                           ) : (
-                            <div className="w-16 h-16 bg-muted rounded-lg flex items-center justify-center">
-                              <Home className="w-6 h-6 text-muted-foreground" />
-                            </div>
+                            <div className="w-16 h-16 bg-muted rounded-lg flex items-center justify-center"><Home className="w-6 h-6 text-muted-foreground" /></div>
                           )}
                         </TableCell>
                         <TableCell className="font-medium">
                           {imovel.titulo}
-                          {imovel.bairro && (
-                            <p className="text-xs text-muted-foreground">{imovel.bairro}</p>
-                          )}
+                          {imovel.bairro && <p className="text-xs text-muted-foreground">{imovel.bairro}</p>}
                         </TableCell>
                         <TableCell>{imovel.tipo}</TableCell>
-                        <TableCell className="font-semibold text-green-600">
-                          {formatPrice(imovel.preco)}
-                        </TableCell>
+                        <TableCell className="font-semibold text-green-600">{formatPrice(imovel.preco)}</TableCell>
                         <TableCell>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => toggleAtivo(imovel)}
-                            className="gap-1"
-                          >
-                            {imovel.ativo ? (
-                              <>
-                                <Eye className="w-4 h-4" />
-                                <Badge variant="default" className="bg-green-500">Ativo</Badge>
-                              </>
-                            ) : (
-                              <>
-                                <EyeOff className="w-4 h-4" />
-                                <Badge variant="secondary">Inativo</Badge>
-                              </>
-                            )}
+                          <Button variant="ghost" size="sm" onClick={() => toggleAtivo(imovel)} className="gap-1">
+                            {imovel.ativo ? (<><Eye className="w-4 h-4" /><Badge variant="default" className="bg-green-500">Ativo</Badge></>) : (<><EyeOff className="w-4 h-4" /><Badge variant="secondary">Inativo</Badge></>)}
                           </Button>
                         </TableCell>
                         <TableCell>
@@ -1580,13 +1150,7 @@ const handlePhotoUpload = async (files: FileList) => {
                                     const blockInfo = getFeaturedBlockInfo(imovel);
                                     const isDisabled = !blockInfo.isFeatured && !blockInfo.canAddMore;
                                     return (
-                                      <Button
-                                        variant="ghost"
-                                        size="icon"
-                                        onClick={() => toggleFeatured(imovel)}
-                                        disabled={isDisabled}
-                                        className={`h-8 w-8 ${imovel.is_featured ? 'text-amber-500' : isDisabled ? 'text-muted-foreground/50' : 'text-muted-foreground'}`}
-                                      >
+                                      <Button variant="ghost" size="icon" onClick={() => toggleFeatured(imovel)} disabled={isDisabled} className={`h-8 w-8 ${imovel.is_featured ? 'text-amber-500' : isDisabled ? 'text-muted-foreground/50' : 'text-muted-foreground'}`}>
                                         <Star className={`w-5 h-5 ${imovel.is_featured ? 'fill-amber-500' : ''}`} />
                                       </Button>
                                     );
@@ -1596,47 +1160,23 @@ const handlePhotoUpload = async (files: FileList) => {
                                   {(() => {
                                     const blockInfo = getFeaturedBlockInfo(imovel);
                                     const featuredInfo = getFeaturedInfo();
-                                    
-                                    if (imovel.is_featured) {
-                                      return <p className="text-xs">Remover destaque ⭐</p>;
-                                    }
-                                    if (!blockInfo.canAddMore) {
-                                      return (
-                                        <p className="text-xs">
-                                          Limite de {featuredInfo.maxFeatured} destaques atingido. Remova um destaque primeiro.
-                                        </p>
-                                      );
-                                    }
-                                    return (
-                                      <p className="text-xs">
-                                        Marcar como destaque ⭐ ({featuredInfo.featuredCount}/{featuredInfo.maxFeatured} slots usados)
-                                      </p>
-                                    );
+                                    if (imovel.is_featured) return <p className="text-xs">Remover destaque ⭐</p>;
+                                    if (!blockInfo.canAddMore) return <p className="text-xs">Limite de {featuredInfo.maxFeatured} destaques atingido. Remova um destaque primeiro.</p>;
+                                    return <p className="text-xs">Marcar como destaque ⭐ ({featuredInfo.featuredCount}/{featuredInfo.maxFeatured} slots usados)</p>;
                                   })()}
                                 </TooltipContent>
                               </Tooltip>
                             </TooltipProvider>
-                            
-                            {/* Botão "Principal" - aparece apenas para imóveis patrocinados */}
                             {imovel.is_featured && (
                               <TooltipProvider>
                                 <Tooltip>
                                   <TooltipTrigger asChild>
-                                    <Button
-                                      variant={imovel.featured_order === 1 ? "default" : "outline"}
-                                      size="sm"
-                                      onClick={() => togglePrincipal(imovel)}
-                                      className={`h-7 text-xs px-2 ${imovel.featured_order === 1 ? 'bg-amber-500 hover:bg-amber-600 text-white' : ''}`}
-                                    >
+                                    <Button variant={imovel.featured_order === 1 ? "default" : "outline"} size="sm" onClick={() => togglePrincipal(imovel)} className={`h-7 text-xs px-2 ${imovel.featured_order === 1 ? 'bg-amber-500 hover:bg-amber-600 text-white' : ''}`}>
                                       {imovel.featured_order === 1 ? '★ Hero' : 'Principal'}
                                     </Button>
                                   </TooltipTrigger>
                                   <TooltipContent className="max-w-[250px]">
-                                    <p className="text-xs">
-                                      {imovel.featured_order === 1 
-                                        ? 'Este imóvel aparece na capa do seu perfil' 
-                                        : 'Clique para definir este imóvel como principal na capa do perfil'}
-                                    </p>
+                                    <p className="text-xs">{imovel.featured_order === 1 ? 'Este imóvel aparece na capa do seu perfil' : 'Clique para definir este imóvel como principal na capa do perfil'}</p>
                                   </TooltipContent>
                                 </Tooltip>
                               </TooltipProvider>
@@ -1645,132 +1185,30 @@ const handlePhotoUpload = async (files: FileList) => {
                         </TableCell>
                         <TableCell className="text-right">
                           <div className="flex gap-1 justify-end flex-wrap">
-                            {/* Ver página pública */}
                             {profileSlug && imovel.slug && (
-                              <TooltipProvider>
-                                <Tooltip>
-                                  <TooltipTrigger asChild>
-                                    <Button
-                                      variant="ghost"
-                                      size="icon"
-                                      onClick={() => window.open(`https://imobizap.app/${profileSlug}/${imovel.slug}`, '_blank')}
-                                      className="h-8 w-8 text-blue-600 hover:text-blue-700"
-                                    >
-                                      <ExternalLink className="w-4 h-4" />
-                                    </Button>
-                                  </TooltipTrigger>
-                                  <TooltipContent>
-                                    <p className="text-xs">Ver página pública do imóvel</p>
-                                  </TooltipContent>
-                                </Tooltip>
-                              </TooltipProvider>
+                              <TooltipProvider><Tooltip><TooltipTrigger asChild>
+                                <Button variant="ghost" size="icon" onClick={() => window.open(`https://imobizap.app/${profileSlug}/${imovel.slug}`, '_blank')} className="h-8 w-8 text-blue-600 hover:text-blue-700"><ExternalLink className="w-4 h-4" /></Button>
+                              </TooltipTrigger><TooltipContent><p className="text-xs">Ver página pública do imóvel</p></TooltipContent></Tooltip></TooltipProvider>
                             )}
-                            {/* Copiar link do imóvel */}
                             {imovel.slug && (
-                              <TooltipProvider>
-                                <Tooltip>
-                                  <TooltipTrigger asChild>
-                                    <Button
-                                      variant="ghost"
-                                      size="icon"
-                                      onClick={() => {
-                                        const baseUrl = import.meta.env.VITE_SHARE_BASE_URL || 'https://api.imobizap.app/functions/v1';
-                                        const shareUrl = `${baseUrl}/share-property/${imovel.slug}`;
-                                        navigator.clipboard.writeText(shareUrl);
-                                        toast.success("Link do imóvel copiado!");
-                                      }}
-                                      className="h-8 w-8 text-green-600 hover:text-green-700"
-                                    >
-                                      <Copy className="w-4 h-4" />
-                                    </Button>
-                                  </TooltipTrigger>
-                                  <TooltipContent>
-                                    <p className="text-xs">Copiar link público do imóvel</p>
-                                  </TooltipContent>
-                                </Tooltip>
-                              </TooltipProvider>
+                              <TooltipProvider><Tooltip><TooltipTrigger asChild>
+                                <Button variant="ghost" size="icon" onClick={() => { const baseUrl = import.meta.env.VITE_SHARE_BASE_URL || 'https://api.imobizap.app/functions/v1'; navigator.clipboard.writeText(`${baseUrl}/share-property/${imovel.slug}`); toast.success("Link do imóvel copiado!"); }} className="h-8 w-8 text-green-600 hover:text-green-700"><Copy className="w-4 h-4" /></Button>
+                              </TooltipTrigger><TooltipContent><p className="text-xs">Copiar link público do imóvel</p></TooltipContent></Tooltip></TooltipProvider>
                             )}
-                            {/* Compartilhar no WhatsApp */}
                             {imovel.slug && (
-                              <TooltipProvider>
-                                <Tooltip>
-                                  <TooltipTrigger asChild>
-                                    <Button
-                                      variant="ghost"
-                                      size="icon"
-                                      onClick={() => {
-                                        const baseUrl = import.meta.env.VITE_SHARE_BASE_URL || 'https://api.imobizap.app/functions/v1';
-                                        const shareUrl = `${baseUrl}/share-property/${imovel.slug}`;
-                                        // Texto com link isolado na última linha para compatibilidade com WhatsApp iOS
-                                        const shareText = `Confira este imóvel no ImobiZap 👇\n\n${shareUrl}`;
-                                        const waUrl = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
-                                        window.open(waUrl, '_blank');
-                                      }}
-                                      className="h-8 w-8 text-[#25D366] hover:text-[#128C7E]"
-                                    >
-                                      <MessageCircle className="w-4 h-4" />
-                                    </Button>
-                                  </TooltipTrigger>
-                                  <TooltipContent>
-                                    <p className="text-xs">Compartilhar imóvel no WhatsApp</p>
-                                  </TooltipContent>
-                                </Tooltip>
-                              </TooltipProvider>
+                              <TooltipProvider><Tooltip><TooltipTrigger asChild>
+                                <Button variant="ghost" size="icon" onClick={() => { const baseUrl = import.meta.env.VITE_SHARE_BASE_URL || 'https://api.imobizap.app/functions/v1'; const shareUrl = `${baseUrl}/share-property/${imovel.slug}`; const shareText = `Confira este imóvel no ImobiZap 👇\n\n${shareUrl}`; window.open(`https://wa.me/?text=${encodeURIComponent(shareText)}`, '_blank'); }} className="h-8 w-8 text-[#25D366] hover:text-[#128C7E]"><MessageCircle className="w-4 h-4" /></Button>
+                              </TooltipTrigger><TooltipContent><p className="text-xs">Compartilhar imóvel no WhatsApp</p></TooltipContent></Tooltip></TooltipProvider>
                             )}
-                            {/* Editar */}
-                            <TooltipProvider>
-                              <Tooltip>
-                                <TooltipTrigger asChild>
-                                  <Button
-                                    variant="ghost"
-                                    size="icon"
-                                    onClick={() => handleEdit(imovel)}
-                                    className="h-8 w-8"
-                                  >
-                                    <Pencil className="w-4 h-4" />
-                                  </Button>
-                                </TooltipTrigger>
-                                <TooltipContent>
-                                  <p className="text-xs">Editar imóvel</p>
-                                </TooltipContent>
-                              </Tooltip>
-                            </TooltipProvider>
-                            {/* Arquivar */}
-                            <TooltipProvider>
-                              <Tooltip>
-                                <TooltipTrigger asChild>
-                                  <Button
-                                    variant="ghost"
-                                    size="icon"
-                                    onClick={() => handleArquivar(imovel.id)}
-                                    className="h-8 w-8 text-orange-600 hover:text-orange-700"
-                                  >
-                                    <Archive className="w-4 h-4" />
-                                  </Button>
-                                </TooltipTrigger>
-                                <TooltipContent>
-                                  <p className="text-xs">Arquivar imóvel (vendido/alugado)</p>
-                                </TooltipContent>
-                              </Tooltip>
-                            </TooltipProvider>
-                            {/* Deletar */}
-                            <TooltipProvider>
-                              <Tooltip>
-                                <TooltipTrigger asChild>
-                                  <Button
-                                    variant="ghost"
-                                    size="icon"
-                                    onClick={() => handleDelete(imovel.id)}
-                                    className="h-8 w-8 text-destructive hover:text-destructive"
-                                  >
-                                    <Trash2 className="w-4 h-4" />
-                                  </Button>
-                                </TooltipTrigger>
-                                <TooltipContent>
-                                  <p className="text-xs">Excluir imóvel</p>
-                                </TooltipContent>
-                              </Tooltip>
-                            </TooltipProvider>
+                            <TooltipProvider><Tooltip><TooltipTrigger asChild>
+                              <Button variant="ghost" size="icon" onClick={() => handleEdit(imovel)} className="h-8 w-8"><Pencil className="w-4 h-4" /></Button>
+                            </TooltipTrigger><TooltipContent><p className="text-xs">Editar imóvel</p></TooltipContent></Tooltip></TooltipProvider>
+                            <TooltipProvider><Tooltip><TooltipTrigger asChild>
+                              <Button variant="ghost" size="icon" onClick={() => handleArquivar(imovel.id)} className="h-8 w-8 text-orange-600 hover:text-orange-700"><Archive className="w-4 h-4" /></Button>
+                            </TooltipTrigger><TooltipContent><p className="text-xs">Arquivar imóvel (vendido/alugado)</p></TooltipContent></Tooltip></TooltipProvider>
+                            <TooltipProvider><Tooltip><TooltipTrigger asChild>
+                              <Button variant="ghost" size="icon" onClick={() => handleDelete(imovel.id)} className="h-8 w-8 text-destructive hover:text-destructive"><Trash2 className="w-4 h-4" /></Button>
+                            </TooltipTrigger><TooltipContent><p className="text-xs">Excluir imóvel</p></TooltipContent></Tooltip></TooltipProvider>
                           </div>
                         </TableCell>
                       </TableRow>
@@ -1781,16 +1219,11 @@ const handlePhotoUpload = async (files: FileList) => {
             </div>
           )
         ) : (
-          // Lista de imóveis arquivados
           imoveisArquivados.length === 0 ? (
             <div className="text-center py-12">
               <Archive className="w-16 h-16 mx-auto text-muted-foreground mb-4" />
-              <p className="text-muted-foreground mb-4">
-                Nenhum imóvel arquivado
-              </p>
-              <p className="text-sm text-muted-foreground">
-                Imóveis vendidos ou alugados aparecerão aqui
-              </p>
+              <p className="text-muted-foreground mb-4">Nenhum imóvel arquivado</p>
+              <p className="text-sm text-muted-foreground">Imóveis vendidos ou alugados aparecerão aqui</p>
             </div>
           ) : (
             <div className="overflow-x-auto -mx-6 sm:mx-0">
@@ -1811,74 +1244,26 @@ const handlePhotoUpload = async (files: FileList) => {
                       <TableRow key={imovel.id} className="opacity-75">
                         <TableCell>
                           {imovel.fotos && imovel.fotos.length > 0 ? (
-                            <img
-                              src={imovel.fotos[0]}
-                              alt={imovel.titulo}
-                              className="w-16 h-16 object-cover rounded-lg grayscale"
-                            />
+                            <img src={imovel.fotos[0]} alt={imovel.titulo} className="w-16 h-16 object-cover rounded-lg" />
                           ) : (
-                            <div className="w-16 h-16 bg-muted rounded-lg flex items-center justify-center">
-                              <Home className="w-6 h-6 text-muted-foreground" />
-                            </div>
+                            <div className="w-16 h-16 bg-muted rounded-lg flex items-center justify-center"><Home className="w-6 h-6 text-muted-foreground" /></div>
                           )}
                         </TableCell>
                         <TableCell className="font-medium">
                           {imovel.titulo}
-                          {imovel.bairro && (
-                            <p className="text-xs text-muted-foreground">{imovel.bairro}</p>
-                          )}
+                          {imovel.bairro && <p className="text-xs text-muted-foreground">{imovel.bairro}</p>}
                         </TableCell>
                         <TableCell>{imovel.tipo}</TableCell>
-                        <TableCell className="font-semibold text-muted-foreground">
-                          {formatPrice(imovel.preco)}
-                        </TableCell>
-                        <TableCell className="text-sm text-muted-foreground">
-                          {imovel.archived_at ? new Date(imovel.archived_at).toLocaleDateString('pt-BR') : '-'}
-                        </TableCell>
+                        <TableCell className="font-semibold text-muted-foreground">{formatPrice(imovel.preco)}</TableCell>
+                        <TableCell className="text-xs text-muted-foreground">{imovel.archived_at ? new Date(imovel.archived_at).toLocaleDateString('pt-BR') : '-'}</TableCell>
                         <TableCell className="text-right">
-                          <div className="flex gap-2 justify-end">
-                            {/* Reativar */}
-                            <TooltipProvider>
-                              <Tooltip>
-                                <TooltipTrigger asChild>
-                                  <Button
-                                    variant="outline"
-                                    size="sm"
-                                    onClick={() => handleReativar(imovel.id)}
-                                    disabled={isAtImoveisLimit(imoveis.length, userPlan)}
-                                    className="gap-1"
-                                  >
-                                    <RotateCcw className="w-4 h-4" />
-                                    Reativar
-                                  </Button>
-                                </TooltipTrigger>
-                                <TooltipContent>
-                                  <p className="text-xs">
-                                    {isAtImoveisLimit(imoveis.length, userPlan) 
-                                      ? `Limite de ${getPlanLimits(userPlan).imoveis} imóveis ativos atingido` 
-                                      : 'Reativar imóvel'}
-                                  </p>
-                                </TooltipContent>
-                              </Tooltip>
-                            </TooltipProvider>
-                            {/* Deletar */}
-                            <TooltipProvider>
-                              <Tooltip>
-                                <TooltipTrigger asChild>
-                                  <Button
-                                    variant="ghost"
-                                    size="icon"
-                                    onClick={() => handleDelete(imovel.id)}
-                                    className="h-8 w-8 text-destructive hover:text-destructive"
-                                  >
-                                    <Trash2 className="w-4 h-4" />
-                                  </Button>
-                                </TooltipTrigger>
-                                <TooltipContent>
-                                  <p className="text-xs">Excluir permanentemente</p>
-                                </TooltipContent>
-                              </Tooltip>
-                            </TooltipProvider>
+                          <div className="flex gap-1 justify-end">
+                            <TooltipProvider><Tooltip><TooltipTrigger asChild>
+                              <Button variant="outline" size="sm" onClick={() => handleReativar(imovel.id)} disabled={isAtImoveisLimit(imoveis.length, userPlan)} className="h-8 text-xs"><RotateCcw className="w-4 h-4" /> Reativar</Button>
+                            </TooltipTrigger><TooltipContent><p className="text-xs">{isAtImoveisLimit(imoveis.length, userPlan) ? `Limite de ${getPlanLimits(userPlan).imoveis} imóveis ativos atingido` : 'Reativar imóvel'}</p></TooltipContent></Tooltip></TooltipProvider>
+                            <TooltipProvider><Tooltip><TooltipTrigger asChild>
+                              <Button variant="ghost" size="icon" onClick={() => handleDelete(imovel.id)} className="h-8 w-8 text-destructive hover:text-destructive"><Trash2 className="w-4 h-4" /></Button>
+                            </TooltipTrigger><TooltipContent><p className="text-xs">Excluir permanentemente</p></TooltipContent></Tooltip></TooltipProvider>
                           </div>
                         </TableCell>
                       </TableRow>
@@ -1890,7 +1275,11 @@ const handlePhotoUpload = async (files: FileList) => {
           )
         )}
       </CardContent>
-    </Card>
+      </>
+      )}
+      </Card>
+
+      {renderPropertyForm()}
     </>
   );
 };
