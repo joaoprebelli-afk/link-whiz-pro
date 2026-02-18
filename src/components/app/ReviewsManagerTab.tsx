@@ -241,14 +241,18 @@ export const ReviewsManagerTab = () => {
                   <div className="flex items-center gap-2 flex-wrap">
                     <span
                       className={`text-xs px-2 py-1 rounded ${
-                        link.used
+                        (link.uses_count || 0) >= (link.max_uses || 5)
                           ? "bg-green-100 text-green-700"
                           : isExpired
                           ? "bg-red-100 text-red-700"
                           : "bg-blue-100 text-blue-700"
                       }`}
                     >
-                      {link.used ? "Usado" : isExpired ? "Expirado" : "Ativo"}
+                      {(link.uses_count || 0) >= (link.max_uses || 5)
+                        ? `Esgotado (${link.uses_count || 0}/${link.max_uses || 5})`
+                        : isExpired
+                        ? "Expirado"
+                        : `${link.uses_count || 0}/${link.max_uses || 5} avaliações`}
                     </span>
                     <span className="text-xs text-slate-500">
                       <Calendar className="w-3 h-3 inline mr-1" />
@@ -264,7 +268,7 @@ export const ReviewsManagerTab = () => {
                     variant="outline"
                     size="sm"
                     onClick={() => copyLink(link.token)}
-                    disabled={link.used || isExpired}
+                    disabled={(link.uses_count || 0) >= (link.max_uses || 5) || isExpired}
                     className="gap-1 flex-1 sm:flex-none"
                   >
                     {copiedLink === link.token ? (
@@ -304,7 +308,7 @@ export const ReviewsManagerTab = () => {
                         toast.success("Link copiado! Cole em WhatsApp, Instagram ou e-mail.");
                       }
                     }}
-                    disabled={link.used || isExpired}
+                    disabled={(link.uses_count || 0) >= (link.max_uses || 5) || isExpired}
                     className="gap-1 flex-1 sm:flex-none"
                   >
                     <Share2 className="w-4 h-4" />
