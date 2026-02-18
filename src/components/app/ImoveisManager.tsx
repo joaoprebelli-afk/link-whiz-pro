@@ -30,6 +30,7 @@ interface Imovel {
   preco: number;
   bairro: string | null;
   cidade: string | null;
+  foto_capa?: string | null;
   fotos: string[];
   ativo: boolean;
   created_at: string;
@@ -126,7 +127,9 @@ export const ImoveisManager = ({ userId, userPlan = 'gratuito' }: ImoveisManager
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingImovel, setEditingImovel] = useState<Imovel | null>(null);
   const [uploadingPhotos, setUploadingPhotos] = useState(false);
+  const [uploadingCoverPhoto, setUploadingCoverPhoto] = useState(false);
   const [profileSlug, setProfileSlug] = useState<string | null>(null);
+  const [coverPhotoUrl, setCoverPhotoUrl] = useState<string | null>(null);
   const [previewUrls, setPreviewUrls] = useState<string[]>([]);
   const [filterTab, setFilterTab] = useState<'active' | 'archived'>('active');
   const [isGeneratingDescricao, setIsGeneratingDescricao] = useState(false);
@@ -221,9 +224,8 @@ export const ImoveisManager = ({ userId, userPlan = 'gratuito' }: ImoveisManager
 const handlePhotoUpload = async (files: FileList) => {
   if (files.length === 0) return;
   
-  // Usar limite do plano (10 fotos no Plano Profissional)
-  const limits = getPlanLimits(userPlan);
-  const maxPhotos = limits.fotosPerImovel;
+  // Gallery limited to 9 photos
+  const maxPhotos = 9;
   const remaining = maxPhotos - previewUrls.length;
   
   if (remaining <= 0) {
@@ -375,6 +377,7 @@ const handlePhotoUpload = async (files: FileList) => {
         preco: parseFloat(formData.preco),
         bairro: formData.bairro || null,
         cidade: formData.cidade || null,
+        foto_capa: coverPhotoUrl || null,
         fotos: previewUrls,
         ativo: formData.ativo,
         quartos: formData.quartos ? parseInt(formData.quartos) : null,
@@ -460,6 +463,7 @@ const handlePhotoUpload = async (files: FileList) => {
       latitude: imovel.latitude ?? null,
       longitude: imovel.longitude ?? null,
     });
+    setCoverPhotoUrl(imovel.foto_capa || null);
     setPreviewUrls(imovel.fotos || []);
     setIsDialogOpen(true);
   };
@@ -744,6 +748,7 @@ const handlePhotoUpload = async (files: FileList) => {
       latitude: null,
       longitude: null,
     });
+    setCoverPhotoUrl(null);
     setPreviewUrls([]);
     setEditingImovel(null);
     setDescricaoVariacoes([]);
@@ -878,9 +883,61 @@ const handlePhotoUpload = async (files: FileList) => {
                 )}
                 <Textarea id="descricao" value={formData.descricao} onChange={(e) => setFormData({ ...formData, descricao: e.target.value })} placeholder="Descreva o imóvel..." rows={4} />
               </div>
+              {/* Foto de Capa */}
               <div>
-                <Label>Fotos do imóvel</Label>
-                <p className="text-xs text-muted-foreground mb-2">Até {getPlanLimits(userPlan).fotosPerImovel} fotos por imóvel</p>
+                <Label>Foto de Capa *</Label>
+                <p className="text-xs text-muted-foreground mb-2">Primeira foto que aparece no anúncio — escolha a mais atrativa</p>
+                {coverPhotoUrl ? (
+                  <div className="relative group w-full max-w-xs">
+                    <img src={coverPhotoUrl} alt="Foto de capa" className="w-full h-32 object-cover rounded-lg border-2 border-primary/30" />
+                    <button type="button" onClick={() => setCoverPhotoUrl(null)} className="absolute top-1 right-1 bg-destructive text-destructive-foreground rounded-full w-5 h-5 flex items-center justify-center text-xs opacity-0 group-hover:opacity-100 transition-opacity">
+                      <X className="w-3 h-3" />
+                    </button>
+                  </div>
+                ) : (
+                  <label className="flex items-center gap-2 cursor-pointer border-2 border-dashed border-primary/40 rounded-lg p-4 hover:bg-muted/50 transition-colors">
+                    {uploadingCoverPhoto ? <Loader2 className="w-5 h-5 animate-spin" /> : <Upload className="w-5 h-5 text-muted-foreground" />}
+                    <span className="text-sm text-muted-foreground">{uploadingCoverPhoto ? "Enviando..." : "Clique para adicionar a foto de capa"}</span>
+                    <input type="file" accept="image/*,.heic,.heif" className="hidden" onChange={async (e) => {
+                      const file = e.target.files?.[0];
+                      if (!file) return;
+                      setUploadingCoverPhoto(true);
+                      try {
+                        // Reuse the same HEIC conversion + resize logic
+                        let processedFile = file;
+                        const isHeic = /heic|heif/i.test(file.type) || /\.(heic|heif)$/i.test(file.name);
+                        if (isHeic) {
+                          try {
+                            const mod: any = await import('heic2any');
+                            const heic2any = mod?.default || mod;
+                            const converted = await heic2any({ blob: file, toType: 'image/jpeg', quality: 0.9 });
+                            const blob: Blob = Array.isArray(converted) ? converted[0] : converted;
+                            processedFile = new File([blob], file.name.replace(/\.(heic|heif)$/i, '.jpg'), { type: 'image/jpeg' });
+                          } catch (err) { console.warn('HEIC conversion failed', err); }
+                        }
+                        const fileName = `${userId}/capa-${Date.now()}.jpg`;
+                        const { error: uploadError } = await supabase.storage
+                          .from('imoveis')
+                          .upload(fileName, processedFile, { contentType: 'image/jpeg', upsert: true });
+                        if (uploadError) throw uploadError;
+                        const { data: { publicUrl } } = supabase.storage.from('imoveis').getPublicUrl(fileName);
+                        setCoverPhotoUrl(publicUrl);
+                        toast.success("Foto de capa enviada!");
+                      } catch (err) {
+                        console.error('Erro ao enviar foto de capa:', err);
+                        toast.error("Erro ao enviar foto de capa");
+                      } finally {
+                        setUploadingCoverPhoto(false);
+                      }
+                    }} disabled={uploadingCoverPhoto} />
+                  </label>
+                )}
+              </div>
+
+              {/* Galeria */}
+              <div>
+                <Label>Galeria (até 9 fotos)</Label>
+                <p className="text-xs text-muted-foreground mb-2">Fotos adicionais do imóvel para a galeria</p>
                 <div className="grid grid-cols-3 sm:grid-cols-5 gap-2 mb-2">
                   {previewUrls.map((url, index) => (
                     <div key={index} className="relative group">
@@ -891,10 +948,10 @@ const handlePhotoUpload = async (files: FileList) => {
                     </div>
                   ))}
                 </div>
-                {!isAtPhotosLimit(previewUrls.length, userPlan) && (
+                {previewUrls.length < 9 && (
                   <label className="flex items-center gap-2 cursor-pointer border-2 border-dashed rounded-lg p-4 hover:bg-muted/50 transition-colors">
                     {uploadingPhotos ? <Loader2 className="w-5 h-5 animate-spin" /> : <Upload className="w-5 h-5 text-muted-foreground" />}
-                    <span className="text-sm text-muted-foreground">{uploadingPhotos ? "Enviando..." : "Clique para adicionar fotos"}</span>
+                    <span className="text-sm text-muted-foreground">{uploadingPhotos ? "Enviando..." : "Clique para adicionar fotos da galeria"}</span>
                     <input type="file" multiple accept="image/*,.heic,.heif" className="hidden" onChange={(e) => e.target.files && handlePhotoUpload(e.target.files)} disabled={uploadingPhotos} />
                   </label>
                 )}
