@@ -848,8 +848,10 @@ export type Database = {
           created_at: string
           expires_at: string
           id: string
+          max_uses: number
           token: string
           used: boolean
+          uses_count: number
         }
         Insert: {
           auto_deleted_at?: string | null
@@ -857,8 +859,10 @@ export type Database = {
           created_at?: string
           expires_at?: string
           id?: string
+          max_uses?: number
           token?: string
           used?: boolean
+          uses_count?: number
         }
         Update: {
           auto_deleted_at?: string | null
@@ -866,8 +870,10 @@ export type Database = {
           created_at?: string
           expires_at?: string
           id?: string
+          max_uses?: number
           token?: string
           used?: boolean
+          uses_count?: number
         }
         Relationships: []
       }

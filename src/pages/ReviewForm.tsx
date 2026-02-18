@@ -63,8 +63,8 @@ export default function ReviewForm() {
       corretor_name: profileData?.full_name || null
     };
 
-    if (enhancedData.used) {
-      toast.error("Este link já foi utilizado");
+    if ((enhancedData.uses_count || 0) >= (enhancedData.max_uses || 5)) {
+      toast.error("Este link atingiu o limite de avaliações");
       setSubmitted(true);
       setLoading(false);
       return;
@@ -141,11 +141,18 @@ export default function ReviewForm() {
 
       if (reviewError) throw reviewError;
 
-      // Mark link as used
+      // Increment uses count
+      const newCount = (linkData.uses_count || 0) + 1;
       await supabase
         .from("review_links")
-        .update({ used: true })
+        .update({
+          uses_count: newCount,
+          used: newCount >= (linkData.max_uses || 5),
+        })
         .eq("id", linkData.id);
+
+      // Update local linkData for the submitted screen
+      setLinkData({ ...linkData, uses_count: newCount });
 
       setSubmitted(true);
       toast.success("Obrigado pelo seu depoimento! 🎉");
@@ -167,6 +174,17 @@ export default function ReviewForm() {
     );
   }
 
+  const remainingUses = linkData ? (linkData.max_uses || 5) - (linkData.uses_count || 0) : 0;
+
+  const resetForm = () => {
+    setRating(0);
+    setHoveredRating(0);
+    setFormData({ reviewer_name: "", reviewer_email: "", reviewer_phone: "", comment: "" });
+    setPhotoFile(null);
+    setPhotoPreview("");
+    setSubmitted(false);
+  };
+
   if (submitted) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-emerald-50 to-emerald-100 flex items-center justify-center p-4">
@@ -175,12 +193,24 @@ export default function ReviewForm() {
             <Check className="w-8 h-8 text-emerald-600" />
           </div>
           <h1 className="text-2xl font-bold text-slate-900">
-            Depoimento Enviado!
+            Depoimento Enviado! 🎉
           </h1>
           <p className="text-slate-600">
-            Obrigado por compartilhar sua experiência! Seu depoimento está sendo
-            analisado e será publicado em breve.
+            Obrigado por compartilhar sua experiência! Seu depoimento será publicado em breve.
           </p>
+          {remainingUses > 0 && (
+            <>
+              <p className="text-sm text-emerald-600 font-medium">
+                Este link ainda pode receber mais {remainingUses} avaliação{remainingUses > 1 ? "ões" : ""}
+              </p>
+              <Button
+                onClick={resetForm}
+                className="bg-emerald-600 hover:bg-emerald-700"
+              >
+                Enviar outro depoimento
+              </Button>
+            </>
+          )}
         </div>
       </div>
     );
