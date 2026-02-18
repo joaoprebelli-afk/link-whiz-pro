@@ -350,6 +350,7 @@ export const PublicLeadModal = ({
                     <SelectItem value="Apartamento">Apartamento</SelectItem>
                     <SelectItem value="Terreno">Terreno</SelectItem>
                     <SelectItem value="Comercial">Comercial</SelectItem>
+                    <SelectItem value="Remanescente">Remanescente</SelectItem>
                     <SelectItem value="Outros">Outros</SelectItem>
                   </SelectContent>
                 </Select>

@@ -61,11 +61,15 @@ const AREAS_OPCOES = [
 ];
 
 const SEGMENTOS_OPCOES = [
-  "Minha Casa Minha Vida",
+  "Linha Econômica (MCMV)",
+  "Médio Padrão",
   "Alto Padrão",
   "Lançamentos",
+  "Em Obras",
+  "Prontos",
   "Locação",
-  "Comerciais"
+  "Comerciais",
+  "Remanescentes"
 ];
 
 export const BioEditor = ({ userId, userPlan }: BioEditorProps) => {
