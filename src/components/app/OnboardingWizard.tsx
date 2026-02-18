@@ -106,6 +106,7 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
   // Review link states
   const [generatingReview, setGeneratingReview] = useState(false);
   const [generatedReviewLink, setGeneratedReviewLink] = useState("");
+  const [formTouched, setFormTouched] = useState(false);
 
   const getSavedFormData = () => {
     try {
@@ -154,6 +155,15 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
       } catch { /* ignore */ }
     }
   }, [currentStep, formData, userId]);
+
+  // Mark form as touched when user interacts with step 1 fields
+  useEffect(() => {
+    if (currentStep === 1 && !formTouched) {
+      const hasInteraction = formData.full_name.length > 0 || formData.slug.length > 0 || 
+        formData.whatsapp_number.length > 0 || formData.cidade.length > 0;
+      if (hasInteraction) setFormTouched(true);
+    }
+  }, [formData.full_name, formData.slug, formData.whatsapp_number, formData.cidade, currentStep]);
 
   // Check if user already has complete profile on mount
   useEffect(() => {
@@ -339,6 +349,18 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
         formData.slug.length >= 3 && !slugExists && !whatsAppExists && !checkingSlug && !checkingWhatsApp;
     }
     return true;
+  };
+
+  const getStep1ValidationMessage = (): string | null => {
+    if (!formTouched || currentStep !== 1) return null;
+    if (formData.full_name.length < 3) return "Preencha seu nome completo";
+    if (formData.slug.length < 3) return "Seu link precisa ter pelo menos 3 caracteres";
+    if (slugExists) return "Esse link já está em uso. Escolha outro";
+    const cleanNumber = formData.whatsapp_number.replace(/\D/g, '');
+    if (cleanNumber.length < 10) return "Preencha seu WhatsApp completo";
+    if (whatsAppExists) return "Esse WhatsApp já está cadastrado";
+    if (formData.cidade.length < 2) return "Preencha sua cidade";
+    return null;
   };
 
   // Retry wrapper
@@ -933,9 +955,14 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
                     </Button>
                   </>
                 ) : (
-                  <Button onClick={handleNext} disabled={loading || !canProceed()} className="w-full" size="lg">
-                    {loading ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Salvando...</> : <>Continuar <ArrowRight className="ml-2 w-4 h-4" /></>}
-                  </Button>
+                  <>
+                    <Button onClick={handleNext} disabled={loading || !canProceed()} className="w-full" size="lg">
+                      {loading ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Salvando...</> : <>Continuar <ArrowRight className="ml-2 w-4 h-4" /></>}
+                    </Button>
+                    {currentStep === 1 && !canProceed() && getStep1ValidationMessage() && (
+                      <p className="text-sm text-destructive text-center">{getStep1ValidationMessage()}</p>
+                    )}
+                  </>
                 )}
 
                 {currentStep > 1 && (
