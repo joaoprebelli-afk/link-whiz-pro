@@ -477,7 +477,8 @@ const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
       const { data, error } = await supabase.functions.invoke('refine-bio', {
         body: { 
           bioText: formData.bio_text,
-          cidade: formData.cidade 
+          cidade: formData.cidade,
+          gender: formData.gender
         }
       });
 
