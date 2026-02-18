@@ -313,7 +313,7 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
     setRefiningBio(true);
     try {
       const { data, error } = await supabase.functions.invoke('refine-bio', {
-        body: { bioText: formData.bio_text, cidade: formData.cidade }
+        body: { bioText: formData.bio_text, cidade: formData.cidade, gender: formData.gender }
       });
       if (error) throw error;
       if (data?.profissional && data?.humana) {
