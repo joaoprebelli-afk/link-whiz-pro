@@ -12,7 +12,7 @@ export const ProfessionalSite = () => {
     {
       icon: Home,
       title: "Tipos de imóveis",
-      description: "Minha Casa Minha Vida, Luxo, Comercial, etc."
+      description: "Linha Econômica (MCMV), Luxo, Comercial, etc."
     },
     {
       icon: Globe,

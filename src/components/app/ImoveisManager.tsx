@@ -74,6 +74,7 @@ const tiposImoveis = [
   "Chácara",
   "Fazenda",
   "Comercial",
+  "Remanescente",
   "Outro"
 ];
 

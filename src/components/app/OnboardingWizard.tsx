@@ -64,7 +64,7 @@ const ESTADOS_BRASILEIROS = [
 ];
 
 const AREAS_OPCOES = ["Zona Sul", "Zona Norte", "Zona Leste", "Zona Oeste", "Centro"];
-const SEGMENTOS_OPCOES = ["Minha Casa Minha Vida", "Alto Padrão", "Lançamentos", "Locação", "Comerciais"];
+const SEGMENTOS_OPCOES = ["Linha Econômica (MCMV)", "Médio Padrão", "Alto Padrão", "Lançamentos", "Em Obras", "Prontos", "Locação", "Comerciais", "Remanescentes"];
 
 const countryOptions = [
   { code: "+55", country: "Brasil", flag: "🇧🇷" },
