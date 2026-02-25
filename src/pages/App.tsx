@@ -484,7 +484,7 @@ const AppPage = () => {
                   <p className="text-xs text-muted-foreground">
                     {profile?.subscription_status === 'active'
                       ? profile?.is_early_adopter
-                        ? 'Fundador — R$ 24,50/mês com desconto vitalício'
+                        ? 'Fundador — R$ 24,50/mês com desconto de lançamento no primeiro mês'
                         : 'Plano Corretor — R$ 49/mês'
                       : 'Teste gratuito — todos os recursos liberados'}
                   </p>
