@@ -118,7 +118,7 @@ export const TrialBanner = ({ subscription }: TrialBannerProps) => {
               Você está no período de teste gratuito. Restam {daysRemaining} dias.
             </span>
             <span className="text-muted-foreground ml-2 hidden sm:inline">
-              Depois do teste: R$ 49/mês (ou R$ 24,50 se garantir sua vaga de fundador)
+              Depois do teste: R$ 24,50 no primeiro mês, depois R$ 49/mês
             </span>
           </div>
           <div className="flex items-center gap-2">
