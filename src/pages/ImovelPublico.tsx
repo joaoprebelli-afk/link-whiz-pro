@@ -526,7 +526,8 @@ const ImovelPublico = () => {
                     variant="outline"
                     size="sm"
                     onClick={() => {
-                      const msg = `Olha esse imóvel: ${imovel.titulo} - ${formatPrice(imovel.preco)}\n${window.location.href}`;
+                      const shareUrl = `https://imobizap.app/${corretorSlug}/${imovelSlug}`;
+                      const msg = `Olha esse imóvel: ${imovel.titulo} - ${formatPrice(imovel.preco)}\n${shareUrl}`;
                       window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
                     }}
                   >
@@ -537,8 +538,8 @@ const ImovelPublico = () => {
                     variant="outline"
                     size="sm"
                     onClick={() => {
-                      navigator.clipboard.writeText(window.location.href);
-                      navigator.clipboard.writeText(window.location.href).then(() => toast.success('Link copiado!'));
+                      const shareUrl = `https://imobizap.app/${corretorSlug}/${imovelSlug}`;
+                      navigator.clipboard.writeText(shareUrl).then(() => toast.success('Link copiado!'));
                     }}
                   >
                     <Copy className="w-4 h-4 mr-1.5" />
