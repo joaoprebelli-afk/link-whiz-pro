@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, Loader2, Pencil, Trash2, Phone, MapPin, MessageCircle, FileText, DollarSign, AlertTriangle, Info, CheckCircle, Search, SortAsc, SortDesc, Image as ImageIcon } from "lucide-react";
+import { Plus, Loader2, Pencil, Trash2, Phone, MapPin, MessageCircle, FileText, DollarSign, AlertTriangle, Info, CheckCircle, Search, SortAsc, SortDesc, Image as ImageIcon, X } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -100,6 +100,7 @@ const STATUS_ORDER = ['Novo', 'Prospect', 'Em contato', 'Agendado', 'Vendido', '
 type SortOption = 'recent' | 'oldest' | 'stale';
 
 export const LeadsManagerTab = ({ userId, profileSlug }: LeadsManagerTabProps) => {
+  const [dismissedOverdueAlert, setDismissedOverdueAlert] = useState(false);
   const [leads, setLeads] = useState<Lead[]>([]);
   const [imoveis, setImoveis] = useState<Imovel[]>([]);
   const [loading, setLoading] = useState(true);
@@ -599,6 +600,28 @@ export const LeadsManagerTab = ({ userId, profileSlug }: LeadsManagerTabProps) =
         </Button>
       </div>
 
+      {/* Overdue leads alert banner */}
+      {!dismissedOverdueAlert && (() => {
+        const overdueCount = leads.filter(l => {
+          if (l.status === 'Vendido' || l.status === 'Perdido') return false;
+          const lastDate = l.last_contacted_at ? new Date(l.last_contacted_at) : new Date(l.created_at);
+          return differenceInDays(new Date(), lastDate) >= 3;
+        }).length;
+        return overdueCount > 0 ? (
+          <div className="flex items-center justify-between gap-2 px-3 py-2 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded-lg">
+            <div className="flex items-center gap-2">
+              <AlertTriangle className="h-4 w-4 text-amber-600 dark:text-amber-400 flex-shrink-0" />
+              <p className="text-xs text-amber-700 dark:text-amber-300 font-medium">
+                Você tem {overdueCount} {overdueCount === 1 ? 'lead' : 'leads'} sem contato há mais de 3 dias
+              </p>
+            </div>
+            <button onClick={() => setDismissedOverdueAlert(true)} className="text-amber-600 hover:text-amber-800 dark:text-amber-400">
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        ) : null;
+      })()}
+
       {/* Info banner - leads ilimitados */}
       <div className="flex items-center gap-2 px-3 py-2 bg-green-50 dark:bg-green-950/30 border border-green-200 dark:border-green-800 rounded-lg">
         <CheckCircle className="h-4 w-4 text-green-600 dark:text-green-400 flex-shrink-0" />
@@ -746,7 +769,8 @@ export const LeadsManagerTab = ({ userId, profileSlug }: LeadsManagerTabProps) =
         ) : (
           filteredLeads.map((lead) => {
             const daysSinceContact = getDaysSinceContact(lead);
-            const isStale = daysSinceContact >= 7 && !isLeadInactive(lead.status);
+            const isOverdue = daysSinceContact >= 1 && !isLeadInactive(lead.status);
+            const staleLevel = daysSinceContact >= 7 ? 'critical' : daysSinceContact >= 4 ? 'warning' : daysSinceContact >= 1 ? 'mild' : null;
             const linkedImovel = getImovelById(lead.imovel_id);
             
             return (
@@ -780,10 +804,16 @@ export const LeadsManagerTab = ({ userId, profileSlug }: LeadsManagerTabProps) =
                       {lead.status}
                     </Badge>
                     
-                    {isStale && (
-                      <Badge variant="destructive" className="text-xs px-1.5 py-0 gap-1">
-                        <AlertTriangle className="w-3 h-3" />
-                        {daysSinceContact}d
+                    {isOverdue && staleLevel && (
+                      <Badge 
+                        variant="outline" 
+                        className={`text-xs px-1.5 py-0 gap-1 ${
+                          staleLevel === 'critical' ? 'bg-red-500/15 text-red-600 border-red-500/30' :
+                          staleLevel === 'warning' ? 'bg-orange-500/15 text-orange-600 border-orange-500/30' :
+                          'bg-amber-500/15 text-amber-600 border-amber-500/30'
+                        }`}
+                      >
+                        {staleLevel === 'critical' ? '🚨' : staleLevel === 'warning' ? '🔥' : '⚠️'} {daysSinceContact}d
                       </Badge>
                     )}
                   </div>
