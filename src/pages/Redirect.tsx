@@ -471,8 +471,20 @@ const Redirect = () => {
                           <span className="text-amber-600">•</span>
                           <span>{reviewsCount} {reviewsCount === 1 ? 'avaliação' : 'avaliações'}</span>
                         </button>
-                      )}
+                       )}
                     </div>
+                    
+                    {/* Stats line - active properties + response time */}
+                    {(() => {
+                      const activeCount = imoveisPatrocinados.length + imoveis.length;
+                      return activeCount > 0 ? (
+                        <div className="flex items-center justify-center sm:justify-start gap-2 text-sm text-slate-500">
+                          <span>🏠 {activeCount} {activeCount === 1 ? 'imóvel' : 'imóveis'}</span>
+                          <span>•</span>
+                          <span>⚡ Responde rapidamente</span>
+                        </div>
+                      ) : null;
+                    })()}
                     
                     {profile?.headline && (
                       <p className="text-sm md:text-base text-slate-600 font-poppins max-w-lg">
