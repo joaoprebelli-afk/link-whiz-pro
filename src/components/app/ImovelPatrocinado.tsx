@@ -277,7 +277,7 @@ export const ImovelPatrocinado = ({ imovel, corretorPhone, corretorId, corretorN
                   {imovel.andar && (
                     <div className="flex items-center gap-2">
                       <Building2 className="w-4 h-4 text-primary" />
-                      <span className="text-xs sm:text-sm text-gray-700">{imovel.andar}</span>
+                      <span className="text-xs sm:text-sm text-gray-700">{imovel.andar}° andar</span>
                     </div>
                   )}
                   {imovel.vagas !== null && imovel.vagas !== undefined && (
@@ -289,7 +289,7 @@ export const ImovelPatrocinado = ({ imovel, corretorPhone, corretorId, corretorN
                   {imovel.mobilia && (
                     <div className="flex items-center gap-2">
                       <Armchair className="w-4 h-4 text-primary" />
-                      <span className="text-xs sm:text-sm text-gray-700">{imovel.mobilia}</span>
+                      <span className="text-xs sm:text-sm text-gray-700">Mobiliado: {imovel.mobilia}</span>
                     </div>
                   )}
                 </div>

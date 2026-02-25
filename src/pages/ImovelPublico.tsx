@@ -1,4 +1,5 @@
 import { useEffect, useState, useRef } from "react";
+import { toast } from "sonner";
 import { useParams, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
@@ -21,7 +22,9 @@ import {
   Building,
   Armchair,
   Camera,
-  ExternalLink
+  ExternalLink,
+  Copy,
+  MessageCircle
 } from "lucide-react";
 import { Helmet } from "react-helmet";
 import { 
@@ -516,6 +519,32 @@ const ImovelPublico = () => {
                     </span>
                   </div>
                 ) : null}
+
+                {/* Share buttons */}
+                <div className="flex items-center gap-2 pt-1">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      const msg = `Olha esse imóvel: ${imovel.titulo} - ${formatPrice(imovel.preco)}\n${window.location.href}`;
+                      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+                    }}
+                  >
+                    <MessageCircle className="w-4 h-4 mr-1.5 text-green-600" />
+                    Compartilhar
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      navigator.clipboard.writeText(window.location.href);
+                      navigator.clipboard.writeText(window.location.href).then(() => toast.success('Link copiado!'));
+                    }}
+                  >
+                    <Copy className="w-4 h-4 mr-1.5" />
+                    Copiar Link
+                  </Button>
+                </div>
               </div>
 
               {/* Descrição - MOVIDA PARA CIMA, logo após preço/localização */}
@@ -567,7 +596,7 @@ const ImovelPublico = () => {
                 {imovel.mobilia && (
                   <div className="flex items-center gap-2.5">
                     <Armchair className="h-5 w-5 text-slate-400" />
-                    <span className="text-foreground font-medium">{imovel.mobilia}</span>
+                    <span className="text-foreground font-medium">Mobiliado: {imovel.mobilia}</span>
                   </div>
                 )}
               </div>
