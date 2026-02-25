@@ -28,7 +28,7 @@ export const StickyBottomCTA = () => {
           Criar Meu Site Grátis
         </span>
         <span className="text-xs opacity-90 mt-0.5">
-          Restam 29 vagas
+          30 dias grátis • Sem cartão
         </span>
       </Link>
     </div>

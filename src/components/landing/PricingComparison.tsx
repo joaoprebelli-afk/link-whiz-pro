@@ -91,19 +91,11 @@ export const PricingComparison = () => {
         </div>
 
         <div className="text-center mt-8 sm:mt-12">
-          {hasDiscount ? (
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20">
-              <span className="text-sm font-medium text-primary">
-                🎁 Condição especial: R$ 24,50/mês (restam {remaining} vagas)
-              </span>
-            </div>
-          ) : (
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-muted/50 border border-border">
-              <span className="text-sm font-medium text-muted-foreground">
-                Vagas com desconto esgotadas. Plano Corretor: R$ 49/mês
-              </span>
-            </div>
-          )}
+          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20">
+            <span className="text-sm font-medium text-primary">
+              🎁 Oferta de lançamento: 30 dias grátis + 1º mês por R$ 24,50
+            </span>
+          </div>
           <p className="text-xs sm:text-sm text-muted-foreground mt-4">
             30 dias grátis para testar. Cancele quando quiser, sem burocracia.
           </p>
