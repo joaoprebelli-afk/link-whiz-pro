@@ -9,6 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Plus, Loader2, Pencil, Trash2, Home, X, Upload, Eye, EyeOff, Star, ExternalLink, Copy, MessageCircle, Sparkles, Archive, RotateCcw, MapPin } from "lucide-react";
+import { ImovelQRCode } from "./ImovelQRCode";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
@@ -1257,6 +1258,11 @@ const handlePhotoUpload = async (files: FileList) => {
                               <TooltipProvider><Tooltip><TooltipTrigger asChild>
                                 <Button variant="ghost" size="icon" onClick={() => { const baseUrl = import.meta.env.VITE_SHARE_BASE_URL || 'https://api.imobizap.app/functions/v1'; const shareUrl = `${baseUrl}/share-property/${imovel.slug}`; const shareText = `Confira este imóvel no ImobiZap 👇\n\n${shareUrl}`; window.open(`https://wa.me/?text=${encodeURIComponent(shareText)}`, '_blank'); }} className="h-8 w-8 text-[#25D366] hover:text-[#128C7E]"><MessageCircle className="w-4 h-4" /></Button>
                               </TooltipTrigger><TooltipContent><p className="text-xs">Compartilhar imóvel no WhatsApp</p></TooltipContent></Tooltip></TooltipProvider>
+                            )}
+                            {profileSlug && imovel.slug && (
+                              <TooltipProvider><Tooltip><TooltipTrigger asChild>
+                                <ImovelQRCode slug={profileSlug} imovelSlug={imovel.slug} imovelTitle={imovel.titulo} />
+                              </TooltipTrigger><TooltipContent><p className="text-xs">QR Code do imóvel</p></TooltipContent></Tooltip></TooltipProvider>
                             )}
                             <TooltipProvider><Tooltip><TooltipTrigger asChild>
                               <Button variant="ghost" size="icon" onClick={() => handleEdit(imovel)} className="h-8 w-8"><Pencil className="w-4 h-4" /></Button>
