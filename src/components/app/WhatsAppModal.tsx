@@ -9,7 +9,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { MessageCircle, Loader2, Sparkles } from "lucide-react";
+import { MessageCircle, Loader2, Sparkles, Bookmark, Trash2, Copy } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -27,6 +27,27 @@ interface WhatsAppModalProps {
 
 type MessageTone = 'formal' | 'casual' | 'objective';
 
+interface SavedTemplate {
+  id: string;
+  name: string;
+  text: string;
+  createdAt: number;
+}
+
+const TEMPLATES_KEY = 'imobizap_whatsapp_templates';
+const MAX_TEMPLATES = 10;
+
+const loadTemplates = (): SavedTemplate[] => {
+  try {
+    const raw = localStorage.getItem(TEMPLATES_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch { return []; }
+};
+
+const saveTemplates = (templates: SavedTemplate[]) => {
+  localStorage.setItem(TEMPLATES_KEY, JSON.stringify(templates));
+};
+
 export const WhatsAppModal = ({ 
   isOpen, 
   onClose, 
@@ -42,14 +63,20 @@ export const WhatsAppModal = ({
   const [selectedTone, setSelectedTone] = useState<MessageTone | null>(null);
   const [variacoes, setVariacoes] = useState<string[]>([]);
   const [selectedVariacao, setSelectedVariacao] = useState(0);
+  const [templates, setTemplates] = useState<SavedTemplate[]>([]);
+  const [showTemplates, setShowTemplates] = useState(false);
 
   useEffect(() => {
-    if (isOpen && lead && corretor) {
-      generateSmartMessage();
+    if (isOpen) {
+      setTemplates(loadTemplates());
+      if (lead && corretor) {
+        generateSmartMessage();
+      }
     }
     if (!isOpen) {
       setVariacoes([]);
       setSelectedVariacao(0);
+      setShowTemplates(false);
     }
   }, [isOpen, lead, corretor, imovel]);
 
@@ -106,6 +133,37 @@ export const WhatsAppModal = ({
   const handleSelectVariacao = (index: number) => {
     setSelectedVariacao(index);
     setMessage(variacoes[index]);
+  };
+
+  const handleSaveTemplate = (text: string) => {
+    const current = loadTemplates();
+    if (current.length >= MAX_TEMPLATES) {
+      toast.error(`Limite de ${MAX_TEMPLATES} templates atingido. Exclua um para salvar outro.`);
+      return;
+    }
+    const newTemplate: SavedTemplate = {
+      id: crypto.randomUUID(),
+      name: `Template ${current.length + 1}`,
+      text,
+      createdAt: Date.now(),
+    };
+    const updated = [...current, newTemplate];
+    saveTemplates(updated);
+    setTemplates(updated);
+    toast.success("Template salvo!");
+  };
+
+  const handleDeleteTemplate = (id: string) => {
+    const updated = templates.filter(t => t.id !== id);
+    saveTemplates(updated);
+    setTemplates(updated);
+    toast.success("Template excluído");
+  };
+
+  const handleUseTemplate = (text: string) => {
+    setMessage(text);
+    setShowTemplates(false);
+    toast.success("Template aplicado!");
   };
 
   const handleSendWhatsApp = async () => {
@@ -204,29 +262,81 @@ export const WhatsAppModal = ({
           <div>
             <div className="flex items-center justify-between mb-2">
               <Label htmlFor="whatsapp-message">Mensagem</Label>
-              {lead && corretor && (
+              <div className="flex gap-1">
+                {/* Save as template button */}
                 <Button
                   type="button"
                   variant="ghost"
                   size="sm"
-                  onClick={() => generateSmartMessage()}
-                  disabled={isGenerating}
+                  onClick={() => handleSaveTemplate(message)}
+                  disabled={isGenerating || !message.trim()}
+                  className="h-8 text-xs"
+                  title="Salvar como template"
+                >
+                  <Bookmark className="w-3 h-3 mr-1" />
+                  Salvar
+                </Button>
+                {/* My templates toggle */}
+                <Button
+                  type="button"
+                  variant={showTemplates ? 'secondary' : 'ghost'}
+                  size="sm"
+                  onClick={() => setShowTemplates(!showTemplates)}
                   className="h-8 text-xs"
                 >
-                  {isGenerating ? (
-                    <>
-                      <Loader2 className="w-3 h-3 mr-1 animate-spin" />
-                      Gerando...
-                    </>
-                  ) : (
-                    <>
-                      <Sparkles className="w-3 h-3 mr-1" />
-                      Regenerar com IA
-                    </>
-                  )}
+                  📋 Templates {templates.length > 0 && `(${templates.length})`}
                 </Button>
-              )}
+                {lead && corretor && (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => generateSmartMessage()}
+                    disabled={isGenerating}
+                    className="h-8 text-xs"
+                  >
+                    {isGenerating ? (
+                      <>
+                        <Loader2 className="w-3 h-3 mr-1 animate-spin" />
+                        Gerando...
+                      </>
+                    ) : (
+                      <>
+                        <Sparkles className="w-3 h-3 mr-1" />
+                        Regenerar
+                      </>
+                    )}
+                  </Button>
+                )}
+              </div>
             </div>
+
+            {/* Saved Templates Section */}
+            {showTemplates && (
+              <div className="mb-3 border rounded-lg p-3 bg-muted/30 space-y-2 max-h-40 overflow-y-auto">
+                <p className="text-xs font-medium text-muted-foreground">Meus Templates</p>
+                {templates.length === 0 ? (
+                  <p className="text-xs text-muted-foreground italic">
+                    Nenhum template salvo. Gere uma mensagem com IA e salve como template.
+                  </p>
+                ) : (
+                  templates.map((tpl) => (
+                    <div key={tpl.id} className="flex items-center gap-2 p-2 bg-background rounded border text-xs">
+                      <div className="flex-1 min-w-0">
+                        <p className="font-medium truncate">{tpl.name}</p>
+                        <p className="text-muted-foreground truncate">{tpl.text.slice(0, 50)}...</p>
+                      </div>
+                      <Button variant="ghost" size="sm" className="h-7 px-2 text-xs" onClick={() => handleUseTemplate(tpl.text)}>
+                        Usar
+                      </Button>
+                      <Button variant="ghost" size="sm" className="h-7 px-2 text-xs text-destructive" onClick={() => handleDeleteTemplate(tpl.id)}>
+                        <Trash2 className="w-3 h-3" />
+                      </Button>
+                    </div>
+                  ))
+                )}
+              </div>
+            )}
             
             {isGenerating ? (
               <div className="space-y-2">
