@@ -8,7 +8,8 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Plus, Loader2, Pencil, Trash2, Home, X, Upload, Eye, EyeOff, Star, ExternalLink, Copy, MessageCircle, Sparkles, Archive, RotateCcw, MapPin } from "lucide-react";
+import { Plus, Loader2, Pencil, Trash2, Home, X, Upload, Eye, EyeOff, Star, ExternalLink, Copy, MessageCircle, Sparkles, Archive, RotateCcw, MapPin, MoreHorizontal, QrCode } from "lucide-react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { ImovelQRCode } from "./ImovelQRCode";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
@@ -1243,7 +1244,8 @@ const handlePhotoUpload = async (files: FileList) => {
                           </div>
                         </TableCell>
                         <TableCell className="text-right">
-                          <div className="flex gap-1 justify-end flex-wrap">
+                          {/* Desktop: all icon buttons with tooltips */}
+                          <div className="hidden md:flex gap-1 justify-end flex-wrap">
                             {profileSlug && imovel.slug && (
                               <TooltipProvider><Tooltip><TooltipTrigger asChild>
                                 <Button variant="ghost" size="icon" onClick={() => window.open(`https://imobizap.app/${profileSlug}/${imovel.slug}`, '_blank')} className="h-8 w-8 text-blue-600 hover:text-blue-700"><ExternalLink className="w-4 h-4" /></Button>
@@ -1273,6 +1275,54 @@ const handlePhotoUpload = async (files: FileList) => {
                             <TooltipProvider><Tooltip><TooltipTrigger asChild>
                               <Button variant="ghost" size="icon" onClick={() => handleDelete(imovel.id)} className="h-8 w-8 text-destructive hover:text-destructive"><Trash2 className="w-4 h-4" /></Button>
                             </TooltipTrigger><TooltipContent><p className="text-xs">Excluir imóvel</p></TooltipContent></Tooltip></TooltipProvider>
+                          </div>
+
+                          {/* Mobile: Edit + View + More dropdown */}
+                          <div className="flex md:hidden gap-1 justify-end items-center">
+                            <Button variant="ghost" size="sm" onClick={() => handleEdit(imovel)} className="h-8 px-2 flex flex-col items-center gap-0.5">
+                              <Pencil className="w-4 h-4" />
+                              <span className="text-[10px] leading-none">Editar</span>
+                            </Button>
+                            {profileSlug && imovel.slug && (
+                              <Button variant="ghost" size="sm" onClick={() => window.open(`https://imobizap.app/${profileSlug}/${imovel.slug}`, '_blank')} className="h-8 px-2 flex flex-col items-center gap-0.5 text-blue-600">
+                                <ExternalLink className="w-4 h-4" />
+                                <span className="text-[10px] leading-none">Ver</span>
+                              </Button>
+                            )}
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <Button variant="ghost" size="sm" className="h-8 px-2 flex flex-col items-center gap-0.5">
+                                  <MoreHorizontal className="w-4 h-4" />
+                                  <span className="text-[10px] leading-none">Mais</span>
+                                </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent align="end" className="z-50 bg-popover">
+                                {imovel.slug && (
+                                  <DropdownMenuItem onClick={() => { const baseUrl = import.meta.env.VITE_SHARE_BASE_URL || 'https://api.imobizap.app/functions/v1'; navigator.clipboard.writeText(`${baseUrl}/share-property/${imovel.slug}`); toast.success("Link do imóvel copiado!"); }}>
+                                    <Copy className="w-4 h-4 mr-2" /> Copiar link
+                                  </DropdownMenuItem>
+                                )}
+                                {imovel.slug && (
+                                  <DropdownMenuItem onClick={() => { const baseUrl = import.meta.env.VITE_SHARE_BASE_URL || 'https://api.imobizap.app/functions/v1'; const shareUrl = `${baseUrl}/share-property/${imovel.slug}`; const shareText = `Confira este imóvel no ImobiZap 👇\n\n${shareUrl}`; window.open(`https://wa.me/?text=${encodeURIComponent(shareText)}`, '_blank'); }}>
+                                    <MessageCircle className="w-4 h-4 mr-2" /> WhatsApp
+                                  </DropdownMenuItem>
+                                )}
+                                {profileSlug && imovel.slug && (
+                                  <DropdownMenuItem asChild>
+                                    <div className="cursor-pointer">
+                                      <ImovelQRCode slug={profileSlug} imovelSlug={imovel.slug} imovelTitle={imovel.titulo} />
+                                    </div>
+                                  </DropdownMenuItem>
+                                )}
+                                <DropdownMenuItem onClick={() => handleArquivar(imovel.id)} className="text-orange-600">
+                                  <Archive className="w-4 h-4 mr-2" /> Arquivar
+                                </DropdownMenuItem>
+                                <DropdownMenuSeparator />
+                                <DropdownMenuItem onClick={() => handleDelete(imovel.id)} className="text-destructive focus:text-destructive">
+                                  <Trash2 className="w-4 h-4 mr-2" /> Excluir
+                                </DropdownMenuItem>
+                              </DropdownMenuContent>
+                            </DropdownMenu>
                           </div>
                         </TableCell>
                       </TableRow>
