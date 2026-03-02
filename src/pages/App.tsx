@@ -377,6 +377,33 @@ const AppPage = () => {
         </div>
       </header>
 
+      {/* Banner "Ver meu site" — ajuda corretor a entender a diferença */}
+      <div className="bg-primary/5 border-b border-primary/20">
+        <div className="container mx-auto px-3 sm:px-4 py-2.5 flex items-center justify-between gap-3">
+          <div className="min-w-0 flex-1">
+            <p className="text-xs text-muted-foreground leading-tight">
+              👆 É assim que seus clientes te veem:
+            </p>
+            <a 
+              href={publicUrl} 
+              target="_blank" 
+              rel="noopener noreferrer"
+              className="text-sm font-semibold text-primary hover:underline truncate block"
+            >
+              imobizap.app/{primaryLink?.slug}
+            </a>
+          </div>
+          <Button 
+            size="sm" 
+            onClick={() => window.open(publicUrl, '_blank')}
+            className="flex-shrink-0 gap-2"
+          >
+            <Eye className="w-4 h-4" />
+            Ver meu site
+          </Button>
+        </div>
+      </div>
+
       {/* Container principal */}
       <div className="container mx-auto px-4 py-6 max-w-7xl">
         {/* Sistema de Tabs */}
