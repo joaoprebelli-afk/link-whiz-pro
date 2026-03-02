@@ -138,6 +138,7 @@ export const ImoveisManager = ({ userId, userPlan = 'gratuito' }: ImoveisManager
   const [descricaoVariacoes, setDescricaoVariacoes] = useState<string[]>([]);
   const [descricaoSegmento, setDescricaoSegmento] = useState<string>("");
   const [selectedVariacao, setSelectedVariacao] = useState(0);
+  const [qrImovel, setQrImovel] = useState<{ slug: string; title: string } | null>(null);
   const [formData, setFormData] = useState({
     titulo: "",
     descricao: "",
