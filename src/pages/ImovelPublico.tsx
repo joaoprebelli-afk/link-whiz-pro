@@ -92,7 +92,7 @@ const ImovelPublico = () => {
       
       // Track view for this specific property (all properties, not just featured)
       if (imovel?.id) {
-        supabase.rpc('increment_imovel_views', { p_imovel_id: imovel.id }).then(() => {}).catch(console.warn);
+        supabase.rpc('increment_imovel_views', { p_imovel_id: imovel.id }).then(() => {}, console.warn);
       }
       console.log('[ImovelPublico] Page view tracked for slug:', corretorSlug);
     }
