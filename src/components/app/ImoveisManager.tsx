@@ -1309,10 +1309,8 @@ const handlePhotoUpload = async (files: FileList) => {
                                   </DropdownMenuItem>
                                 )}
                                 {profileSlug && imovel.slug && (
-                                  <DropdownMenuItem asChild>
-                                    <div className="cursor-pointer">
-                                      <ImovelQRCode slug={profileSlug} imovelSlug={imovel.slug} imovelTitle={imovel.titulo} />
-                                    </div>
+                                  <DropdownMenuItem onClick={() => setQrImovel({ slug: imovel.slug!, title: imovel.titulo })}>
+                                    <QrCode className="w-4 h-4 mr-2" /> QR Code
                                   </DropdownMenuItem>
                                 )}
                                 <DropdownMenuItem onClick={() => handleArquivar(imovel.id)} className="text-orange-600">
