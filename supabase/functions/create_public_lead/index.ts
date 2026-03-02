@@ -362,9 +362,14 @@ serve(async (req) => {
 
     console.log('[LEAD_FLOW] Lead created successfully:', data.id, 'source:', source, 'intent:', intent, 'property:', property_slug || 'none');
 
-    // Track featured property lead metric if imovel is sponsored
+    // Track property-level lead metric (ALL properties)
     if (imovel_id) {
       try {
+        // Increment leads_count for this property
+        await supabase.rpc('increment_imovel_leads', { p_imovel_id: imovel_id });
+        console.log('Imovel lead metric tracked for:', imovel_id);
+
+        // Also track featured property metric if sponsored
         const { error: metricsError } = await supabase.rpc('increment_featured_property_metrics', {
           p_imovel_id: imovel_id,
           p_metric_type: 'lead',
@@ -373,11 +378,9 @@ serve(async (req) => {
         
         if (metricsError) {
           console.warn('Featured property lead tracking failed:', metricsError);
-        } else {
-          console.log('Featured property lead metric tracked for imovel:', imovel_id);
         }
       } catch (metricsErr) {
-        console.warn('Featured property lead tracking error:', metricsErr);
+        console.warn('Property lead tracking error:', metricsErr);
       }
     }
 
