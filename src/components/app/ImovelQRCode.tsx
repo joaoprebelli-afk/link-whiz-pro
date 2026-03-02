@@ -9,12 +9,18 @@ interface ImovelQRCodeProps {
   slug: string;
   imovelSlug: string;
   imovelTitle: string;
-  triggerVariant?: "icon" | "button";
+  triggerVariant?: "icon" | "button" | "external";
+  externalOpen?: boolean;
+  onExternalOpenChange?: (open: boolean) => void;
 }
 
-export const ImovelQRCode = ({ slug, imovelSlug, imovelTitle, triggerVariant = "icon" }: ImovelQRCodeProps) => {
+export const ImovelQRCode = ({ slug, imovelSlug, imovelTitle, triggerVariant = "icon", externalOpen, onExternalOpenChange }: ImovelQRCodeProps) => {
   const qrRef = useRef<HTMLDivElement>(null);
-  const [open, setOpen] = useState(false);
+  const [internalOpen, setInternalOpen] = useState(false);
+
+  const isExternal = triggerVariant === "external";
+  const open = isExternal ? (externalOpen ?? false) : internalOpen;
+  const setOpen = isExternal ? (onExternalOpenChange ?? (() => {})) : setInternalOpen;
 
   const fullUrl = `https://imobizap.app/${slug}/${imovelSlug}`;
 
@@ -57,18 +63,20 @@ export const ImovelQRCode = ({ slug, imovelSlug, imovelTitle, triggerVariant = "
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        {triggerVariant === "icon" ? (
-          <Button variant="ghost" size="icon" className="h-8 w-8">
-            <QrCode className="w-4 h-4" />
-          </Button>
-        ) : (
-          <Button variant="outline" size="sm">
-            <QrCode className="w-4 h-4 mr-2" />
-            QR Code
-          </Button>
-        )}
-      </DialogTrigger>
+      {!isExternal && (
+        <DialogTrigger asChild>
+          {triggerVariant === "icon" ? (
+            <Button variant="ghost" size="icon" className="h-8 w-8">
+              <QrCode className="w-4 h-4" />
+            </Button>
+          ) : (
+            <Button variant="outline" size="sm">
+              <QrCode className="w-4 h-4 mr-2" />
+              QR Code
+            </Button>
+          )}
+        </DialogTrigger>
+      )}
       <DialogContent className="max-w-sm">
         <DialogHeader>
           <DialogTitle className="text-center text-base">QR Code do Imóvel</DialogTitle>

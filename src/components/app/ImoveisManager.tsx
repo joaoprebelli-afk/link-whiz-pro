@@ -138,6 +138,7 @@ export const ImoveisManager = ({ userId, userPlan = 'gratuito' }: ImoveisManager
   const [descricaoVariacoes, setDescricaoVariacoes] = useState<string[]>([]);
   const [descricaoSegmento, setDescricaoSegmento] = useState<string>("");
   const [selectedVariacao, setSelectedVariacao] = useState(0);
+  const [qrImovel, setQrImovel] = useState<{ slug: string; title: string } | null>(null);
   const [formData, setFormData] = useState({
     titulo: "",
     descricao: "",
@@ -1308,10 +1309,8 @@ const handlePhotoUpload = async (files: FileList) => {
                                   </DropdownMenuItem>
                                 )}
                                 {profileSlug && imovel.slug && (
-                                  <DropdownMenuItem asChild>
-                                    <div className="cursor-pointer">
-                                      <ImovelQRCode slug={profileSlug} imovelSlug={imovel.slug} imovelTitle={imovel.titulo} />
-                                    </div>
+                                  <DropdownMenuItem onClick={() => setQrImovel({ slug: imovel.slug!, title: imovel.titulo })}>
+                                    <QrCode className="w-4 h-4 mr-2" /> QR Code
                                   </DropdownMenuItem>
                                 )}
                                 <DropdownMenuItem onClick={() => handleArquivar(imovel.id)} className="text-orange-600">
@@ -1394,6 +1393,18 @@ const handlePhotoUpload = async (files: FileList) => {
       </Card>
 
       {renderPropertyForm()}
+
+      {/* QR Code Dialog — rendered outside dropdown so it doesn't unmount */}
+      {profileSlug && qrImovel && (
+        <ImovelQRCode
+          slug={profileSlug}
+          imovelSlug={qrImovel.slug}
+          imovelTitle={qrImovel.title}
+          triggerVariant="external"
+          externalOpen={!!qrImovel}
+          onExternalOpenChange={(open) => { if (!open) setQrImovel(null); }}
+        />
+      )}
     </>
   );
 };
