@@ -63,18 +63,20 @@ export const ImovelQRCode = ({ slug, imovelSlug, imovelTitle, triggerVariant = "
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        {triggerVariant === "icon" ? (
-          <Button variant="ghost" size="icon" className="h-8 w-8">
-            <QrCode className="w-4 h-4" />
-          </Button>
-        ) : (
-          <Button variant="outline" size="sm">
-            <QrCode className="w-4 h-4 mr-2" />
-            QR Code
-          </Button>
-        )}
-      </DialogTrigger>
+      {!isExternal && (
+        <DialogTrigger asChild>
+          {triggerVariant === "icon" ? (
+            <Button variant="ghost" size="icon" className="h-8 w-8">
+              <QrCode className="w-4 h-4" />
+            </Button>
+          ) : (
+            <Button variant="outline" size="sm">
+              <QrCode className="w-4 h-4 mr-2" />
+              QR Code
+            </Button>
+          )}
+        </DialogTrigger>
+      )}
       <DialogContent className="max-w-sm">
         <DialogHeader>
           <DialogTitle className="text-center text-base">QR Code do Imóvel</DialogTitle>
