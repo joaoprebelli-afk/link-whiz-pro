@@ -262,7 +262,7 @@ const ImovelPublico = () => {
     
     // Track WhatsApp click for ALL properties
     if (intent === 'WHATSAPP' && imovel?.id) {
-      supabase.rpc('increment_imovel_whatsapp', { p_imovel_id: imovel.id }).catch(console.warn);
+      supabase.rpc('increment_imovel_whatsapp', { p_imovel_id: imovel.id }).then(() => {}).catch(console.warn);
       // Also track featured metric if sponsored
       if (imovel?.featured_since) {
         const trafficSource = getTrafficSource();
