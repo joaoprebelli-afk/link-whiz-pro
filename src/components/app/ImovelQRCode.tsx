@@ -9,12 +9,18 @@ interface ImovelQRCodeProps {
   slug: string;
   imovelSlug: string;
   imovelTitle: string;
-  triggerVariant?: "icon" | "button";
+  triggerVariant?: "icon" | "button" | "external";
+  externalOpen?: boolean;
+  onExternalOpenChange?: (open: boolean) => void;
 }
 
-export const ImovelQRCode = ({ slug, imovelSlug, imovelTitle, triggerVariant = "icon" }: ImovelQRCodeProps) => {
+export const ImovelQRCode = ({ slug, imovelSlug, imovelTitle, triggerVariant = "icon", externalOpen, onExternalOpenChange }: ImovelQRCodeProps) => {
   const qrRef = useRef<HTMLDivElement>(null);
-  const [open, setOpen] = useState(false);
+  const [internalOpen, setInternalOpen] = useState(false);
+
+  const isExternal = triggerVariant === "external";
+  const open = isExternal ? (externalOpen ?? false) : internalOpen;
+  const setOpen = isExternal ? (onExternalOpenChange ?? (() => {})) : setInternalOpen;
 
   const fullUrl = `https://imobizap.app/${slug}/${imovelSlug}`;
 
