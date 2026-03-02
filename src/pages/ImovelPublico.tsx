@@ -89,9 +89,14 @@ const ImovelPublico = () => {
         link_alias: null,
         utm_source_param: utmSource
       }).catch(console.warn);
+      
+      // Track view for this specific property (all properties, not just featured)
+      if (imovel?.id) {
+        supabase.rpc('increment_imovel_views', { p_imovel_id: imovel.id }).then(() => {}, console.warn);
+      }
       console.log('[ImovelPublico] Page view tracked for slug:', corretorSlug);
     }
-  }, [corretorSlug, loading, error]);
+  }, [corretorSlug, loading, error, imovel?.id]);
 
   /**
    * Track featured property view separately.
@@ -255,11 +260,14 @@ const ImovelPublico = () => {
       propertyUrl,
     });
     
-    // Track featured property WhatsApp click if sponsored and intent is WhatsApp
-    if (intent === 'WHATSAPP' && imovel?.featured_since) {
-      const trafficSource = getTrafficSource();
-      trackFeaturedPropertyMetric(imovel.id, 'whatsapp_click', trafficSource).catch(console.warn);
-      console.log('[ImovelPublico] Featured property WhatsApp click tracked:', imovel.id);
+    // Track WhatsApp click for ALL properties
+    if (intent === 'WHATSAPP' && imovel?.id) {
+      supabase.rpc('increment_imovel_whatsapp', { p_imovel_id: imovel.id }).then(() => {}, console.warn);
+      // Also track featured metric if sponsored
+      if (imovel?.featured_since) {
+        const trafficSource = getTrafficSource();
+        trackFeaturedPropertyMetric(imovel.id, 'whatsapp_click', trafficSource).catch(console.warn);
+      }
     }
     
     setLeadIntent(intent);
