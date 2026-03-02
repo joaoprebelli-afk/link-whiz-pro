@@ -1393,6 +1393,18 @@ const handlePhotoUpload = async (files: FileList) => {
       </Card>
 
       {renderPropertyForm()}
+
+      {/* QR Code Dialog — rendered outside dropdown so it doesn't unmount */}
+      {profileSlug && qrImovel && (
+        <ImovelQRCode
+          slug={profileSlug}
+          imovelSlug={qrImovel.slug}
+          imovelTitle={qrImovel.title}
+          triggerVariant="external"
+          externalOpen={!!qrImovel}
+          onExternalOpenChange={(open) => { if (!open) setQrImovel(null); }}
+        />
+      )}
     </>
   );
 };
