@@ -408,6 +408,7 @@ export type Database = {
           iptu: number | null
           is_featured: boolean | null
           latitude: number | null
+          leads_count: number | null
           longitude: number | null
           metragem: number | null
           mobilia: string | null
@@ -426,6 +427,7 @@ export type Database = {
           views_count: number | null
           vista: string | null
           walk_score: number | null
+          whatsapp_clicks_count: number | null
         }
         Insert: {
           andar?: string | null
@@ -453,6 +455,7 @@ export type Database = {
           iptu?: number | null
           is_featured?: boolean | null
           latitude?: number | null
+          leads_count?: number | null
           longitude?: number | null
           metragem?: number | null
           mobilia?: string | null
@@ -471,6 +474,7 @@ export type Database = {
           views_count?: number | null
           vista?: string | null
           walk_score?: number | null
+          whatsapp_clicks_count?: number | null
         }
         Update: {
           andar?: string | null
@@ -498,6 +502,7 @@ export type Database = {
           iptu?: number | null
           is_featured?: boolean | null
           latitude?: number | null
+          leads_count?: number | null
           longitude?: number | null
           metragem?: number | null
           mobilia?: string | null
@@ -516,6 +521,7 @@ export type Database = {
           views_count?: number | null
           vista?: string | null
           walk_score?: number | null
+          whatsapp_clicks_count?: number | null
         }
         Relationships: [
           {
@@ -1084,6 +1090,18 @@ export type Database = {
       }
       increment_featured_property_metrics: {
         Args: { p_imovel_id: string; p_metric_type: string; p_source?: string }
+        Returns: undefined
+      }
+      increment_imovel_leads: {
+        Args: { p_imovel_id: string }
+        Returns: undefined
+      }
+      increment_imovel_views: {
+        Args: { p_imovel_id: string }
+        Returns: undefined
+      }
+      increment_imovel_whatsapp: {
+        Args: { p_imovel_id: string }
         Returns: undefined
       }
       increment_link_clicks: { Args: { link_slug: string }; Returns: undefined }
