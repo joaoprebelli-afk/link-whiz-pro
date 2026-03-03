@@ -18,6 +18,7 @@ import { ProfileNotFoundState, ProfileNoPropertiesState } from "@/components/app
 import { PublicFooter } from "@/components/app/PublicFooter";
 import { TruncatedBio } from "@/components/app/TruncatedBio";
 import { CareSeal } from "@/components/app/CareSeal";
+import { ProfileTour } from "@/components/app/ProfileTour";
 import { buildWhatsAppUrl, LeadIntent, LeadSource, PropertyContext } from "@/hooks/useLeadModal";
 
 import { MessageSquare, Download, CheckCircle2, Video, Eye, Instagram, Facebook, Linkedin, Globe, Music, Star } from "lucide-react";
@@ -50,7 +51,13 @@ const Redirect = () => {
   const [leadModalSource, setLeadModalSource] = useState<LeadSource>('PROFILE_CONTACT');
   const [leadModalPropertyContext, setLeadModalPropertyContext] = useState<PropertyContext | null>(null);
   const [whatsappUrlForModal, setWhatsappUrlForModal] = useState<string>('');
-
+  const [showProfileTour, setShowProfileTour] = useState(() => {
+    if (localStorage.getItem('show_profile_tour') === 'true') {
+      localStorage.removeItem('show_profile_tour');
+      return true;
+    }
+    return false;
+  });
   // Slug from router params (alias not used here)
   const currentSlug = slug || null;
   const currentAlias = null;
@@ -793,6 +800,14 @@ const Redirect = () => {
           redirectToWhatsApp={leadModalIntent === 'WHATSAPP'}
           whatsappUrl={whatsappUrlForModal}
         />
+
+        {showProfileTour && (
+          <ProfileTour
+            realtorName={profile?.full_name || 'Corretor'}
+            hasProperties={imoveisPatrocinados.length > 0 || imoveis.length > 0}
+            onDismiss={() => setShowProfileTour(false)}
+          />
+        )}
 
       </motion.div>
     </>
