@@ -231,7 +231,7 @@ export const ImovelPatrocinado = ({ imovel, corretorPhone, corretorId, corretorN
             </div>
 
             {/* Informações */}
-            <div className="p-4 sm:p-6 space-y-4 bg-white w-full">
+            <div className="p-4 sm:p-6 space-y-4 bg-white w-full flex-1 flex flex-col">
               <div>
                 <p className="text-xs text-primary font-bold uppercase tracking-wider mb-1">
                   {imovel.tipo}
