@@ -12,7 +12,7 @@ import {
   Loader2, Upload, X, CheckCircle2, XCircle, 
   ArrowRight, ArrowLeft, Copy,
   User, Camera, Share2, Wand2, HelpCircle,
-  Instagram, Linkedin, Facebook, Youtube, ExternalLink, Star, Home
+  Instagram, Linkedin, Facebook, Youtube, ExternalLink, Star, Home, Eye
 } from "lucide-react";
 import { toast } from "sonner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
