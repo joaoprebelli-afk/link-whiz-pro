@@ -18,6 +18,7 @@ import { ProfileNotFoundState, ProfileNoPropertiesState } from "@/components/app
 import { PublicFooter } from "@/components/app/PublicFooter";
 import { TruncatedBio } from "@/components/app/TruncatedBio";
 import { CareSeal } from "@/components/app/CareSeal";
+import { ProfileTour } from "@/components/app/ProfileTour";
 import { buildWhatsAppUrl, LeadIntent, LeadSource, PropertyContext } from "@/hooks/useLeadModal";
 
 import { MessageSquare, Download, CheckCircle2, Video, Eye, Instagram, Facebook, Linkedin, Globe, Music, Star } from "lucide-react";
