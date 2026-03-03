@@ -286,10 +286,16 @@ export const ImovelPatrocinado = ({ imovel, corretorPhone, corretorId, corretorN
                       <span className="text-xs sm:text-sm text-gray-700">{imovel.vagas} vaga{imovel.vagas !== 1 ? 's' : ''}</span>
                     </div>
                   )}
-                  {imovel.mobilia && (
+                  {imovel.mobilia && imovel.mobilia !== 'sem-mobilia' && imovel.mobilia !== 'Não' && imovel.mobilia !== 'nao' && (
                     <div className="flex items-center gap-2">
                       <Armchair className="w-4 h-4 text-primary" />
-                      <span className="text-xs sm:text-sm text-gray-700">Mobiliado: {imovel.mobilia}</span>
+                      <span className="text-xs sm:text-sm text-gray-700">
+                        {imovel.mobilia === 'Sim' || imovel.mobilia === 'sim' || imovel.mobilia === 'mobiliado' 
+                          ? 'Mobiliado' 
+                          : imovel.mobilia === 'semi' || imovel.mobilia === 'Semi' || imovel.mobilia === 'semi-mobiliado'
+                            ? 'Semi-mobiliado'
+                            : imovel.mobilia}
+                      </span>
                     </div>
                   )}
                 </div>
