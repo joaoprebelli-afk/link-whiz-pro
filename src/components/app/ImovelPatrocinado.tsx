@@ -254,7 +254,7 @@ export const ImovelPatrocinado = ({ imovel, corretorPhone, corretorId, corretorN
               )}
 
               {/* Seção técnica */}
-              {(imovel.quartos || imovel.banheiros || imovel.metragem || imovel.andar || imovel.vagas || imovel.mobilia) && (
+              {(imovel.quartos || imovel.banheiros || imovel.metragem || imovel.andar || imovel.vagas || (imovel.mobilia && imovel.mobilia !== 'sem-mobilia' && imovel.mobilia !== 'Não' && imovel.mobilia !== 'nao')) && (
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 py-3 border-t border-b">
                   {imovel.quartos && (
                     <div className="flex items-center gap-2">
