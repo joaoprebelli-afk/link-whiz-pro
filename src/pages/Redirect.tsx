@@ -709,21 +709,19 @@ const Redirect = () => {
                   </h2>
                   
                   {/* Grid: 1 column for 1 property, 2 columns for 2 properties on desktop */}
-                  <div className={`grid gap-4 md:gap-6 ${imoveisPatrocinados.length === 2 ? 'md:grid-cols-2' : 'md:grid-cols-1'}`}>
+                  <div className={`grid gap-4 md:gap-6 items-stretch ${imoveisPatrocinados.length === 2 ? 'md:grid-cols-2' : 'md:grid-cols-1'}`}>
                     {imoveisPatrocinados.map((imovel) => (
-                      <div key={imovel.id} className="bg-white rounded-2xl shadow-sm p-4 md:p-6 hover:shadow-lg transition-all group">
-                        <div className="transition-transform group-hover:scale-[1.005]">
-                          <ImovelPatrocinado
-                            imovel={imovel}
-                            corretorPhone={whatsappNumber}
-                            corretorId={profile.id}
-                            corretorName={profile?.full_name}
-                            slug={currentSlug}
-                            alias={currentAlias}
-                            utmSource={utmSource}
-                            onLightboxChange={setIsLightboxOpen}
-                          />
-                        </div>
+                      <div key={imovel.id} className="flex">
+                        <ImovelPatrocinado
+                          imovel={imovel}
+                          corretorPhone={whatsappNumber}
+                          corretorId={profile.id}
+                          corretorName={profile?.full_name}
+                          slug={currentSlug}
+                          alias={currentAlias}
+                          utmSource={utmSource}
+                          onLightboxChange={setIsLightboxOpen}
+                        />
                       </div>
                     ))}
                   </div>

@@ -167,18 +167,18 @@ export const ImovelPatrocinado = ({ imovel, corretorPhone, corretorId, corretorN
   }
 
   return (
-    <div className="space-y-4 w-full">
+    <div className="space-y-4 w-full h-full flex flex-col">
 
       <Card 
-        className="w-full overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300 border-2 border-[#FFD700] bg-white rounded-2xl cursor-pointer"
+        className="w-full overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300 border-2 border-[#FFD700] bg-white rounded-2xl cursor-pointer flex-1 flex flex-col"
         onClick={handleCardClick}
         style={{ 
           WebkitTapHighlightColor: 'transparent',
           touchAction: 'manipulation'
         }}
       >
-        <CardContent className="p-0">
-          <div className="flex flex-col w-full">
+        <CardContent className="p-0 flex-1 flex flex-col">
+          <div className="flex flex-col w-full flex-1">
             {/* Carrossel de fotos */}
             <div className="w-full bg-gray-100 flex-shrink-0 relative overflow-hidden group mb-3 cursor-pointer">
               {imovel.fotos && imovel.fotos.length > 0 ? (
@@ -231,7 +231,7 @@ export const ImovelPatrocinado = ({ imovel, corretorPhone, corretorId, corretorN
             </div>
 
             {/* Informações */}
-            <div className="p-4 sm:p-6 space-y-4 bg-white w-full">
+            <div className="p-4 sm:p-6 space-y-4 bg-white w-full flex-1 flex flex-col">
               <div>
                 <p className="text-xs text-primary font-bold uppercase tracking-wider mb-1">
                   {imovel.tipo}
@@ -254,7 +254,7 @@ export const ImovelPatrocinado = ({ imovel, corretorPhone, corretorId, corretorN
               )}
 
               {/* Seção técnica */}
-              {(imovel.quartos || imovel.banheiros || imovel.metragem || imovel.andar || imovel.vagas || imovel.mobilia) && (
+              {(imovel.quartos || imovel.banheiros || imovel.metragem || imovel.andar || imovel.vagas || (imovel.mobilia && imovel.mobilia !== 'sem-mobilia' && imovel.mobilia !== 'Não' && imovel.mobilia !== 'nao')) && (
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 py-3 border-t border-b">
                   {imovel.quartos && (
                     <div className="flex items-center gap-2">
@@ -286,10 +286,16 @@ export const ImovelPatrocinado = ({ imovel, corretorPhone, corretorId, corretorN
                       <span className="text-xs sm:text-sm text-gray-700">{imovel.vagas} vaga{imovel.vagas !== 1 ? 's' : ''}</span>
                     </div>
                   )}
-                  {imovel.mobilia && (
+                  {imovel.mobilia && imovel.mobilia !== 'sem-mobilia' && imovel.mobilia !== 'Não' && imovel.mobilia !== 'nao' && (
                     <div className="flex items-center gap-2">
                       <Armchair className="w-4 h-4 text-primary" />
-                      <span className="text-xs sm:text-sm text-gray-700">Mobiliado: {imovel.mobilia}</span>
+                      <span className="text-xs sm:text-sm text-gray-700">
+                        {imovel.mobilia === 'Sim' || imovel.mobilia === 'sim' || imovel.mobilia === 'mobiliado' 
+                          ? 'Mobiliado' 
+                          : imovel.mobilia === 'semi' || imovel.mobilia === 'Semi' || imovel.mobilia === 'semi-mobiliado'
+                            ? 'Semi-mobiliado'
+                            : imovel.mobilia}
+                      </span>
                     </div>
                   )}
                 </div>
@@ -314,7 +320,7 @@ export const ImovelPatrocinado = ({ imovel, corretorPhone, corretorId, corretorN
               )}
 
               {/* Preço e botões */}
-              <div className="space-y-3 pt-2">
+              <div className="space-y-3 pt-2 mt-auto">
                 <div>
                   <p className="text-2xl sm:text-3xl font-bold text-primary">
                     {formatPrice(imovel.preco)}
