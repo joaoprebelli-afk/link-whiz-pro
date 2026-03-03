@@ -167,10 +167,10 @@ export const ImovelPatrocinado = ({ imovel, corretorPhone, corretorId, corretorN
   }
 
   return (
-    <div className="space-y-4 w-full">
+    <div className="space-y-4 w-full h-full flex flex-col">
 
       <Card 
-        className="w-full overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300 border-2 border-[#FFD700] bg-white rounded-2xl cursor-pointer"
+        className="w-full overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300 border-2 border-[#FFD700] bg-white rounded-2xl cursor-pointer flex-1 flex flex-col"
         onClick={handleCardClick}
         style={{ 
           WebkitTapHighlightColor: 'transparent',
