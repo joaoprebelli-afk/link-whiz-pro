@@ -905,8 +905,15 @@ export const OnboardingWizard = ({ userId, userEmail, userName, onComplete }: On
                 <p className="text-sm font-medium text-foreground">Cadastre seus imóveis</p>
                 <p className="text-xs text-muted-foreground">Seu site fica completo com imóveis. Adicione fotos, mapa e descrição com IA.</p>
               </div>
-              <Button size="lg" className="w-full" onClick={() => { onComplete(); navigate('/app/imoveis'); }}>
-                <Home className="mr-2 w-4 h-4" /> Adicionar meu primeiro imóvel <ArrowRight className="ml-2 w-4 h-4" />
+              <Button size="lg" className="w-full" onClick={() => { 
+                localStorage.setItem('show_profile_tour', 'true');
+                onComplete(); 
+                navigate(`/${createdSlug || formData.slug}`); 
+              }}>
+                <Eye className="mr-2 w-4 h-4" /> Ver meu site como cliente vê <ArrowRight className="ml-2 w-4 h-4" />
+              </Button>
+              <Button variant="outline" className="w-full" onClick={() => { onComplete(); navigate('/app/imoveis'); }}>
+                <Home className="mr-2 w-4 h-4" /> Adicionar meu primeiro imóvel
               </Button>
               <div className="border-t pt-3">
                 <Button variant="ghost" className="w-full" onClick={() => { onComplete(); navigate('/app'); }}>
