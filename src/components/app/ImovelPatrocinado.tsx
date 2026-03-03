@@ -320,7 +320,7 @@ export const ImovelPatrocinado = ({ imovel, corretorPhone, corretorId, corretorN
               )}
 
               {/* Preço e botões */}
-              <div className="space-y-3 pt-2">
+              <div className="space-y-3 pt-2 mt-auto">
                 <div>
                   <p className="text-2xl sm:text-3xl font-bold text-primary">
                     {formatPrice(imovel.preco)}
