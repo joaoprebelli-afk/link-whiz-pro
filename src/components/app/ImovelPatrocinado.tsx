@@ -177,8 +177,8 @@ export const ImovelPatrocinado = ({ imovel, corretorPhone, corretorId, corretorN
           touchAction: 'manipulation'
         }}
       >
-        <CardContent className="p-0">
-          <div className="flex flex-col w-full">
+        <CardContent className="p-0 flex-1 flex flex-col">
+          <div className="flex flex-col w-full flex-1">
             {/* Carrossel de fotos */}
             <div className="w-full bg-gray-100 flex-shrink-0 relative overflow-hidden group mb-3 cursor-pointer">
               {imovel.fotos && imovel.fotos.length > 0 ? (
