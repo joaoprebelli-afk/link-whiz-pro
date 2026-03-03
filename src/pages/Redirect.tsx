@@ -801,6 +801,14 @@ const Redirect = () => {
           whatsappUrl={whatsappUrlForModal}
         />
 
+        {showProfileTour && (
+          <ProfileTour
+            realtorName={profile?.full_name || 'Corretor'}
+            hasProperties={imoveisPatrocinados.length > 0 || imoveis.length > 0}
+            onDismiss={() => setShowProfileTour(false)}
+          />
+        )}
+
       </motion.div>
     </>
   );
