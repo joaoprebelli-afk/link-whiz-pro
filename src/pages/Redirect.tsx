@@ -52,6 +52,9 @@ const Redirect = () => {
   const [leadModalPropertyContext, setLeadModalPropertyContext] = useState<PropertyContext | null>(null);
   const [whatsappUrlForModal, setWhatsappUrlForModal] = useState<string>('');
   const [showProfileTour, setShowProfileTour] = useState(() => {
+    // Debug: allow ?tour=1 to trigger tour for screenshots
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('tour') === '1') return true;
     if (localStorage.getItem('show_profile_tour') === 'true') {
       localStorage.removeItem('show_profile_tour');
       return true;
