@@ -5,13 +5,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { MessageSquare, MapPin, Home, Camera } from "lucide-react";
 import { cn } from "@/lib/utils";
-import PublicLeadModal from "./PublicLeadModal";
-import { 
-  LeadIntent, 
-  LeadSource, 
-  PropertyContext,
-  buildWhatsAppUrl 
-} from "@/hooks/useLeadModal";
+import { QuickLeadModal } from "./QuickLeadModal";
+import { buildWhatsAppUrl } from "@/hooks/useLeadModal";
 
 interface PropertyCardProps {
   imovel: {
