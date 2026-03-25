@@ -49,11 +49,8 @@ const Redirect = () => {
   const [reviewsAverage, setReviewsAverage] = useState<number | null>(null);
   const [reviewsCount, setReviewsCount] = useState(0);
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
-  const [showPublicLeadModal, setShowPublicLeadModal] = useState(false);
-  const [leadModalIntent, setLeadModalIntent] = useState<LeadIntent>('CONTACT');
-  const [leadModalSource, setLeadModalSource] = useState<LeadSource>('PROFILE_CONTACT');
-  const [leadModalPropertyContext, setLeadModalPropertyContext] = useState<PropertyContext | null>(null);
-  const [whatsappUrlForModal, setWhatsappUrlForModal] = useState<string>('');
+  const [showQuickLeadModal, setShowQuickLeadModal] = useState(false);
+  const [quickLeadWhatsappUrl, setQuickLeadWhatsappUrl] = useState('');
   const [showProfileTour, setShowProfileTour] = useState(() => {
     if (localStorage.getItem('show_profile_tour') === 'true') {
       localStorage.removeItem('show_profile_tour');
@@ -62,8 +59,6 @@ const Redirect = () => {
     return false;
   });
   const [showWizardModal, setShowWizardModal] = useState(false);
-  const [showInterestModal, setShowInterestModal] = useState(false);
-  const [interestPropertyTitle, setInterestPropertyTitle] = useState('');
   // Slug from router params (alias not used here)
   const currentSlug = slug || null;
   const currentAlias = null;
