@@ -802,19 +802,19 @@ const ImovelPublico = () => {
         </div>
       </div>
 
-      {/* Modals */}
-      <PublicLeadModal 
+      {/* Quick Lead Modal */}
+      <QuickLeadModal
         isOpen={showLeadModal}
         onClose={() => setShowLeadModal(false)}
         corretorId={corretor?.id}
         corretorName={corretor?.full_name}
         corretorSlug={corretorSlug}
+        origem="pagina_imovel_interesse"
+        autoAction="interesse_imovel"
         imovelId={imovel?.id}
-        intent={leadIntent}
-        source={leadSource}
-        propertyContext={leadPropertyContext}
-        redirectToWhatsApp={leadIntent === 'WHATSAPP'}
-        whatsappUrl={whatsappUrlForModal}
+        propertyTitle={leadPropertyTitle}
+        whatsappUrl={leadWhatsappUrl}
+        title="Tenho interesse neste imóvel"
       />
 
       {/* Professional Lightbox - Airbnb/Zillow style */}
