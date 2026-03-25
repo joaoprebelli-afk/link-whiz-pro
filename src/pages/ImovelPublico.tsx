@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import PublicLeadModal from "@/components/app/PublicLeadModal";
+import { QuickLeadModal } from "@/components/app/QuickLeadModal";
 import { RealtorMiniBanner } from "@/components/app/RealtorMiniBanner";
 import { PublicFooter } from "@/components/app/PublicFooter";
 import { 
