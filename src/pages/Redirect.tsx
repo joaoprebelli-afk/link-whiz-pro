@@ -535,29 +535,7 @@ const Redirect = () => {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.35, delay: 0.4, ease: "easeOut" }}
             >
-              {whatsappNumber && !isLightboxOpen && (
-                <motion.div
-                  animate={{ scale: [1, 1.03, 1] }}
-                  transition={{ repeat: Infinity, repeatDelay: 7, duration: 1 }}
-                >
-                  <Button
-                    onClick={handleWhatsAppClick}
-                    className="w-full h-11 md:h-14 text-base md:text-lg font-poppins font-semibold rounded-xl shadow-md transition-all hover:scale-[1.02] hover:shadow-xl"
-                  >
-                    <MessageSquare className="w-4 h-4 md:w-6 md:h-6 mr-2" />
-                    📲 Falar no WhatsApp
-                  </Button>
-                </motion.div>
-              )}
-              {whatsappNumber && isLightboxOpen && (
-                <Button
-                  onClick={handleWhatsAppClick}
-                  className="w-full h-11 md:h-14 text-base md:text-lg font-poppins font-semibold rounded-xl shadow-md transition-all hover:scale-[1.02] hover:shadow-xl"
-                >
-                  <MessageSquare className="w-4 h-4 md:w-6 md:h-6 mr-2" />
-                  📲 Falar no WhatsApp
-                </Button>
-              )}
+              {/* WhatsApp button removed from hero - kept only in footer CTA */}
 
               {/* Removed redundant "Quero ser contactado" button - WhatsApp is the primary CTA */}
 
