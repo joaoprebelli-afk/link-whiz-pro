@@ -12,7 +12,7 @@ import { ReviewsSection } from "@/components/app/ReviewsSection";
 import { ReviewsPublicSection } from "@/components/app/ReviewsPublicSection";
 import { VideoModal } from "@/components/app/VideoModal";
 import { ProfilePremiumBadges } from "@/components/app/ProfilePremiumBadges";
-import PublicLeadModal from "@/components/app/PublicLeadModal";
+import { QuickLeadModal } from "@/components/app/QuickLeadModal";
 import { PublicProfileSkeleton } from "@/components/app/LoadingSkeletons";
 import { ProfileNotFoundState, ProfileNoPropertiesState } from "@/components/app/EmptyStates";
 import { PublicFooter } from "@/components/app/PublicFooter";
