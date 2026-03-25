@@ -772,6 +772,15 @@ const Redirect = () => {
               </MotionWrapper>
             )}
 
+            {/* CTA Alternativo - "Não encontrou?" */}
+            <MotionWrapper delay={0.22}>
+              <NotFoundCTA
+                corretorName={profile?.full_name || 'Corretor'}
+                onSearchClick={() => setShowWizardModal(true)}
+                onWhatsAppClick={handleWhatsAppClick}
+              />
+            </MotionWrapper>
+
             {/* Seção "Avaliações de Clientes" */}
             {profile?.show_reviews !== false && (
               <MotionWrapper delay={0.25}>
