@@ -12,21 +12,20 @@ import { ReviewsSection } from "@/components/app/ReviewsSection";
 import { ReviewsPublicSection } from "@/components/app/ReviewsPublicSection";
 import { VideoModal } from "@/components/app/VideoModal";
 import { ProfilePremiumBadges } from "@/components/app/ProfilePremiumBadges";
-import PublicLeadModal from "@/components/app/PublicLeadModal";
+import { QuickLeadModal } from "@/components/app/QuickLeadModal";
 import { PublicProfileSkeleton } from "@/components/app/LoadingSkeletons";
 import { ProfileNotFoundState, ProfileNoPropertiesState } from "@/components/app/EmptyStates";
 import { PublicFooter } from "@/components/app/PublicFooter";
 import { TruncatedBio } from "@/components/app/TruncatedBio";
 import { CareSeal } from "@/components/app/CareSeal";
 import { ProfileTour } from "@/components/app/ProfileTour";
-import { buildWhatsAppUrl, LeadIntent, LeadSource, PropertyContext } from "@/hooks/useLeadModal";
+import { buildWhatsAppUrl } from "@/hooks/useLeadModal";
 
 import { MessageSquare, Download, CheckCircle2, Video, Eye, Instagram, Facebook, Linkedin, Globe, Music, Star } from "lucide-react";
 import { Helmet } from "react-helmet";
 import { HeroCTA } from "@/components/app/HeroCTA";
 import { LeadWizardModal } from "@/components/app/LeadWizardModal";
 import { NotFoundCTA } from "@/components/app/NotFoundCTA";
-import { PropertyInterestModal, InterestAction } from "@/components/app/PropertyInterestModal";
 import { 
   trackPageView, 
   trackWhatsAppClick, 
@@ -50,11 +49,8 @@ const Redirect = () => {
   const [reviewsAverage, setReviewsAverage] = useState<number | null>(null);
   const [reviewsCount, setReviewsCount] = useState(0);
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
-  const [showPublicLeadModal, setShowPublicLeadModal] = useState(false);
-  const [leadModalIntent, setLeadModalIntent] = useState<LeadIntent>('CONTACT');
-  const [leadModalSource, setLeadModalSource] = useState<LeadSource>('PROFILE_CONTACT');
-  const [leadModalPropertyContext, setLeadModalPropertyContext] = useState<PropertyContext | null>(null);
-  const [whatsappUrlForModal, setWhatsappUrlForModal] = useState<string>('');
+  const [showQuickLeadModal, setShowQuickLeadModal] = useState(false);
+  const [quickLeadWhatsappUrl, setQuickLeadWhatsappUrl] = useState('');
   const [showProfileTour, setShowProfileTour] = useState(() => {
     if (localStorage.getItem('show_profile_tour') === 'true') {
       localStorage.removeItem('show_profile_tour');
@@ -63,8 +59,6 @@ const Redirect = () => {
     return false;
   });
   const [showWizardModal, setShowWizardModal] = useState(false);
-  const [showInterestModal, setShowInterestModal] = useState(false);
-  const [interestPropertyTitle, setInterestPropertyTitle] = useState('');
   // Slug from router params (alias not used here)
   const currentSlug = slug || null;
   const currentAlias = null;
@@ -234,45 +228,20 @@ const Redirect = () => {
     }
   };
 
-  // Helper to open lead modal with proper config
-  const openLeadModal = (config: {
-    intent: LeadIntent;
-    source: LeadSource;
-    propertyContext?: PropertyContext | null;
-  }) => {
-    console.log('[LEAD_FLOW] open modal', config.source, config.intent, config.propertyContext?.propertySlug || 'no-property');
-    
-    setLeadModalIntent(config.intent);
-    setLeadModalSource(config.source);
-    setLeadModalPropertyContext(config.propertyContext || null);
-    
-    // Build WhatsApp URL if intent is WHATSAPP
-    if (config.intent === 'WHATSAPP' && whatsappNumber) {
-      const url = buildWhatsAppUrl({
-        phone: whatsappNumber,
-        message: linkData?.message || undefined,
-      });
-      setWhatsappUrlForModal(url);
-    } else {
-      setWhatsappUrlForModal('');
-    }
-    
-    setShowPublicLeadModal(true);
-  };
-
   const handleWhatsAppClick = () => {
     if (!whatsappNumber) return;
-    openLeadModal({
-      intent: 'WHATSAPP',
-      source: 'PROFILE_WHATSAPP',
+    const url = buildWhatsAppUrl({
+      phone: whatsappNumber,
+      message: linkData?.message || undefined,
     });
+    setQuickLeadWhatsappUrl(url);
+    setShowQuickLeadModal(true);
   };
 
   const handleLeadModalOpen = () => {
-    openLeadModal({
-      intent: 'CONTACT',
-      source: 'PROFILE_CONTACT',
-    });
+    // Footer "contact" also uses quick lead without WhatsApp redirect
+    setQuickLeadWhatsappUrl('');
+    setShowQuickLeadModal(true);
   };
 
   const handleDownloadVCard = async () => {
@@ -813,18 +782,17 @@ const Redirect = () => {
           />
         )}
 
-        {/* Public Lead Modal */}
-        <PublicLeadModal
-          isOpen={showPublicLeadModal}
-          onClose={() => setShowPublicLeadModal(false)}
+        {/* Quick Lead Modal - WhatsApp / Contact */}
+        <QuickLeadModal
+          isOpen={showQuickLeadModal}
+          onClose={() => setShowQuickLeadModal(false)}
           corretorId={profile?.id || ''}
           corretorName={profile?.full_name || 'o corretor'}
           corretorSlug={currentSlug || undefined}
-          intent={leadModalIntent}
-          source={leadModalSource}
-          propertyContext={leadModalPropertyContext}
-          redirectToWhatsApp={leadModalIntent === 'WHATSAPP'}
-          whatsappUrl={whatsappUrlForModal}
+          origem="pagina_publica_whatsapp"
+          autoAction="contato_whatsapp"
+          whatsappUrl={quickLeadWhatsappUrl || undefined}
+          title={quickLeadWhatsappUrl ? "Vamos iniciar seu atendimento" : "Solicitar contato"}
         />
 
         {showProfileTour && (
@@ -835,7 +803,7 @@ const Redirect = () => {
           />
         )}
 
-        {/* Lead Wizard Modal */}
+        {/* Lead Wizard Modal - Full qualifying flow */}
         <LeadWizardModal
           isOpen={showWizardModal}
           onClose={() => setShowWizardModal(false)}
@@ -844,24 +812,6 @@ const Redirect = () => {
           corretorSlug={currentSlug || undefined}
           corretorCity={profile?.cidade}
           source="PROFILE_CONTACT"
-        />
-
-        {/* Property Interest Modal */}
-        <PropertyInterestModal
-          isOpen={showInterestModal}
-          onClose={() => setShowInterestModal(false)}
-          propertyTitle={interestPropertyTitle}
-          onSelectAction={(action) => {
-            if (action === 'whatsapp') {
-              handleWhatsAppClick();
-            } else if (action === 'visit' || action === 'financing' || action === 'similar') {
-              // Open lead modal with specific interest
-              openLeadModal({
-                intent: 'CONTACT',
-                source: 'PROFILE_CONTACT',
-              });
-            }
-          }}
         />
 
       </motion.div>

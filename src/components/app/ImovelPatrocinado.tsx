@@ -11,13 +11,8 @@ import {
   CarouselPrevious,
 } from "@/components/ui/carousel";
 import { ImageGalleryLightbox } from "./ImageGalleryLightbox";
-import PublicLeadModal from "./PublicLeadModal";
-import { 
-  LeadIntent, 
-  LeadSource, 
-  PropertyContext,
-  buildWhatsAppUrl 
-} from "@/hooks/useLeadModal";
+import { QuickLeadModal } from "./QuickLeadModal";
+import { buildWhatsAppUrl } from "@/hooks/useLeadModal";
 
 interface Imovel {
   id: string;
@@ -56,12 +51,8 @@ export const ImovelPatrocinado = ({ imovel, corretorPhone, corretorId, corretorN
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   
-  // Lead modal state
   const [showLeadModal, setShowLeadModal] = useState(false);
-  const [leadIntent, setLeadIntent] = useState<LeadIntent>('CONTACT');
-  const [leadSource, setLeadSource] = useState<LeadSource>('FEATURED_INTEREST');
-  const [leadPropertyContext, setLeadPropertyContext] = useState<PropertyContext | null>(null);
-  const [whatsappUrlForModal, setWhatsappUrlForModal] = useState<string>('');
+  const [leadWhatsappUrl, setLeadWhatsappUrl] = useState('');
 
   const formatPrice = (price: number) => {
     return new Intl.NumberFormat('pt-BR', {
@@ -84,23 +75,10 @@ export const ImovelPatrocinado = ({ imovel, corretorPhone, corretorId, corretorN
     }
   };
 
-  /**
-   * Open lead modal with proper intent, source and property context.
-   * This is the unified handler for all CTAs on the featured property card.
-   */
-  const openLeadModal = (e: React.MouseEvent, intent: LeadIntent, source: LeadSource) => {
+  const openLeadModal = (e: React.MouseEvent) => {
     e.stopPropagation();
     if (!imovel) return;
     
-    const propertyContext: PropertyContext = {
-      propertyId: imovel.id,
-      propertySlug: imovel.slug || null,
-      propertyTitle: imovel.titulo || null,
-    };
-    
-    console.log('[LEAD_FLOW] open modal', source, intent, propertyContext.propertySlug || 'no-slug');
-    
-    // Build WhatsApp URL for WHATSAPP intent
     const propertyUrl = `https://imobizap.app/${slug}/${imovel.slug || imovel.id}`;
     const whatsappUrl = buildWhatsAppUrl({
       phone: corretorPhone,
@@ -110,27 +88,12 @@ export const ImovelPatrocinado = ({ imovel, corretorPhone, corretorId, corretorN
       propertyUrl,
     });
     
-    setLeadIntent(intent);
-    setLeadSource(source);
-    setLeadPropertyContext(propertyContext);
-    setWhatsappUrlForModal(whatsappUrl);
+    setLeadWhatsappUrl(whatsappUrl);
     setShowLeadModal(true);
   };
 
-  /**
-   * Handler for WhatsApp click from lightbox.
-   * Opens lead modal with FEATURED_WHATSAPP source.
-   */
   const handleLightboxWhatsAppClick = () => {
     if (!imovel) return;
-    
-    const propertyContext: PropertyContext = {
-      propertyId: imovel.id,
-      propertySlug: imovel.slug || null,
-      propertyTitle: imovel.titulo || null,
-    };
-    
-    console.log('[LEAD_FLOW] open modal', 'FEATURED_WHATSAPP', 'WHATSAPP', propertyContext.propertySlug || 'no-slug');
     
     const propertyUrl = `https://imobizap.app/${slug}/${imovel.slug || imovel.id}`;
     const whatsappUrl = buildWhatsAppUrl({
@@ -141,10 +104,7 @@ export const ImovelPatrocinado = ({ imovel, corretorPhone, corretorId, corretorN
       propertyUrl,
     });
     
-    setLeadIntent('WHATSAPP');
-    setLeadSource('FEATURED_WHATSAPP');
-    setLeadPropertyContext(propertyContext);
-    setWhatsappUrlForModal(whatsappUrl);
+    setLeadWhatsappUrl(whatsappUrl);
     setShowLeadModal(true);
   };
 
@@ -328,7 +288,7 @@ export const ImovelPatrocinado = ({ imovel, corretorPhone, corretorId, corretorN
                 </div>
 
                 <Button
-                  onClick={(e) => openLeadModal(e, 'WHATSAPP', 'FEATURED_WHATSAPP')}
+                  onClick={(e) => openLeadModal(e)}
                   className="w-full h-12 md:h-14 text-base md:text-lg font-semibold rounded-xl shadow-md hover:shadow-lg bg-green-600 hover:bg-green-700"
                 >
                   <MessageSquare className="w-5 h-5 mr-2" />
@@ -361,18 +321,18 @@ export const ImovelPatrocinado = ({ imovel, corretorPhone, corretorId, corretorN
       )}
 
       {/* Modal de Lead */}
-      <PublicLeadModal
+      <QuickLeadModal
         isOpen={showLeadModal}
         onClose={() => setShowLeadModal(false)}
         corretorId={corretorId}
         corretorName={corretorName || ""}
         corretorSlug={slug}
+        origem="pagina_imovel_interesse"
+        autoAction="interesse_imovel"
         imovelId={imovel.id}
-        intent={leadIntent}
-        source={leadSource}
-        propertyContext={leadPropertyContext}
-        redirectToWhatsApp={leadIntent === 'WHATSAPP'}
-        whatsappUrl={whatsappUrlForModal}
+        propertyTitle={imovel.titulo}
+        whatsappUrl={leadWhatsappUrl}
+        title="Tenho interesse neste imóvel"
       />
     </div>
   );

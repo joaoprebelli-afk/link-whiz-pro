@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import PublicLeadModal from "@/components/app/PublicLeadModal";
+import { QuickLeadModal } from "@/components/app/QuickLeadModal";
 import { RealtorMiniBanner } from "@/components/app/RealtorMiniBanner";
 import { PublicFooter } from "@/components/app/PublicFooter";
 import { 
@@ -33,12 +33,7 @@ import {
   trackFeaturedPropertyMetric,
   getTrafficSource
 } from "@/lib/analyticsUtils";
-import { 
-  LeadIntent, 
-  LeadSource, 
-  PropertyContext,
-  buildWhatsAppUrl 
-} from "@/hooks/useLeadModal";
+import { buildWhatsAppUrl } from "@/hooks/useLeadModal";
 import { getStaticMapUrl, getGoogleMapsUrl } from "@/lib/googleMaps";
 
 // Professional lightbox library
@@ -57,12 +52,10 @@ const ImovelPublico = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<'not_found' | 'network_error' | null>(null);
   
-  // Lead modal state
+  // Quick lead modal state
   const [showLeadModal, setShowLeadModal] = useState(false);
-  const [leadIntent, setLeadIntent] = useState<LeadIntent>('CONTACT');
-  const [leadSource, setLeadSource] = useState<LeadSource>('PROPERTY_PAGE_INTEREST');
-  const [leadPropertyContext, setLeadPropertyContext] = useState<PropertyContext | null>(null);
-  const [whatsappUrlForModal, setWhatsappUrlForModal] = useState<string>('');
+  const [leadWhatsappUrl, setLeadWhatsappUrl] = useState('');
+  const [leadPropertyTitle, setLeadPropertyTitle] = useState<string | null>(null);
   
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState(0);
@@ -236,21 +229,13 @@ const ImovelPublico = () => {
   };
 
   /**
-   * Open lead modal with proper intent, source and property context.
-   * This is the unified handler for all CTAs on the property page.
+   * Open quick lead modal for property interest.
+   * All CTAs on this page use the same simple flow: name + phone → save → redirect to wa.me.
    */
-  const openLeadModal = (intent: LeadIntent, source: LeadSource) => {
+  const openLeadModal = () => {
     if (!corretor?.whatsapp_number || !imovel) return;
     
-    const propertyContext: PropertyContext = {
-      propertyId: imovel.id,
-      propertySlug: imovel.slug || null,
-      propertyTitle: imovel.titulo || null,
-    };
-    
-    console.log('[LEAD_FLOW] open modal', source, intent, propertyContext.propertySlug || 'no-slug');
-    
-    // Build WhatsApp URL for WHATSAPP intent
+    // Build WhatsApp URL with property context
     const propertyUrl = `https://imobizap.app/${corretorSlug}/${imovel.slug || imovel.id}`;
     const whatsappUrl = buildWhatsAppUrl({
       phone: corretor.whatsapp_number,
@@ -261,19 +246,16 @@ const ImovelPublico = () => {
     });
     
     // Track WhatsApp click for ALL properties
-    if (intent === 'WHATSAPP' && imovel?.id) {
+    if (imovel?.id) {
       supabase.rpc('increment_imovel_whatsapp', { p_imovel_id: imovel.id }).then(() => {}, console.warn);
-      // Also track featured metric if sponsored
       if (imovel?.featured_since) {
         const trafficSource = getTrafficSource();
         trackFeaturedPropertyMetric(imovel.id, 'whatsapp_click', trafficSource).catch(console.warn);
       }
     }
     
-    setLeadIntent(intent);
-    setLeadSource(source);
-    setLeadPropertyContext(propertyContext);
-    setWhatsappUrlForModal(whatsappUrl);
+    setLeadWhatsappUrl(whatsappUrl);
+    setLeadPropertyTitle(imovel.titulo || null);
     setShowLeadModal(true);
   };
 
@@ -749,7 +731,7 @@ const ImovelPublico = () => {
                       <Button 
                         className="w-full h-12 bg-green-600 hover:bg-green-700 text-white font-semibold" 
                         size="lg"
-                        onClick={() => openLeadModal('WHATSAPP', 'PROPERTY_PAGE_WHATSAPP')}
+                        onClick={() => openLeadModal()}
                       >
                         <MessageSquare className="mr-2 h-5 w-5" />
                         Chamar no WhatsApp
@@ -761,7 +743,7 @@ const ImovelPublico = () => {
                       variant="outline"
                       className="w-full h-11" 
                       size="lg"
-                      onClick={() => openLeadModal('CONTACT', 'PROPERTY_PAGE_INTEREST')}
+                      onClick={() => openLeadModal()}
                     >
                       Tenho interesse
                     </Button>
@@ -792,7 +774,7 @@ const ImovelPublico = () => {
               realtorName={corretor.full_name}
               creci={corretor.creci}
               cidade={corretor.cidade}
-              onContactClick={() => openLeadModal('CONTACT', 'PROPERTY_PAGE_INTEREST')}
+              onContactClick={() => openLeadModal()}
             />
           </div>
         </div>
@@ -806,7 +788,7 @@ const ImovelPublico = () => {
             </div>
             <Button 
               className="flex-1 h-12 bg-green-600 hover:bg-green-700 text-white font-semibold max-w-[200px]"
-              onClick={() => openLeadModal('WHATSAPP', 'STICKY_WHATSAPP')}
+              onClick={() => openLeadModal()}
             >
               <MessageSquare className="mr-2 h-5 w-5" />
               WhatsApp
@@ -815,19 +797,19 @@ const ImovelPublico = () => {
         </div>
       </div>
 
-      {/* Modals */}
-      <PublicLeadModal 
+      {/* Quick Lead Modal */}
+      <QuickLeadModal
         isOpen={showLeadModal}
         onClose={() => setShowLeadModal(false)}
         corretorId={corretor?.id}
         corretorName={corretor?.full_name}
         corretorSlug={corretorSlug}
+        origem="pagina_imovel_interesse"
+        autoAction="interesse_imovel"
         imovelId={imovel?.id}
-        intent={leadIntent}
-        source={leadSource}
-        propertyContext={leadPropertyContext}
-        redirectToWhatsApp={leadIntent === 'WHATSAPP'}
-        whatsappUrl={whatsappUrlForModal}
+        propertyTitle={leadPropertyTitle}
+        whatsappUrl={leadWhatsappUrl}
+        title="Tenho interesse neste imóvel"
       />
 
       {/* Professional Lightbox - Airbnb/Zillow style */}

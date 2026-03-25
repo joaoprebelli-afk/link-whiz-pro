@@ -5,13 +5,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { MessageSquare, MapPin, Home, Camera } from "lucide-react";
 import { cn } from "@/lib/utils";
-import PublicLeadModal from "./PublicLeadModal";
-import { 
-  LeadIntent, 
-  LeadSource, 
-  PropertyContext,
-  buildWhatsAppUrl 
-} from "@/hooks/useLeadModal";
+import { QuickLeadModal } from "./QuickLeadModal";
+import { buildWhatsAppUrl } from "@/hooks/useLeadModal";
 
 interface PropertyCardProps {
   imovel: {
@@ -53,12 +48,8 @@ export const PropertyCard = ({
   const [isDragging, setIsDragging] = useState(false);
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
   
-  // Lead modal state
   const [showLeadModal, setShowLeadModal] = useState(false);
-  const [leadIntent, setLeadIntent] = useState<LeadIntent>('CONTACT');
-  const [leadSource, setLeadSource] = useState<LeadSource>('OTHER_PROPERTY_INTEREST');
-  const [leadPropertyContext, setLeadPropertyContext] = useState<PropertyContext | null>(null);
-  const [whatsappUrlForModal, setWhatsappUrlForModal] = useState<string>('');
+  const [leadWhatsappUrl, setLeadWhatsappUrl] = useState('');
   
   const imageRef = useRef<HTMLImageElement>(null);
 
@@ -71,22 +62,9 @@ export const PropertyCard = ({
     }).format(price);
   };
 
-  /**
-   * Open lead modal with proper intent, source and property context.
-   * This is the unified handler for all CTAs on property cards (Outros Imóveis).
-   */
-  const openLeadModal = (e: React.MouseEvent, intent: LeadIntent, source: LeadSource) => {
+  const openLeadModal = (e: React.MouseEvent) => {
     e.stopPropagation();
     
-    const propertyContext: PropertyContext = {
-      propertyId: imovel.id,
-      propertySlug: imovel.slug || null,
-      propertyTitle: imovel.titulo || null,
-    };
-    
-    console.log('[LEAD_FLOW] open modal', source, intent, propertyContext.propertySlug || 'no-slug');
-    
-    // Build WhatsApp URL for WHATSAPP intent
     const propertyUrl = `https://imobizap.app/${corretorSlug}/${imovel.slug || imovel.id}`;
     const whatsappUrl = buildWhatsAppUrl({
       phone: corretorPhone,
@@ -96,10 +74,7 @@ export const PropertyCard = ({
       propertyUrl,
     });
     
-    setLeadIntent(intent);
-    setLeadSource(source);
-    setLeadPropertyContext(propertyContext);
-    setWhatsappUrlForModal(whatsappUrl);
+    setLeadWhatsappUrl(whatsappUrl);
     setShowLeadModal(true);
   };
 
@@ -291,7 +266,7 @@ export const PropertyCard = ({
 
             <div className="flex flex-col gap-2">
               <Button
-                onClick={(e) => openLeadModal(e, 'WHATSAPP', 'OTHER_PROPERTY_WHATSAPP')}
+                onClick={(e) => openLeadModal(e)}
                 className="w-full h-12 md:h-14 text-sm md:text-base font-semibold bg-green-600 hover:bg-green-700 text-white transition-all hover:scale-[1.01] shadow-sm"
               >
                 Tenho interesse
@@ -316,18 +291,18 @@ export const PropertyCard = ({
     </Card>
 
     {/* Modal de Lead */}
-    <PublicLeadModal
+    <QuickLeadModal
       isOpen={showLeadModal}
       onClose={() => setShowLeadModal(false)}
       corretorId={corretorId}
       corretorName={corretorName || ""}
       corretorSlug={corretorSlug}
+      origem="pagina_imovel_interesse"
+      autoAction="interesse_imovel"
       imovelId={imovel.id}
-      intent={leadIntent}
-      source={leadSource}
-      propertyContext={leadPropertyContext}
-      redirectToWhatsApp={leadIntent === 'WHATSAPP'}
-      whatsappUrl={whatsappUrlForModal}
+      propertyTitle={imovel.titulo}
+      whatsappUrl={leadWhatsappUrl}
+      title="Tenho interesse neste imóvel"
     />
     </motion.div>
   );
