@@ -26,7 +26,6 @@ import { Helmet } from "react-helmet";
 import { HeroCTA } from "@/components/app/HeroCTA";
 import { LeadWizardModal } from "@/components/app/LeadWizardModal";
 import { NotFoundCTA } from "@/components/app/NotFoundCTA";
-import { PropertyInterestModal, InterestAction } from "@/components/app/PropertyInterestModal";
 import { 
   trackPageView, 
   trackWhatsAppClick, 
