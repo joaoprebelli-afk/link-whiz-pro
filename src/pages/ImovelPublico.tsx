@@ -793,7 +793,7 @@ const ImovelPublico = () => {
             </div>
             <Button 
               className="flex-1 h-12 bg-green-600 hover:bg-green-700 text-white font-semibold max-w-[200px]"
-              onClick={() => openLeadModal('WHATSAPP', 'STICKY_WHATSAPP')}
+              onClick={() => openLeadModal()}
             >
               <MessageSquare className="mr-2 h-5 w-5" />
               WhatsApp
