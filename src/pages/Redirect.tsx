@@ -23,6 +23,10 @@ import { buildWhatsAppUrl, LeadIntent, LeadSource, PropertyContext } from "@/hoo
 
 import { MessageSquare, Download, CheckCircle2, Video, Eye, Instagram, Facebook, Linkedin, Globe, Music, Star } from "lucide-react";
 import { Helmet } from "react-helmet";
+import { HeroCTA } from "@/components/app/HeroCTA";
+import { LeadWizardModal } from "@/components/app/LeadWizardModal";
+import { NotFoundCTA } from "@/components/app/NotFoundCTA";
+import { PropertyInterestModal, InterestAction } from "@/components/app/PropertyInterestModal";
 import { 
   trackPageView, 
   trackWhatsAppClick, 
@@ -58,6 +62,9 @@ const Redirect = () => {
     }
     return false;
   });
+  const [showWizardModal, setShowWizardModal] = useState(false);
+  const [showInterestModal, setShowInterestModal] = useState(false);
+  const [interestPropertyTitle, setInterestPropertyTitle] = useState('');
   // Slug from router params (alias not used here)
   const currentSlug = slug || null;
   const currentAlias = null;
@@ -510,7 +517,19 @@ const Redirect = () => {
                           CRECI {profile.creci}
                         </span>
                       )}
-                    </div>
+            </div>
+
+            {/* Hero CTA - Find your ideal property */}
+            <MotionWrapper delay={0.05}>
+              <HeroCTA
+                corretorName={profile?.full_name || 'Corretor'}
+                cidade={profile?.cidade}
+                segmentos={profile?.segmentos}
+                onFindProperty={() => setShowWizardModal(true)}
+                onWhatsApp={handleWhatsAppClick}
+                propertiesCount={imoveisPatrocinados.length + imoveis.length}
+              />
+            </MotionWrapper>
                   </div>
                 </div>
               </div>
@@ -753,6 +772,15 @@ const Redirect = () => {
               </MotionWrapper>
             )}
 
+            {/* CTA Alternativo - "Não encontrou?" */}
+            <MotionWrapper delay={0.22}>
+              <NotFoundCTA
+                corretorName={profile?.full_name || 'Corretor'}
+                onSearchClick={() => setShowWizardModal(true)}
+                onWhatsAppClick={handleWhatsAppClick}
+              />
+            </MotionWrapper>
+
             {/* Seção "Avaliações de Clientes" */}
             {profile?.show_reviews !== false && (
               <MotionWrapper delay={0.25}>
@@ -806,6 +834,35 @@ const Redirect = () => {
             onDismiss={() => setShowProfileTour(false)}
           />
         )}
+
+        {/* Lead Wizard Modal */}
+        <LeadWizardModal
+          isOpen={showWizardModal}
+          onClose={() => setShowWizardModal(false)}
+          corretorId={profile?.id || ''}
+          corretorName={profile?.full_name || 'o corretor'}
+          corretorSlug={currentSlug || undefined}
+          corretorCity={profile?.cidade}
+          source="PROFILE_CONTACT"
+        />
+
+        {/* Property Interest Modal */}
+        <PropertyInterestModal
+          isOpen={showInterestModal}
+          onClose={() => setShowInterestModal(false)}
+          propertyTitle={interestPropertyTitle}
+          onSelectAction={(action) => {
+            if (action === 'whatsapp') {
+              handleWhatsAppClick();
+            } else if (action === 'visit' || action === 'financing' || action === 'similar') {
+              // Open lead modal with specific interest
+              openLeadModal({
+                intent: 'CONTACT',
+                source: 'PROFILE_CONTACT',
+              });
+            }
+          }}
+        />
 
       </motion.div>
     </>
