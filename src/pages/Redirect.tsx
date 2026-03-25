@@ -228,45 +228,20 @@ const Redirect = () => {
     }
   };
 
-  // Helper to open lead modal with proper config
-  const openLeadModal = (config: {
-    intent: LeadIntent;
-    source: LeadSource;
-    propertyContext?: PropertyContext | null;
-  }) => {
-    console.log('[LEAD_FLOW] open modal', config.source, config.intent, config.propertyContext?.propertySlug || 'no-property');
-    
-    setLeadModalIntent(config.intent);
-    setLeadModalSource(config.source);
-    setLeadModalPropertyContext(config.propertyContext || null);
-    
-    // Build WhatsApp URL if intent is WHATSAPP
-    if (config.intent === 'WHATSAPP' && whatsappNumber) {
-      const url = buildWhatsAppUrl({
-        phone: whatsappNumber,
-        message: linkData?.message || undefined,
-      });
-      setWhatsappUrlForModal(url);
-    } else {
-      setWhatsappUrlForModal('');
-    }
-    
-    setShowPublicLeadModal(true);
-  };
-
   const handleWhatsAppClick = () => {
     if (!whatsappNumber) return;
-    openLeadModal({
-      intent: 'WHATSAPP',
-      source: 'PROFILE_WHATSAPP',
+    const url = buildWhatsAppUrl({
+      phone: whatsappNumber,
+      message: linkData?.message || undefined,
     });
+    setQuickLeadWhatsappUrl(url);
+    setShowQuickLeadModal(true);
   };
 
   const handleLeadModalOpen = () => {
-    openLeadModal({
-      intent: 'CONTACT',
-      source: 'PROFILE_CONTACT',
-    });
+    // Footer "contact" also uses quick lead without WhatsApp redirect
+    setQuickLeadWhatsappUrl('');
+    setShowQuickLeadModal(true);
   };
 
   const handleDownloadVCard = async () => {
