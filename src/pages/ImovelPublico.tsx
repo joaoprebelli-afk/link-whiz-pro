@@ -748,7 +748,7 @@ const ImovelPublico = () => {
                       variant="outline"
                       className="w-full h-11" 
                       size="lg"
-                      onClick={() => openLeadModal('CONTACT', 'PROPERTY_PAGE_INTEREST')}
+                      onClick={() => openLeadModal()}
                     >
                       Tenho interesse
                     </Button>
