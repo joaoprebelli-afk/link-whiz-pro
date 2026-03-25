@@ -57,12 +57,10 @@ const ImovelPublico = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<'not_found' | 'network_error' | null>(null);
   
-  // Lead modal state
+  // Quick lead modal state
   const [showLeadModal, setShowLeadModal] = useState(false);
-  const [leadIntent, setLeadIntent] = useState<LeadIntent>('CONTACT');
-  const [leadSource, setLeadSource] = useState<LeadSource>('PROPERTY_PAGE_INTEREST');
-  const [leadPropertyContext, setLeadPropertyContext] = useState<PropertyContext | null>(null);
-  const [whatsappUrlForModal, setWhatsappUrlForModal] = useState<string>('');
+  const [leadWhatsappUrl, setLeadWhatsappUrl] = useState('');
+  const [leadPropertyTitle, setLeadPropertyTitle] = useState<string | null>(null);
   
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState(0);
