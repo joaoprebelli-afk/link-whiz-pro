@@ -835,6 +835,35 @@ const Redirect = () => {
           />
         )}
 
+        {/* Lead Wizard Modal */}
+        <LeadWizardModal
+          isOpen={showWizardModal}
+          onClose={() => setShowWizardModal(false)}
+          corretorId={profile?.id || ''}
+          corretorName={profile?.full_name || 'o corretor'}
+          corretorSlug={currentSlug || undefined}
+          corretorCity={profile?.cidade}
+          source="PROFILE_CONTACT"
+        />
+
+        {/* Property Interest Modal */}
+        <PropertyInterestModal
+          isOpen={showInterestModal}
+          onClose={() => setShowInterestModal(false)}
+          propertyTitle={interestPropertyTitle}
+          onSelectAction={(action) => {
+            if (action === 'whatsapp') {
+              handleWhatsAppClick();
+            } else if (action === 'visit' || action === 'financing' || action === 'similar') {
+              // Open lead modal with specific interest
+              openLeadModal({
+                intent: 'CONTACT',
+                source: 'PROFILE_CONTACT',
+              });
+            }
+          }}
+        />
+
       </motion.div>
     </>
   );
