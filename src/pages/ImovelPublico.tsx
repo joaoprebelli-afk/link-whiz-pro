@@ -779,7 +779,7 @@ const ImovelPublico = () => {
               realtorName={corretor.full_name}
               creci={corretor.creci}
               cidade={corretor.cidade}
-              onContactClick={() => openLeadModal('CONTACT', 'PROPERTY_PAGE_INTEREST')}
+              onContactClick={() => openLeadModal()}
             />
           </div>
         </div>
