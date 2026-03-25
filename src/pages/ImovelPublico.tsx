@@ -33,12 +33,7 @@ import {
   trackFeaturedPropertyMetric,
   getTrafficSource
 } from "@/lib/analyticsUtils";
-import { 
-  LeadIntent, 
-  LeadSource, 
-  PropertyContext,
-  buildWhatsAppUrl 
-} from "@/hooks/useLeadModal";
+import { buildWhatsAppUrl } from "@/hooks/useLeadModal";
 import { getStaticMapUrl, getGoogleMapsUrl } from "@/lib/googleMaps";
 
 // Professional lightbox library
