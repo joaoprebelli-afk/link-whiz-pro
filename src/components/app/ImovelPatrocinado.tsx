@@ -75,23 +75,10 @@ export const ImovelPatrocinado = ({ imovel, corretorPhone, corretorId, corretorN
     }
   };
 
-  /**
-   * Open lead modal with proper intent, source and property context.
-   * This is the unified handler for all CTAs on the featured property card.
-   */
-  const openLeadModal = (e: React.MouseEvent, intent: LeadIntent, source: LeadSource) => {
+  const openLeadModal = (e: React.MouseEvent) => {
     e.stopPropagation();
     if (!imovel) return;
     
-    const propertyContext: PropertyContext = {
-      propertyId: imovel.id,
-      propertySlug: imovel.slug || null,
-      propertyTitle: imovel.titulo || null,
-    };
-    
-    console.log('[LEAD_FLOW] open modal', source, intent, propertyContext.propertySlug || 'no-slug');
-    
-    // Build WhatsApp URL for WHATSAPP intent
     const propertyUrl = `https://imobizap.app/${slug}/${imovel.slug || imovel.id}`;
     const whatsappUrl = buildWhatsAppUrl({
       phone: corretorPhone,
@@ -101,27 +88,12 @@ export const ImovelPatrocinado = ({ imovel, corretorPhone, corretorId, corretorN
       propertyUrl,
     });
     
-    setLeadIntent(intent);
-    setLeadSource(source);
-    setLeadPropertyContext(propertyContext);
-    setWhatsappUrlForModal(whatsappUrl);
+    setLeadWhatsappUrl(whatsappUrl);
     setShowLeadModal(true);
   };
 
-  /**
-   * Handler for WhatsApp click from lightbox.
-   * Opens lead modal with FEATURED_WHATSAPP source.
-   */
   const handleLightboxWhatsAppClick = () => {
     if (!imovel) return;
-    
-    const propertyContext: PropertyContext = {
-      propertyId: imovel.id,
-      propertySlug: imovel.slug || null,
-      propertyTitle: imovel.titulo || null,
-    };
-    
-    console.log('[LEAD_FLOW] open modal', 'FEATURED_WHATSAPP', 'WHATSAPP', propertyContext.propertySlug || 'no-slug');
     
     const propertyUrl = `https://imobizap.app/${slug}/${imovel.slug || imovel.id}`;
     const whatsappUrl = buildWhatsAppUrl({
@@ -132,10 +104,7 @@ export const ImovelPatrocinado = ({ imovel, corretorPhone, corretorId, corretorN
       propertyUrl,
     });
     
-    setLeadIntent('WHATSAPP');
-    setLeadSource('FEATURED_WHATSAPP');
-    setLeadPropertyContext(propertyContext);
-    setWhatsappUrlForModal(whatsappUrl);
+    setLeadWhatsappUrl(whatsappUrl);
     setShowLeadModal(true);
   };
 
