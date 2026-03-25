@@ -234,21 +234,13 @@ const ImovelPublico = () => {
   };
 
   /**
-   * Open lead modal with proper intent, source and property context.
-   * This is the unified handler for all CTAs on the property page.
+   * Open quick lead modal for property interest.
+   * All CTAs on this page use the same simple flow: name + phone → save → redirect to wa.me.
    */
-  const openLeadModal = (intent: LeadIntent, source: LeadSource) => {
+  const openLeadModal = () => {
     if (!corretor?.whatsapp_number || !imovel) return;
     
-    const propertyContext: PropertyContext = {
-      propertyId: imovel.id,
-      propertySlug: imovel.slug || null,
-      propertyTitle: imovel.titulo || null,
-    };
-    
-    console.log('[LEAD_FLOW] open modal', source, intent, propertyContext.propertySlug || 'no-slug');
-    
-    // Build WhatsApp URL for WHATSAPP intent
+    // Build WhatsApp URL with property context
     const propertyUrl = `https://imobizap.app/${corretorSlug}/${imovel.slug || imovel.id}`;
     const whatsappUrl = buildWhatsAppUrl({
       phone: corretor.whatsapp_number,
@@ -259,19 +251,16 @@ const ImovelPublico = () => {
     });
     
     // Track WhatsApp click for ALL properties
-    if (intent === 'WHATSAPP' && imovel?.id) {
+    if (imovel?.id) {
       supabase.rpc('increment_imovel_whatsapp', { p_imovel_id: imovel.id }).then(() => {}, console.warn);
-      // Also track featured metric if sponsored
       if (imovel?.featured_since) {
         const trafficSource = getTrafficSource();
         trackFeaturedPropertyMetric(imovel.id, 'whatsapp_click', trafficSource).catch(console.warn);
       }
     }
     
-    setLeadIntent(intent);
-    setLeadSource(source);
-    setLeadPropertyContext(propertyContext);
-    setWhatsappUrlForModal(whatsappUrl);
+    setLeadWhatsappUrl(whatsappUrl);
+    setLeadPropertyTitle(imovel.titulo || null);
     setShowLeadModal(true);
   };
 
