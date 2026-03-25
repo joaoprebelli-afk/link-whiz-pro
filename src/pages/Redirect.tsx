@@ -62,6 +62,9 @@ const Redirect = () => {
     }
     return false;
   });
+  const [showWizardModal, setShowWizardModal] = useState(false);
+  const [showInterestModal, setShowInterestModal] = useState(false);
+  const [interestPropertyTitle, setInterestPropertyTitle] = useState('');
   // Slug from router params (alias not used here)
   const currentSlug = slug || null;
   const currentAlias = null;
