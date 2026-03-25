@@ -288,7 +288,7 @@ export const ImovelPatrocinado = ({ imovel, corretorPhone, corretorId, corretorN
                 </div>
 
                 <Button
-                  onClick={(e) => openLeadModal(e, 'WHATSAPP', 'FEATURED_WHATSAPP')}
+                  onClick={(e) => openLeadModal(e)}
                   className="w-full h-12 md:h-14 text-base md:text-lg font-semibold rounded-xl shadow-md hover:shadow-lg bg-green-600 hover:bg-green-700"
                 >
                   <MessageSquare className="w-5 h-5 mr-2" />
