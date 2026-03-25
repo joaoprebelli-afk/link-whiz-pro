@@ -782,18 +782,17 @@ const Redirect = () => {
           />
         )}
 
-        {/* Public Lead Modal */}
-        <PublicLeadModal
-          isOpen={showPublicLeadModal}
-          onClose={() => setShowPublicLeadModal(false)}
+        {/* Quick Lead Modal - WhatsApp / Contact */}
+        <QuickLeadModal
+          isOpen={showQuickLeadModal}
+          onClose={() => setShowQuickLeadModal(false)}
           corretorId={profile?.id || ''}
           corretorName={profile?.full_name || 'o corretor'}
           corretorSlug={currentSlug || undefined}
-          intent={leadModalIntent}
-          source={leadModalSource}
-          propertyContext={leadModalPropertyContext}
-          redirectToWhatsApp={leadModalIntent === 'WHATSAPP'}
-          whatsappUrl={whatsappUrlForModal}
+          origem="pagina_publica_whatsapp"
+          autoAction="contato_whatsapp"
+          whatsappUrl={quickLeadWhatsappUrl || undefined}
+          title={quickLeadWhatsappUrl ? "Vamos iniciar seu atendimento" : "Solicitar contato"}
         />
 
         {showProfileTour && (
@@ -804,7 +803,7 @@ const Redirect = () => {
           />
         )}
 
-        {/* Lead Wizard Modal */}
+        {/* Lead Wizard Modal - Full qualifying flow */}
         <LeadWizardModal
           isOpen={showWizardModal}
           onClose={() => setShowWizardModal(false)}
@@ -813,24 +812,6 @@ const Redirect = () => {
           corretorSlug={currentSlug || undefined}
           corretorCity={profile?.cidade}
           source="PROFILE_CONTACT"
-        />
-
-        {/* Property Interest Modal */}
-        <PropertyInterestModal
-          isOpen={showInterestModal}
-          onClose={() => setShowInterestModal(false)}
-          propertyTitle={interestPropertyTitle}
-          onSelectAction={(action) => {
-            if (action === 'whatsapp') {
-              handleWhatsAppClick();
-            } else if (action === 'visit' || action === 'financing' || action === 'similar') {
-              // Open lead modal with specific interest
-              openLeadModal({
-                intent: 'CONTACT',
-                source: 'PROFILE_CONTACT',
-              });
-            }
-          }}
         />
 
       </motion.div>
