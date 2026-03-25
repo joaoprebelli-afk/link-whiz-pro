@@ -321,18 +321,18 @@ export const ImovelPatrocinado = ({ imovel, corretorPhone, corretorId, corretorN
       )}
 
       {/* Modal de Lead */}
-      <PublicLeadModal
+      <QuickLeadModal
         isOpen={showLeadModal}
         onClose={() => setShowLeadModal(false)}
         corretorId={corretorId}
         corretorName={corretorName || ""}
         corretorSlug={slug}
+        origem="pagina_imovel_interesse"
+        autoAction="interesse_imovel"
         imovelId={imovel.id}
-        intent={leadIntent}
-        source={leadSource}
-        propertyContext={leadPropertyContext}
-        redirectToWhatsApp={leadIntent === 'WHATSAPP'}
-        whatsappUrl={whatsappUrlForModal}
+        propertyTitle={imovel.titulo}
+        whatsappUrl={leadWhatsappUrl}
+        title="Tenho interesse neste imóvel"
       />
     </div>
   );

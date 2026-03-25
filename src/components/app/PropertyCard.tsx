@@ -62,22 +62,9 @@ export const PropertyCard = ({
     }).format(price);
   };
 
-  /**
-   * Open lead modal with proper intent, source and property context.
-   * This is the unified handler for all CTAs on property cards (Outros Imóveis).
-   */
-  const openLeadModal = (e: React.MouseEvent, intent: LeadIntent, source: LeadSource) => {
+  const openLeadModal = (e: React.MouseEvent) => {
     e.stopPropagation();
     
-    const propertyContext: PropertyContext = {
-      propertyId: imovel.id,
-      propertySlug: imovel.slug || null,
-      propertyTitle: imovel.titulo || null,
-    };
-    
-    console.log('[LEAD_FLOW] open modal', source, intent, propertyContext.propertySlug || 'no-slug');
-    
-    // Build WhatsApp URL for WHATSAPP intent
     const propertyUrl = `https://imobizap.app/${corretorSlug}/${imovel.slug || imovel.id}`;
     const whatsappUrl = buildWhatsAppUrl({
       phone: corretorPhone,
@@ -87,10 +74,7 @@ export const PropertyCard = ({
       propertyUrl,
     });
     
-    setLeadIntent(intent);
-    setLeadSource(source);
-    setLeadPropertyContext(propertyContext);
-    setWhatsappUrlForModal(whatsappUrl);
+    setLeadWhatsappUrl(whatsappUrl);
     setShowLeadModal(true);
   };
 
