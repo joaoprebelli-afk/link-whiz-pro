@@ -266,7 +266,7 @@ export const PropertyCard = ({
 
             <div className="flex flex-col gap-2">
               <Button
-                onClick={(e) => openLeadModal(e, 'WHATSAPP', 'OTHER_PROPERTY_WHATSAPP')}
+                onClick={(e) => openLeadModal(e)}
                 className="w-full h-12 md:h-14 text-sm md:text-base font-semibold bg-green-600 hover:bg-green-700 text-white transition-all hover:scale-[1.01] shadow-sm"
               >
                 Tenho interesse
