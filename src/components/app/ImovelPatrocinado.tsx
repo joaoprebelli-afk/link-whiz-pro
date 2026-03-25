@@ -11,13 +11,8 @@ import {
   CarouselPrevious,
 } from "@/components/ui/carousel";
 import { ImageGalleryLightbox } from "./ImageGalleryLightbox";
-import PublicLeadModal from "./PublicLeadModal";
-import { 
-  LeadIntent, 
-  LeadSource, 
-  PropertyContext,
-  buildWhatsAppUrl 
-} from "@/hooks/useLeadModal";
+import { QuickLeadModal } from "./QuickLeadModal";
+import { buildWhatsAppUrl } from "@/hooks/useLeadModal";
 
 interface Imovel {
   id: string;
