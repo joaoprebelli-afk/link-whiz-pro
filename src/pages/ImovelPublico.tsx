@@ -736,7 +736,7 @@ const ImovelPublico = () => {
                       <Button 
                         className="w-full h-12 bg-green-600 hover:bg-green-700 text-white font-semibold" 
                         size="lg"
-                        onClick={() => openLeadModal('WHATSAPP', 'PROPERTY_PAGE_WHATSAPP')}
+                        onClick={() => openLeadModal()}
                       >
                         <MessageSquare className="mr-2 h-5 w-5" />
                         Chamar no WhatsApp
