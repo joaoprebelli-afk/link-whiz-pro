@@ -291,18 +291,18 @@ export const PropertyCard = ({
     </Card>
 
     {/* Modal de Lead */}
-    <PublicLeadModal
+    <QuickLeadModal
       isOpen={showLeadModal}
       onClose={() => setShowLeadModal(false)}
       corretorId={corretorId}
       corretorName={corretorName || ""}
       corretorSlug={corretorSlug}
+      origem="pagina_imovel_interesse"
+      autoAction="interesse_imovel"
       imovelId={imovel.id}
-      intent={leadIntent}
-      source={leadSource}
-      propertyContext={leadPropertyContext}
-      redirectToWhatsApp={leadIntent === 'WHATSAPP'}
-      whatsappUrl={whatsappUrlForModal}
+      propertyTitle={imovel.titulo}
+      whatsappUrl={leadWhatsappUrl}
+      title="Tenho interesse neste imóvel"
     />
     </motion.div>
   );
