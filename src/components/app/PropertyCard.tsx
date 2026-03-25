@@ -48,12 +48,8 @@ export const PropertyCard = ({
   const [isDragging, setIsDragging] = useState(false);
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
   
-  // Lead modal state
   const [showLeadModal, setShowLeadModal] = useState(false);
-  const [leadIntent, setLeadIntent] = useState<LeadIntent>('CONTACT');
-  const [leadSource, setLeadSource] = useState<LeadSource>('OTHER_PROPERTY_INTEREST');
-  const [leadPropertyContext, setLeadPropertyContext] = useState<PropertyContext | null>(null);
-  const [whatsappUrlForModal, setWhatsappUrlForModal] = useState<string>('');
+  const [leadWhatsappUrl, setLeadWhatsappUrl] = useState('');
   
   const imageRef = useRef<HTMLImageElement>(null);
 
