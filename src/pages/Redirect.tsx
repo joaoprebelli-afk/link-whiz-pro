@@ -23,7 +23,7 @@ import { buildWhatsAppUrl } from "@/hooks/useLeadModal";
 
 import { MessageSquare, Download, CheckCircle2, Video, Eye, Instagram, Facebook, Linkedin, Globe, Music, Star } from "lucide-react";
 import { Helmet } from "react-helmet";
-import { HeroCTA } from "@/components/app/HeroCTA";
+
 import { LeadWizardModal } from "@/components/app/LeadWizardModal";
 import { NotFoundCTA } from "@/components/app/NotFoundCTA";
 import { 
@@ -488,17 +488,6 @@ const Redirect = () => {
                       )}
             </div>
 
-            {/* Hero CTA - Find your ideal property */}
-            <MotionWrapper delay={0.05}>
-              <HeroCTA
-                corretorName={profile?.full_name || 'Corretor'}
-                cidade={profile?.cidade}
-                segmentos={profile?.segmentos}
-                onFindProperty={() => setShowWizardModal(true)}
-                onWhatsApp={handleWhatsAppClick}
-                propertiesCount={imoveisPatrocinados.length + imoveis.length}
-              />
-            </MotionWrapper>
                   </div>
                 </div>
               </div>
