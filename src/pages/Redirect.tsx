@@ -517,7 +517,19 @@ const Redirect = () => {
                           CRECI {profile.creci}
                         </span>
                       )}
-                    </div>
+            </div>
+
+            {/* Hero CTA - Find your ideal property */}
+            <MotionWrapper delay={0.05}>
+              <HeroCTA
+                corretorName={profile?.full_name || 'Corretor'}
+                cidade={profile?.cidade}
+                segmentos={profile?.segmentos}
+                onFindProperty={() => setShowWizardModal(true)}
+                onWhatsApp={handleWhatsAppClick}
+                propertiesCount={imoveisPatrocinados.length + imoveis.length}
+              />
+            </MotionWrapper>
                   </div>
                 </div>
               </div>
