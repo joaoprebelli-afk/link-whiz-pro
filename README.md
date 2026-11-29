@@ -1,73 +1,73 @@
-# Welcome to your Lovable project
+# ImobiZap — WhatsApp lead capture SaaS for real estate brokers
 
-## Project info
+**A SaaS for Brazilian real estate brokers: a public profile + property pages, WhatsApp lead capture, a leads dashboard, and AI-generated listings and replies.**
 
-**URL**: https://lovable.dev/projects/b81a1e95-1205-48a8-940e-3b872ce2195d
+> Status: launched to real brokers in Brazil, later discontinued after product-market-fit research. Kept here as a reference build.
 
-## How can I edit this code?
+## The problem
 
-There are several ways of editing your application.
+In Brazil, almost every real estate lead arrives through WhatsApp. Brokers lose leads because messages get buried, there is no record of where a lead came from, and writing listing descriptions and follow-up messages takes time.
 
-**Use Lovable**
+## What it does
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/b81a1e95-1205-48a8-940e-3b872ce2195d) and start prompting.
+- **Broker link page** (`imobizap.app/{slug}`): bio, WhatsApp button and published properties, shareable on Instagram and WhatsApp.
+- **Property pages** with photo galleries, maps and a "Tenho interesse" (I'm interested) flow.
+- **Lead intercept:** before opening WhatsApp, the visitor leaves name and phone, so every lead is saved with its source and intent.
+- **Leads dashboard** with priority, status and analytics (views, clicks, conversions per property).
+- **WhatsApp webhook:** incoming messages create leads automatically.
+- **AI features:** property descriptions, broker bio refinement, and ready-to-send WhatsApp replies to each lead.
+- **Notifications:** email (Resend, custom verified domain) and native web push.
+- Client reviews, campaigns and shareable Open Graph previews for profiles and properties.
 
-Changes made via Lovable will be committed automatically to this repo.
+## Backend and integrations
 
-**Use your preferred IDE**
+The interesting part is the backend: **10 Supabase Edge Functions (Deno/TypeScript, ~2,700 lines)**.
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+| Function | What it does |
+|---|---|
+| `webhook-whatsapp` | Receives WhatsApp messages and creates leads. **HMAC-SHA256 signature validation, 5-minute replay protection, per-phone rate limiting**, input validation |
+| `create_public_lead` | Lead intercept from public pages: validation, lead creation, email + push notification |
+| `gerar-mensagem-lead` | LLM-generated WhatsApp reply for a lead, using property data |
+| `gerar-descricao-imovel` | LLM-generated property description |
+| `refine-bio` | LLM rewrite of the broker bio |
+| `generate-professional-photo` | AI-enhanced profile photos (Gemini image API) |
+| `create-link-v2` | Onboarding: unique slug and WhatsApp validation |
+| `share-profile`, `share-property` | Server-rendered Open Graph previews for social sharing |
+| `send_push_notification` | Web Push delivery |
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+**Database:** PostgreSQL on Supabase with Row Level Security on every table, triggers (auto profile creation, slug generation), RPCs for public reads, and a public view that strips reviewer PII. Full schema and migrations are in `imobizap-complete-schema.sql`.
 
-Follow these steps:
+**External APIs:** LLM gateway (Gemini 2.5 Flash), Resend (email with DKIM/SPF/DMARC), Web Push API, Google Maps.
 
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+Full technical documentation (schema, RLS policies, edge functions, flows with sequence diagrams) is in [`DOCUMENTACAO_TECNICA_IMOBIZAP.md`](DOCUMENTACAO_TECNICA_IMOBIZAP.md) (Portuguese).
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
+## Lead capture flow
 
-# Step 3: Install the necessary dependencies.
-npm i
+```
+Visitor on broker page ──► "I'm interested" modal ──► create_public_lead
+                                                        │
+                       ┌────────────────────────────────┼──────────────────┐
+                       ▼                                ▼                  ▼
+                 leads table (RLS)              email to broker      web push
+                       │
+                       ▼
+             Broker dashboard ──► "Generate reply" ──► gerar-mensagem-lead (LLM) ──► WhatsApp
+```
 
-# Step 4: Start the development server with auto-reloading and an instant preview.
+## Stack
+
+React · TypeScript · Vite · Tailwind · shadcn/ui · TanStack Query · Supabase (Postgres, Auth, Storage, Edge Functions, RLS) · Resend · Web Push · Google Maps
+
+## Run it
+
+```bash
+npm install
+# .env: VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY, VITE_GOOGLE_MAPS_API_KEY
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+Edge functions are deployed with the Supabase CLI (`supabase functions deploy <name>`). Required secrets are listed in section 7 of the technical documentation.
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+## How it was built
 
-**Use GitHub Codespaces**
-
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
-
-## What technologies are used for this project?
-
-This project is built with:
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/b81a1e95-1205-48a8-940e-3b872ce2195d) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+Product, UX and architecture by João Prebelli. Frontend started in Lovable; backend, security hardening and integrations built with AI-assisted development (Claude).
